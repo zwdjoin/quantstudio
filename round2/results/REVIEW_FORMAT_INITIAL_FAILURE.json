@@ -1,0 +1,11 @@
+{
+  "command": [
+    "git",
+    "diff",
+    "--cached",
+    "--check"
+  ],
+  "exit_code": 2,
+  "stdout": "TRACEABILITY_OVERLAY_ROUND2.csv:2: trailing whitespace.\n+POC-01,REQ-PRODUCT-0038,独立后台更新，客户端关闭仍可运行,TASK-PRODUCT-0038,TC-PRODUCT-0038,AC-PRODUCT-0038,SRC-07-DAT-G-015,用户确认（转录待复核）,round2/results/API_NATIVE_20261126T144140Z.json,M0.2-B合成原型；不改变正式REQ/TASK/TC/AC验收状态,局部用例PASS；完整PoC BLOCKED\nTRACEABILITY_OVERLAY_ROUND2.csv:3: trailing whitespace.\n+POC-01,REQ-PRODUCT-0076,首期单机独立部署，后台独立运行，未来服务器部署,TASK-PRODUCT-0076,TC-PRODUCT-0076,AC-PRODUCT-0076,SRC-11-SYS-G-002,用户确认（转录待复核）,round2/results/API_NATIVE_20261126T144140Z.json,M0.2-B合成原型；不改变正式REQ/TASK/TC/AC验收状态,局部用例PASS；完整PoC BLOCKED\nTRACEABILITY_OVERLAY_ROUND2.csv:4: trailing whitespace.\n+POC-03,REQ-OPS-0095,核心数据事务完整性,TASK-OPS-0095,TC-OPS-0095,AC-OPS-0095,SRC-11-SYS-S-003,用户确认（转录待复核）,round2/results/STORAGE_20261126T143936Z.json,M0.2-B合成原型；不改变正式REQ/TASK/TC/AC验收状态,局部用例PASS；完整PoC BLOCKED\nTRACEABILITY_OVERLAY_ROUND2.csv:5: trailing whitespace.\n+POC-03,REQ-OPS-0104,数据写入中断恢复,TASK-OPS-0104,TC-OPS-0104,AC-OPS-0104,SRC-11-SYS-S-012,用户确认（转录待复核）,round2/results/STORAGE_20261126T143936Z.json,M0.2-B合成原型；不改变正式REQ/TASK/TC/AC验收状态,局部用例PASS；完整PoC BLOCKED\n",
+  "resolution": "normalize only second-round overlay CRLF to LF; do not disable whitespace checks"
+}

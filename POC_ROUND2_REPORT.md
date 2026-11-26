@@ -1,12 +1,28 @@
-# 第二轮阶段报告
-仅执行环境和工程准备；M0.2-A未完整通过，POC-01/03 NOT_RUN，POC-02 BLOCKED。
-无原生运行、安装包或百万/千万行性能结果；不得将历史局部证据当第二轮通过。
-需求关联见TRACEABILITY_OVERLAY_ROUND2.csv；迁移影响仅新增工程文件，历史数据未迁移。不得启动正式金融终端开发或冻结总体架构。
+# M0.2 第二轮评审报告
+状态：M0.2-A工程门禁PASS；M0.2-B有真实局部通过证据，POC-01/03完整门禁均BLOCKED（退出码2）。不冻结总体架构，不进入正式业务开发。
 
-已生成63项基线哈希；治理自测及基线复核证据见results。工程完整门禁因完整依赖锁缺失保持BLOCKED，未运行POC-01/03。
+## POC-01
+实际构建并启动Apple Silicon Tauri2原生.app，React/TypeScript经REST和WebSocket访问FastAPI。收到native=true运行标记及WebKit UA，未用浏览器代替原生。
+app与dmg实际构建成功；包文件校验清单见round2/results/PACKAGE_MANIFEST.json。没有安装到Applications，没有公证/开发者发布签名或DMG拖拽安装/升级测试。
+授权REST200，缺少/错误凭证401，恶意Host/Origin403，错误WS凭证403；WS序列0,1,2；测试客户端重连、后台kill后重启与重复绑定拒绝通过。
+原生进程终止后后台仍响应；后台由测试脚本独立启动，不是OS系统服务。生命周期仅证明进程分离，未测普通窗口关闭和长期运行。
+原生启动至REST/WS原生事件约1470.21ms，主进程采样峰值RSS 94.17MiB，累计CPU 0.296s；不含WebKit辅助进程，无持续CPU占用率，resources门禁BLOCKED。
 
-## 依赖安装增量记录
-Python依赖已在round2/.venv安装并按完整版本及SHA256锁定，pip check及导入通过。实际版本：{"fastapi": "0.128.8", "uvicorn": "0.39.0", "websockets": "15.0.1", "duckdb": "1.4.2", "numpy": "2.0.2", "psutil": "7.1.3"}。Rust安装成功：True，详细结果见round2/results/DEPENDENCY_INSTALL_SUMMARY.json。
-旧环境检测为安装前事实，B01/B02安装缺失项以此增量记录为准；完整Tauri Cargo锁及第二轮前端工程仍待准备，M0.2-A继续BLOCKED，POC-01/03未执行。
+原生前端没有自动断线恢复；重连证据来自Python客户端，不能宣告原生重连通过。Windows/Linux未执行。
 
-依赖锁补齐后：M0.2-A完整工程门禁退出码0，证据M02A_GATE_AFTER_LOCKS.json/M02A_AFTER_LOCKS_EXIT.json。允许进入M0.2-B；不表示任何完整PoC或产品验收通过。旧BLOCKED快照保留。
+## POC-03
+100万通过后执行1000万，均使用DuckDB真实Parquet、SQLite WAL/FULL及合成整数行情。每档4个独立读取进程、20次查询；独立采集生成v2同时研究固定v1，核对count及独立算术sum，v1哈希不变。
+验证staging、文件rename并fsync后、SQLite事务内、事务提交后四处os._exit(19)；元数据可见性0/0/0/1。验证损坏、缺失、孤儿识别以及静止备份恢复文件hash与SQLite integrity_check。
+
+|行数|查询P50 ms|查询P95 ms|采样进程树峰值RSS MiB|含备份恢复磁盘 MiB|
+|---:|---:|---:|---:|---:|
+|1000000|1.679|7.052|224.58|23.37|
+|10000000|17.759|25.175|305.86|232.21|
+
+计时为4进程同时执行全表count/sum，包含各自首条冷查询；数据可压缩性高，不代表真实分钟线/财务负载。RSS10ms采样可能漏峰值且累加共享页；磁盘包括两版本及备份/恢复，运行后合成目录自动清理。
+完整crash_matrix保持BLOCKED：未覆盖校验失败、每一持久化边界及断电；备份未覆盖并发发布及加密，不宣告完整架构可靠性通过。1亿行未执行。
+
+## 历史及质量
+63项基线最终哈希未变；8项治理自测通过。三次存储脚本失败（保留字、COPY文件名参数内部错误、RSS进程退出竞态）及首次原生缺图标编译失败全部保留，后续成功为独立结果，不覆盖。
+需求关联见TRACEABILITY_OVERLAY_ROUND2.csv，正式需求/产品验收状态未修改。无真实数据、真实账户、付费AI、不可信脚本或远程推送。全部测试进程由脚本清理。
+迁移影响：仅第二轮隔离依赖/代码/合成临时数据/打包产物，本批次无用户数据迁移。完成本批次后停止扩展业务范围。
