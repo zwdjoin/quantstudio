@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "round2/verify_baseline.py"
+  ],
+  "exit_code": 0,
+  "stdout": "{\"checked\": 63, \"changed_or_missing\": []}\n",
+  "stderr": ""
+}

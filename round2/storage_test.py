@@ -4,6 +4,12 @@ import concurrent.futures,hashlib,json,os,resource,shutil,sqlite3,subprocess,sys
 import duckdb,psutil
 ROOT=Path(__file__).resolve().parent
 
+def tree_rss(parent):
+ total=0
+ for child in [parent]+parent.children(recursive=True):
+  try: total+=child.memory_info().rss
+  except psutil.NoSuchProcess: pass
+ return total
 def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 def conn(p):
  c=sqlite3.connect(str(p),timeout=5); c.execute('pragma journal_mode=WAL'); c.execute('pragma synchronous=FULL'); return c
@@ -11,11 +17,11 @@ def sync(p):
  with p.open('rb') as f: os.fsync(f.fileno())
  fd=os.open(str(p.parent),os.O_RDONLY); os.fsync(fd); os.close(fd)
 def generate(p,n):
- d=duckdb.connect(); d.execute("set memory_limit='256MB'"); d.execute('set threads=2'); d.execute("copy (select i id,100+i%100 close from range(?) t(i)) to ? (format parquet)",[n,str(p)]); d.close(); sync(p)
+ d=duckdb.connect(); d.execute("set memory_limit='256MB'"); d.execute('set threads=2'); d.sql("select i as id,100+i%100 as price from range("+str(int(n))+") t(i)").write_parquet(str(p)); d.close(); sync(p)
 def child_read(p,n):
  d=duckdb.connect(); d.execute("set memory_limit='128MB'"); d.execute('set threads=1'); timings=[]
  for _ in range(5):
-  t=time.perf_counter(); value=d.execute('select count(*),sum(close) from read_parquet(?)',[str(p)]).fetchone(); timings.append((time.perf_counter()-t)*1000); assert value==(n,n*1495//10),value
+  t=time.perf_counter(); value=d.execute('select count(*),sum(price) from read_parquet(?)',[str(p)]).fetchone(); timings.append((time.perf_counter()-t)*1000); assert value==(n,n*1495//10),value
  d.close(); return {'pid':os.getpid(),'value':value,'query_ms':timings,'peak_rss_bytes':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}
 def crash(p,stage):
  c=conn(p/'catalog.sqlite'); target=p/(stage+'.parquet'); tmp=p/(stage+'.staging'); generate(tmp,1000)
@@ -42,7 +48,7 @@ def experiment(n):
   acq=subprocess.Popen([sys.executable,str(Path(__file__).resolve()),'generate',str(p/'v2.parquet'),str(n)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
   readers=[]; sampled_peak=0; parent=psutil.Process()
   while any(x.poll() is None for x in procs+[acq]):
-   sampled_peak=max(sampled_peak,sum(x.memory_info().rss for x in [parent]+parent.children(recursive=True) if x.is_running())); time.sleep(.01)
+   sampled_peak=max(sampled_peak,tree_rss(parent)); time.sleep(.01)
   for proc in procs:
    out,err=proc.communicate(timeout=10); assert proc.returncode==0,(proc.returncode,err); readers.append(json.loads(out))
   out,err=acq.communicate(timeout=10); assert acq.returncode==0,err

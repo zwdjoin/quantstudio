@@ -1,0 +1,230 @@
+[
+  {
+    "rows": 1000000,
+    "status": "PASS",
+    "expected": {
+      "count": 1000000,
+      "sum": 149500000,
+      "readers": 4,
+      "versions": 2,
+      "crash_visibility": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "actual": {
+      "readers": [
+        {
+          "pid": 66962,
+          "value": [
+            1000000,
+            149500000
+          ],
+          "query_ms": [
+            6.324083000000008,
+            1.6307920000000058,
+            1.3887919999999998,
+            1.3957910000000073,
+            2.1050000000000098
+          ],
+          "peak_rss_bytes": 41025536
+        },
+        {
+          "pid": 66963,
+          "value": [
+            1000000,
+            149500000
+          ],
+          "query_ms": [
+            7.0520830000000005,
+            1.6082919999999974,
+            1.498832999999991,
+            2.1891670000000056,
+            1.4905830000000035
+          ],
+          "peak_rss_bytes": 40796160
+        },
+        {
+          "pid": 66964,
+          "value": [
+            1000000,
+            149500000
+          ],
+          "query_ms": [
+            3.5486669999999916,
+            1.7255419999999966,
+            3.552875000000011,
+            1.5824170000000026,
+            1.39149999999999
+          ],
+          "peak_rss_bytes": 40828928
+        },
+        {
+          "pid": 66965,
+          "value": [
+            1000000,
+            149500000
+          ],
+          "query_ms": [
+            7.454040999999995,
+            1.6324590000000028,
+            1.5644580000000046,
+            2.846208000000003,
+            3.946083000000003
+          ],
+          "peak_rss_bytes": 40796160
+        }
+      ],
+      "crash_stages": [
+        {
+          "stage": "staging",
+          "exit": 19,
+          "visible": 0
+        },
+        {
+          "stage": "rename",
+          "exit": 19,
+          "visible": 0
+        },
+        {
+          "stage": "transaction",
+          "exit": 19,
+          "visible": 0
+        },
+        {
+          "stage": "committed",
+          "exit": 19,
+          "visible": 1
+        }
+      ],
+      "orphans": [
+        "rename.parquet",
+        "transaction.parquet"
+      ],
+      "corrupt_and_missing_detected": true,
+      "backup_restore": "hash+integrity PASS",
+      "v1_immutable": true
+    },
+    "query_p50_ms": 1.6790004999999997,
+    "query_p95_ms": 7.0520830000000005,
+    "peak_sampled_process_tree_rss_bytes": 235487232,
+    "disk_bytes_including_backup_restore": 24505636,
+    "limitations": "synthetic integer-column workload; no mixed fundamentals/minute schema or power-loss; RSS10ms sampling may miss peaks and counts shared pages; backup uses quiescent publisher"
+  },
+  {
+    "rows": 10000000,
+    "status": "PASS",
+    "expected": {
+      "count": 10000000,
+      "sum": 1495000000,
+      "readers": 4,
+      "versions": 2,
+      "crash_visibility": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "actual": {
+      "readers": [
+        {
+          "pid": 66972,
+          "value": [
+            10000000,
+            1495000000
+          ],
+          "query_ms": [
+            20.193249999999995,
+            18.827458000000004,
+            12.462374999999998,
+            19.61520799999998,
+            21.18408399999999
+          ],
+          "peak_rss_bytes": 41730048
+        },
+        {
+          "pid": 66973,
+          "value": [
+            10000000,
+            1495000000
+          ],
+          "query_ms": [
+            18.325167000000004,
+            14.622250000000003,
+            18.032915999999997,
+            13.43912500000001,
+            24.358500000000006
+          ],
+          "peak_rss_bytes": 41811968
+        },
+        {
+          "pid": 66974,
+          "value": [
+            10000000,
+            1495000000
+          ],
+          "query_ms": [
+            23.180625000000003,
+            16.92904099999999,
+            26.20204200000001,
+            16.756041999999997,
+            14.16166599999999
+          ],
+          "peak_rss_bytes": 41598976
+        },
+        {
+          "pid": 66975,
+          "value": [
+            10000000,
+            1495000000
+          ],
+          "query_ms": [
+            25.174834000000008,
+            16.16625000000001,
+            17.48562500000002,
+            14.117207999999993,
+            13.266084000000012
+          ],
+          "peak_rss_bytes": 41910272
+        }
+      ],
+      "crash_stages": [
+        {
+          "stage": "staging",
+          "exit": 19,
+          "visible": 0
+        },
+        {
+          "stage": "rename",
+          "exit": 19,
+          "visible": 0
+        },
+        {
+          "stage": "transaction",
+          "exit": 19,
+          "visible": 0
+        },
+        {
+          "stage": "committed",
+          "exit": 19,
+          "visible": 1
+        }
+      ],
+      "orphans": [
+        "rename.parquet",
+        "transaction.parquet"
+      ],
+      "corrupt_and_missing_detected": true,
+      "backup_restore": "hash+integrity PASS",
+      "v1_immutable": true
+    },
+    "query_p50_ms": 17.759270500000007,
+    "query_p95_ms": 25.174834000000008,
+    "peak_sampled_process_tree_rss_bytes": 320716800,
+    "disk_bytes_including_backup_restore": 243491056,
+    "limitations": "synthetic integer-column workload; no mixed fundamentals/minute schema or power-loss; RSS10ms sampling may miss peaks and counts shared pages; backup uses quiescent publisher"
+  }
+]

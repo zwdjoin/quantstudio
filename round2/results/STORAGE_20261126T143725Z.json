@@ -1,0 +1,8 @@
+[
+  {
+    "rows": 1000000,
+    "status": "FAIL",
+    "error": "ParserException('Parser Error: syntax error at or near \"close\"\\n\\nLINE 1: copy (select i id,100+i%100 close from range(?) t(i)) to ? (format parquet)\\n                                    ^')",
+    "traceback": "Traceback (most recent call last):\n  File \"/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/storage_test.py\", line 71, in <module>\n    try: results.append(experiment(n))\n  File \"/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/storage_test.py\", line 39, in experiment\n    f=p/'v1.parquet'; generate(f,n); h=digest(f); c.execute('insert into manifest values(?,?,?)',('v1',f.name,h)); c.commit()\n  File \"/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/storage_test.py\", line 14, in generate\n    d=duckdb.connect(); d.execute(\"set memory_limit='256MB'\"); d.execute('set threads=2'); d.execute(\"copy (select i id,100+i%100 close from range(?) t(i)) to ? (format parquet)\",[n,str(p)]); d.close(); sync(p)\n_duckdb.ParserException: Parser Error: syntax error at or near \"close\"\n\nLINE 1: copy (select i id,100+i%100 close from range(?) t(i)) to ? (format parquet)\n                                    ^\n"
+  }
+]

@@ -1,0 +1,111 @@
+INFO:     Started server process [67377]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8765 (Press CTRL+C to quit)
+INFO:     127.0.0.1:61074 - "WebSocket /api/v1/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:61075 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open
+INFO:     connection closed
+INFO:     127.0.0.1:61076 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open
+INFO:     connection closed
+INFO:     Started server process [67414]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8765 (Press CTRL+C to quit)
+INFO:     127.0.0.1:61111 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open
+INFO:     connection closed
+INFO:     127.0.0.1:61146 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open
+INFO:     connection closed
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/websockets/legacy/protocol.py", line 945, in transfer_data
+    message = await self.read_message()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/websockets/legacy/protocol.py", line 1015, in read_message
+    frame = await self.read_data_frame(max_size=self.max_size)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/websockets/legacy/protocol.py", line 1090, in read_data_frame
+    frame = await self.read_frame(max_size)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/websockets/legacy/protocol.py", line 1147, in read_frame
+    frame = await Frame.read(
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/websockets/legacy/framing.py", line 71, in read
+    data = await reader(2)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/streams.py", line 721, in readexactly
+    raise exceptions.IncompleteReadError(incomplete, n)
+asyncio.exceptions.IncompleteReadError: 0 bytes read on a total of 2 expected bytes
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/uvicorn/protocols/websockets/websockets_impl.py", line 329, in asgi_send
+    await self.send(data)  # type: ignore[arg-type]
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/websockets/legacy/protocol.py", line 620, in send
+    await self.ensure_open()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/websockets/legacy/protocol.py", line 921, in ensure_open
+    raise self.connection_closed_exc()
+websockets.exceptions.ConnectionClosedError: no close frame received or sent
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/starlette/websockets.py", line 86, in send
+    await self._send(message)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/starlette/_exception_handler.py", line 39, in sender
+    await send(message)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/uvicorn/protocols/websockets/websockets_impl.py", line 342, in asgi_send
+    raise ClientDisconnected from exc
+uvicorn.protocols.utils.ClientDisconnected
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/uvicorn/protocols/websockets/websockets_impl.py", line 244, in run_asgi
+    result = await self.app(self.scope, self.asgi_receive, self.asgi_send)  # type: ignore[func-returns-value]
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/fastapi/applications.py", line 1138, in __call__
+    await super().__call__(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/starlette/applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/starlette/routing.py", line 364, in handle
+    await self.app(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/fastapi/routing.py", line 147, in app
+    await wrap_app_handling_exceptions(app, session)(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/fastapi/routing.py", line 144, in app
+    await func(session)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/fastapi/routing.py", line 509, in app
+    await dependant.call(**solved_result.values)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/api.py", line 31, in ws
+    await w.send_json({'schema_version':1,'sequence':i,'synthetic':True}); await asyncio.sleep(.05)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/starlette/websockets.py", line 176, in send_json
+    await self.send({"type": "websocket.send", "text": text})
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/lib/python3.9/site-packages/starlette/websockets.py", line 89, in send
+    raise WebSocketDisconnect(code=1006)
+starlette.websockets.WebSocketDisconnect
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [67414]
