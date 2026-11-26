@@ -348,5 +348,321 @@
     "api_native": "round2/results/API_NATIVE_20261126T144140Z.json"
   },
   "product_acceptance": false,
-  "architecture_frozen": false
+  "architecture_frozen": false,
+  "completion_rerun": {
+    "schema_version": 3,
+    "at_utc": "2026-11-26T15:00:13.470496+00:00",
+    "completed_requested_gaps": [
+      "native automatic reconnect/resnapshot",
+      "whole app WebKit coalition RSS/CPU",
+      "fine grained commit interruption matrix"
+    ],
+    "counts": {
+      "native": 7,
+      "faults_and_recovery": 23,
+      "protocol_scale": 2,
+      "governance": 10
+    },
+    "gates": {
+      "POC-01-macOS": 0,
+      "POC-01": 2,
+      "POC-03": 0
+    },
+    "resource_metrics": {
+      "coalition_resource_id": 91802,
+      "processes": [
+        {
+          "pid": 72123,
+          "ppid": 1,
+          "name": "pfrt-poc-shell",
+          "coalition": [
+            91802,
+            91803
+          ],
+          "created": 1795704973.829756,
+          "rss": 76201984,
+          "cpu_seconds": 0.397533664
+        },
+        {
+          "pid": 72135,
+          "ppid": 1,
+          "name": "com.apple.WebKit.GPU",
+          "coalition": [
+            91802,
+            91803
+          ],
+          "created": 1795704976.344128,
+          "rss": 20512768,
+          "cpu_seconds": 0.1238375
+        },
+        {
+          "pid": 72136,
+          "ppid": 1,
+          "name": "com.apple.WebKit.Networking",
+          "coalition": [
+            91802,
+            91803
+          ],
+          "created": 1795704976.362892,
+          "rss": 13598720,
+          "cpu_seconds": 0.866624544
+        },
+        {
+          "pid": 72137,
+          "ppid": 1,
+          "name": "com.apple.WebKit.WebContent",
+          "coalition": [
+            91802,
+            91803
+          ],
+          "created": 1795704976.368789,
+          "rss": 30195712,
+          "cpu_seconds": 0.37045312799999996
+        },
+        {
+          "pid": 72139,
+          "ppid": 1,
+          "name": "com.apple.audio.SandboxHelper",
+          "coalition": [
+            91802,
+            91803
+          ],
+          "created": 1795704976.587715,
+          "rss": 8110080,
+          "cpu_seconds": 0.016656582
+        }
+      ],
+      "samples": 181,
+      "duration_s": 24.724907959,
+      "peak_sum_rss_bytes": 206225408,
+      "cpu_seconds_observed": 1.7751054179999999,
+      "cpu_delta_seconds": 1.7695110429999998,
+      "cpu_baseline_seconds": 0.005594375,
+      "cpu_avg_percent_one_core": 7.156795268699426,
+      "cpu_avg_percent_machine": 0.7156795268699426,
+      "interval_cpu_p95_percent_one_core": 34.61539412031549,
+      "method": "kernel proc_pidinfo flavor20 resource coalition; enumerated app and helpers including WebContent/Networking/GPU when present; sum RSS shared pages counted; ~100ms sampling may miss short peaks; exited processes retain last CPU sample; excludes Python backend and OS global shared services",
+      "raw_samples_file": "same JSON resource_samples"
+    },
+    "protocol_scale": [
+      {
+        "rows": 1000000,
+        "status": "PASS",
+        "publisher": "publication.py same code as 12-stage fault matrix",
+        "expected_count_sum": [
+          1000000,
+          999999000000
+        ],
+        "readers": [
+          {
+            "pid": 71965,
+            "count_sum": [
+              1000000,
+              999999000000
+            ],
+            "query_ms": [
+              7.91737499999999,
+              5.0716670000000015,
+              6.824667000000007,
+              7.114583999999994,
+              5.692666999999998
+            ]
+          },
+          {
+            "pid": 71966,
+            "count_sum": [
+              1000000,
+              999999000000
+            ],
+            "query_ms": [
+              8.760042000000002,
+              7.5120419999999966,
+              4.962207999999996,
+              5.7035,
+              5.0451669999999895
+            ]
+          },
+          {
+            "pid": 71967,
+            "count_sum": [
+              1000000,
+              999999000000
+            ],
+            "query_ms": [
+              7.105583000000013,
+              5.088915999999999,
+              4.906916999999996,
+              5.035290999999997,
+              5.077583999999996
+            ]
+          },
+          {
+            "pid": 71968,
+            "count_sum": [
+              1000000,
+              999999000000
+            ],
+            "query_ms": [
+              11.437957999999998,
+              5.296874999999993,
+              4.9968749999999975,
+              6.3421669999999954,
+              5.286666999999995
+            ]
+          }
+        ],
+        "manifest": {
+          "manifest": [
+            [
+              "v1",
+              "v1.parquet",
+              "f3b447f5c6a9b441d2da690918415571fca093ad12d799f27c739d12a962c3a5"
+            ],
+            [
+              "v2",
+              "v2.parquet",
+              "f3b447f5c6a9b441d2da690918415571fca093ad12d799f27c739d12a962c3a5"
+            ]
+          ],
+          "jobs": [
+            [
+              "v1",
+              "succeeded"
+            ],
+            [
+              "v2",
+              "succeeded"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [],
+          "staging": []
+        },
+        "query_p50_ms": 5.494770999999996,
+        "query_p95_ms": 8.760042000000002,
+        "peak_sampled_process_tree_rss_bytes": 280641536,
+        "disk_bytes": 16052310,
+        "v1_immutable": true,
+        "sampling": "10ms, shared pages counted, misses short peaks"
+      },
+      {
+        "rows": 10000000,
+        "status": "PASS",
+        "publisher": "publication.py same code as 12-stage fault matrix",
+        "expected_count_sum": [
+          10000000,
+          99999990000000
+        ],
+        "readers": [
+          {
+            "pid": 71972,
+            "count_sum": [
+              10000000,
+              99999990000000
+            ],
+            "query_ms": [
+              70.41608299999999,
+              50.571124999999995,
+              49.414125000000006,
+              54.516333,
+              53.91041699999999
+            ]
+          },
+          {
+            "pid": 71973,
+            "count_sum": [
+              10000000,
+              99999990000000
+            ],
+            "query_ms": [
+              74.02012500000001,
+              56.14904200000001,
+              52.54204100000001,
+              51.872875000000015,
+              62.32737500000002
+            ]
+          },
+          {
+            "pid": 71974,
+            "count_sum": [
+              10000000,
+              99999990000000
+            ],
+            "query_ms": [
+              72.04512499999998,
+              55.21241599999998,
+              52.172875000000005,
+              54.859540999999986,
+              57.56254199999999
+            ]
+          },
+          {
+            "pid": 71975,
+            "count_sum": [
+              10000000,
+              99999990000000
+            ],
+            "query_ms": [
+              70.59579099999999,
+              58.332375000000006,
+              54.585083000000004,
+              55.102708,
+              60.668957999999996
+            ]
+          }
+        ],
+        "manifest": {
+          "manifest": [
+            [
+              "v1",
+              "v1.parquet",
+              "7572c9691e5ada178e4469bbdc743b56266542d2432d45e697128cccb858eee9"
+            ],
+            [
+              "v2",
+              "v2.parquet",
+              "7572c9691e5ada178e4469bbdc743b56266542d2432d45e697128cccb858eee9"
+            ]
+          ],
+          "jobs": [
+            [
+              "v1",
+              "succeeded"
+            ],
+            [
+              "v2",
+              "succeeded"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [],
+          "staging": []
+        },
+        "query_p50_ms": 55.15756199999999,
+        "query_p95_ms": 72.04512499999998,
+        "peak_sampled_process_tree_rss_bytes": 367853568,
+        "disk_bytes": 160021688,
+        "v1_immutable": true,
+        "sampling": "10ms, shared pages counted, misses short peaks"
+      }
+    ],
+    "evidence": {
+      "native": "round2/results/NATIVE_COMPLETION_20261126T145613Z.json",
+      "faults": "round2/results/FAULT_COMPLETION_20261126T145607Z.json",
+      "scale": "round2/results/PROTOCOL_SCALE_20261126T145546Z.json",
+      "api_regression": "round2/results/API_NATIVE_20261126T145705Z.json"
+    },
+    "baseline_unchanged": true,
+    "product_acceptance": false,
+    "architecture_frozen": false
+  },
+  "current_status": {
+    "M0.2-A": "PASS",
+    "POC-01-macOS": "PASS",
+    "POC-01-full-platforms": "NOT_RUN_INCOMPLETE",
+    "POC-03-round2-software-scope": "PASS",
+    "POC-02": "BLOCKED"
+  }
 }

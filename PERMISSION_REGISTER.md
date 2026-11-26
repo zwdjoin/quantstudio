@@ -32,3 +32,23 @@ Rust安装：批准执行 python3 /private/tmp/pfrt_round2_install_rust.py；boo
 |round2/.venv/bin/python -B round2/api_native_test.py|回环服务/真实原生启动及终止、认证与异常|无|局部通过，资源项BLOCKED，退出2；测试进程已停止|
 |python3 /private/tmp/pfrt_round2_report_b.py|汇总证据、复核、第二轮报告和本地Git提交|无|执行记录见最终Git提交|
 替代方案均为相应测试保持BLOCKED；未使用真实数据API、付费AI、sudo、系统服务、系统安全设置更改或远程Git推送。
+
+补测准备：python3 /private/tmp/pfrt_completion/apply.py，仅更新round2原生重连/API与补测代码，保留旧结果与代码提交；无网络/真实数据。原始63项基线另行持续复核。
+
+## 未完成项补测授权及执行记录
+所有命令作用于现有v0.20/round2及第二轮报告，未使用外网下载、sudo、系统设置更改或远程推送。测试进程结束清理，无后台系统服务需撤销；合成数据自动清理，证据/代码保留。
+|完整命令|原因及范围|执行结果|
+|---|---|---|
+|ps -L|只读确定系统资源字段|初次沙箱拒绝后获准成功；无写入|
+|python3 /private/tmp/pfrt_completion/apply.py|补齐重连/资源/提交协议及测试，保留修改前hash|成功|
+|round2/.venv/bin/python -B round2/fault_completion_test.py|仅合成目录，12处SIGKILL、8异常、恢复等|两次23/23 PASS|
+|env CARGO_NET_OFFLINE=true python3 /private/tmp/pfrt_round2_build.py|沿用锁与缓存离线app/dmg构建|两次成功，无网络|
+|round2/.venv/bin/python -B round2/native_completion_test.py|真实原生/回环后台/coalition只读CPU-RSS/Apple Event正常退出|首次6/6，最终7/7 PASS；本次进程清理|
+|round2/.venv/bin/python -B round2/api_native_test.py|认证/API/生命周期回归|初次TIME_WAIT探针误判保留，修复后9实际项PASS，资源NOT_RUN由专项覆盖，局部退出2|
+|python3 -c 'import socket; s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1); s.bind(("127.0.0.1",8765)); print("REUSEADDR port probe succeeded"); s.close()'|区分TIME_WAIT与真实监听，不驱逐服务|成功；短暂绑定后关闭|
+|python3 /private/tmp/pfrt_completion/refine.py|探针/遥测串行/CPU差值/重复打开测试|成功|
+|python3 /private/tmp/pfrt_completion/apply_scale.py|同一故障协议参数化并保存规模测试|成功|
+|round2/.venv/bin/python -B round2/protocol_scale_test.py|同协议百万后千万、4独立读者与发布并行|2/2 PASS|
+|python3 /private/tmp/pfrt_completion/fix_legacy_status.py|修正旧脚本资源未执行状态而非伪造通过|成功|
+|python3 /private/tmp/pfrt_completion/finalize.py|基线/治理/作用域门禁/原因分析/报告、本地Git提交|结果见最新提交及COMPLETION_*证据|
+可替代方案为相应条目NOT_RUN，旧结果不改；不存在需要撤销的系统权限放宽。外部障碍与实现未完成已分别归类。

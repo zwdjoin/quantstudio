@@ -1,8 +1,8 @@
-# 第二轮质量门禁
-M0.2-A：PASS，证据round2/results/M02A_GATE_AFTER_LOCKS.json及M02A_AFTER_LOCKS_EXIT.json（退出0）；旧阻塞快照保留。
-8项治理自测与63项基线最终复核均通过，见FINAL_GOVERNANCE_TESTS.json及FINAL_BASELINE_VERIFY.json。
-完整POC-01：BLOCKED/退出2，见POC01_GATE.json/POC01_GATE_EXIT.json；完整POC-03：BLOCKED/退出2，见POC03_GATE.json/POC03_GATE_EXIT.json。局部PASS不代表完整PoC通过。
-退出码0=所有必需项PASS，1=FAIL，2=BLOCKED/缺项/NOT_RUN，3=非法/重复证据。原始历史run.py未修改，第二轮使用独立gate.py。
-Python完整依赖版本/SHA256锁、Node package-lock、Rust1.100工具链锁及Cargo.lock已保存。环境、缓存、真实数据/凭证类文件由.gitignore排除。
-输入、预期、实际及REQ/TASK/TC/AC关联均有独立证据；不自动修改正式登记库或产品状态。
-失败及阻塞证据永久保留；无失败用例被改成PASS，修复后生成独立运行结果。合成脱敏测试只证明覆盖样例，不证明任意秘密均可识别。
+# 补测后质量门禁
+M0.2-A仍PASS；原始63项基线不变；治理测试10项通过（新增Mac作用域不得冒充全平台的两项测试）。
+- COMPLETION_MACOS_GATE_EXIT.json：退出0，POC-01-macOS。
+- COMPLETION_FULL_POC01_GATE_EXIT.json：退出2，Windows/Linux NOT_RUN，完整全平台未通过。
+- COMPLETION_POC03_GATE_EXIT.json：退出0，本轮软件故障注入与百万/千万合成规模范围。
+原始POC01/03_GATE及旧BLOCKED快照保留。最新结论按COMPLETION_*读取。局部api_native_test资源NOT_RUN不伪造PASS，聚合使用同包原生专项资源证据。
+退出码0=必需项PASS；1=FAIL；2=未完成/BLOCKED/NOT_RUN；3=格式非法/重复ID。禁止缺项自动通过，正式REQ/TASK/TC/AC和产品验收状态未修改。
+依赖锁保持原样，未新增网络依赖；失败、TIME_WAIT误判及修复重跑结果保留。未完成原因及预防措施见INCOMPLETE_CAUSE_ANALYSIS_ROUND2.md。

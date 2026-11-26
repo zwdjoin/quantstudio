@@ -11,3 +11,6 @@ Python依赖已在round2/.venv安装并按完整版本及SHA256锁定，pip chec
 旧环境检测为安装前事实，B01/B02安装缺失项以此增量记录为准；完整Tauri Cargo锁及第二轮前端工程仍待准备，M0.2-A继续BLOCKED，POC-01/03未执行。
 
 M0.2-B实际结果：Rust/Cargo1.100.0、Tauri CLI2.12.6；Node/Rust完整依赖锁已建立。真实原生app/dmg编译成功；百万/千万测试前磁盘剩余约738GiB，未执行1亿。全部资源测量为运行观测，不是系统硬限制。最终使用包版本及锁见round2目录。
+
+## 未完成项重新执行后的增量评审
+补测未新增网络依赖。macOS资源归属通过libproc proc_pidinfo flavor20（40字节coalition结构）实际验证；WebKit辅助进程ppid=1，同coalition归属可测。测试全程使用现有项目级工具链。磁盘空间预算/临时数据约束未变。

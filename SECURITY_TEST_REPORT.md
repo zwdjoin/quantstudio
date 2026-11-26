@@ -5,3 +5,6 @@
 日志不采集授权header/URL凭证，uvicorn关闭access log；独立合成日志脱敏自测通过。没有验证真实秘密存储、全管线脱敏、OS沙箱、CSRF写操作、限流/拒绝服务；这些不能宣告通过。
 WS示例只有3条合成事件，不提供生产事件补偿与长期订阅；原生自动重连未实现。安全结论限于已测负向用例。
 原始证据API_NATIVE_*.json、api-runtime.log及治理自测。旧受限失败保留INITIAL_RESTRICTIONS.json；原生包没有进行生产签名、公证和安装器信任测试。
+
+## 未完成项重新执行后的增量评审
+补测通过原生断线恢复、序号缺口触发快照重同步、后台新epoch恢复；原有401/403拒绝回归通过。仅合成授权测试端点和127.0.0.1，不含真实数据。WebKit资源采样仅读本应用coalition进程的PID/程序名/CPU/RSS，未收集进程参数/环境变量或个人文件；正常app quit经批准Apple Event执行，没有修改系统设置。新证据见COMPLETION_SUMMARY.json。生产安全边界仍未验收。
