@@ -1,0 +1,168 @@
+{
+  "test": "POC-01/04-headless-chrome",
+  "status": "PASS",
+  "api": "React fetch → Vite loopback proxy → independent Python: schema_version=1",
+  "actual": {
+    "rows": 10000,
+    "visibleRows": 40,
+    "candles": 500,
+    "sortSamples": 60,
+    "frameSamples": 120,
+    "sortP95Ms": 2.5999999046325684,
+    "frameP95Ms": 17.40000009536743,
+    "fps": 59.988002396660214,
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "limits": "sort timing excludes React paint; custom Canvas prototype; no native WebView/multiwindow/CPU measurement"
+  },
+  "errors": [],
+  "cdpMetrics": {
+    "metrics": [
+      {
+        "name": "Timestamp",
+        "value": 546646.992498
+      },
+      {
+        "name": "AudioHandlers",
+        "value": 0
+      },
+      {
+        "name": "AudioWorkletProcessors",
+        "value": 0
+      },
+      {
+        "name": "Documents",
+        "value": 3
+      },
+      {
+        "name": "Frames",
+        "value": 1
+      },
+      {
+        "name": "JSEventListeners",
+        "value": 434
+      },
+      {
+        "name": "LayoutObjects",
+        "value": 12234
+      },
+      {
+        "name": "MediaKeySessions",
+        "value": 0
+      },
+      {
+        "name": "MediaKeys",
+        "value": 0
+      },
+      {
+        "name": "Nodes",
+        "value": 12249
+      },
+      {
+        "name": "Resources",
+        "value": 9
+      },
+      {
+        "name": "ContextLifecycleStateObservers",
+        "value": 11
+      },
+      {
+        "name": "V8PerContextDatas",
+        "value": 4
+      },
+      {
+        "name": "WorkerGlobalScopes",
+        "value": 0
+      },
+      {
+        "name": "UACSSResources",
+        "value": 0
+      },
+      {
+        "name": "RTCPeerConnections",
+        "value": 0
+      },
+      {
+        "name": "ResourceFetchers",
+        "value": 3
+      },
+      {
+        "name": "AdSubframes",
+        "value": 0
+      },
+      {
+        "name": "DetachedScriptStates",
+        "value": 2
+      },
+      {
+        "name": "ArrayBufferContents",
+        "value": 0
+      },
+      {
+        "name": "LayoutCount",
+        "value": 0
+      },
+      {
+        "name": "RecalcStyleCount",
+        "value": 0
+      },
+      {
+        "name": "LayoutDuration",
+        "value": 0
+      },
+      {
+        "name": "RecalcStyleDuration",
+        "value": 0
+      },
+      {
+        "name": "DevToolsCommandDuration",
+        "value": 0.000017
+      },
+      {
+        "name": "ScriptDuration",
+        "value": 0
+      },
+      {
+        "name": "V8CompileDuration",
+        "value": 0
+      },
+      {
+        "name": "TaskDuration",
+        "value": 0.000019
+      },
+      {
+        "name": "TaskOtherDuration",
+        "value": 0.000002
+      },
+      {
+        "name": "ThreadTime",
+        "value": 0.000061
+      },
+      {
+        "name": "ProcessTime",
+        "value": 0.58676
+      },
+      {
+        "name": "JSHeapUsedSize",
+        "value": 11052896
+      },
+      {
+        "name": "JSHeapTotalSize",
+        "value": 26836992
+      },
+      {
+        "name": "FirstMeaningfulPaint",
+        "value": 0
+      },
+      {
+        "name": "DomContentLoaded",
+        "value": 546642.965953
+      },
+      {
+        "name": "NavigationStart",
+        "value": 546642.900159
+      }
+    ]
+  },
+  "expected": "API schema=1; sort P95<=1000ms; FPS60 is observational target",
+  "limits": "headless Chrome; frame timings include JS scheduling; JS heap is not total process RSS; no WebView/multiwindow"
+}
