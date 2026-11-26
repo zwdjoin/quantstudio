@@ -1,0 +1,134 @@
+{
+  "backend_start_ms": 232.608667,
+  "cases": [
+    {
+      "id": "rest",
+      "status": "PASS",
+      "expected": "authorized schema1",
+      "actual": {
+        "schema_version": 1,
+        "pid": 72379,
+        "epoch": "2106397485694377a13758909679b199",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "auth",
+      "status": "PASS",
+      "expected": "401/403 for bad credentials,Host,Origin; WS403",
+      "actual": {
+        "rest_denials": [
+          401,
+          401,
+          403,
+          403
+        ],
+        "ws_unauthorized": 403
+      }
+    },
+    {
+      "id": "websocket",
+      "status": "PASS",
+      "expected": "ordered schema1 sequences0,1,2",
+      "actual": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "reconnect",
+      "status": "PASS",
+      "expected": "new WebSocket reconnect returns complete snapshot stream",
+      "actual": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "duplicate",
+      "status": "PASS",
+      "expected": "second backend fails, original healthy",
+      "actual": {
+        "second_exit": 1,
+        "original_alive": true
+      }
+    },
+    {
+      "id": "crash",
+      "status": "PASS",
+      "expected": "kill/restart and WS restored",
+      "actual": {
+        "crash_exit": -9,
+        "restart_pid": 72396
+      }
+    },
+    {
+      "id": "native_launch",
+      "status": "PASS",
+      "expected": "packaged native Tauri window sends REST/WS event with native runtime marker",
+      "actual": {
+        "startup_ms": 510.35774999999984,
+        "events": [
+          {
+            "client_id": "68dbc551-b37c-4bf6-8a14-3b2883304dd2",
+            "kind": "snapshot",
+            "native": true,
+            "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+            "ws": null,
+            "rest": null,
+            "epoch": "4f57ce9a4ffa4ef09ecfaed8e7400242",
+            "sequence": -1,
+            "backend_pid": 72396,
+            "delay_ms": null,
+            "attempt": null,
+            "expected": null,
+            "actual": null
+          },
+          {
+            "client_id": "68dbc551-b37c-4bf6-8a14-3b2883304dd2",
+            "kind": "connected",
+            "native": true,
+            "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+            "ws": true,
+            "rest": true,
+            "epoch": "4f57ce9a4ffa4ef09ecfaed8e7400242",
+            "sequence": 0,
+            "backend_pid": 72396,
+            "delay_ms": null,
+            "attempt": null,
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "peak_sampled_main_process_rss_bytes": 100614144,
+        "main_process_cpu_seconds": 0.165429248,
+        "limitations": "excludes WebKit helper process memory;50ms sampling; no sustained CPU%"
+      }
+    },
+    {
+      "id": "lifecycle",
+      "status": "PASS",
+      "expected": "backend remains after native process exits",
+      "actual": {
+        "schema_version": 1,
+        "pid": 72396,
+        "epoch": "4f57ce9a4ffa4ef09ecfaed8e7400242",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "package",
+      "status": "PASS",
+      "actual": [
+        "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/bundle/macos/PFRT Round2 POC.app"
+      ]
+    },
+    {
+      "id": "resources",
+      "status": "NOT_RUN",
+      "actual": "this regression samples main process only; whole-app resource test executed separately by native_completion_test.py"
+    }
+  ]
+}

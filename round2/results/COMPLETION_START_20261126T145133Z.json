@@ -1,0 +1,7 @@
+{
+  "before_hashes": {
+    "src/main.tsx": "d2403cdc7c672c93381bf4c5dcc62606c737405fbe73185ade12e89068d8df4c",
+    "api.py": "5541743aa1c4ad28d71d7dd983c21e566108415f5cd746495fb6ca8427470a02"
+  },
+  "git_head": "b373f9be9db08a8704f732d51b8d03d999e06a52"
+}

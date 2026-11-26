@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "round2/gate.py",
+    "POC-03",
+    "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/results/COMPLETION_POC03_GATE.json"
+  ],
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": ""
+}

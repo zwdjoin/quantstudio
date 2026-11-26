@@ -1,0 +1,801 @@
+{
+  "cases": [
+    {
+      "id": "kill_job_committed",
+      "status": "PASS",
+      "actual": {
+        "checkpoint": "job_committed",
+        "signal": 9,
+        "expected_visible": [
+          "baseline"
+        ],
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [],
+          "staging": []
+        },
+        "baseline_unchanged": true
+      }
+    },
+    {
+      "id": "kill_staging_created",
+      "status": "PASS",
+      "actual": {
+        "checkpoint": "staging_created",
+        "signal": 9,
+        "expected_visible": [
+          "baseline"
+        ],
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [],
+          "staging": [
+            "new.staging"
+          ]
+        },
+        "baseline_unchanged": true
+      }
+    },
+    {
+      "id": "kill_data_written",
+      "status": "PASS",
+      "actual": {
+        "checkpoint": "data_written",
+        "signal": 9,
+        "expected_visible": [
+          "baseline"
+        ],
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [],
+          "staging": [
+            "new.staging"
+          ]
+        },
+        "baseline_unchanged": true
+      }
+    },
+    {
+      "id": "kill_file_fsynced",
+      "status": "PASS",
+      "actual": {
+        "checkpoint": "file_fsynced",
+        "signal": 9,
+        "expected_visible": [
+          "baseline"
+        ],
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [],
+          "staging": [
+            "new.staging"
+          ]
+        },
+        "baseline_unchanged": true
+      }
+    },
+    {
+      "id": "kill_validated",
+      "status": "PASS",
+      "actual": {
+        "checkpoint": "validated",
+        "signal": 9,
+        "expected_visible": [
+          "baseline"
+        ],
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [],
+          "staging": [
+            "new.staging"
+          ]
+        },
+        "baseline_unchanged": true
+      }
+    },
+    {
+      "id": "kill_file_published",
+      "status": "PASS",
+      "actual": {
+        "checkpoint": "file_published",
+        "signal": 9,
+        "expected_visible": [
+          "baseline"
+        ],
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [
+            "new.parquet"
+          ],
+          "staging": []
+        },
+        "baseline_unchanged": true
+      }
+    },
+    {
+      "id": "kill_directory_fsynced",
+      "status": "PASS",
+      "actual": {
+        "checkpoint": "directory_fsynced",
+        "signal": 9,
+        "expected_visible": [
+          "baseline"
+        ],
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [
+            "new.parquet"
+          ],
+          "staging": []
+        },
+        "baseline_unchanged": true
+      }
+    },
+    {
+      "id": "kill_transaction_started",
+      "status": "PASS",
+      "actual": {
+        "checkpoint": "transaction_started",
+        "signal": 9,
+        "expected_visible": [
+          "baseline"
+        ],
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [
+            "new.parquet"
+          ],
+          "staging": []
+        },
+        "baseline_unchanged": true
+      }
+    },
+    {
+      "id": "kill_manifest_inserted",
+      "status": "PASS",
+      "actual": {
+        "checkpoint": "manifest_inserted",
+        "signal": 9,
+        "expected_visible": [
+          "baseline"
+        ],
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [
+            "new.parquet"
+          ],
+          "staging": []
+        },
+        "baseline_unchanged": true
+      }
+    },
+    {
+      "id": "kill_job_updated",
+      "status": "PASS",
+      "actual": {
+        "checkpoint": "job_updated",
+        "signal": 9,
+        "expected_visible": [
+          "baseline"
+        ],
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [
+            "new.parquet"
+          ],
+          "staging": []
+        },
+        "baseline_unchanged": true
+      }
+    },
+    {
+      "id": "kill_before_commit",
+      "status": "PASS",
+      "actual": {
+        "checkpoint": "before_commit",
+        "signal": 9,
+        "expected_visible": [
+          "baseline"
+        ],
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [
+            "new.parquet"
+          ],
+          "staging": []
+        },
+        "baseline_unchanged": true
+      }
+    },
+    {
+      "id": "kill_committed",
+      "status": "PASS",
+      "actual": {
+        "checkpoint": "committed",
+        "signal": 9,
+        "expected_visible": [
+          "baseline",
+          "new"
+        ],
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ],
+            [
+              "new",
+              "new.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "succeeded"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [],
+          "staging": []
+        },
+        "baseline_unchanged": true
+      }
+    },
+    {
+      "id": "enospc_staging_created",
+      "status": "PASS",
+      "actual": {
+        "injected_at": "staging_created",
+        "errno": 28,
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [],
+          "staging": [
+            "new.staging"
+          ]
+        }
+      }
+    },
+    {
+      "id": "enospc_data_written",
+      "status": "PASS",
+      "actual": {
+        "injected_at": "data_written",
+        "errno": 28,
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [],
+          "staging": [
+            "new.staging"
+          ]
+        }
+      }
+    },
+    {
+      "id": "enospc_file_fsynced",
+      "status": "PASS",
+      "actual": {
+        "injected_at": "file_fsynced",
+        "errno": 28,
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [],
+          "staging": [
+            "new.staging"
+          ]
+        }
+      }
+    },
+    {
+      "id": "enospc_validated",
+      "status": "PASS",
+      "actual": {
+        "injected_at": "validated",
+        "errno": 28,
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [],
+          "staging": [
+            "new.staging"
+          ]
+        }
+      }
+    },
+    {
+      "id": "enospc_file_published",
+      "status": "PASS",
+      "actual": {
+        "injected_at": "file_published",
+        "errno": 28,
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [
+            "new.parquet"
+          ],
+          "staging": []
+        }
+      }
+    },
+    {
+      "id": "enospc_directory_fsynced",
+      "status": "PASS",
+      "actual": {
+        "injected_at": "directory_fsynced",
+        "errno": 28,
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [
+            "new.parquet"
+          ],
+          "staging": []
+        }
+      }
+    },
+    {
+      "id": "enospc_manifest_inserted",
+      "status": "PASS",
+      "actual": {
+        "injected_at": "manifest_inserted",
+        "errno": 28,
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [
+            "new.parquet"
+          ],
+          "staging": []
+        }
+      }
+    },
+    {
+      "id": "enospc_before_commit",
+      "status": "PASS",
+      "actual": {
+        "injected_at": "before_commit",
+        "errno": 28,
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "baseline",
+              "succeeded"
+            ],
+            [
+              "new",
+              "running"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [
+            "new.parquet"
+          ],
+          "staging": []
+        }
+      }
+    },
+    {
+      "id": "validation_duplicate",
+      "status": "PASS",
+      "actual": {
+        "validation_rejected": "InvalidInputException",
+        "duplicate_job_rejected": true,
+        "exclusive_file_publish_rejected": true,
+        "actual": {
+          "manifest": [
+            [
+              "baseline",
+              "baseline.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "bad",
+              "running"
+            ],
+            [
+              "baseline",
+              "succeeded"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [],
+          "staging": [
+            "bad.staging",
+            "duplicate.staging"
+          ]
+        }
+      }
+    },
+    {
+      "id": "concurrent_backup",
+      "status": "PASS",
+      "actual": {
+        "publisher_pid": null,
+        "publisher_process_exit": 0,
+        "snapshot_versions": [
+          "v1"
+        ],
+        "live_versions": [
+          "v1",
+          "v2"
+        ],
+        "restore": {
+          "manifest": [
+            [
+              "v1",
+              "v1.parquet",
+              "11f38c863b47e4483e4a4d22cc54c0cc91e4fa22b6b6bc360da95851fca9e94a"
+            ]
+          ],
+          "jobs": [
+            [
+              "v1",
+              "succeeded"
+            ]
+          ],
+          "integrity": "ok",
+          "errors": [],
+          "orphans": [],
+          "staging": []
+        },
+        "interleaving": "metadata backup -> independent writer commits v2 -> copy immutable v1 -> restore"
+      }
+    },
+    {
+      "id": "mixed_schema",
+      "status": "PASS",
+      "actual": {
+        "minute": [
+          10000,
+          100495000
+        ],
+        "fundamental": [
+          1000,
+          4995000
+        ],
+        "pit_before_available": 0,
+        "scope": "schema and exact arithmetic fixture, not provider data validation or million-row mixed benchmark"
+      }
+    }
+  ],
+  "limitations": "real SIGKILL at deterministic software boundaries, synthetic ENOSPC exception injection; no real disk fill or hardware power cut"
+}

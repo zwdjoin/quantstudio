@@ -30,7 +30,7 @@ def deny():
  except websockets.exceptions.InvalidStatus as ex: assert ex.response.status_code==403
  return {'rest_denials':values,'ws_unauthorized':403}
 if __name__=='__main__':
- stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ'); probe=socket.socket()
+ stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ'); probe=socket.socket();probe.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
  try: probe.bind(('127.0.0.1',8765))
  except OSError: raise SystemExit('BLOCKED: port8765 already occupied; will not terminate existing service')
  finally: probe.close()
@@ -71,8 +71,8 @@ if __name__=='__main__':
    case('lifecycle','backend remains after native process exits',lambda:json.load(request()))
   else:
    cases.extend([{'id':k,'status':'BLOCKED','actual':'native app not built yet'} for k in ['native_launch','lifecycle']])
-  cases.extend([{'id':'package','status':'PASS' if apps else 'BLOCKED','actual':[str(x) for x in apps]},{'id':'resources','status':'BLOCKED','actual':'main native process sample only; whole app/WebKit tree CPU/RSS not yet established'}])
+  cases.extend([{'id':'package','status':'PASS' if apps else 'BLOCKED','actual':[str(x) for x in apps]},{'id':'resources','status':'NOT_RUN','actual':'this regression samples main process only; whole-app resource test executed separately by native_completion_test.py'}])
  finally:
   if P and P.poll() is None: P.terminate(); P.wait(timeout=5)
   (R/'results'/('API_NATIVE_'+stamp+'.json')).write_text(json.dumps({'backend_start_ms':elapsed if 'elapsed' in locals() else None,'cases':cases},ensure_ascii=False,indent=2)+'\n')
- print(json.dumps(cases,ensure_ascii=False,indent=2)); sys.exit(1 if any(c['status']=='FAIL' for c in cases) else 2 if any(c['status']=='BLOCKED' for c in cases) else 0)
+ print(json.dumps(cases,ensure_ascii=False,indent=2)); sys.exit(1 if any(c['status']=='FAIL' for c in cases) else 2 if any(c['status'] in {'BLOCKED','NOT_RUN'} for c in cases) else 0)

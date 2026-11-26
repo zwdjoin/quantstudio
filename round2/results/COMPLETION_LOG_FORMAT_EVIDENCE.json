@@ -1,0 +1,28 @@
+{
+  "original_check": {
+    "command": [
+      "git",
+      "diff",
+      "--cached",
+      "--check"
+    ],
+    "exit_code": 2,
+    "stdout": "round2/results/BUILD_20261126T145156Z_native.log:11: new blank line at EOF.\nround2/results/BUILD_20261126T145447Z_native.log:11: new blank line at EOF.\n"
+  },
+  "records": [
+    {
+      "readable_log": "BUILD_20261126T145156Z_native.log",
+      "original_bytes": "BUILD_20261126T145156Z_native.log.original.gz",
+      "original_sha256": "766a5c3f4d768a38fd2527b8aa54edfa9ce1f7ea8e8ad1ef2a6c11fcd7befa25",
+      "normalized_sha256": "12e4ade8981bfca6b097dffa0511451d6e3241e930324b68892e944b5ad9f24c",
+      "transformation": "remove only extra trailing LF in readable copy; original bytes preserved losslessly"
+    },
+    {
+      "readable_log": "BUILD_20261126T145447Z_native.log",
+      "original_bytes": "BUILD_20261126T145447Z_native.log.original.gz",
+      "original_sha256": "6abb01974f44d0cb630ee37490814727151202e3ebe75938bb474aedf906dd01",
+      "normalized_sha256": "b3958cef61e6bb7f22656b66cb67fe1cf20019f2d44e6527bd9d5aa168a4193a",
+      "transformation": "remove only extra trailing LF in readable copy; original bytes preserved losslessly"
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "scope": "POC-01-macOS",
+  "cases": [
+    {
+      "id": "rest",
+      "status": "PASS",
+      "expected": "authorized schema1",
+      "actual": {
+        "schema_version": 1,
+        "pid": 72379,
+        "epoch": "2106397485694377a13758909679b199",
+        "synthetic": true
+      },
+      "evidence": "round2/results/API_NATIVE_20261126T145705Z.json"
+    },
+    {
+      "id": "auth",
+      "status": "PASS",
+      "expected": "401/403 for bad credentials,Host,Origin; WS403",
+      "actual": {
+        "rest_denials": [
+          401,
+          401,
+          403,
+          403
+        ],
+        "ws_unauthorized": 403
+      },
+      "evidence": "round2/results/API_NATIVE_20261126T145705Z.json"
+    },
+    {
+      "id": "websocket",
+      "status": "PASS",
+      "expected": "ordered schema1 sequences0,1,2",
+      "actual": [
+        0,
+        1,
+        2
+      ],
+      "evidence": "round2/results/API_NATIVE_20261126T145705Z.json"
+    },
+    {
+      "id": "reconnect",
+      "status": "PASS",
+      "expected": "new WebSocket reconnect returns complete snapshot stream",
+      "actual": "same native PID/client ID passed drop, sequence-gap, backend restart with new epoch and snapshot; backoff200/400/800/1600/2000ms",
+      "evidence": "round2/results/NATIVE_COMPLETION_20261126T145613Z.json"
+    },
+    {
+      "id": "duplicate",
+      "status": "PASS",
+      "expected": "second backend fails, original healthy",
+      "actual": {
+        "second_exit": 1,
+        "original_alive": true
+      },
+      "evidence": "round2/results/API_NATIVE_20261126T145705Z.json"
+    },
+    {
+      "id": "crash",
+      "status": "PASS",
+      "expected": "kill/restart and WS restored",
+      "actual": {
+        "crash_exit": -9,
+        "restart_pid": 72396
+      },
+      "evidence": "round2/results/API_NATIVE_20261126T145705Z.json"
+    },
+    {
+      "id": "native_launch",
+      "status": "PASS",
+      "expected": "packaged native Tauri window sends REST/WS event with native runtime marker",
+      "actual": {
+        "startup_ms": 510.35774999999984,
+        "events": [
+          {
+            "client_id": "68dbc551-b37c-4bf6-8a14-3b2883304dd2",
+            "kind": "snapshot",
+            "native": true,
+            "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+            "ws": null,
+            "rest": null,
+            "epoch": "4f57ce9a4ffa4ef09ecfaed8e7400242",
+            "sequence": -1,
+            "backend_pid": 72396,
+            "delay_ms": null,
+            "attempt": null,
+            "expected": null,
+            "actual": null
+          },
+          {
+            "client_id": "68dbc551-b37c-4bf6-8a14-3b2883304dd2",
+            "kind": "connected",
+            "native": true,
+            "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+            "ws": true,
+            "rest": true,
+            "epoch": "4f57ce9a4ffa4ef09ecfaed8e7400242",
+            "sequence": 0,
+            "backend_pid": 72396,
+            "delay_ms": null,
+            "attempt": null,
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "peak_sampled_main_process_rss_bytes": 100614144,
+        "main_process_cpu_seconds": 0.165429248,
+        "limitations": "excludes WebKit helper process memory;50ms sampling; no sustained CPU%"
+      },
+      "evidence": "round2/results/API_NATIVE_20261126T145705Z.json"
+    },
+    {
+      "id": "lifecycle",
+      "status": "PASS",
+      "expected": "backend remains after native process exits",
+      "actual": "normal Apple Event app quit leaves backend alive",
+      "evidence": "round2/results/NATIVE_COMPLETION_20261126T145613Z.json"
+    },
+    {
+      "id": "package",
+      "status": "PASS",
+      "actual": [
+        "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/bundle/macos/PFRT Round2 POC.app"
+      ],
+      "evidence": "round2/results/API_NATIVE_20261126T145705Z.json"
+    },
+    {
+      "id": "resources",
+      "status": "PASS",
+      "actual": {
+        "coalition_resource_id": 91802,
+        "processes": [
+          {
+            "pid": 72123,
+            "ppid": 1,
+            "name": "pfrt-poc-shell",
+            "coalition": [
+              91802,
+              91803
+            ],
+            "created": 1795704973.829756,
+            "rss": 76201984,
+            "cpu_seconds": 0.397533664
+          },
+          {
+            "pid": 72135,
+            "ppid": 1,
+            "name": "com.apple.WebKit.GPU",
+            "coalition": [
+              91802,
+              91803
+            ],
+            "created": 1795704976.344128,
+            "rss": 20512768,
+            "cpu_seconds": 0.1238375
+          },
+          {
+            "pid": 72136,
+            "ppid": 1,
+            "name": "com.apple.WebKit.Networking",
+            "coalition": [
+              91802,
+              91803
+            ],
+            "created": 1795704976.362892,
+            "rss": 13598720,
+            "cpu_seconds": 0.866624544
+          },
+          {
+            "pid": 72137,
+            "ppid": 1,
+            "name": "com.apple.WebKit.WebContent",
+            "coalition": [
+              91802,
+              91803
+            ],
+            "created": 1795704976.368789,
+            "rss": 30195712,
+            "cpu_seconds": 0.37045312799999996
+          },
+          {
+            "pid": 72139,
+            "ppid": 1,
+            "name": "com.apple.audio.SandboxHelper",
+            "coalition": [
+              91802,
+              91803
+            ],
+            "created": 1795704976.587715,
+            "rss": 8110080,
+            "cpu_seconds": 0.016656582
+          }
+        ],
+        "samples": 181,
+        "duration_s": 24.724907959,
+        "peak_sum_rss_bytes": 206225408,
+        "cpu_seconds_observed": 1.7751054179999999,
+        "cpu_delta_seconds": 1.7695110429999998,
+        "cpu_baseline_seconds": 0.005594375,
+        "cpu_avg_percent_one_core": 7.156795268699426,
+        "cpu_avg_percent_machine": 0.7156795268699426,
+        "interval_cpu_p95_percent_one_core": 34.61539412031549,
+        "method": "kernel proc_pidinfo flavor20 resource coalition; enumerated app and helpers including WebContent/Networking/GPU when present; sum RSS shared pages counted; ~100ms sampling may miss short peaks; exited processes retain last CPU sample; excludes Python backend and OS global shared services",
+        "raw_samples_file": "same JSON resource_samples"
+      },
+      "evidence": "round2/results/NATIVE_COMPLETION_20261126T145613Z.json"
+    }
+  ]
+}
