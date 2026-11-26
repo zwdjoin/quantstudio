@@ -1,0 +1,103 @@
+{
+  "cases": [
+    {
+      "id": "baseline",
+      "status": "PASS",
+      "input": "63 hashed baseline files",
+      "expected": "unchanged",
+      "actual": {
+        "command": [
+          "python3",
+          "-B",
+          "round2/verify_baseline.py"
+        ],
+        "exit_code": 0,
+        "stdout": "{\"checked\": 63, \"changed_or_missing\": []}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "git_branch",
+      "status": "PASS",
+      "input": "existing project directory",
+      "expected": "independent branch",
+      "actual": {
+        "command": [
+          "git",
+          "branch",
+          "--show-current"
+        ],
+        "exit_code": 0,
+        "stdout": "poc/m0.2-round2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "locks",
+      "status": "PASS",
+      "input": "existing local dependencies",
+      "expected": "all selected round2 dependencies locked",
+      "actual": "Python full transitive SHA256 lock, Rust toolchain and Cargo.lock, Node package-lock.json; installed npm ci --ignore-scripts"
+    },
+    {
+      "id": "ignore",
+      "status": "PASS",
+      "input": ".gitignore",
+      "expected": "environments/data/credential patterns excluded",
+      "actual": "# Generated environments and local data; no credentials in Git\n**/.venv/\n**/node_modules/\n**/__pycache__/\n*.py[cod]\n**/dist/\n**/target/\n.DS_Store\n.env\n.env.*\n!.env.example\n*.pem\n*.key\n*.p12\n**/credentials*\n**/secrets*\nround2/data/\nround2/.cargo/\nround2/.rustup/\nround2/.npm/\nround2/.cache/\n*.sqlite*\n*.parquet\n"
+    },
+    {
+      "id": "redaction",
+      "status": "PASS",
+      "input": "synthetic secrets",
+      "expected": "header/key secrets redacted",
+      "actual": {
+        "command": [
+          "python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "round2",
+          "-p",
+          "test_*.py",
+          "-v"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "test_blocked (test_gate.GateTests) ... ok\ntest_complete (test_gate.GateTests) ... ok\ntest_duplicate (test_gate.GateTests) ... ok\ntest_failure (test_gate.GateTests) ... ok\ntest_partial (test_gate.GateTests) ... ok\ntest_unknown (test_gate.GateTests) ... ok\ntest_headers (test_redact.RedactTests) ... ok\ntest_keys (test_redact.RedactTests) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK\n"
+      }
+    },
+    {
+      "id": "gate_selftest",
+      "status": "PASS",
+      "input": "PASS/FAIL/BLOCKED/missing/duplicate/unknown",
+      "expected": "8 governance tests pass",
+      "actual": {
+        "command": [
+          "python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "round2",
+          "-p",
+          "test_*.py",
+          "-v"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "test_blocked (test_gate.GateTests) ... ok\ntest_complete (test_gate.GateTests) ... ok\ntest_duplicate (test_gate.GateTests) ... ok\ntest_failure (test_gate.GateTests) ... ok\ntest_partial (test_gate.GateTests) ... ok\ntest_unknown (test_gate.GateTests) ... ok\ntest_headers (test_redact.RedactTests) ... ok\ntest_keys (test_redact.RedactTests) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK\n"
+      }
+    },
+    {
+      "id": "traceability",
+      "status": "PASS",
+      "input": "existing overlay filtered to POC01/03",
+      "expected": "REQ/TASK/TC/AC links without registry mutation",
+      "actual": "TRACEABILITY_OVERLAY_ROUND2.csv"
+    }
+  ]
+}

@@ -13,3 +13,5 @@
 Python依赖重装：批准命令 python3 /private/tmp/pfrt_round2_install_python.py；作用域round2/.venv、round2/.cache/pip、锁和独立结果；网络pypi.org/files.pythonhosted.org；仅二进制wheel，完整传递依赖版本/hash锁；执行记录PYTHON_INSTALL_20261126T143150Z.json。第一轮环境保留；无系统配置需撤销。
 
 Rust安装：批准执行 python3 /private/tmp/pfrt_round2_install_rust.py；bootstrap SHA256 d890e2fef6fa991b19cde2e608199bc1dca4e37f41f884edf8849ff693048de6；下载static.rust-lang.org；项目级.cargo/.rustup，--no-modify-path及minimal；实际Rust 1.100.0已锁定；记录RUST_INSTALL_20261126T143257Z.json。无系统服务或shell设置修改。
+
+批准执行 python3 /private/tmp/pfrt_round2_lock.py：仅round2复制历史PoC代码并建立第二轮Node/Rust完整锁；npm安装关闭scripts；网络registry.npmjs.org、index.crates.io；不运行原型、不构建安装包、不改第一轮；执行证据DEPENDENCY_LOCK_20261126T143503Z.json。
