@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "phase": "M0.2-A",
+  "status": "BLOCKED",
+  "gate_exit_code": 2,
+  "governance_tests": 0,
+  "baseline_verify": 0,
+  "poc01": "NOT_RUN",
+  "poc03": "NOT_RUN",
+  "poc02": "BLOCKED",
+  "metrics": null,
+  "product_acceptance": false,
+  "architecture_frozen": false
+}

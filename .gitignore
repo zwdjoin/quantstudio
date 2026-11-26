@@ -1,0 +1,23 @@
+# Generated environments and local data; no credentials in Git
+**/.venv/
+**/node_modules/
+**/__pycache__/
+*.py[cod]
+**/dist/
+**/target/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+**/credentials*
+**/secrets*
+round2/data/
+round2/.cargo/
+round2/.rustup/
+round2/.npm/
+round2/.cache/
+*.sqlite*
+*.parquet
