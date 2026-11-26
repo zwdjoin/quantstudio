@@ -10,5 +10,6 @@
   "poc02": "BLOCKED",
   "metrics": null,
   "product_acceptance": false,
-  "architecture_frozen": false
+  "architecture_frozen": false,
+  "dependency_install_summary": "round2/results/DEPENDENCY_INSTALL_SUMMARY.json"
 }

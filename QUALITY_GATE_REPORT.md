@@ -7,3 +7,7 @@ requirements-local.lock只锁已存在分析库；Node历史完整锁复制为re
 真实自测结果见round2/results/GOVERNANCE_TESTS.json，基线复核见BASELINE_VERIFY.json。
 
 实际执行：治理自测退出码0；基线复核退出码0；完整M0.2-A退出码2（BLOCKED）。独立分支：poc/m0.2-round2
+
+## 依赖安装增量记录
+Python依赖已在round2/.venv安装并按完整版本及SHA256锁定，pip check及导入通过。实际版本：{"fastapi": "0.128.8", "uvicorn": "0.39.0", "websockets": "15.0.1", "duckdb": "1.4.2", "numpy": "2.0.2", "psutil": "7.1.3"}。Rust安装成功：True，详细结果见round2/results/DEPENDENCY_INSTALL_SUMMARY.json。
+旧环境检测为安装前事实，B01/B02安装缺失项以此增量记录为准；完整Tauri Cargo锁及第二轮前端工程仍待准备，M0.2-A继续BLOCKED，POC-01/03未执行。

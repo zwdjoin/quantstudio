@@ -5,3 +5,7 @@ Apple M5，10核，16GB；macOS26.6.2 arm64，CLT已安装；Python3.9.6、Node2
 初次受限sysctl/ps拒绝，不扩大权限绕过；授权工程准备进程的观察单独保存ENVIRONMENT.json，不替换初次失败。
 端口已有其他应用占用；不终止已有进程。无第二轮测试服务启动。
 原始命令/退出码见round2/results/ENVIRONMENT.json。
+
+## 依赖安装增量记录
+Python依赖已在round2/.venv安装并按完整版本及SHA256锁定，pip check及导入通过。实际版本：{"fastapi": "0.128.8", "uvicorn": "0.39.0", "websockets": "15.0.1", "duckdb": "1.4.2", "numpy": "2.0.2", "psutil": "7.1.3"}。Rust安装成功：True，详细结果见round2/results/DEPENDENCY_INSTALL_SUMMARY.json。
+旧环境检测为安装前事实，B01/B02安装缺失项以此增量记录为准；完整Tauri Cargo锁及第二轮前端工程仍待准备，M0.2-A继续BLOCKED，POC-01/03未执行。
