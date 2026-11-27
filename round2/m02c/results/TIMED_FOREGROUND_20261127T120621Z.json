@@ -1,0 +1,12 @@
+{
+  "status": "BLOCKED",
+  "distribution_trust": "SKIPPED_BY_USER",
+  "automatic_foreground": "NOT_RUN",
+  "measurement": "WebView trusted click/focus event handler monotonic time to first new ordered WebSocket message; excludes OS click delivery delay",
+  "acceptance_ms": 15000,
+  "observation_seconds": 20,
+  "native_pid": 18932,
+  "client_id": "4bd19609-dd3b-4965-b6a6-5352498b198a",
+  "reason": "manual timing button not observed within 300 seconds",
+  "cleanup_completed": true
+}

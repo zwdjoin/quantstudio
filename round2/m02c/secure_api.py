@@ -65,7 +65,7 @@ async def snapshot():return {'schema_version':1,'epoch':EPOCH,'sequence':-1}
 async def rotate_api():rotate();return {'rotated':True}
 @app.post('/api/v1/client-event')
 async def event(req:Request):
- data=await req.json();EVENTS.append({k:data.get(k) for k in ['client_id','kind','native','epoch','sequence','backend_pid','delay_ms','visibility','client_time_ms']});EVENTS[:]=EVENTS[-2000:];return {'accepted':True}
+ data=await req.json();EVENTS.append({k:data.get(k) for k in ['client_id','kind','native','epoch','sequence','backend_pid','delay_ms','visibility','client_time_ms','trigger_kind','trigger_at_ms','recovery_at_ms','recovery_elapsed_ms']});EVENTS[:]=EVENTS[-2000:];return {'accepted':True}
 @app.get('/api/v1/events')
 async def events():return EVENTS
 @app.get('/api/v1/control')

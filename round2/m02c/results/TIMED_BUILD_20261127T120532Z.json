@@ -1,0 +1,36 @@
+[
+  {
+    "command": [
+      "node",
+      "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20/round2/node_modules/typescript/bin/tsc",
+      "--noEmit",
+      "-p",
+      "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20/round2/m02c/tsconfig.json"
+    ],
+    "exit_code": 0,
+    "log": "round2/m02c/results/TIMED_BUILD_20261127T120532Z_0.log"
+  },
+  {
+    "command": [
+      "node",
+      "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20/round2/node_modules/vite/bin/vite.js",
+      "build",
+      "--config",
+      "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20/round2/vite.config.js"
+    ],
+    "exit_code": 0,
+    "log": "round2/m02c/results/TIMED_BUILD_20261127T120532Z_1.log"
+  },
+  {
+    "command": [
+      "node",
+      "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20/round2/node_modules/@tauri-apps/cli/tauri.js",
+      "build",
+      "--ci",
+      "--bundles",
+      "app"
+    ],
+    "exit_code": 0,
+    "log": "round2/m02c/results/TIMED_BUILD_20261127T120532Z_2.log"
+  }
+]

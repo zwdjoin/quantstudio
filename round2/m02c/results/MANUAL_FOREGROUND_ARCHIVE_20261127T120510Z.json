@@ -1,0 +1,10 @@
+{
+  "scope": "User approved archive and timing only; no overall report update or git commit",
+  "historical_evidence": "round2/m02c/results/MANUAL_FOREGROUND_20261127T115606Z.json",
+  "sha256": "cb606521a438e953f051ade41a12dc5a6469f0c93a6fb1204c327c55e58e342c",
+  "manual_activation_and_backend_reconnect": "PASS",
+  "historical_15_seconds": "NOT_MEASURED",
+  "automatic_foreground": "BLOCKED: human activation does not prove automatic activation",
+  "distribution_trust": "SKIPPED_BY_USER; historical Gatekeeper rejection retained",
+  "created_utc": "20261127T120510Z"
+}
