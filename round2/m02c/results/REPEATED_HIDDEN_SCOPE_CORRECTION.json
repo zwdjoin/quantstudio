@@ -1,0 +1,10 @@
+{
+  "raw_failed_run": "SOAK_20261126T154548Z.json",
+  "effective_seconds": 1450.3,
+  "raw_failure": "native progress stalled again after foreground recovery",
+  "observed_state": "hidden",
+  "cause": "test harness imposed a one-time background-pause limit not grounded in a confirmed product requirement",
+  "corrected_candidate_scope": "continuous backend/collection/research1800s; every hidden-to-visible activation must recover same native process within15s; any visible progress stall FAIL",
+  "scope_status": "candidate based on UI/backend lifecycle separation; optional user policy question pending; not a frozen product requirement",
+  "safety": "no backgroundThrottling/App Nap or security setting disabled; rawFAIL retained; no durations added"
+}

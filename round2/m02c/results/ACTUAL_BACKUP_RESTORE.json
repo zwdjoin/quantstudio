@@ -1,0 +1,81 @@
+{
+  "source_backup": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/data/soak-20261127T001303Z/backup-14",
+  "cases": [
+    {
+      "id": "actual_soak_backup_valid",
+      "status": "PASS",
+      "actual": {
+        "versions": 856,
+        "files": 1712,
+        "query": {
+          "version": 855,
+          "minute": [
+            20000,
+            200990000
+          ],
+          "pit_revisions": [
+            [
+              0,
+              null
+            ],
+            [
+              1000,
+              6851000
+            ],
+            [
+              1000,
+              6852000
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "actual_backup_missing_rejected",
+      "status": "PASS"
+    },
+    {
+      "id": "actual_backup_corrupt_rejected",
+      "status": "PASS"
+    },
+    {
+      "id": "actual_backup_schema_rejected",
+      "status": "PASS"
+    },
+    {
+      "id": "actual_backup_path_rejected",
+      "status": "PASS"
+    },
+    {
+      "id": "actual_independent_restore_query",
+      "status": "PASS",
+      "actual": {
+        "versions": 856,
+        "files": 1712,
+        "query": {
+          "version": 855,
+          "minute": [
+            20000,
+            200990000
+          ],
+          "pit_revisions": [
+            [
+              0,
+              null
+            ],
+            [
+              1000,
+              6851000
+            ],
+            [
+              1000,
+              6852000
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "source_immutable": true,
+  "scope": "same catalog/minute/facts backups as actual30min run; all referenced versions hash-checked before queries; failures on isolated copies only"
+}

@@ -1,0 +1,82 @@
+{
+  "cases": [
+    {
+      "id": "random_session_permissions",
+      "status": "PASS",
+      "actual": {
+        "file_mode": "0600",
+        "directory_mode": "0700",
+        "random_session": true,
+        "expires_in_seconds": 120.0
+      }
+    },
+    {
+      "id": "http_auth_origin_body",
+      "status": "PASS",
+      "actual": {
+        "missing": 401,
+        "wrong": 401,
+        "host": 403,
+        "origin": 403,
+        "simple_form": 415,
+        "oversized_json": 413
+      }
+    },
+    {
+      "id": "session_revocation_expiry",
+      "status": "PASS",
+      "actual": {
+        "revoked_token": 401,
+        "expired_token": 401,
+        "auto_renewed": true
+      }
+    },
+    {
+      "id": "websocket_auth_origin",
+      "status": "PASS",
+      "actual": {
+        "valid_stream": true,
+        "bad_token": 403,
+        "bad_origin": 403
+      }
+    },
+    {
+      "id": "file_traversal_symlink",
+      "status": "PASS",
+      "actual": {
+        "normal": 200,
+        "traversal": 403,
+        "symlink": 403
+      }
+    },
+    {
+      "id": "redaction_and_static_token",
+      "status": "PASS",
+      "actual": {
+        "header_json_query_password_samples": 4,
+        "static_fixture_token_absent_from_frontend": true
+      }
+    },
+    {
+      "id": "native_ipc_permission_singleinstance_close",
+      "status": "PASS",
+      "actual": {
+        "world_readable_session_denied": true,
+        "permission_restored_connected": true,
+        "forced_duplicate_exit": 73,
+        "original_native_pid": 87304,
+        "window_destroyed_audit": true,
+        "backend_alive": true
+      }
+    },
+    {
+      "id": "known_token_logs_git_exclusion",
+      "status": "PASS",
+      "actual": {
+        "known_runtime_tokens_absent_from_logs": 3,
+        "credential_and_install_paths_ignored": true,
+        "scope": "known-token scan plus explicit redaction samples, not a proof of arbitrary-secret detection"
+      }
+    }
+  ]
+}

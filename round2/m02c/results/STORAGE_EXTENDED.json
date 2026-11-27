@@ -1,0 +1,166 @@
+{
+  "cases": [
+    {
+      "id": "mixed_1m",
+      "status": "PASS",
+      "actual": {
+        "rows": 1000000,
+        "financial_rows": 20000,
+        "readers": [
+          {
+            "pid": 83011,
+            "query_ms": [
+              17.394958000000003,
+              7.937374999999997,
+              8.16012499999999,
+              7.4059580000000045,
+              7.309874999999994
+            ],
+            "minute_count_sum": [
+              1000000,
+              10049500000
+            ],
+            "fundamental_count_sum_nonnull": [
+              10000,
+              499960000,
+              9500
+            ],
+            "joined_issuers": 10000
+          },
+          {
+            "pid": 83012,
+            "query_ms": [
+              14.032709000000004,
+              7.946874999999992,
+              8.142833000000001,
+              7.229083000000011,
+              7.231125000000005
+            ],
+            "minute_count_sum": [
+              1000000,
+              10049500000
+            ],
+            "fundamental_count_sum_nonnull": [
+              10000,
+              499960000,
+              9500
+            ],
+            "joined_issuers": 10000
+          },
+          {
+            "pid": 83013,
+            "query_ms": [
+              14.018624999999993,
+              8.108999999999991,
+              7.967374999999999,
+              7.248457999999999,
+              7.684582999999995
+            ],
+            "minute_count_sum": [
+              1000000,
+              10049500000
+            ],
+            "fundamental_count_sum_nonnull": [
+              10000,
+              499960000,
+              9500
+            ],
+            "joined_issuers": 10000
+          }
+        ],
+        "p50_ms": 7.946874999999992,
+        "p95_ms": 14.032709000000004,
+        "peak_sampled_process_tree_rss_bytes": 236765184,
+        "disk_bytes": 12446870,
+        "scope": "15 query chains over minute full scan, PIT financial sum/null preservation and issuer join; real synthetic representative schema; not provider validation"
+      }
+    },
+    {
+      "id": "mixed_10m",
+      "status": "PASS",
+      "actual": {
+        "rows": 10000000,
+        "financial_rows": 20000,
+        "readers": [
+          {
+            "pid": 83016,
+            "query_ms": [
+              70.841083,
+              41.343500000000006,
+              70.81058300000001,
+              51.81395799999999,
+              34.953542000000006
+            ],
+            "minute_count_sum": [
+              10000000,
+              100495000000
+            ],
+            "fundamental_count_sum_nonnull": [
+              10000,
+              499960000,
+              9500
+            ],
+            "joined_issuers": 10000
+          },
+          {
+            "pid": 83017,
+            "query_ms": [
+              66.523,
+              42.72475000000001,
+              70.36708299999997,
+              54.96424999999999,
+              36.25824999999999
+            ],
+            "minute_count_sum": [
+              10000000,
+              100495000000
+            ],
+            "fundamental_count_sum_nonnull": [
+              10000,
+              499960000,
+              9500
+            ],
+            "joined_issuers": 10000
+          },
+          {
+            "pid": 83018,
+            "query_ms": [
+              71.938625,
+              41.190584,
+              72.52175,
+              52.614,
+              37.60683399999998
+            ],
+            "minute_count_sum": [
+              10000000,
+              100495000000
+            ],
+            "fundamental_count_sum_nonnull": [
+              10000,
+              499960000,
+              9500
+            ],
+            "joined_issuers": 10000
+          }
+        ],
+        "p50_ms": 52.614,
+        "p95_ms": 71.938625,
+        "peak_sampled_process_tree_rss_bytes": 252280832,
+        "disk_bytes": 123087753,
+        "scope": "15 query chains over minute full scan, PIT financial sum/null preservation and issuer join; real synthetic representative schema; not provider validation"
+      }
+    },
+    {
+      "id": "backup_fault_restore",
+      "status": "PASS",
+      "actual": {
+        "valid_restore": true,
+        "missing_rejected": true,
+        "corrupt_rejected": true,
+        "incomplete_rejected": true,
+        "migration_ddl_version_rolled_back": true,
+        "scope": "complete-marker backup protocol prototype; no real disk fill or real-data injection"
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "file": "BUILD_20261126T151642Z_3.log",
+    "original_sha256": "ac38dde0715b6b4c2317b795157a89a3603e3a5ee19275f6307ea9ffd5b4d510",
+    "original_gzip": "BUILD_20261126T151642Z_3.log.original.gz"
+  },
+  {
+    "file": "BUILD_20261126T154240Z_3.log",
+    "original_sha256": "37afc3a1f5d8be980d6af2da0d96ba1165ba9e3c1f79ec01ffbfec42cf364204",
+    "original_gzip": "BUILD_20261126T154240Z_3.log.original.gz"
+  },
+  {
+    "file": "BUILD_20261126T152252Z_3.log",
+    "original_sha256": "798fb599924afc30527aa73c50897d632a9cd3e3ed535fdfa384e62b61158c52",
+    "original_gzip": "BUILD_20261126T152252Z_3.log.original.gz"
+  },
+  {
+    "file": "BUILD_20261126T151045Z_3.log",
+    "original_sha256": "e48a0cc6a199ca6ee5ea25997f55373a7d61edacc6afdc10200d8508ac1b3760",
+    "original_gzip": "BUILD_20261126T151045Z_3.log.original.gz"
+  }
+]

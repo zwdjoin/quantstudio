@@ -1,0 +1,35 @@
+{
+  "dmg": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/artifacts/v3.dmg",
+  "sha256": "b4b4be4602656fcf11b5d7f59d650f6fa5bb086699b21ee078dfa9db1ae01618",
+  "read_only_mount": true,
+  "installed_app": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v3/PFRT Round2 POC.app",
+  "version": "0.0.3",
+  "files_hash_equal": 4,
+  "codesign": {
+    "command": [
+      "codesign",
+      "--verify",
+      "--deep",
+      "--strict",
+      "--verbose=2",
+      "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v3/PFRT Round2 POC.app"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v3/PFRT Round2 POC.app: valid on disk\n/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v3/PFRT Round2 POC.app: satisfies its Designated Requirement\n"
+  },
+  "gatekeeper_assessment": {
+    "command": [
+      "spctl",
+      "--assess",
+      "--type",
+      "execute",
+      "--verbose=4",
+      "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v3/PFRT Round2 POC.app"
+    ],
+    "exit_code": 3,
+    "stdout": "",
+    "stderr": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v3/PFRT Round2 POC.app: rejected\n"
+  },
+  "scope": "project-local installation copied from actual DMG; no Applications or system settings change; assessments recorded as observed, no bypass"
+}

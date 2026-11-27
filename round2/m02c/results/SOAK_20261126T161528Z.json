@@ -1,0 +1,742 @@
+{
+  "status": "FAIL",
+  "required_seconds": 1800,
+  "error": "AssertionError",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/soak.py\", line 79, in <module>\n    before_count=len(connected);before_visibility=connected[-1].get('visibility');activation=time.monotonic();subprocess.run(['open','-a',str(app)],check=True,timeout=10);restored=wait_progress(client_id,last_marker);assert native.is_running()\n  File \"/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/soak.py\", line 36, in wait_progress\n    raise AssertionError('foreground did not restore native progress')\nAssertionError: foreground did not restore native progress\n",
+  "events": [
+    {
+      "id": "bounded_memory_guard_and_cancel",
+      "status": "PASS",
+      "actual": {
+        "allocation_mib": 64,
+        "soft_guard_mib": 48,
+        "observed_peak_rss_bytes": 50511872,
+        "worker_exit": -15,
+        "limitation": "soft polling guard can overshoot; not an OS hard memory cap"
+      }
+    }
+  ],
+  "heartbeats": [
+    {
+      "elapsed_s": 0.0007638340000000188,
+      "backend_pid": 88968,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "native_pid": 88970,
+      "session_rotations": 0,
+      "native_ws_sequence": 0
+    },
+    {
+      "elapsed_s": 2.0292175419999996,
+      "backend_pid": 88968,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "native_pid": 88970,
+      "session_rotations": 0,
+      "native_ws_sequence": 3
+    },
+    {
+      "elapsed_s": 4.076741,
+      "backend_pid": 88968,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "native_pid": 88970,
+      "session_rotations": 0,
+      "native_ws_sequence": 8
+    },
+    {
+      "elapsed_s": 6.123458792,
+      "backend_pid": 88968,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "native_pid": 88970,
+      "session_rotations": 0,
+      "native_ws_sequence": 11
+    },
+    {
+      "elapsed_s": 8.1718005,
+      "backend_pid": 88968,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "native_pid": 88970,
+      "session_rotations": 0,
+      "native_ws_sequence": 15
+    },
+    {
+      "elapsed_s": 10.216158917,
+      "backend_pid": 88968,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "native_pid": 88970,
+      "session_rotations": 0,
+      "native_ws_sequence": 15
+    },
+    {
+      "elapsed_s": 12.259898542,
+      "backend_pid": 88968,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "native_pid": 88970,
+      "session_rotations": 0,
+      "native_ws_sequence": 15
+    },
+    {
+      "elapsed_s": 14.299102125,
+      "backend_pid": 88968,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "native_pid": 88970,
+      "session_rotations": 0,
+      "native_ws_sequence": 15
+    },
+    {
+      "elapsed_s": 16.339036417,
+      "backend_pid": 88968,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "native_pid": 88970,
+      "session_rotations": 0,
+      "native_ws_sequence": 15
+    },
+    {
+      "elapsed_s": 18.378773542,
+      "backend_pid": 88968,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "native_pid": 88970,
+      "session_rotations": 0,
+      "native_ws_sequence": 15
+    },
+    {
+      "elapsed_s": 20.420323125,
+      "backend_pid": 88968,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "native_pid": 88970,
+      "session_rotations": 0,
+      "native_ws_sequence": 15
+    },
+    {
+      "elapsed_s": 22.457499792,
+      "backend_pid": 88968,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "native_pid": 88970,
+      "session_rotations": 0,
+      "native_ws_sequence": 15
+    }
+  ],
+  "resources": [
+    {
+      "elapsed_s": 0.0007638340000000188,
+      "rows": [
+        {
+          "pid": 88970,
+          "name": "pfrt-poc-shell",
+          "rss": 100122624,
+          "cpu": 0.261005872
+        },
+        {
+          "pid": 88971,
+          "name": "com.apple.WebKit.GPU",
+          "rss": 33701888,
+          "cpu": 0.068590836
+        },
+        {
+          "pid": 88972,
+          "name": "com.apple.WebKit.Networking",
+          "rss": 16072704,
+          "cpu": 0.056250918000000004
+        },
+        {
+          "pid": 88973,
+          "name": "com.apple.WebKit.WebContent",
+          "rss": 45334528,
+          "cpu": 0.12816349999999999
+        },
+        {
+          "pid": 88974,
+          "name": "com.apple.audio.SandboxHelper",
+          "rss": 13107200,
+          "cpu": 0.014528208
+        }
+      ],
+      "sum_rss": 208338944
+    },
+    {
+      "elapsed_s": 2.0292175419999996,
+      "rows": [
+        {
+          "pid": 88970,
+          "name": "pfrt-poc-shell",
+          "rss": 96878592,
+          "cpu": 0.266144
+        },
+        {
+          "pid": 88971,
+          "name": "com.apple.WebKit.GPU",
+          "rss": 32800768,
+          "cpu": 0.07080249799999999
+        },
+        {
+          "pid": 88972,
+          "name": "com.apple.WebKit.Networking",
+          "rss": 15171584,
+          "cpu": 0.096858456
+        },
+        {
+          "pid": 88973,
+          "name": "com.apple.WebKit.WebContent",
+          "rss": 45268992,
+          "cpu": 0.139375248
+        },
+        {
+          "pid": 88974,
+          "name": "com.apple.audio.SandboxHelper",
+          "rss": 13107200,
+          "cpu": 0.014697416
+        }
+      ],
+      "sum_rss": 203227136
+    },
+    {
+      "elapsed_s": 4.076741,
+      "rows": [
+        {
+          "pid": 88970,
+          "name": "pfrt-poc-shell",
+          "rss": 96370688,
+          "cpu": 0.272975336
+        },
+        {
+          "pid": 88971,
+          "name": "com.apple.WebKit.GPU",
+          "rss": 32751616,
+          "cpu": 0.072871456
+        },
+        {
+          "pid": 88972,
+          "name": "com.apple.WebKit.Networking",
+          "rss": 15220736,
+          "cpu": 0.188794248
+        },
+        {
+          "pid": 88973,
+          "name": "com.apple.WebKit.WebContent",
+          "rss": 45531136,
+          "cpu": 0.179477544
+        },
+        {
+          "pid": 88974,
+          "name": "com.apple.audio.SandboxHelper",
+          "rss": 13107200,
+          "cpu": 0.014697416
+        }
+      ],
+      "sum_rss": 202981376
+    },
+    {
+      "elapsed_s": 6.123458792,
+      "rows": [
+        {
+          "pid": 88970,
+          "name": "pfrt-poc-shell",
+          "rss": 96206848,
+          "cpu": 0.277785824
+        },
+        {
+          "pid": 88971,
+          "name": "com.apple.WebKit.GPU",
+          "rss": 32702464,
+          "cpu": 0.074213416
+        },
+        {
+          "pid": 88972,
+          "name": "com.apple.WebKit.Networking",
+          "rss": 15269888,
+          "cpu": 0.266834368
+        },
+        {
+          "pid": 88973,
+          "name": "com.apple.WebKit.WebContent",
+          "rss": 45481984,
+          "cpu": 0.19006932799999998
+        },
+        {
+          "pid": 88974,
+          "name": "com.apple.audio.SandboxHelper",
+          "rss": 13058048,
+          "cpu": 0.014775749000000001
+        }
+      ],
+      "sum_rss": 202719232
+    },
+    {
+      "elapsed_s": 8.1718005,
+      "rows": [
+        {
+          "pid": 88970,
+          "name": "pfrt-poc-shell",
+          "rss": 96256000,
+          "cpu": 0.282273416
+        },
+        {
+          "pid": 88971,
+          "name": "com.apple.WebKit.GPU",
+          "rss": 32702464,
+          "cpu": 0.075082376
+        },
+        {
+          "pid": 88972,
+          "name": "com.apple.WebKit.Networking",
+          "rss": 15269888,
+          "cpu": 0.31844804000000004
+        },
+        {
+          "pid": 88973,
+          "name": "com.apple.WebKit.WebContent",
+          "rss": 45498368,
+          "cpu": 0.197971456
+        },
+        {
+          "pid": 88974,
+          "name": "com.apple.audio.SandboxHelper",
+          "rss": 13058048,
+          "cpu": 0.014775749000000001
+        }
+      ],
+      "sum_rss": 202784768
+    },
+    {
+      "elapsed_s": 10.216158917,
+      "rows": [
+        {
+          "pid": 88970,
+          "name": "pfrt-poc-shell",
+          "rss": 85983232,
+          "cpu": 0.283127496
+        },
+        {
+          "pid": 88971,
+          "name": "com.apple.WebKit.GPU",
+          "rss": 27688960,
+          "cpu": 0.075082376
+        },
+        {
+          "pid": 88972,
+          "name": "com.apple.WebKit.Networking",
+          "rss": 14155776,
+          "cpu": 0.321395504
+        },
+        {
+          "pid": 88973,
+          "name": "com.apple.WebKit.WebContent",
+          "rss": 38289408,
+          "cpu": 0.197987584
+        },
+        {
+          "pid": 88974,
+          "name": "com.apple.audio.SandboxHelper",
+          "rss": 10076160,
+          "cpu": 0.014775749000000001
+        }
+      ],
+      "sum_rss": 176193536
+    },
+    {
+      "elapsed_s": 12.259898542,
+      "rows": [
+        {
+          "pid": 88970,
+          "name": "pfrt-poc-shell",
+          "rss": 85917696,
+          "cpu": 0.28378896
+        },
+        {
+          "pid": 88971,
+          "name": "com.apple.WebKit.GPU",
+          "rss": 27688960,
+          "cpu": 0.075131376
+        },
+        {
+          "pid": 88972,
+          "name": "com.apple.WebKit.Networking",
+          "rss": 14008320,
+          "cpu": 0.324299736
+        },
+        {
+          "pid": 88973,
+          "name": "com.apple.WebKit.WebContent",
+          "rss": 38060032,
+          "cpu": 0.197987584
+        },
+        {
+          "pid": 88974,
+          "name": "com.apple.audio.SandboxHelper",
+          "rss": 10076160,
+          "cpu": 0.014775749000000001
+        }
+      ],
+      "sum_rss": 175751168
+    },
+    {
+      "elapsed_s": 14.299102125,
+      "rows": [
+        {
+          "pid": 88970,
+          "name": "pfrt-poc-shell",
+          "rss": 85868544,
+          "cpu": 0.28378896
+        },
+        {
+          "pid": 88971,
+          "name": "com.apple.WebKit.GPU",
+          "rss": 27688960,
+          "cpu": 0.0751935
+        },
+        {
+          "pid": 88972,
+          "name": "com.apple.WebKit.Networking",
+          "rss": 13975552,
+          "cpu": 0.327648288
+        },
+        {
+          "pid": 88973,
+          "name": "com.apple.WebKit.WebContent",
+          "rss": 38043648,
+          "cpu": 0.198031664
+        },
+        {
+          "pid": 88974,
+          "name": "com.apple.audio.SandboxHelper",
+          "rss": 10076160,
+          "cpu": 0.014775749000000001
+        }
+      ],
+      "sum_rss": 175652864
+    },
+    {
+      "elapsed_s": 16.339036417,
+      "rows": [
+        {
+          "pid": 88970,
+          "name": "pfrt-poc-shell",
+          "rss": 85999616,
+          "cpu": 0.287713376
+        },
+        {
+          "pid": 88971,
+          "name": "com.apple.WebKit.GPU",
+          "rss": 27688960,
+          "cpu": 0.075255624
+        },
+        {
+          "pid": 88972,
+          "name": "com.apple.WebKit.Networking",
+          "rss": 13975552,
+          "cpu": 0.330701544
+        },
+        {
+          "pid": 88973,
+          "name": "com.apple.WebKit.WebContent",
+          "rss": 38043648,
+          "cpu": 0.198031664
+        },
+        {
+          "pid": 88974,
+          "name": "com.apple.audio.SandboxHelper",
+          "rss": 10076160,
+          "cpu": 0.014775749000000001
+        }
+      ],
+      "sum_rss": 175783936
+    },
+    {
+      "elapsed_s": 18.378773542,
+      "rows": [
+        {
+          "pid": 88970,
+          "name": "pfrt-poc-shell",
+          "rss": 85999616,
+          "cpu": 0.287713376
+        },
+        {
+          "pid": 88971,
+          "name": "com.apple.WebKit.GPU",
+          "rss": 27672576,
+          "cpu": 0.075332916
+        },
+        {
+          "pid": 88972,
+          "name": "com.apple.WebKit.Networking",
+          "rss": 13975552,
+          "cpu": 0.33375175199999996
+        },
+        {
+          "pid": 88973,
+          "name": "com.apple.WebKit.WebContent",
+          "rss": 38043648,
+          "cpu": 0.198041544
+        },
+        {
+          "pid": 88974,
+          "name": "com.apple.audio.SandboxHelper",
+          "rss": 10076160,
+          "cpu": 0.014775749000000001
+        }
+      ],
+      "sum_rss": 175767552
+    },
+    {
+      "elapsed_s": 20.420323125,
+      "rows": [
+        {
+          "pid": 88970,
+          "name": "pfrt-poc-shell",
+          "rss": 85917696,
+          "cpu": 0.288136536
+        },
+        {
+          "pid": 88971,
+          "name": "com.apple.WebKit.GPU",
+          "rss": 27672576,
+          "cpu": 0.075391792
+        },
+        {
+          "pid": 88972,
+          "name": "com.apple.WebKit.Networking",
+          "rss": 13975552,
+          "cpu": 0.33691417199999996
+        },
+        {
+          "pid": 88973,
+          "name": "com.apple.WebKit.WebContent",
+          "rss": 38043648,
+          "cpu": 0.198041544
+        },
+        {
+          "pid": 88974,
+          "name": "com.apple.audio.SandboxHelper",
+          "rss": 10076160,
+          "cpu": 0.014775749000000001
+        }
+      ],
+      "sum_rss": 175685632
+    },
+    {
+      "elapsed_s": 22.457499792,
+      "rows": [
+        {
+          "pid": 88970,
+          "name": "pfrt-poc-shell",
+          "rss": 85901312,
+          "cpu": 0.288136536
+        },
+        {
+          "pid": 88971,
+          "name": "com.apple.WebKit.GPU",
+          "rss": 27672576,
+          "cpu": 0.075438208
+        },
+        {
+          "pid": 88972,
+          "name": "com.apple.WebKit.Networking",
+          "rss": 13975552,
+          "cpu": 0.339972052
+        },
+        {
+          "pid": 88973,
+          "name": "com.apple.WebKit.WebContent",
+          "rss": 38043648,
+          "cpu": 0.198041544
+        },
+        {
+          "pid": 88974,
+          "name": "com.apple.audio.SandboxHelper",
+          "rss": 10076160,
+          "cpu": 0.014775749000000001
+        }
+      ],
+      "sum_rss": 175669248
+    }
+  ],
+  "backups": [],
+  "elapsed_seconds": 39.662621542000004,
+  "native_events_tail": [
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "snapshot",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": -1,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709730067
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 0,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709730079
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 1,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709730582
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 2,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709731082
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 3,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709731741
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 4,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709732274
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 5,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709732782
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 6,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709733243
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 7,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709733734
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 8,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709734092
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 9,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709734594
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 10,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709735153
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 11,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709735789
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 12,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709736290
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 13,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709736633
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 14,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709737106
+    },
+    {
+      "client_id": "60fee4f4-284a-46c9-8a73-d95d595f1013",
+      "kind": "connected",
+      "native": true,
+      "epoch": "ab6c50ebcfa343cd9d42a53319bc0994",
+      "sequence": 15,
+      "backend_pid": 88968,
+      "delay_ms": null,
+      "visibility": "hidden",
+      "client_time_ms": 1795709737608
+    }
+  ]
+}

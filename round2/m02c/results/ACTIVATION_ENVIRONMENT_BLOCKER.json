@@ -1,0 +1,7 @@
+{
+  "observation": "normal open and exact-PID public AppKit activate request accepted but target isActive remains false and client visibility remains hidden; CFRunLoop refresh probe also tested",
+  "classification": "GUI activation not verified in current automation context; do not label as proven app crash or disable OS controls",
+  "independent_work": "backend/collector/research/backup1800s continues; GUI subcase BLOCKED if OS does not activate",
+  "evidence": "ACTIVATION_PROBE_INITIAL.json and ACTIVATION_PROBE.json",
+  "source": "https://developer.apple.com/documentation/appkit/nsrunningapplication/activate(options:)"
+}

@@ -1,0 +1,90 @@
+{
+  "cases": [
+    {
+      "id": "installed_baseline_launch",
+      "status": "PASS",
+      "actual": {
+        "version": "0.0.1",
+        "native_pid": 81626,
+        "client_connected": true,
+        "installed_path": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/upgrade-drill/current.app"
+      }
+    },
+    {
+      "id": "successful_v1_v2_upgrade",
+      "status": "PASS",
+      "actual": {
+        "application": {
+          "version": "0.0.2",
+          "native_pid": 81637,
+          "client_connected": true,
+          "installed_path": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/upgrade-drill/current.app"
+        },
+        "data": {
+          "version": 2,
+          "columns": [
+            "k",
+            "v",
+            "unit"
+          ],
+          "rows": [
+            [
+              "synthetic_note",
+              "preserve-me"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "corrupt_package_rejected",
+      "status": "PASS",
+      "actual": {
+        "corrupt_staging_rejected": true,
+        "active_installation_unchanged": true,
+        "schema": {
+          "version": 2,
+          "columns": [
+            "k",
+            "v",
+            "unit"
+          ],
+          "rows": [
+            [
+              "synthetic_note",
+              "preserve-me"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "migration_failure_and_package_data_rollback",
+      "status": "PASS",
+      "actual": {
+        "ddl_transaction_rollback": true,
+        "prior_package_and_schema_restored": true,
+        "application": {
+          "version": "0.0.1",
+          "native_pid": 81648,
+          "client_connected": true,
+          "installed_path": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/upgrade-drill/current.app"
+        },
+        "data": {
+          "version": 1,
+          "columns": [
+            "k",
+            "v"
+          ],
+          "rows": [
+            [
+              "synthetic_note",
+              "preserve-me"
+            ]
+          ]
+        },
+        "limitation": "restore to pre-upgrade snapshot; later writes would require a separate compatibility/data-loss policy"
+      }
+    }
+  ]
+}

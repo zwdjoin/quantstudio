@@ -1,0 +1,62 @@
+{
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "-B",
+        "round2/verify_baseline.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"checked\": 63, \"changed_or_missing\": []}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "round2",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_blocked (test_gate.GateTests) ... ok\ntest_complete (test_gate.GateTests) ... ok\ntest_duplicate (test_gate.GateTests) ... ok\ntest_failure (test_gate.GateTests) ... ok\ntest_partial (test_gate.GateTests) ... ok\ntest_unknown (test_gate.GateTests) ... ok\ntest_macos_evidence_cannot_pass_all_platforms (test_gate_scope.ScopeTests) ... ok\ntest_macos_scope_remains_separate (test_gate_scope.ScopeTests) ... ok\ntest_headers (test_redact.RedactTests) ... ok\ntest_keys (test_redact.RedactTests) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_acceptance"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_duplicate_gate (test_acceptance.AcceptanceTests) ... ok\ntest_failed_gate (test_acceptance.AcceptanceTests) ... ok\ntest_incomplete_local_gate (test_acceptance.AcceptanceTests) ... ok\ntest_manual_interruption_not_pass (test_acceptance.AcceptanceTests) ... ok\ntest_missing_recovery_not_pass (test_acceptance.AcceptanceTests) ... ok\ntest_real_30min (test_acceptance.AcceptanceTests) ... ok\ntest_short_backend_cannot_pass (test_acceptance.AcceptanceTests) ... ok\ntest_short_pass_rejected (test_acceptance.AcceptanceTests) ... ok\ntest_ui_block_does_not_erase_backend_completion (test_acceptance.AcceptanceTests) ... ok\ntest_wall_clock_cannot_replace_active_time (test_acceptance.AcceptanceTests) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "command": [
+        "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.venv/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "--no-cache-dir",
+        "check"
+      ],
+      "exit_code": 0,
+      "stdout": "No broken requirements found.\n",
+      "stderr": ""
+    }
+  ],
+  "previous_tracked_files": 226,
+  "approved_changes": [
+    ".gitignore"
+  ],
+  "all_other_prior_assets_unchanged": true
+}

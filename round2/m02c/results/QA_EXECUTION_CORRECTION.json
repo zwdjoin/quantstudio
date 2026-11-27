@@ -1,0 +1,5 @@
+{
+  "finding": "UI subcase exceptions previously terminated independent backend soak, violating local/full separation",
+  "fix": "exact-PID public AppKit activation with isActive confirmation; UI failures retained and cause full gateFAIL, but backend/collector/research/backup runs full1800s unless its own critical check fails",
+  "safety": "no App Nap/backgroundThrottling/security setting changed; no masking failures or adding partial durations"
+}

@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "cancelled_worker_exit": -15,
+  "checkpoint_on_cancel": 5,
+  "resume_from": 4,
+  "unique_effects": 20,
+  "final_job": [
+    "succeeded",
+    20
+  ],
+  "scope": "coordinator transaction effects only; not external exactly-once guarantee"
+}

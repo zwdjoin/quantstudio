@@ -1,0 +1,10 @@
+{
+  "command": [
+    "round2/.venv/bin/python",
+    "-B",
+    "round2/m02c/real_backup_validation.py"
+  ],
+  "exit_code": 0,
+  "stdout": "Actual soak backup verification 6 PASS\n",
+  "stderr": ""
+}

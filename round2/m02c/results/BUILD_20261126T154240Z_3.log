@@ -1,0 +1,18 @@
+        Info Looking up installed tauri packages to check mismatched versions...
+   Compiling pfrt-poc-shell v0.0.3 (/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/desktop)
+    Finished `release` profile [optimized] target(s) in 18.35s
+       Built application at: /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/pfrt-poc-shell
+    Bundling PFRT Round2 POC.app (/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/bundle/macos/PFRT Round2 POC.app)
+     Signing with identity "-"
+Signing with identity "-"
+Signing /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/bundle/macos/PFRT Round2 POC.app/Contents/MacOS/pfrt-poc-shell
+/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/bundle/macos/PFRT Round2 POC.app/Contents/MacOS/pfrt-poc-shell: replacing existing signature
+Signing with identity "-"
+Signing /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/bundle/macos/PFRT Round2 POC.app
+/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/bundle/macos/PFRT Round2 POC.app: replacing existing signature
+        Warn skipping app notarization, no APPLE_ID & APPLE_PASSWORD & APPLE_TEAM_ID or APPLE_API_KEY & APPLE_API_ISSUER & APPLE_API_KEY_PATH environment variables found
+    Bundling PFRT Round2 POC_0.0.3_aarch64.dmg (/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/bundle/dmg/PFRT Round2 POC_0.0.3_aarch64.dmg)
+     Running bundle_dmg.sh
+    Finished 2 bundles at:
+        /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/bundle/macos/PFRT Round2 POC.app (10.62 MiB)
+        /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/bundle/dmg/PFRT Round2 POC_0.0.3_aarch64.dmg (2.62 MiB)

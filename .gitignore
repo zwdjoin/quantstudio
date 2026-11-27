@@ -21,3 +21,10 @@ round2/.npm/
 round2/.cache/
 *.sqlite*
 *.parquet
+
+# M0.2-C runtime credentials, mounted media and installed test apps
+round2/m02c/runtime/
+round2/m02c/install/
+round2/m02c/mounts/
+round2/m02c/artifacts/
+round2/m02c/data/

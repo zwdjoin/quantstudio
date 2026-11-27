@@ -1,0 +1,82 @@
+{
+  "cases": [
+    {
+      "id": "dmg_v0_install",
+      "status": "PASS",
+      "actual": {
+        "dmg": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/artifacts/v0.dmg",
+        "sha256": "89652c4de9cabb7dc62bf58081b5d7038089a7ae383cc4a06a0280f4a36ac101",
+        "read_only_mount": true,
+        "installed_app": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v0/PFRT Round2 POC.app",
+        "version": "0.0.0",
+        "files_hash_equal": 2,
+        "codesign": {
+          "command": [
+            "codesign",
+            "--verify",
+            "--deep",
+            "--strict",
+            "--verbose=2",
+            "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v0/PFRT Round2 POC.app"
+          ],
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v0/PFRT Round2 POC.app: code has no resources but signature indicates they must be present\n"
+        },
+        "gatekeeper_assessment": {
+          "command": [
+            "spctl",
+            "--assess",
+            "--type",
+            "execute",
+            "--verbose=4",
+            "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v0/PFRT Round2 POC.app"
+          ],
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v0/PFRT Round2 POC.app: code has no resources but signature indicates they must be present\n"
+        },
+        "scope": "project-local installation copied from actual DMG; no Applications or system settings change; assessments recorded as observed, no bypass"
+      }
+    },
+    {
+      "id": "dmg_v1_install",
+      "status": "PASS",
+      "actual": {
+        "dmg": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/artifacts/v1.dmg",
+        "sha256": "e96a0e740279458db61b623a80ce44510a1ed30dcfa06296624061e9e4cf59bb",
+        "read_only_mount": true,
+        "installed_app": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v1/PFRT Round2 POC.app",
+        "version": "0.0.1",
+        "files_hash_equal": 2,
+        "codesign": {
+          "command": [
+            "codesign",
+            "--verify",
+            "--deep",
+            "--strict",
+            "--verbose=2",
+            "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v1/PFRT Round2 POC.app"
+          ],
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v1/PFRT Round2 POC.app: code has no resources but signature indicates they must be present\n"
+        },
+        "gatekeeper_assessment": {
+          "command": [
+            "spctl",
+            "--assess",
+            "--type",
+            "execute",
+            "--verbose=4",
+            "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v1/PFRT Round2 POC.app"
+          ],
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v1/PFRT Round2 POC.app: code has no resources but signature indicates they must be present\n"
+        },
+        "scope": "project-local installation copied from actual DMG; no Applications or system settings change; assessments recorded as observed, no bypass"
+      }
+    }
+  ]
+}

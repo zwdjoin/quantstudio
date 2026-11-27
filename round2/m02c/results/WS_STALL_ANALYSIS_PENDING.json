@@ -1,0 +1,8 @@
+{
+  "raw_failed_run": "SOAK_20261126T152839Z.json",
+  "elapsed_seconds": 609.744558041,
+  "finding": "native process alive but observed WS sequence stalled>=15s; backend and independent workers remained healthy",
+  "cause_status": "not conclusively determined; background WebView scheduling and client resume handling are hypotheses, not established crash causes",
+  "fix": "foreground/visibility transition forces new credential read and snapshot, ignores stale connection generations; retain observed visibility for rerun",
+  "test_contract": "continuous backend/collection/research throughout1800s; if UI background progress pauses, explicit foreground activation must restore same process within15s; any second stall after activation remains FAIL; no App Nap/security setting disabled"
+}
