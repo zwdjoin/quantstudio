@@ -1,0 +1,21 @@
+{
+  "run_id": "M04-20261127T150048Z-877ff183",
+  "stages": {
+    "A": "PASS",
+    "B_synthetic": "PASS",
+    "C": "PASS",
+    "D_browser": "PASS",
+    "D_native_observation": "PASS",
+    "E_synthetic": "PASS",
+    "real_provider": "BLOCKED",
+    "native_full_interactions": "NOT_RUN",
+    "cross_platform": "NOT_RUN",
+    "OS_isolation": "NOT_RUN"
+  },
+  "local_executable_gate": "PASS",
+  "overall": "BLOCKED",
+  "product_release": false,
+  "architecture_frozen": false,
+  "untrusted_scripts_enabled": false,
+  "real_trading_enabled": false
+}

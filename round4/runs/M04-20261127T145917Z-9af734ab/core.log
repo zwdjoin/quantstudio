@@ -1,0 +1,19 @@
+test_statuses (test_gate.GateTests) ... ok
+test_all_empty (test_indicators.Boundaries) ... ok
+test_boll_golden (test_indicators.Boundaries) ... ok
+test_incremental (test_indicators.Boundaries) ... ok
+test_independent_rolling (test_indicators.Boundaries) ... ok
+test_input (test_indicators.Boundaries) ... ok
+test_large_integer (test_indicators.Boundaries) ... ok
+test_overflow (test_indicators.Boundaries) ... ok
+test_rsi_missing (test_indicators.Boundaries) ... ok
+test_zero (test_indicators.Boundaries) ... ok
+test_constraints (test_pipeline.Pipeline) ... ok
+test_manual_ledger (test_pipeline.Pipeline) ... ok
+test_multikey_pit (test_pipeline.Pipeline) ... ok
+test_quality_and_immutable (test_pipeline.Pipeline) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.236s
+
+OK

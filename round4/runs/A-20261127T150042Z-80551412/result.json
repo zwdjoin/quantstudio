@@ -1,0 +1,97 @@
+{
+  "run_id": "A-20261127T150042Z-80551412",
+  "status": "PASS",
+  "cases": [
+    {
+      "id": "indicator_boundaries",
+      "status": "PASS",
+      "actual": {
+        "tests": 15
+      },
+      "seconds": 0.33102725
+    },
+    {
+      "id": "m03_golden_regression",
+      "status": "PASS",
+      "actual": {
+        "tests": 15
+      },
+      "seconds": 0.017882125000000026
+    },
+    {
+      "id": "m02_gate_regression",
+      "status": "PASS",
+      "actual": {
+        "tests": 10
+      },
+      "seconds": 0.0036312500000000303
+    },
+    {
+      "id": "stream_hash_storage_restore",
+      "status": "PASS",
+      "actual": {
+        "initial": {
+          "versions": 1,
+          "files": 2,
+          "query": {
+            "version": 1,
+            "minute": [
+              20000,
+              200990000
+            ],
+            "pit_revisions": [
+              [
+                0,
+                null
+              ],
+              [
+                1000,
+                5997000
+              ],
+              [
+                1000,
+                5998000
+              ]
+            ]
+          }
+        },
+        "backup": {
+          "snapshot_max_version": 1,
+          "live_max_after_copy": 2,
+          "files": 2,
+          "restored_query": {
+            "version": 1,
+            "minute": [
+              20000,
+              200990000
+            ],
+            "pit_revisions": [
+              [
+                0,
+                null
+              ],
+              [
+                1000,
+                5997000
+              ],
+              [
+                1000,
+                5998000
+              ]
+            ]
+          },
+          "schema_version": 1
+        },
+        "faults_rejected": [
+          "missing",
+          "corrupt",
+          "schema",
+          "path"
+        ],
+        "new_version_preserved": true,
+        "duplicate_rejected": true
+      },
+      "seconds": 3.327851792
+    }
+  ]
+}

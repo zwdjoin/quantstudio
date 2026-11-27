@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "backend_10000x31"
+  ],
+  "samples": [],
+  "browser_sandbox": false,
+  "sandbox_reason": "Playwright Chromium default no-sandbox; trusted loopback synthetic test only, not OS isolation acceptance",
+  "status": "FAIL",
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(a.every((v,j)=>j===0||(i%3===0?v>=a[j-1]:i%3===1?v<=a[j-1]:true)))\n"
+}

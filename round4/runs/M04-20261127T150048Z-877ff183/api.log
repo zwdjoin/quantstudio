@@ -1,0 +1,42 @@
+INFO:     Started server process [68570]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8784 (Press CTRL+C to quit)
+INFO:     127.0.0.1:54333 - "GET /api/v1/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54340 - "GET /api/v1/bars/SYN00000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54341 - "GET /api/v1/facts?as_of=2024-01-05T00:00:00Z HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54342 - "POST /api/v1/backtests HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54343 - "POST /api/v1/backtests HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54344 - "GET /api/v1/snapshot HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54359 - "OPTIONS /api/v1/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54359 - "GET /api/v1/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54363 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:54359 - "OPTIONS /api/v1/bars/SYN00000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54360 - "GET /api/v1/bars/SYN00000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54360 - "OPTIONS /api/v1/bars/SYN00001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54359 - "GET /api/v1/bars/SYN00001 HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:54359 - "GET /api/v1/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54379 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:54359 - "GET /api/v1/bars/SYN00001 HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:54359 - "GET /api/v1/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54382 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:54359 - "OPTIONS /api/v1/backtests HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54360 - "POST /api/v1/backtests HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:54431 - "OPTIONS /api/v1/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54431 - "GET /api/v1/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54434 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:54431 - "OPTIONS /api/v1/bars/SYN00000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54431 - "GET /api/v1/bars/SYN00000 HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     Shutting down
+INFO:     Waiting for background tasks to complete. (CTRL+C to force quit)
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [68570]

@@ -28,3 +28,8 @@ round2/m02c/install/
 round2/m02c/mounts/
 round2/m02c/artifacts/
 round2/m02c/data/
+
+# M0.4 dedicated build and per-run bytecode caches
+round4/native-target/
+round4/runs/**/pycache/
+round4/ui/node_modules

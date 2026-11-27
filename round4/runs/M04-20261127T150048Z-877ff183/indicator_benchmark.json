@@ -1,0 +1,56 @@
+{
+  "cases": [
+    {
+      "indicator": "MA",
+      "rows": 100000,
+      "seconds": 0.145952875,
+      "rows_per_second": 685152.6562940264
+    },
+    {
+      "indicator": "SUM",
+      "rows": 100000,
+      "seconds": 0.15370641599999998,
+      "rows_per_second": 650590.9291385729
+    },
+    {
+      "indicator": "HHV",
+      "rows": 100000,
+      "seconds": 0.16690700000000003,
+      "rows_per_second": 599136.0458219247
+    },
+    {
+      "indicator": "LLV",
+      "rows": 100000,
+      "seconds": 0.14974291699999998,
+      "rows_per_second": 667811.2194114665
+    },
+    {
+      "indicator": "EMA",
+      "rows": 100000,
+      "seconds": 0.04804679099999998,
+      "rows_per_second": 2081304.4517374749
+    },
+    {
+      "indicator": "RSI",
+      "rows": 100000,
+      "seconds": 0.23148933299999996,
+      "rows_per_second": 431985.3476790657
+    },
+    {
+      "indicator": "MACD",
+      "rows": 100000,
+      "seconds": 0.19286708299999988,
+      "rows_per_second": 518491.7946832849
+    },
+    {
+      "indicator": "BOLL",
+      "rows": 100000,
+      "seconds": 0.27806591599999986,
+      "rows_per_second": 359626.959817686
+    }
+  ],
+  "maxrss_process": 74711040,
+  "environment": "macOS-26.6.2-arm64-arm-64bit",
+  "row_limit": 1000000,
+  "resource_limit_rejected": true
+}

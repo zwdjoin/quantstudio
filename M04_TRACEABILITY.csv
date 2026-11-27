@@ -1,0 +1,8 @@
+m04_task,requirement_id,task_id,test_id,acceptance_id,source_ids,confirmation_status,title,evidence,scope
+M04-D,REQ-PRODUCT-0004,TASK-PRODUCT-0004,TC-PRODUCT-0004,AC-PRODUCT-0004,SRC-01-USR-004,摘要待原文复核,日常行情与K线,round4/ui/test.mjs,局部合成验证，不更改原始需求/测试/验收状态
+M04-E,REQ-PRODUCT-0009,TASK-PRODUCT-0009,TC-PRODUCT-0009,AC-PRODUCT-0009,SRC-01-USR-009,摘要待原文复核,回测,round4/tests/test_pipeline.py,局部合成验证，不更改原始需求/测试/验收状态
+M04-B,REQ-MASTER-0001,TASK-MASTER-0001,TC-MASTER-0001,AC-MASTER-0001,SRC-02-AST-S-001,摘要待原文复核,A股,round4/tests/test_pipeline.py,局部合成验证，不更改原始需求/测试/验收状态
+M04-A/C,REQ-PRODUCT-0017,TASK-PRODUCT-0017,TC-PRODUCT-0017,AC-PRODUCT-0017,SRC-06-QNT-G-002,用户确认（转录待复核）,通达信公式用于指标及条件表达,round4/tests/test_indicators.py,局部合成验证，不更改原始需求/测试/验收状态
+M04-B,REQ-DATA-0068,TASK-DATA-0068,TC-DATA-0068,AC-DATA-0068,SRC-07-DAT-H-008,用户确认（转录待复核）,历史退市及到期标的数据保留,round4/core/data.py,局部合成验证，不更改原始需求/测试/验收状态
+M04-A,REQ-BACKUP-0015,TASK-BACKUP-0015,TC-BACKUP-0015,AC-BACKUP-0015,SRC-07-DAT-B-015,用户确认（转录待复核）,全量数据恢复,round4/audit/run_a.py,局部合成验证，不更改原始需求/测试/验收状态
+M04-A/B,REQ-OPS-0095,TASK-OPS-0095,TC-OPS-0095,AC-OPS-0095,SRC-11-SYS-S-003,用户确认（转录待复核）,核心数据事务完整性,round4/audit/run_a.py,局部合成验证，不更改原始需求/测试/验收状态

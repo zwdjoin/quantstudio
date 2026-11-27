@@ -1,0 +1,97 @@
+{
+  "run_id": "A-20261127T144917Z-d64c50ec",
+  "status": "PASS",
+  "cases": [
+    {
+      "id": "indicator_boundaries",
+      "status": "PASS",
+      "actual": {
+        "tests": 8
+      },
+      "seconds": 0.021146166
+    },
+    {
+      "id": "m03_golden_regression",
+      "status": "PASS",
+      "actual": {
+        "tests": 15
+      },
+      "seconds": 0.051046957999999996
+    },
+    {
+      "id": "m02_gate_regression",
+      "status": "PASS",
+      "actual": {
+        "tests": 10
+      },
+      "seconds": 0.004299750000000005
+    },
+    {
+      "id": "stream_hash_storage_restore",
+      "status": "PASS",
+      "actual": {
+        "initial": {
+          "versions": 1,
+          "files": 2,
+          "query": {
+            "version": 1,
+            "minute": [
+              20000,
+              200990000
+            ],
+            "pit_revisions": [
+              [
+                0,
+                null
+              ],
+              [
+                1000,
+                5997000
+              ],
+              [
+                1000,
+                5998000
+              ]
+            ]
+          }
+        },
+        "backup": {
+          "snapshot_max_version": 1,
+          "live_max_after_copy": 2,
+          "files": 2,
+          "restored_query": {
+            "version": 1,
+            "minute": [
+              20000,
+              200990000
+            ],
+            "pit_revisions": [
+              [
+                0,
+                null
+              ],
+              [
+                1000,
+                5997000
+              ],
+              [
+                1000,
+                5998000
+              ]
+            ]
+          },
+          "schema_version": 1
+        },
+        "faults_rejected": [
+          "missing",
+          "corrupt",
+          "schema",
+          "path"
+        ],
+        "new_version_preserved": true,
+        "duplicate_rejected": true
+      },
+      "seconds": 3.394887458
+    }
+  ]
+}
