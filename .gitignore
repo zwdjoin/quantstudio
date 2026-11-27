@@ -33,3 +33,7 @@ round2/m02c/data/
 round4/native-target/
 round4/runs/**/pycache/
 round4/ui/node_modules
+
+# Local review export duplicates and unpublished synthetic staging outputs
+/review_exports/
+*.parquet.staging

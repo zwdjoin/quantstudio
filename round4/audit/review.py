@@ -44,7 +44,7 @@ A实际运行{a['run_id']}：{a['status']}，包含数值边界、M0.3黄金、M
 # One complete list drives both SHA-256 manifest and archive membership.
 files=[]
 for p in (ROOT/'round4').rglob('*'):
- if p.is_file() and not p.is_symlink() and not any(x in p.relative_to(ROOT/'round4').parts for x in ['node_modules','native-target','dist','pycache','__pycache__']) and p.suffix not in ['.parquet','.sqlite','.sqlite-wal','.sqlite-shm']:files.append(p)
+ if p.is_file() and not p.is_symlink() and not any(x in p.relative_to(ROOT/'round4').parts for x in ['node_modules','native-target','dist','pycache','__pycache__']) and p.suffix not in ['.parquet','.staging','.sqlite','.sqlite-wal','.sqlite-shm']:files.append(p)
 files += list(ROOT.glob('M04_*.md'))+list(ROOT.glob('M04_*.json'))+[ROOT/'M04_TRACEABILITY.csv',ROOT/'.gitignore']
 files += list((ROOT/'round2/m02c').glob('*.py'))+[ROOT/'round3/core'/p for p in ['hashing.py','providers.py','test_core.py','indicators.py']]
 files += [ROOT/p for p in ['PRD.md','COVERAGE_AUDIT.md','MVP_SCOPE.md','OPEN_QUESTIONS.md','SYSTEM_ARCHITECTURE.md','SOURCE_REQUIREMENTS.csv','REQUIREMENTS.csv','TRACEABILITY.csv']]
