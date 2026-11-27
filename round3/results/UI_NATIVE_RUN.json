@@ -1,0 +1,6 @@
+{
+  "pid": 47157,
+  "alive_at_observation_end": true,
+  "metrics_observed": true,
+  "scope": "native synthetic; no focus elevation; harness terminates owned process"
+}

@@ -4,7 +4,7 @@ import duckdb,sqlite3,sys,subprocess,json,time,statistics,hashlib,shutil,datetim
 import psutil
 from common import C,record
 
-def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+from file_hash import sha256_file as sha
 def run_query(root,rows):
  d=duckdb.connect();d.execute("set memory_limit='256MB'");d.execute('set threads=1');timings=[];facts=str(root/'facts.parquet');minute=str(root/'minute.parquet')
  for _ in range(5):

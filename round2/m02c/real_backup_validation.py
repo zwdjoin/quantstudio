@@ -4,7 +4,7 @@ import sqlite3,hashlib,json,shutil,tempfile,traceback
 from common import C,record
 from mixed_store import query
 
-def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+from file_hash import sha256_file as sha
 def validate(root):
  root=Path(root);catalog=root/'catalog.sqlite'
  if not catalog.is_file():raise ValueError('missing catalog')

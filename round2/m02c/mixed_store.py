@@ -1,7 +1,7 @@
 from pathlib import Path
 import duckdb,sqlite3,hashlib,os,shutil,time
 
-def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+from file_hash import sha256_file as sha
 def db(root):
  c=sqlite3.connect(str(root/'catalog.sqlite'),timeout=5);c.execute('pragma journal_mode=WAL');c.execute('pragma synchronous=FULL');c.execute('create table if not exists versions(v integer primary key,minute text,facts text,mhash text,fhash text)');c.execute('pragma user_version=1');c.commit();return c
 def publish(root,v):

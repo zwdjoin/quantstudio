@@ -1,3 +1,4 @@
+from file_hash import sha256_file
 from pathlib import Path
 import os,sys,subprocess,json,time,urllib.request,urllib.error,hashlib,psutil
 C=Path(__file__).resolve().parent;D=C.parent;PY=D/'.venv/bin/python';LIVE=C/'runtime/live';PORT=8766
@@ -51,6 +52,6 @@ def stop(p):
   elif p and p.is_running():p.terminate();p.wait(timeout=8)
  except psutil.NoSuchProcess:pass
 
-def treehash(root):return {str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}
+def treehash(root):return {str(p.relative_to(root)):sha256_file(p) for p in root.rglob('*') if p.is_file()}
 def record(p,x):
  tmp=p.with_name(p.name+'.tmp-'+str(os.getpid()));tmp.write_text(json.dumps(x,ensure_ascii=False,indent=2)+'\n');os.replace(tmp,p)

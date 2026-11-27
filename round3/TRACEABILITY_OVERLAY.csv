@@ -1,0 +1,6 @@
+stage,requirement_id,task_id,test_id,acceptance_id,title,evidence,scope
+A,REQ-MASTER-0001,TASK-MASTER-0001,TC-MASTER-0001,AC-MASTER-0001,A股,core/test_core.py;PROVIDER_MATRIX.csv,关联验证准备/局部证据；原需求未验收，完整语义不受本PoC覆盖
+A,REQ-DATA-0068,TASK-DATA-0068,TC-DATA-0068,AC-DATA-0068,历史退市及到期标的数据保留,core/test_core.py;PROVIDER_MATRIX.csv,关联验证准备/局部证据；原需求未验收，完整语义不受本PoC覆盖
+B,REQ-PRODUCT-0004,TASK-PRODUCT-0004,TC-PRODUCT-0004,AC-PRODUCT-0004,日常行情与K线,ui/src/main.tsx;results/UI_BROWSER.json,关联验证准备/局部证据；原需求未验收，完整语义不受本PoC覆盖
+C,REQ-IND-0070,TASK-IND-0070,TC-IND-0070,AC-IND-0070,通达信,core/test_core.py;results/core.log,关联验证准备/局部证据；原需求未验收，完整语义不受本PoC覆盖
+C,REQ-PRODUCT-0017,TASK-PRODUCT-0017,TC-PRODUCT-0017,AC-PRODUCT-0017,通达信公式用于指标及条件表达,core/test_core.py;results/core.log,关联验证准备/局部证据；原需求未验收，完整语义不受本PoC覆盖

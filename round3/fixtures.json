@@ -1,0 +1,45 @@
+{
+  "synthetic": true,
+  "version": "m03-fixture-v1",
+  "license": "project-test-only",
+  "instruments": [
+    {
+      "instrument_id": "SYN001",
+      "list_date": "2019-01-01",
+      "delist_date": "2020-12-31"
+    }
+  ],
+  "bars": [
+    {
+      "instrument_id": "SYN001",
+      "date": "2020-01-02",
+      "open": 10,
+      "high": 12,
+      "low": 9,
+      "close": 11,
+      "volume": 1000,
+      "suspended": false
+    }
+  ],
+  "factors": [
+    {
+      "effective_at": "2020-01-02",
+      "available_at": "2020-01-02T00:00:00Z",
+      "value": 1
+    }
+  ],
+  "statements": [
+    {
+      "period_end": "2019-12-31",
+      "available_at": "2020-03-01T00:00:00Z",
+      "revision": 1,
+      "revenue": 100
+    },
+    {
+      "period_end": "2019-12-31",
+      "available_at": "2020-04-01T00:00:00Z",
+      "revision": 2,
+      "revenue": 90
+    }
+  ]
+}

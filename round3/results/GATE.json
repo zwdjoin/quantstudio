@@ -1,0 +1,16 @@
+{
+  "overall": "BLOCKED",
+  "product_release": false,
+  "architecture_frozen": false,
+  "A_real_data": "BLOCKED_NO_AUTHORIZATION",
+  "A_synthetic": "LOCAL_PASS",
+  "B_browser": "PASS",
+  "B_native_observation": "LOCAL_OBSERVED",
+  "B_complete": "INCOMPLETE",
+  "C_golden": "LOCAL_PASS_15_TESTS",
+  "C_stateful_incremental": "NOT_IMPLEMENTED",
+  "D": "DESIGN_ONLY",
+  "cross_platform": "NOT_RUN",
+  "untrusted_scripts": "DISABLED",
+  "real_trading": "DISABLED"
+}
