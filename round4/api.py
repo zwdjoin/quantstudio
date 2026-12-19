@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
 from round4.core.data import Store,fixture
-from round4.core.indicators import calc,VERSION
+from round4.core.indicators import calc,evaluate,VERSION
 from round4.core.backtest import simulate
 ROOT=Path(os.environ['PFRT_M04_DATA']);TOKEN=os.environ['PFRT_M04_TOKEN'];store=Store(ROOT);version=store.publish(fixture());app=FastAPI()
 ORIGINS={'http://127.0.0.1:5184','tauri://localhost','http://tauri.localhost'}
@@ -26,6 +26,22 @@ def snapshot():return dict(version=version,synthetic=True,source='synthetic-m04-
 def bars(instrument:str):
  rows=store.query(version,'bars',instrument=instrument);closes=[r['close'] for r in rows];ma=calc('MA',closes,3)
  return jsonable_encoder(dict(version=version,indicator_version=VERSION,rows=rows,ma=ma))
+class FormulaRequest(BaseModel):
+ model_config=ConfigDict(strict=True,extra='forbid')
+ version:str
+ instrument_id:str=Field(min_length=1,max_length=64,pattern=r'^[A-Za-z0-9._-]+$')
+ formula:str=Field(min_length=1,max_length=4096)
+@app.post('/api/v1/indicators/evaluate')
+def evaluate_indicator(body:FormulaRequest):
+ if body.version!=version:raise HTTPException(409,'SNAPSHOT_CHANGED')
+ rows=store.query(version,'bars',instrument=body.instrument_id)
+ if not rows:raise HTTPException(404,'UNKNOWN_INSTRUMENT')
+ fields={key:[row[column] for row in rows] for key,column in
+         {'O':'open','H':'high','L':'low','C':'close','V':'volume'}.items()}
+ values=evaluate(body.formula,fields)
+ return jsonable_encoder(dict(version=version,indicator_version=VERSION,
+        instrument_id=body.instrument_id,formula=body.formula,
+        dates=[row['date'] for row in rows],values=values))
 @app.get('/api/v1/facts')
 def facts(as_of:str):return jsonable_encoder(dict(version=version,rows=store.query(version,'facts',as_of)))
 @app.post('/api/v1/backtests')

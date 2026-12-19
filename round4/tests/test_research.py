@@ -51,6 +51,20 @@ def test_session_and_recovery(tmp_path, monkeypatch):
                           headers=headers), api.version
 
     client, version = start()
+    indicator = client.post('/api/v1/indicators/evaluate', json=dict(
+        version=version, instrument_id='SYN00000', formula='MA(C,3)'))
+    assert indicator.status_code == 200
+    assert indicator.json()['values'] == [None, None, 11, 12, 13, 14]
+    assert indicator.json()['indicator_version'] == 'm04.2'
+    assert client.post('/api/v1/indicators/evaluate', json=dict(
+        version=version, instrument_id='SYN00000', formula='REFX(C,1)')
+    ).json()['code'] == 'FUTURE_FUNCTION_DETECTED:REFX'
+    assert client.post('/api/v1/indicators/evaluate', json=dict(
+        version='stale', instrument_id='SYN00000', formula='MA(C,3)')
+    ).status_code == 409
+    assert client.post('/api/v1/indicators/evaluate', json=dict(
+        version=version, instrument_id='NOT-FOUND', formula='MA(C,3)')
+    ).status_code == 404
     path = '/api/v1/research'
     args = dict(version=version, date='2024-01-05', window=3, instrument_id='SYN00002',
                 quantity=10, fee_bps=10, initial_cash=1000)
