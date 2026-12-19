@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "distribution_trust": "SKIPPED_BY_USER",
+  "automatic_foreground": "NOT_RUN",
+  "measurement": "WebView trusted click/focus event handler monotonic time to first new ordered WebSocket message; excludes OS click delivery delay",
+  "acceptance_ms": 15000,
+  "observation_seconds": 20,
+  "native_pid": 22412,
+  "client_id": "7a1cfdc2-123e-4350-8c97-a427b561b365",
+  "launch_state": {
+    "pid": 22412,
+    "active": true,
+    "hidden": false
+  },
+  "launch_mode": "foreground_requested",
+  "click_recovery": {
+    "elapsed_ms": 52,
+    "trigger_at_ms": 6081,
+    "first_recovery_at_ms": 6133,
+    "ordered_ws_sequence": 0,
+    "under_15_seconds": true
+  },
+  "focus_recovery": {
+    "status": "NOT_OBSERVED"
+  },
+  "observation": {
+    "actual_seconds": 20.1560065,
+    "checks": 78,
+    "all_active": true,
+    "native_still_running": true
+  },
+  "window_retained": true,
+  "cleanup_reason": "user_closed_window",
+  "cleanup_completed": true
+}

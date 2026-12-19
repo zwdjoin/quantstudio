@@ -1,0 +1,24 @@
+{
+  "checks": [
+    "backend_10000x31",
+    "all_row_sort_order"
+  ],
+  "samples": [],
+  "browser_sandbox": false,
+  "sandbox_reason": "Playwright Chromium default no-sandbox; trusted loopback synthetic test only, not OS isolation acceptance",
+  "sort_ms": [
+    194.53674999999976,
+    91.13333299999977,
+    80.02624999999989,
+    100.26908299999923,
+    82.51333299999988,
+    84.23608299999978,
+    125.58358299999963,
+    74.14133299999958,
+    68.5199160000002,
+    65.1337080000003
+  ],
+  "sort_p95_ms": 194.53674999999976,
+  "status": "FAIL",
+  "error": "Error: locator.click: Error: strict mode violation: getByRole('row') resolved to 3 elements:\n    1) <tr>…</tr> aka getByRole('row', { name: 'Charting by TradingView' })\n    2) <tr>…</tr> aka getByRole('row').nth(1)\n    3) <div role=\"row\">…</div> aka getByRole('row', { name: 'SYN00001 10.2 3 1001 13 14 15' })\n\nCall log:\n\u001b[2m  - waiting for getByRole('row')\u001b[22m\n"
+}

@@ -1,0 +1,10 @@
+{
+  "pid": 97185,
+  "started_utc": "2026-11-27T00:13:04.479372+00:00",
+  "required_seconds": 1800,
+  "native_pid": 97199,
+  "native_client_id": "e30e4839-631e-47bb-b199-4f2faca2e4ed",
+  "application": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v3/PFRT Round2 POC.app",
+  "backend_pid": 97196,
+  "data": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/data/soak-20261127T001303Z"
+}

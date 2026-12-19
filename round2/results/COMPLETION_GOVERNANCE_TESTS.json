@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "round2",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "test_blocked (test_gate.GateTests) ... ok\ntest_complete (test_gate.GateTests) ... ok\ntest_duplicate (test_gate.GateTests) ... ok\ntest_failure (test_gate.GateTests) ... ok\ntest_partial (test_gate.GateTests) ... ok\ntest_unknown (test_gate.GateTests) ... ok\ntest_macos_evidence_cannot_pass_all_platforms (test_gate_scope.ScopeTests) ... ok\ntest_macos_scope_remains_separate (test_gate_scope.ScopeTests) ... ok\ntest_headers (test_redact.RedactTests) ... ok\ntest_keys (test_redact.RedactTests) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+}

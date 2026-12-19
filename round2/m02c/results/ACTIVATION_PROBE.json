@@ -1,0 +1,12 @@
+{
+  "requested_pid": 89403,
+  "request_accepted": true,
+  "before": {
+    "active": false,
+    "hidden": false
+  },
+  "active": false,
+  "hidden": false,
+  "method": "public NSRunningApplication activateWithOptions, exact PID; no Accessibility or policy changes",
+  "last_visibility": "hidden"
+}

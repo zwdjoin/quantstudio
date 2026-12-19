@@ -1,0 +1,13 @@
+{
+  "raw_result": "SOAK_20261126T152137Z.json",
+  "raw_status": "FAIL",
+  "effective_seconds": 128.894636834,
+  "interpretation": "INTERRUPTED_BY_USER",
+  "evidence": [
+    "user explicitly confirmed manually closing the test window",
+    "filtered launchd lifecycle log reports application exit(0,0,0)",
+    "no matching app crash report found"
+  ],
+  "action": "retain raw FAIL; restart from zero for full1800 seconds; open test app in background; do not add interrupted durations",
+  "initial_zero_second_failure": "mixed synthetic SQL reserved alias, fixed with independent evidence"
+}

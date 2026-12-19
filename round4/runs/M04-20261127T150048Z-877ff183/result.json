@@ -1,0 +1,57 @@
+{
+  "run_id": "M04-20261127T150048Z-877ff183",
+  "cases": [
+    {
+      "id": "core",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "core.log"
+    },
+    {
+      "id": "indicator_benchmark",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "indicator_benchmark.log"
+    },
+    {
+      "id": "m03_regression",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "m03_regression.log"
+    },
+    {
+      "id": "ui_build",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "ui_build.log"
+    },
+    {
+      "id": "api_contract",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "api_contract.log"
+    },
+    {
+      "id": "browser",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "browser.log"
+    },
+    {
+      "id": "native_build",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "native_build.log"
+    },
+    {
+      "id": "native_run",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "native_run.log"
+    }
+  ],
+  "environment": {
+    "platform": "darwin",
+    "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]"
+  }
+}

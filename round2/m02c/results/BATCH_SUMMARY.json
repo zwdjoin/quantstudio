@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "scope": "configured project-local PoC, not product acceptance",
+  "backend_30min": "PASS",
+  "backend_duration_seconds": 1800.566296208,
+  "wall_seconds": 1800.587098121643,
+  "wall_minus_monotonic_seconds": 0.020802867317343043,
+  "native_foreground_recovery": "BLOCKED",
+  "full_gate_exit_code": 2,
+  "session_rotations": 20,
+  "concurrent_backups_restored": 15,
+  "heartbeats": 839,
+  "native_coalition_peak_rss_bytes": 202326016,
+  "native_coalition_cpu_delta_seconds": 37.542444350000004,
+  "workers": {
+    "writer": {
+      "status": "PASS",
+      "iterations": 884,
+      "last": 884
+    },
+    "reader1": {
+      "status": "PASS",
+      "iterations": 2481,
+      "last": {
+        "version": 884,
+        "minute": [
+          20000,
+          200990000
+        ],
+        "pit_revisions": [
+          [
+            0,
+            null
+          ],
+          [
+            1000,
+            6880000
+          ],
+          [
+            1000,
+            6881000
+          ]
+        ]
+      }
+    },
+    "reader2": {
+      "status": "PASS",
+      "iterations": 2481,
+      "last": {
+        "version": 884,
+        "minute": [
+          20000,
+          200990000
+        ],
+        "pit_revisions": [
+          [
+            0,
+            null
+          ],
+          [
+            1000,
+            6880000
+          ],
+          [
+            1000,
+            6881000
+          ]
+        ]
+      }
+    }
+  },
+  "unit_tests": 20,
+  "security_groups": 8,
+  "upgrade_cases": 4,
+  "session_handoff_stress": {
+    "status": "PASS",
+    "automatic_rotations": 60,
+    "concurrent_readers": 4,
+    "successful_stale_read_delay_requests": 180,
+    "per_reader": [
+      45,
+      45,
+      45,
+      45
+    ],
+    "unexpected_errors": [],
+    "auto_overlap_max_seconds": 2,
+    "old_token_after_overlap": 401,
+    "explicit_revocation": 401,
+    "expired_session": 401,
+    "scope": "synthetic nonce handoff under deliberate30ms read/request delay; auto overlap never beyond original expiry; no security mechanism disabled"
+  },
+  "mixed_storage_groups": 3,
+  "actual_backup_cases": 6,
+  "attempts": [
+    {
+      "file": "SOAK_20261126T152005Z.json",
+      "status": "FAIL",
+      "seconds": 0,
+      "backend": null,
+      "ui_failures": []
+    },
+    {
+      "file": "SOAK_20261126T152137Z.json",
+      "status": "FAIL",
+      "seconds": 128.894636834,
+      "backend": null,
+      "ui_failures": []
+    },
+    {
+      "file": "SOAK_20261126T152839Z.json",
+      "status": "FAIL",
+      "seconds": 609.744558041,
+      "backend": null,
+      "ui_failures": []
+    },
+    {
+      "file": "SOAK_20261126T154548Z.json",
+      "status": "FAIL",
+      "seconds": 1450.282775292,
+      "backend": null,
+      "ui_failures": []
+    },
+    {
+      "file": "SOAK_20261126T161528Z.json",
+      "status": "FAIL",
+      "seconds": 39.662621542000004,
+      "backend": null,
+      "ui_failures": []
+    },
+    {
+      "file": "SOAK_20261126T162314Z.json",
+      "status": "FAIL",
+      "seconds": 1285.299211458,
+      "backend": null,
+      "ui_failures": []
+    },
+    {
+      "file": "SOAK_20261127T001303Z.json",
+      "status": "BLOCKED",
+      "seconds": 1800.566296208,
+      "backend": "PASS",
+      "ui_failures": [
+        {
+          "id": "native_foreground_recovery",
+          "status": "BLOCKED",
+          "elapsed_seconds": 864.7562585,
+          "error": "AssertionError",
+          "detail": "OS did not activate target PID",
+          "activation": {
+            "requested_pid": 97199,
+            "request_accepted": true,
+            "before": {
+              "active": false,
+              "hidden": false
+            },
+            "active": false,
+            "hidden": false,
+            "method": "public NSRunningApplication activateWithOptions, exact PID; no Accessibility or policy changes"
+          },
+          "last_visibility": "hidden"
+        }
+      ]
+    }
+  ],
+  "production_gatekeeper": "REJECTED_ADHOC",
+  "real_sleep_and72h": "NOT_RUN_USER_DEFERRED",
+  "hidden_UI_policy": "pending_optional_user_choice",
+  "architecture_frozen": false,
+  "product_acceptance": false,
+  "soak_evidence": "round2/m02c/results/SOAK_20261127T001303Z.json"
+}

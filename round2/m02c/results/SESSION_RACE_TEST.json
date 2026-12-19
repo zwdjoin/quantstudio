@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "automatic_rotations": 60,
+  "concurrent_readers": 4,
+  "successful_stale_read_delay_requests": 180,
+  "per_reader": [
+    45,
+    45,
+    45,
+    45
+  ],
+  "unexpected_errors": [],
+  "auto_overlap_max_seconds": 2,
+  "old_token_after_overlap": 401,
+  "explicit_revocation": 401,
+  "expired_session": 401,
+  "scope": "synthetic nonce handoff under deliberate30ms read/request delay; auto overlap never beyond original expiry; no security mechanism disabled"
+}

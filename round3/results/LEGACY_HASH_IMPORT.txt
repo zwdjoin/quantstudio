@@ -1,0 +1,1 @@
+PASS: legacy compatibility import resolves canonical hash; 3MB streamed SHA-256 matches independent expected

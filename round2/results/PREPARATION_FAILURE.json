@@ -1,0 +1,6 @@
+{
+  "stage": "environment capture first attempt",
+  "status": "FAIL",
+  "error": "UnicodeDecodeError: utf-8 cannot decode byte 0xe5; port-list output",
+  "resolution": "decode command output with replacement; baseline preserved; preparation rerun succeeded"
+}

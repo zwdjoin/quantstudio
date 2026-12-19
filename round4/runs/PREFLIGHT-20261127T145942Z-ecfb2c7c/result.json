@@ -1,0 +1,5 @@
+{
+  "scope": "preserved ad-hoc pipeline preflight logs before unified runner",
+  "status": "PARTIAL_PASS",
+  "note": "first data COPY error, then monetary string precision failure, then corrected tests; final acceptance uses dedicated M04 run only"
+}

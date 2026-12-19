@@ -1,0 +1,59 @@
+{
+  "scope": "project-local installation/security/storage,1800s backend and native foreground recovery",
+  "cases": [
+    {
+      "id": "install_signature",
+      "status": "PASS",
+      "evidence": "INSTALL_V3.json"
+    },
+    {
+      "id": "installed_launch_upgrade_rollback",
+      "status": "PASS",
+      "evidence": "UPGRADE.json/SECURITY.json"
+    },
+    {
+      "id": "dynamic_session_security",
+      "status": "PASS",
+      "evidence": "SECURITY.json"
+    },
+    {
+      "id": "soak_30min",
+      "status": "BLOCKED",
+      "evidence": "SOAK_20261127T001303Z.json"
+    },
+    {
+      "id": "mixed_storage_restore",
+      "status": "PASS",
+      "evidence": "STORAGE_EXTENDED.json/ACTUAL_BACKUP_RESTORE.json"
+    },
+    {
+      "id": "cancel_resume",
+      "status": "PASS",
+      "evidence": "JOBS_CANCEL_RESUME.json"
+    },
+    {
+      "id": "baseline",
+      "status": "PASS",
+      "evidence": "FINAL_QUALITY.json"
+    },
+    {
+      "id": "quality_checks",
+      "status": "PASS",
+      "evidence": "FINAL_QUALITY.json/NPM_AUDIT.json"
+    },
+    {
+      "id": "backend_30min",
+      "status": "PASS",
+      "evidence": "SOAK_20261127T001303Z.json"
+    }
+  ],
+  "exit_code": 2,
+  "backend_continuity_exit_code": 0,
+  "production_gatekeeper": {
+    "status": "FAIL",
+    "exit_code": 3
+  },
+  "72h": "NOT_RUN_USER_DEFERRED",
+  "real_sleep": "NOT_RUN_USER_DEFERRED",
+  "hidden_UI_policy": "OPEN_candidate_not_frozen"
+}

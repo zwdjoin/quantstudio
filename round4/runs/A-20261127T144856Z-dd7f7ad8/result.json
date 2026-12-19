@@ -1,0 +1,93 @@
+{
+  "run_id": "A-20261127T144856Z-dd7f7ad8",
+  "status": "FAIL",
+  "cases": [
+    {
+      "id": "indicator_boundaries",
+      "status": "PASS",
+      "actual": {
+        "tests": 8
+      },
+      "seconds": 0.07243029099999998
+    },
+    {
+      "id": "m03_golden_regression",
+      "status": "FAIL",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/round4/audit/run_a.py\", line 8, in case\n    try:actual=fn();row=dict(id=name,status='PASS',actual=actual)\n  File \"/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/round4/audit/run_a.py\", line 17, in <lambda>\n    case('m03_golden_regression',lambda:tests('round3/core'))\n  File \"/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/round4/audit/run_a.py\", line 12, in tests\n    suite=unittest.defaultTestLoader.discover(str(ROOT/path),pattern='test*.py')\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/loader.py\", line 346, in discover\n    raise ImportError('Start directory is not importable: %r' % start_dir)\nImportError: Start directory is not importable: '/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/round3/core'\n",
+      "seconds": 0.0017739169999999582
+    },
+    {
+      "id": "m02_gate_regression",
+      "status": "FAIL",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/round4/audit/run_a.py\", line 8, in case\n    try:actual=fn();row=dict(id=name,status='PASS',actual=actual)\n  File \"/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/round4/audit/run_a.py\", line 18, in <lambda>\n    case('m02_gate_regression',lambda:tests('round2/m02c'))\n  File \"/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/round4/audit/run_a.py\", line 12, in tests\n    suite=unittest.defaultTestLoader.discover(str(ROOT/path),pattern='test*.py')\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/loader.py\", line 346, in discover\n    raise ImportError('Start directory is not importable: %r' % start_dir)\nImportError: Start directory is not importable: '/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/round2/m02c'\n",
+      "seconds": 0.0003431670000000331
+    },
+    {
+      "id": "stream_hash_storage_restore",
+      "status": "PASS",
+      "actual": {
+        "initial": {
+          "versions": 1,
+          "files": 2,
+          "query": {
+            "version": 1,
+            "minute": [
+              20000,
+              200990000
+            ],
+            "pit_revisions": [
+              [
+                0,
+                null
+              ],
+              [
+                1000,
+                5997000
+              ],
+              [
+                1000,
+                5998000
+              ]
+            ]
+          }
+        },
+        "backup": {
+          "snapshot_max_version": 1,
+          "live_max_after_copy": 2,
+          "files": 2,
+          "restored_query": {
+            "version": 1,
+            "minute": [
+              20000,
+              200990000
+            ],
+            "pit_revisions": [
+              [
+                0,
+                null
+              ],
+              [
+                1000,
+                5997000
+              ],
+              [
+                1000,
+                5998000
+              ]
+            ]
+          },
+          "schema_version": 1
+        },
+        "faults_rejected": [
+          "missing",
+          "corrupt",
+          "schema",
+          "path"
+        ],
+        "new_version_preserved": true,
+        "duplicate_rejected": true
+      },
+      "seconds": 7.023679958
+    }
+  ]
+}

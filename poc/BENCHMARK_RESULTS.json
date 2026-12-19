@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "run_at_utc": "2026-11-26T12:22:04.774941+00:00",
+  "environment": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+    "sqlite": "3.51.0",
+    "packages": {
+      "duckdb": "1.4.2",
+      "numpy": "2.0.2",
+      "psutil": "7.1.3"
+    },
+    "memory_method": "5ms sampling of runner + child RSS; may miss short peaks; includes retained memory; not per-test allocation",
+    "hardware": "Apple M5,10 cores,16 GB,Mac17,3; system_profiler observation; identifiers omitted"
+  },
+  "results": [
+    {
+      "poc": "POC-01",
+      "test": "python-api",
+      "input": {
+        "transport": "loopback HTTP",
+        "token": "synthetic-only"
+      },
+      "expected": "200; missing token 401; hostile Origin 403",
+      "actual": {
+        "authorized": 200,
+        "denied": [
+          401,
+          403
+        ],
+        "independent_pid": 33362
+      },
+      "status": "PASS",
+      "elapsed_ms": 73.376,
+      "peak_sampled_process_tree_rss_bytes": 63111168
+    },
+    {
+      "poc": "POC-01",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "Tauri/Rust未安装；Windows/Linux、OS服务托管、安装打包和WebView尚未实测",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-02",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "无合法数据接口凭证及授权证明；未调用任何供应商",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-03",
+      "test": "parquet-concurrent-crash",
+      "input": {
+        "rows": 100000,
+        "readers": 4
+      },
+      "expected": "count=100000,sum=14950000; uncommitted invisible",
+      "actual": {
+        "rows": 100000,
+        "concurrent_readers": 4,
+        "queries": 12,
+        "result": [
+          100000,
+          14950000
+        ],
+        "precommit_crash_exit": 19,
+        "orphan_visible_in_catalog": false,
+        "sha256": "1044d7683f84d7d9d287e855f0fb014d33d5c1ab2bc45daed19d88d3720edf19",
+        "format": "Parquet via DuckDB"
+      },
+      "status": "PASS",
+      "elapsed_ms": 83.684,
+      "peak_sampled_process_tree_rss_bytes": 69533696
+    },
+    {
+      "poc": "POC-03",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "已测单个合成行情分片；日线/分钟/财务混合规模、多版本并发发布、各故障点及断电尚未完整覆盖",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-04",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "浏览器实测结果另见 frontend-results；原生多窗口、WebView及CPU/内存门禁待测",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-05",
+      "test": "golden-indicators",
+      "input": {
+        "prices": [
+          1,
+          2,
+          3,
+          null,
+          5,
+          6,
+          7
+        ]
+      },
+      "expected": "MA3=[null,null,2,null,null,null,6]; return=0.1",
+      "actual": {
+        "MA3": [
+          null,
+          null,
+          2.0,
+          null,
+          null,
+          null,
+          6.0
+        ],
+        "numpy_reference": [
+          null,
+          null,
+          2.0,
+          null,
+          null,
+          null,
+          6.0
+        ],
+        "return": 0.1,
+        "formula_version": "poc-ma-strict-v1",
+        "missing_policy": "窗口含缺失则空值，不补零"
+      },
+      "status": "PASS",
+      "elapsed_ms": 4.168,
+      "peak_sampled_process_tree_rss_bytes": 68960256
+    },
+    {
+      "poc": "POC-05",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "仅MA3及简单收益；通达信/同花顺语义、更多指标及跨语言金融口径未验证",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-06",
+      "test": "pit-reference",
+      "input": {
+        "revisions": 3,
+        "bars": 2
+      },
+      "expected": "before disclosure empty; revisions 10 then 9; cash889/nav1009",
+      "actual": {
+        "PIT": [
+          null,
+          [
+            10
+          ],
+          [
+            10
+          ],
+          [
+            9
+          ]
+        ],
+        "cash": 889,
+        "qty": 10,
+        "nav": 1009,
+        "manifest": "synthetic-pit-v1",
+        "rule": "next-open-flat-fee-1-v1",
+        "future_available_null_excluded": true
+      },
+      "status": "PASS",
+      "elapsed_ms": 5.51,
+      "peak_sampled_process_tree_rss_bytes": 68993024
+    },
+    {
+      "poc": "POC-06",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "非完整双引擎；停牌、复权、历史成分和任意策略未来函数未验证",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-07",
+      "test": "restart-dedup-memory",
+      "input": {
+        "workers": 4,
+        "allocation_MiB": 96
+      },
+      "expected": "one transactional effect; restart; kill above64MiB",
+      "actual": {
+        "attempts": 4,
+        "effects": 1,
+        "crash_exit": 23,
+        "guard_budget_bytes": 67108864,
+        "observed_bytes": 86114304,
+        "guard_exit": -9
+      },
+      "status": "PASS",
+      "elapsed_ms": 91.435,
+      "peak_sampled_process_tree_rss_bytes": 155271168
+    },
+    {
+      "poc": "POC-07",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "采样终止是软限制；取消/检查点/调度补偿、前台响应、72h和OS硬内存上限尚未验证",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-08",
+      "test": "os-deny-probe",
+      "input": {
+        "fixture": "synthetic core only",
+        "profile": "deny writes/network"
+      },
+      "expected": "trusted probe denied both write and network",
+      "actual": {
+        "stdout": "WRITE_DENIED\nNETWORK_DENIED\n",
+        "exit": 0,
+        "untrusted_scripts_enabled": false
+      },
+      "status": "PASS",
+      "elapsed_ms": 28.787,
+      "peak_sampled_process_tree_rss_bytes": 79724544
+    },
+    {
+      "poc": "POC-08",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "仅可信负向探针；AI工具授权/外发、凭证、进程逃逸及Windows/Linux沙箱未测，不可信脚本保持禁用",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-09",
+      "test": "backup-migration-rollback",
+      "input": {
+        "manifest_files": 1
+      },
+      "expected": "hash/integrity equal; failed DDL rollback; upgraded then snapshot restore",
+      "actual": {
+        "files": 1,
+        "integrity": "ok",
+        "migration_crash_exit": 29,
+        "upgrade_schema": 2,
+        "rollback_schema": 0,
+        "rollback": "独立目录恢复升级前快照，非安装包回退"
+      },
+      "status": "PASS",
+      "elapsed_ms": 28.862,
+      "peak_sampled_process_tree_rss_bytes": 72679424
+    },
+    {
+      "poc": "POC-09",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "真实软件安装包升级/回退、并发备份锁定及跨Windows/Linux恢复未测；备份未加密，仅合成数据",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    }
+  ],
+  "product_acceptance": false,
+  "architecture_frozen": false
+}

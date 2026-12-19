@@ -1,0 +1,458 @@
+{
+  "run_id": "M04-20261127T150048Z-877ff183",
+  "indicator": {
+    "cases": [
+      {
+        "indicator": "MA",
+        "rows": 100000,
+        "seconds": 0.145952875,
+        "rows_per_second": 685152.6562940264
+      },
+      {
+        "indicator": "SUM",
+        "rows": 100000,
+        "seconds": 0.15370641599999998,
+        "rows_per_second": 650590.9291385729
+      },
+      {
+        "indicator": "HHV",
+        "rows": 100000,
+        "seconds": 0.16690700000000003,
+        "rows_per_second": 599136.0458219247
+      },
+      {
+        "indicator": "LLV",
+        "rows": 100000,
+        "seconds": 0.14974291699999998,
+        "rows_per_second": 667811.2194114665
+      },
+      {
+        "indicator": "EMA",
+        "rows": 100000,
+        "seconds": 0.04804679099999998,
+        "rows_per_second": 2081304.4517374749
+      },
+      {
+        "indicator": "RSI",
+        "rows": 100000,
+        "seconds": 0.23148933299999996,
+        "rows_per_second": 431985.3476790657
+      },
+      {
+        "indicator": "MACD",
+        "rows": 100000,
+        "seconds": 0.19286708299999988,
+        "rows_per_second": 518491.7946832849
+      },
+      {
+        "indicator": "BOLL",
+        "rows": 100000,
+        "seconds": 0.27806591599999986,
+        "rows_per_second": 359626.959817686
+      }
+    ],
+    "maxrss_process": 74711040,
+    "environment": "macOS-26.6.2-arm64-arm-64bit",
+    "row_limit": 1000000,
+    "resource_limit_rejected": true
+  },
+  "browser": {
+    "checks": [
+      "backend_10000x31",
+      "all_row_sort_order",
+      "filter_and_chart_selection",
+      "favorites_workspace",
+      "chart_zoom_range",
+      "crosshair_event",
+      "websocket_reconnect",
+      "ui_api_reproducible_experiment"
+    ],
+    "samples": [
+      {
+        "ms": 37.10000002384186,
+        "sequence": 0,
+        "rows": 1000
+      },
+      {
+        "ms": 21.399999976158142,
+        "sequence": 0,
+        "rows": 1000
+      }
+    ],
+    "browser_sandbox": false,
+    "sandbox_reason": "Playwright Chromium default no-sandbox; trusted loopback synthetic test only, not OS isolation acceptance",
+    "sort_ms": [
+      175.42579200000046,
+      94.52016699999967,
+      76.90787499999988,
+      84.92312499999935,
+      81.2999579999996,
+      67.76700000000073,
+      66.70470899999964,
+      65.66516700000011,
+      69.66029200000048,
+      64.23887500000001
+    ],
+    "sort_p95_ms": 175.42579200000046,
+    "errors": [],
+    "status": "PASS"
+  },
+  "native": {
+    "samples": [
+      {
+        "ms": 26.999999999999886,
+        "sequence": 0,
+        "rows": 1000
+      },
+      {
+        "ms": 27,
+        "sequence": 1,
+        "rows": 1000
+      },
+      {
+        "ms": 30,
+        "sequence": 2,
+        "rows": 1000
+      },
+      {
+        "ms": 47,
+        "sequence": 3,
+        "rows": 1000
+      },
+      {
+        "ms": 43,
+        "sequence": 4,
+        "rows": 1000
+      },
+      {
+        "ms": 24.99999999999909,
+        "sequence": 5,
+        "rows": 1000
+      },
+      {
+        "ms": 34,
+        "sequence": 6,
+        "rows": 1000
+      },
+      {
+        "ms": 29,
+        "sequence": 7,
+        "rows": 1000
+      },
+      {
+        "ms": 46.99999999999818,
+        "sequence": 8,
+        "rows": 1000
+      },
+      {
+        "ms": 20,
+        "sequence": 9,
+        "rows": 1000
+      },
+      {
+        "ms": 31,
+        "sequence": 10,
+        "rows": 1000
+      },
+      {
+        "ms": 18,
+        "sequence": 11,
+        "rows": 1000
+      },
+      {
+        "ms": 15,
+        "sequence": 12,
+        "rows": 1000
+      },
+      {
+        "ms": 30,
+        "sequence": 13,
+        "rows": 1000
+      },
+      {
+        "ms": 39,
+        "sequence": 14,
+        "rows": 1000
+      },
+      {
+        "ms": 17,
+        "sequence": 15,
+        "rows": 1000
+      },
+      {
+        "ms": 19,
+        "sequence": 16,
+        "rows": 1000
+      },
+      {
+        "ms": 27,
+        "sequence": 17,
+        "rows": 1000
+      },
+      {
+        "ms": 23.999999999996362,
+        "sequence": 18,
+        "rows": 1000
+      },
+      {
+        "ms": 12.000000000003638,
+        "sequence": 19,
+        "rows": 1000
+      }
+    ],
+    "connected": 1,
+    "rows": 10000,
+    "fields": 31,
+    "version": "097d6dbaff4f4de581edff1957c837dc",
+    "scope": "native synthetic backend WebSocket short observation"
+  },
+  "resources": {
+    "environment": "macOS-26.6.2-arm64-arm-64bit",
+    "cpu_count": 10,
+    "memory_bytes": 17179869184,
+    "samples": [
+      {
+        "elapsed": 0.505188125,
+        "cpu_percent": 0.0,
+        "rss": 32768
+      },
+      {
+        "elapsed": 1.0112888329999998,
+        "cpu_percent": 0.0,
+        "rss": 16384
+      },
+      {
+        "elapsed": 1.5165740829999999,
+        "cpu_percent": 24.9,
+        "rss": 84377600
+      },
+      {
+        "elapsed": 2.042907125,
+        "cpu_percent": 28.0,
+        "rss": 93929472
+      },
+      {
+        "elapsed": 2.5510570830000003,
+        "cpu_percent": 2.0,
+        "rss": 88227840
+      },
+      {
+        "elapsed": 3.0516095,
+        "cpu_percent": 2.8,
+        "rss": 83771392
+      },
+      {
+        "elapsed": 3.5582465,
+        "cpu_percent": 1.2,
+        "rss": 82378752
+      },
+      {
+        "elapsed": 4.06184725,
+        "cpu_percent": 0.5,
+        "rss": 81133568
+      },
+      {
+        "elapsed": 4.570286749999999,
+        "cpu_percent": 0.8,
+        "rss": 82034688
+      },
+      {
+        "elapsed": 5.076247082999999,
+        "cpu_percent": 0.2,
+        "rss": 80822272
+      },
+      {
+        "elapsed": 5.5816993329999995,
+        "cpu_percent": 0.8,
+        "rss": 80969728
+      },
+      {
+        "elapsed": 6.086917208,
+        "cpu_percent": 0.1,
+        "rss": 80150528
+      },
+      {
+        "elapsed": 6.592133833,
+        "cpu_percent": 1.1,
+        "rss": 81920000
+      },
+      {
+        "elapsed": 7.092755083,
+        "cpu_percent": 0.2,
+        "rss": 78675968
+      },
+      {
+        "elapsed": 7.597889833,
+        "cpu_percent": 0.6,
+        "rss": 80855040
+      },
+      {
+        "elapsed": 8.101630042,
+        "cpu_percent": 0.2,
+        "rss": 80543744
+      },
+      {
+        "elapsed": 8.602624624999999,
+        "cpu_percent": 0.6,
+        "rss": 81428480
+      },
+      {
+        "elapsed": 9.104608125,
+        "cpu_percent": 0.2,
+        "rss": 79904768
+      },
+      {
+        "elapsed": 9.61044375,
+        "cpu_percent": 0.6,
+        "rss": 80314368
+      },
+      {
+        "elapsed": 10.113584708,
+        "cpu_percent": 0.2,
+        "rss": 80347136
+      },
+      {
+        "elapsed": 10.616855917,
+        "cpu_percent": 0.5,
+        "rss": 81068032
+      },
+      {
+        "elapsed": 11.121563292,
+        "cpu_percent": 0.4,
+        "rss": 80904192
+      },
+      {
+        "elapsed": 11.621771958,
+        "cpu_percent": 0.2,
+        "rss": 77299712
+      },
+      {
+        "elapsed": 12.12447075,
+        "cpu_percent": 0.9,
+        "rss": 79921152
+      },
+      {
+        "elapsed": 12.627234667,
+        "cpu_percent": 0.6,
+        "rss": 76840960
+      },
+      {
+        "elapsed": 13.137725042,
+        "cpu_percent": 0.6,
+        "rss": 77905920
+      },
+      {
+        "elapsed": 13.642984625,
+        "cpu_percent": 0.4,
+        "rss": 76988416
+      },
+      {
+        "elapsed": 14.146983833,
+        "cpu_percent": 0.6,
+        "rss": 80232448
+      },
+      {
+        "elapsed": 14.652171417,
+        "cpu_percent": 0.4,
+        "rss": 81264640
+      },
+      {
+        "elapsed": 15.155130875,
+        "cpu_percent": 0.4,
+        "rss": 81346560
+      },
+      {
+        "elapsed": 15.659536042,
+        "cpu_percent": 0.1,
+        "rss": 81330176
+      },
+      {
+        "elapsed": 16.159717625,
+        "cpu_percent": 0.4,
+        "rss": 81346560
+      },
+      {
+        "elapsed": 16.6644115,
+        "cpu_percent": 4.2,
+        "rss": 82182144
+      },
+      {
+        "elapsed": 17.186425125,
+        "cpu_percent": 3.2,
+        "rss": 80166912
+      },
+      {
+        "elapsed": 17.691985875,
+        "cpu_percent": 0.8,
+        "rss": 80199680
+      },
+      {
+        "elapsed": 18.193795917,
+        "cpu_percent": 0.2,
+        "rss": 77168640
+      },
+      {
+        "elapsed": 18.699081875,
+        "cpu_percent": 0.7,
+        "rss": 81231872
+      },
+      {
+        "elapsed": 19.20057125,
+        "cpu_percent": 0.1,
+        "rss": 81215488
+      },
+      {
+        "elapsed": 19.704117708,
+        "cpu_percent": 0.5,
+        "rss": 81362944
+      },
+      {
+        "elapsed": 20.204912958,
+        "cpu_percent": 0.1,
+        "rss": 79691776
+      },
+      {
+        "elapsed": 20.706469875,
+        "cpu_percent": 0.6,
+        "rss": 81182720
+      },
+      {
+        "elapsed": 21.2117285,
+        "cpu_percent": 0.4,
+        "rss": 80936960
+      },
+      {
+        "elapsed": 21.716295042,
+        "cpu_percent": 0.5,
+        "rss": 80166912
+      },
+      {
+        "elapsed": 22.217720125,
+        "cpu_percent": 0.4,
+        "rss": 81018880
+      },
+      {
+        "elapsed": 22.721503082999998,
+        "cpu_percent": 0.3,
+        "rss": 81297408
+      },
+      {
+        "elapsed": 23.226970333,
+        "cpu_percent": 0.2,
+        "rss": 81100800
+      },
+      {
+        "elapsed": 23.733937458,
+        "cpu_percent": 0.1,
+        "rss": 81084416
+      },
+      {
+        "elapsed": 24.236408958,
+        "cpu_percent": 0.8,
+        "rss": 81461248
+      }
+    ],
+    "peak_rss": 93929472,
+    "scope": "owned native process; CPU percent per 0.5s; RSS excludes separate WebKit child processes"
+  }
+}

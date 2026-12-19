@@ -1,0 +1,22 @@
+{
+  "python_packages": {
+    "fastapi": "0.128.8",
+    "uvicorn": "0.39.0",
+    "websockets": "15.0.1",
+    "duckdb": "1.4.2",
+    "numpy": "2.0.2",
+    "psutil": "7.1.3"
+  },
+  "rust_install_ok": true,
+  "rust_install_evidence": "round2/results/RUST_INSTALL_20261126T143257Z.json",
+  "baseline_verify": {
+    "exit_code": 0,
+    "stdout": "{\"checked\": 63, \"changed_or_missing\": []}\n"
+  },
+  "governance_tests": {
+    "exit_code": 0,
+    "stderr": "test_blocked (test_gate.GateTests) ... ok\ntest_complete (test_gate.GateTests) ... ok\ntest_duplicate (test_gate.GateTests) ... ok\ntest_failure (test_gate.GateTests) ... ok\ntest_partial (test_gate.GateTests) ... ok\ntest_unknown (test_gate.GateTests) ... ok\ntest_headers (test_redact.RedactTests) ... ok\ntest_keys (test_redact.RedactTests) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK\n"
+  },
+  "stage_gate": "BLOCKED",
+  "reason": "Tauri Rust dependency Cargo.lock and independent round2 frontend lock are not yet prepared; native/storage tests NOT_RUN"
+}

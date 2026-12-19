@@ -1,0 +1,15 @@
+test_duplicate_gate (test_acceptance.AcceptanceTests) ... ok
+test_failed_gate (test_acceptance.AcceptanceTests) ... ok
+test_incomplete_local_gate (test_acceptance.AcceptanceTests) ... ok
+test_manual_interruption_not_pass (test_acceptance.AcceptanceTests) ... ok
+test_missing_recovery_not_pass (test_acceptance.AcceptanceTests) ... ok
+test_real_30min (test_acceptance.AcceptanceTests) ... ok
+test_short_backend_cannot_pass (test_acceptance.AcceptanceTests) ... ok
+test_short_pass_rejected (test_acceptance.AcceptanceTests) ... ok
+test_ui_block_does_not_erase_backend_completion (test_acceptance.AcceptanceTests) ... ok
+test_wall_clock_cannot_replace_active_time (test_acceptance.AcceptanceTests) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.000s
+
+OK

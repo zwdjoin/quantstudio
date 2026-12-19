@@ -1,0 +1,6 @@
+{
+  "source": "observed earlier tool calls",
+  "mkdir": "PermissionError Operation not permitted",
+  "sysctl": "Operation not permitted",
+  "ps": "operation not permitted"
+}

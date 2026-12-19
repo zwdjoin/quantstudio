@@ -1,0 +1,480 @@
+{
+  "schema_version": 1,
+  "run_at_utc": "2026-11-26T12:22:04.774941+00:00",
+  "environment": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+    "sqlite": "3.51.0",
+    "packages": {
+      "duckdb": "1.4.2",
+      "numpy": "2.0.2",
+      "psutil": "7.1.3"
+    },
+    "memory_method": "5ms sampling of runner + child RSS; may miss short peaks; includes retained memory; not per-test allocation",
+    "hardware": "Apple M5,10 cores,16 GB,Mac17,3; system_profiler observation; identifiers omitted"
+  },
+  "results": [
+    {
+      "poc": "POC-01",
+      "test": "python-api",
+      "input": {
+        "transport": "loopback HTTP",
+        "token": "synthetic-only"
+      },
+      "expected": "200; missing token 401; hostile Origin 403",
+      "actual": {
+        "authorized": 200,
+        "denied": [
+          401,
+          403
+        ],
+        "independent_pid": 33362
+      },
+      "status": "PASS",
+      "elapsed_ms": 73.376,
+      "peak_sampled_process_tree_rss_bytes": 63111168
+    },
+    {
+      "poc": "POC-01",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "Tauri/Rust未安装；Windows/Linux、OS服务托管、安装打包和WebView尚未实测",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-02",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "无合法数据接口凭证及授权证明；未调用任何供应商",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-03",
+      "test": "parquet-concurrent-crash",
+      "input": {
+        "rows": 100000,
+        "readers": 4
+      },
+      "expected": "count=100000,sum=14950000; uncommitted invisible",
+      "actual": {
+        "rows": 100000,
+        "concurrent_readers": 4,
+        "queries": 12,
+        "result": [
+          100000,
+          14950000
+        ],
+        "precommit_crash_exit": 19,
+        "orphan_visible_in_catalog": false,
+        "sha256": "1044d7683f84d7d9d287e855f0fb014d33d5c1ab2bc45daed19d88d3720edf19",
+        "format": "Parquet via DuckDB"
+      },
+      "status": "PASS",
+      "elapsed_ms": 83.684,
+      "peak_sampled_process_tree_rss_bytes": 69533696
+    },
+    {
+      "poc": "POC-03",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "已测单个合成行情分片；日线/分钟/财务混合规模、多版本并发发布、各故障点及断电尚未完整覆盖",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-04",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "浏览器实测结果另见 frontend-results；原生多窗口、WebView及CPU/内存门禁待测",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-05",
+      "test": "golden-indicators",
+      "input": {
+        "prices": [
+          1,
+          2,
+          3,
+          null,
+          5,
+          6,
+          7
+        ]
+      },
+      "expected": "MA3=[null,null,2,null,null,null,6]; return=0.1",
+      "actual": {
+        "MA3": [
+          null,
+          null,
+          2.0,
+          null,
+          null,
+          null,
+          6.0
+        ],
+        "numpy_reference": [
+          null,
+          null,
+          2.0,
+          null,
+          null,
+          null,
+          6.0
+        ],
+        "return": 0.1,
+        "formula_version": "poc-ma-strict-v1",
+        "missing_policy": "窗口含缺失则空值，不补零"
+      },
+      "status": "PASS",
+      "elapsed_ms": 4.168,
+      "peak_sampled_process_tree_rss_bytes": 68960256
+    },
+    {
+      "poc": "POC-05",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "仅MA3及简单收益；通达信/同花顺语义、更多指标及跨语言金融口径未验证",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-06",
+      "test": "pit-reference",
+      "input": {
+        "revisions": 3,
+        "bars": 2
+      },
+      "expected": "before disclosure empty; revisions 10 then 9; cash889/nav1009",
+      "actual": {
+        "PIT": [
+          null,
+          [
+            10
+          ],
+          [
+            10
+          ],
+          [
+            9
+          ]
+        ],
+        "cash": 889,
+        "qty": 10,
+        "nav": 1009,
+        "manifest": "synthetic-pit-v1",
+        "rule": "next-open-flat-fee-1-v1",
+        "future_available_null_excluded": true
+      },
+      "status": "PASS",
+      "elapsed_ms": 5.51,
+      "peak_sampled_process_tree_rss_bytes": 68993024
+    },
+    {
+      "poc": "POC-06",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "非完整双引擎；停牌、复权、历史成分和任意策略未来函数未验证",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-07",
+      "test": "restart-dedup-memory",
+      "input": {
+        "workers": 4,
+        "allocation_MiB": 96
+      },
+      "expected": "one transactional effect; restart; kill above64MiB",
+      "actual": {
+        "attempts": 4,
+        "effects": 1,
+        "crash_exit": 23,
+        "guard_budget_bytes": 67108864,
+        "observed_bytes": 86114304,
+        "guard_exit": -9
+      },
+      "status": "PASS",
+      "elapsed_ms": 91.435,
+      "peak_sampled_process_tree_rss_bytes": 155271168
+    },
+    {
+      "poc": "POC-07",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "采样终止是软限制；取消/检查点/调度补偿、前台响应、72h和OS硬内存上限尚未验证",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-08",
+      "test": "os-deny-probe",
+      "input": {
+        "fixture": "synthetic core only",
+        "profile": "deny writes/network"
+      },
+      "expected": "trusted probe denied both write and network",
+      "actual": {
+        "stdout": "WRITE_DENIED\nNETWORK_DENIED\n",
+        "exit": 0,
+        "untrusted_scripts_enabled": false
+      },
+      "status": "PASS",
+      "elapsed_ms": 28.787,
+      "peak_sampled_process_tree_rss_bytes": 79724544
+    },
+    {
+      "poc": "POC-08",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "仅可信负向探针；AI工具授权/外发、凭证、进程逃逸及Windows/Linux沙箱未测，不可信脚本保持禁用",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    },
+    {
+      "poc": "POC-09",
+      "test": "backup-migration-rollback",
+      "input": {
+        "manifest_files": 1
+      },
+      "expected": "hash/integrity equal; failed DDL rollback; upgraded then snapshot restore",
+      "actual": {
+        "files": 1,
+        "integrity": "ok",
+        "migration_crash_exit": 29,
+        "upgrade_schema": 2,
+        "rollback_schema": 0,
+        "rollback": "独立目录恢复升级前快照，非安装包回退"
+      },
+      "status": "PASS",
+      "elapsed_ms": 28.862,
+      "peak_sampled_process_tree_rss_bytes": 72679424
+    },
+    {
+      "poc": "POC-09",
+      "test": "remaining-gate",
+      "status": "BLOCKED",
+      "input": null,
+      "expected": "完整PoC门禁",
+      "actual": "真实软件安装包升级/回退、并发备份锁定及跨Windows/Linux恢复未测；备份未加密，仅合成数据",
+      "elapsed_ms": null,
+      "peak_sampled_process_tree_rss_bytes": null
+    }
+  ],
+  "product_acceptance": false,
+  "architecture_frozen": false,
+  "frontend": {
+    "test": "POC-01/04-headless-chrome",
+    "status": "PASS",
+    "api": "React fetch → Vite loopback proxy → independent Python: schema_version=1",
+    "actual": {
+      "rows": 10000,
+      "visibleRows": 40,
+      "candles": 500,
+      "sortSamples": 60,
+      "frameSamples": 120,
+      "sortP95Ms": 2.100000023841858,
+      "frameP95Ms": 18,
+      "fps": 60.00600059791382,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "limits": "sort timing excludes React paint; custom Canvas prototype; no native WebView/multiwindow/CPU measurement"
+    },
+    "errors": [],
+    "cdpMetrics": {
+      "metrics": [
+        {
+          "name": "Timestamp",
+          "value": 546756.13988
+        },
+        {
+          "name": "AudioHandlers",
+          "value": 0
+        },
+        {
+          "name": "AudioWorkletProcessors",
+          "value": 0
+        },
+        {
+          "name": "Documents",
+          "value": 3
+        },
+        {
+          "name": "Frames",
+          "value": 1
+        },
+        {
+          "name": "JSEventListeners",
+          "value": 434
+        },
+        {
+          "name": "LayoutObjects",
+          "value": 12234
+        },
+        {
+          "name": "MediaKeySessions",
+          "value": 0
+        },
+        {
+          "name": "MediaKeys",
+          "value": 0
+        },
+        {
+          "name": "Nodes",
+          "value": 12249
+        },
+        {
+          "name": "Resources",
+          "value": 9
+        },
+        {
+          "name": "ContextLifecycleStateObservers",
+          "value": 11
+        },
+        {
+          "name": "V8PerContextDatas",
+          "value": 4
+        },
+        {
+          "name": "WorkerGlobalScopes",
+          "value": 0
+        },
+        {
+          "name": "UACSSResources",
+          "value": 0
+        },
+        {
+          "name": "RTCPeerConnections",
+          "value": 0
+        },
+        {
+          "name": "ResourceFetchers",
+          "value": 3
+        },
+        {
+          "name": "AdSubframes",
+          "value": 0
+        },
+        {
+          "name": "DetachedScriptStates",
+          "value": 2
+        },
+        {
+          "name": "ArrayBufferContents",
+          "value": 0
+        },
+        {
+          "name": "LayoutCount",
+          "value": 0
+        },
+        {
+          "name": "RecalcStyleCount",
+          "value": 0
+        },
+        {
+          "name": "LayoutDuration",
+          "value": 0
+        },
+        {
+          "name": "RecalcStyleDuration",
+          "value": 0
+        },
+        {
+          "name": "DevToolsCommandDuration",
+          "value": 8e-06
+        },
+        {
+          "name": "ScriptDuration",
+          "value": 0
+        },
+        {
+          "name": "V8CompileDuration",
+          "value": 0
+        },
+        {
+          "name": "TaskDuration",
+          "value": 1.1e-05
+        },
+        {
+          "name": "TaskOtherDuration",
+          "value": 3e-06
+        },
+        {
+          "name": "ThreadTime",
+          "value": 4.8e-05
+        },
+        {
+          "name": "ProcessTime",
+          "value": 0.574896
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 11006040
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 26312704
+        },
+        {
+          "name": "FirstMeaningfulPaint",
+          "value": 546752.963169
+        },
+        {
+          "name": "DomContentLoaded",
+          "value": 546752.926537
+        },
+        {
+          "name": "NavigationStart",
+          "value": 546752.875376
+        }
+      ]
+    },
+    "expected": "API schema=1; sort P95<=1000ms; FPS60 is observational target",
+    "limits": "headless Chrome; frame timings include JS scheduling; JS heap is not total process RSS; no WebView/multiwindow"
+  },
+  "dependency_audit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "baseline_sha256": {
+    "AGENTS.md": "4fbde4b2644040056c15d8c678a866907b1e99bc5a0ac135be05774d7687d619",
+    "PRD.md": "523524be8131a649ff9f55fbcd411481eab0735db31579f0412ebe384246ea59",
+    "SYSTEM_ARCHITECTURE.md": "67ee470d47516b666861a3de5453d28f69b17d86bca4f9f8ca264d2430dd8bb6",
+    "MVP_SCOPE.md": "bc320230fdc36d31b15a23801212acf1f37bb63c9e63a41825177fcf83a1a811",
+    "REQUIREMENTS.csv": "ee58af5466e7266c78fbff0e06d87dd189ae89a27a3f69983bb92ecf633f1132",
+    "TRACEABILITY.csv": "edce12fe2d67472361c243218c198732a9c00357684099a25e40c245a0a67c32",
+    "AUDIT_V0.10.md": "f6399388db03367b23c6680b7f8a43b78198ab853a775a5b5497d9daa212e865",
+    "POC_REPORT.md": "03ba4f732cca3f6b9276e1921eb9322b024aff77f4596bd5f25def4736c7f587",
+    "POC_RESULTS.json": "c8a72ba86a9b29ce0f8828f057095e9eea44416f4bcc9836e51efa7907335419",
+    "COVERAGE_AUDIT.md": "d80e680ed77b9ad648c0b3b19a8bec1acc9502fa66b746c88035d36c1dbc8808",
+    "OPEN_QUESTIONS.md": "16d8ede10f8f69867e0b9d0a691af574d1266980833bd87511e6716b1d2b3928"
+  },
+  "reproduction": [
+    "poc/.venv/bin/python poc/run.py",
+    "node poc/browser-test.mjs",
+    "python3 poc/report.py"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "source_records": 2642,
+  "canonical_candidates": 2606,
+  "mapping_records": 2642,
+  "tasks": 2606,
+  "test_templates": 2606,
+  "question_groups_checked": 72,
+  "question_groups_count_match": 72,
+  "legacy_link_rows": 1380,
+  "supplement_candidates": 29,
+  "poc_links": 15,
+  "phase_counts": {
+    "全局约束/不单独排期": 86,
+    "P0": 1718,
+    "P1": 338,
+    "MVP候选": 84,
+    "P2/随功能上线": 13,
+    "P0/随功能上线": 126,
+    "待评审（P0）": 159,
+    "待评审（P1）": 72,
+    "待评审（P2/随功能上线）": 3,
+    "待评审（P0/随功能上线）": 7
+  }
+}

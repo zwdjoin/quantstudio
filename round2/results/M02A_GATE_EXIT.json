@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "round2/gate.py",
+    "M0.2-A",
+    "round2/results/M02A_GATE.json"
+  ],
+  "exit_code": 2,
+  "stdout": "",
+  "stderr": ""
+}

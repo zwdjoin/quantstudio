@@ -1,0 +1,4 @@
+        Info Looking up installed tauri packages to check mismatched versions...
+   Compiling pfrt-poc-shell v0.0.3 (/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/round4/ui/desktop)
+    Finished `release` profile [optimized] target(s) in 20.14s
+       Built application at: /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/round4/native-target/release/pfrt-poc-shell
