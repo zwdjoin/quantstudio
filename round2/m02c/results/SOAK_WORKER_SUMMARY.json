@@ -1,0 +1,57 @@
+{
+  "writer": {
+    "status": "PASS",
+    "iterations": 884,
+    "last": 884
+  },
+  "reader1": {
+    "status": "PASS",
+    "iterations": 2481,
+    "last": {
+      "version": 884,
+      "minute": [
+        20000,
+        200990000
+      ],
+      "pit_revisions": [
+        [
+          0,
+          null
+        ],
+        [
+          1000,
+          6880000
+        ],
+        [
+          1000,
+          6881000
+        ]
+      ]
+    }
+  },
+  "reader2": {
+    "status": "PASS",
+    "iterations": 2481,
+    "last": {
+      "version": 884,
+      "minute": [
+        20000,
+        200990000
+      ],
+      "pit_revisions": [
+        [
+          0,
+          null
+        ],
+        [
+          1000,
+          6880000
+        ],
+        [
+          1000,
+          6881000
+        ]
+      ]
+    }
+  }
+}

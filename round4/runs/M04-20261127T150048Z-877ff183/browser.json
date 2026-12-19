@@ -1,0 +1,41 @@
+{
+  "checks": [
+    "backend_10000x31",
+    "all_row_sort_order",
+    "filter_and_chart_selection",
+    "favorites_workspace",
+    "chart_zoom_range",
+    "crosshair_event",
+    "websocket_reconnect",
+    "ui_api_reproducible_experiment"
+  ],
+  "samples": [
+    {
+      "ms": 37.10000002384186,
+      "sequence": 0,
+      "rows": 1000
+    },
+    {
+      "ms": 21.399999976158142,
+      "sequence": 0,
+      "rows": 1000
+    }
+  ],
+  "browser_sandbox": false,
+  "sandbox_reason": "Playwright Chromium default no-sandbox; trusted loopback synthetic test only, not OS isolation acceptance",
+  "sort_ms": [
+    175.42579200000046,
+    94.52016699999967,
+    76.90787499999988,
+    84.92312499999935,
+    81.2999579999996,
+    67.76700000000073,
+    66.70470899999964,
+    65.66516700000011,
+    69.66029200000048,
+    64.23887500000001
+  ],
+  "sort_p95_ms": 175.42579200000046,
+  "errors": [],
+  "status": "PASS"
+}

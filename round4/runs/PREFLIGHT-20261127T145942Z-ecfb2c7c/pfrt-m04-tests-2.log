@@ -1,0 +1,29 @@
+test_all_empty (test_indicators.Boundaries) ... ok
+test_boll_golden (test_indicators.Boundaries) ... ok
+test_incremental (test_indicators.Boundaries) ... ok
+test_independent_rolling (test_indicators.Boundaries) ... ok
+test_input (test_indicators.Boundaries) ... ok
+test_overflow (test_indicators.Boundaries) ... ok
+test_rsi_missing (test_indicators.Boundaries) ... ok
+test_zero (test_indicators.Boundaries) ... ok
+test_constraints (test_pipeline.Pipeline) ... ok
+test_manual_ledger (test_pipeline.Pipeline) ... FAIL
+test_multikey_pit (test_pipeline.Pipeline) ... ok
+test_quality_and_immutable (test_pipeline.Pipeline) ... ok
+
+======================================================================
+FAIL: test_manual_ledger (test_pipeline.Pipeline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/round4/tests/test_pipeline.py", line 20, in test_manual_ledger
+    a=simulate(self.s,self.v,cfg);self.assertEqual(a['final_nav'],'1185.90');self.assertEqual(a,simulate(self.s,self.v,cfg));self.assertEqual(a['fills'][0]['cash'],'888.90');self.assertEqual(a['fills'][0]['date'],'2024-01-03')
+AssertionError: '1185.900' != '1185.90'
+- 1185.900
+?        -
++ 1185.90
+
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.187s
+
+FAILED (failures=1)

@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "mode": "manual user-triggered foreground; automatic activation not tested",
+  "distribution_trust": "SKIPPED_BY_USER",
+  "native_pid": 15110,
+  "client_id": "b974b0db-d832-4b0b-a587-58ffee80d951",
+  "initial_visibility": "visible",
+  "initial_state": {
+    "pid": 15110,
+    "active": false,
+    "hidden": false
+  },
+  "manual_focus": {
+    "status": "PASS",
+    "state": {
+      "pid": 15110,
+      "active": true,
+      "hidden": false
+    },
+    "visible_ws_sequence": 106,
+    "visible_snapshot_observed": true,
+    "snapshot_to_ws_ms": 53193,
+    "timing_scope": "snapshot report to WS; physical click timestamp not measured"
+  },
+  "backend_restart": {
+    "old_pid": 15104,
+    "new_pid": 15996,
+    "same_native_pid": 15110,
+    "same_client_id": "b974b0db-d832-4b0b-a587-58ffee80d951",
+    "new_epoch": "d306f45cb2a746a9a1c176b63cb281ff",
+    "visible_ws_sequence": 0
+  },
+  "automatic_activation": "NOT_RUN: human click used; original automation blocker not automatically cleared"
+}

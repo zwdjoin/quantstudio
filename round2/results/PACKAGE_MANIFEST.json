@@ -1,0 +1,32 @@
+[
+  {
+    "path": "round2/desktop/target/release/bundle/macos/PFRT Round2 POC.app/Contents/Info.plist",
+    "bytes": 926,
+    "sha256": "cd6e9163b61cfe599749a6ab40ac4444c5bb6cf445df1f4e2a2e8e6111c4b034"
+  },
+  {
+    "path": "round2/desktop/target/release/bundle/macos/PFRT Round2 POC.app/Contents/MacOS/pfrt-poc-shell",
+    "bytes": 11090592,
+    "sha256": "4ad4f2329e1807498fa8857f50764b5219bcafe877f27b36930e3ca4bf03a85a"
+  },
+  {
+    "path": "round2/desktop/target/release/bundle/dmg/bundle_dmg.sh",
+    "bytes": 19299,
+    "sha256": "dce473d510339f1a3f8009d84191ad2bf716d8cdbe12eb6e1f821771cf8f960f"
+  },
+  {
+    "path": "round2/desktop/target/release/bundle/dmg/PFRT Round2 POC_0.0.0_aarch64.dmg",
+    "bytes": 2770385,
+    "sha256": "ae91c7954fa958b601b49cef47ff8345be3fa30ff0c9356942cd91503eada87c"
+  },
+  {
+    "path": "round2/desktop/target/release/bundle/share/create-dmg/support/template.applescript",
+    "bytes": 1828,
+    "sha256": "13727c7930c50be639a1eb191e893f1ebc72c270268d4611391b41410a3e862a"
+  },
+  {
+    "path": "round2/desktop/target/release/bundle/share/create-dmg/support/eula-resources-template.xml",
+    "bytes": 2376,
+    "sha256": "7d61d948ba7f118306d61107fead78f04e3338585e2ec729abb65d5d2e21012d"
+  }
+]

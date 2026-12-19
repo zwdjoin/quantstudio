@@ -1,0 +1,20 @@
+test_boll (test_core.Golden.test_boll) ... ok
+test_chunk_hash (test_core.Golden.test_chunk_hash) ... ok
+test_ema (test_core.Golden.test_ema) ... ok
+test_flat_rsi (test_core.Golden.test_flat_rsi) ... ok
+test_invalid (test_core.Golden.test_invalid) ... ok
+test_macd (test_core.Golden.test_macd) ... ok
+test_missing (test_core.Golden.test_missing) ... ok
+test_parser (test_core.Golden.test_parser) ... ok
+test_permission (test_core.Golden.test_permission) ... ok
+test_pit (test_core.Golden.test_pit) ... ok
+test_prefix (test_core.Golden.test_prefix) ... ok
+test_reject (test_core.Golden.test_reject) ... ok
+test_rsi (test_core.Golden.test_rsi) ... ok
+test_windows (test_core.Golden.test_windows) ... ok
+test_zero (test_core.Golden.test_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.031s
+
+OK

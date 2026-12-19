@@ -1,0 +1,249 @@
+{
+  "environment": "macOS-26.6.2-arm64-arm-64bit",
+  "cpu_count": 10,
+  "memory_bytes": 17179869184,
+  "samples": [
+    {
+      "elapsed": 0.502996708,
+      "cpu_percent": 0.0,
+      "rss": 32768
+    },
+    {
+      "elapsed": 1.008967875,
+      "cpu_percent": 0.0,
+      "rss": 32768
+    },
+    {
+      "elapsed": 1.511415792,
+      "cpu_percent": 35.1,
+      "rss": 95895552
+    },
+    {
+      "elapsed": 2.0167866250000004,
+      "cpu_percent": 13.8,
+      "rss": 94355456
+    },
+    {
+      "elapsed": 2.523683833,
+      "cpu_percent": 0.6,
+      "rss": 83836928
+    },
+    {
+      "elapsed": 3.035023917,
+      "cpu_percent": 2.5,
+      "rss": 77365248
+    },
+    {
+      "elapsed": 3.5358124170000003,
+      "cpu_percent": 1.0,
+      "rss": 77070336
+    },
+    {
+      "elapsed": 4.041468333,
+      "cpu_percent": 1.5,
+      "rss": 77447168
+    },
+    {
+      "elapsed": 4.546600958,
+      "cpu_percent": 0.6,
+      "rss": 77578240
+    },
+    {
+      "elapsed": 5.049131708,
+      "cpu_percent": 6.1,
+      "rss": 80838656
+    },
+    {
+      "elapsed": 5.552065167,
+      "cpu_percent": 5.1,
+      "rss": 79740928
+    },
+    {
+      "elapsed": 6.057518208,
+      "cpu_percent": 3.7,
+      "rss": 80084992
+    },
+    {
+      "elapsed": 6.562824083,
+      "cpu_percent": 4.7,
+      "rss": 79478784
+    },
+    {
+      "elapsed": 7.065054583,
+      "cpu_percent": 6.9,
+      "rss": 78643200
+    },
+    {
+      "elapsed": 7.566182792,
+      "cpu_percent": 1.6,
+      "rss": 77463552
+    },
+    {
+      "elapsed": 8.067545917,
+      "cpu_percent": 1.7,
+      "rss": 78086144
+    },
+    {
+      "elapsed": 8.570003,
+      "cpu_percent": 0.4,
+      "rss": 77938688
+    },
+    {
+      "elapsed": 9.073556792,
+      "cpu_percent": 7.7,
+      "rss": 79233024
+    },
+    {
+      "elapsed": 9.578675458,
+      "cpu_percent": 7.1,
+      "rss": 79560704
+    },
+    {
+      "elapsed": 10.081558583,
+      "cpu_percent": 6.3,
+      "rss": 78561280
+    },
+    {
+      "elapsed": 10.585937167,
+      "cpu_percent": 7.7,
+      "rss": 79183872
+    },
+    {
+      "elapsed": 11.089799458,
+      "cpu_percent": 6.1,
+      "rss": 79101952
+    },
+    {
+      "elapsed": 11.594841542000001,
+      "cpu_percent": 6.1,
+      "rss": 79282176
+    },
+    {
+      "elapsed": 12.09910975,
+      "cpu_percent": 6.7,
+      "rss": 79937536
+    },
+    {
+      "elapsed": 12.605252458,
+      "cpu_percent": 6.7,
+      "rss": 79970304
+    },
+    {
+      "elapsed": 13.109344708,
+      "cpu_percent": 2.4,
+      "rss": 76808192
+    },
+    {
+      "elapsed": 13.617341208000001,
+      "cpu_percent": 1.4,
+      "rss": 76611584
+    },
+    {
+      "elapsed": 14.117749917,
+      "cpu_percent": 0.6,
+      "rss": 77840384
+    },
+    {
+      "elapsed": 14.620203375000001,
+      "cpu_percent": 0.1,
+      "rss": 77053952
+    },
+    {
+      "elapsed": 15.121044625,
+      "cpu_percent": 0.5,
+      "rss": 76808192
+    },
+    {
+      "elapsed": 15.623294083,
+      "cpu_percent": 0.2,
+      "rss": 76677120
+    },
+    {
+      "elapsed": 16.124572417,
+      "cpu_percent": 0.4,
+      "rss": 76906496
+    },
+    {
+      "elapsed": 16.629347458,
+      "cpu_percent": 0.3,
+      "rss": 76660736
+    },
+    {
+      "elapsed": 17.130173083,
+      "cpu_percent": 0.2,
+      "rss": 76578816
+    },
+    {
+      "elapsed": 17.634075958,
+      "cpu_percent": 0.5,
+      "rss": 76562432
+    },
+    {
+      "elapsed": 18.136944958,
+      "cpu_percent": 0.3,
+      "rss": 76529664
+    },
+    {
+      "elapsed": 18.639212125,
+      "cpu_percent": 0.6,
+      "rss": 76578816
+    },
+    {
+      "elapsed": 19.145746292000002,
+      "cpu_percent": 0.1,
+      "rss": 76365824
+    },
+    {
+      "elapsed": 19.647156333,
+      "cpu_percent": 0.5,
+      "rss": 76464128
+    },
+    {
+      "elapsed": 20.149594333,
+      "cpu_percent": 0.4,
+      "rss": 76120064
+    },
+    {
+      "elapsed": 20.653429958,
+      "cpu_percent": 0.5,
+      "rss": 76431360
+    },
+    {
+      "elapsed": 21.154023042,
+      "cpu_percent": 0.1,
+      "rss": 76283904
+    },
+    {
+      "elapsed": 21.659226167,
+      "cpu_percent": 0.4,
+      "rss": 76316672
+    },
+    {
+      "elapsed": 22.164532625,
+      "cpu_percent": 0.4,
+      "rss": 75612160
+    },
+    {
+      "elapsed": 22.668979667,
+      "cpu_percent": 0.5,
+      "rss": 76267520
+    },
+    {
+      "elapsed": 23.174126417,
+      "cpu_percent": 0.3,
+      "rss": 76398592
+    },
+    {
+      "elapsed": 23.675467083,
+      "cpu_percent": 0.1,
+      "rss": 76300288
+    },
+    {
+      "elapsed": 24.1807935,
+      "cpu_percent": 0.9,
+      "rss": 77463552
+    }
+  ],
+  "peak_rss": 95895552,
+  "scope": "owned native process; CPU percent per 0.5s; RSS excludes separate WebKit child processes"
+}

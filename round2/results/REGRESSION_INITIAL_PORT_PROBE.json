@@ -1,0 +1,6 @@
+{
+  "command": "round2/.venv/bin/python -B round2/api_native_test.py",
+  "exit_code": 1,
+  "stdout": "BLOCKED: port8765 already occupied; will not terminate existing service",
+  "diagnosis": "No TCP listener observed; separate authorized SO_REUSEADDR bind probe succeeded. Initial probe can mistake TCP TIME_WAIT for an active service. Correct probe does not evict services."
+}

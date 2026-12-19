@@ -1,0 +1,10 @@
+        Info Looking up installed tauri packages to check mismatched versions...
+   Compiling pfrt-poc-shell v0.0.1 (/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/desktop)
+    Finished `release` profile [optimized] target(s) in 18.41s
+       Built application at: /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/pfrt-poc-shell
+    Bundling PFRT Round2 POC.app (/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/bundle/macos/PFRT Round2 POC.app)
+    Bundling PFRT Round2 POC_0.0.1_aarch64.dmg (/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/bundle/dmg/PFRT Round2 POC_0.0.1_aarch64.dmg)
+     Running bundle_dmg.sh
+    Finished 2 bundles at:
+        /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/bundle/macos/PFRT Round2 POC.app (10.65 MiB)
+        /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/desktop/target/release/bundle/dmg/PFRT Round2 POC_0.0.1_aarch64.dmg (2.66 MiB)

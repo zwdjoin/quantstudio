@@ -1,0 +1,23 @@
+[
+  {
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "exit_code": 0,
+    "log": "round2/results/BUILD_20261126T145156Z_frontend.log"
+  },
+  {
+    "command": [
+      "node",
+      "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20/round2/node_modules/@tauri-apps/cli/tauri.js",
+      "build",
+      "--ci",
+      "--bundles",
+      "app,dmg"
+    ],
+    "exit_code": 0,
+    "log": "round2/results/BUILD_20261126T145156Z_native.log"
+  }
+]

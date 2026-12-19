@@ -1,0 +1,35 @@
+[
+  {
+    "command": [
+      "/bin/sh",
+      "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/results/rustup-init.sh",
+      "-y",
+      "--no-modify-path",
+      "--profile",
+      "minimal",
+      "--default-toolchain",
+      "stable"
+    ],
+    "exit_code": 0,
+    "stdout": "\n  stable-aarch64-apple-darwin installed - rustc 1.100.0 (0ef1bc386 2026-11-09)\n\n\nRust is installed now. Great!\n\nTo get started you need Cargo's bin directory \n(/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.cargo/bin) in \nyour PATH\nenvironment variable. This has not been done automatically.\n\nTo configure your current shell, you need to source\nthe corresponding env file under \n/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.cargo.\n\nConsider running the right command for your shell (note the leading DOT):\n. \"/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.cargo/env\"     \n# For sh/ash/dash/pdksh/zsh\nsource \n\"/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.cargo/env.tcsh\"  \n# For tcsh\n",
+    "stderr": "info: downloading installer\ninfo: profile set to minimal\ninfo: default host tuple is aarch64-apple-darwin\ninfo: syncing channel updates for stable-aarch64-apple-darwin\ninfo: latest update on 2026-11-12 for version 1.100.0 (0ef1bc386 2026-11-09)\ninfo: downloading 3 components\ninfo: default toolchain set to stable-aarch64-apple-darwin\n"
+  },
+  {
+    "command": [
+      "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.cargo/bin/rustc",
+      "--version"
+    ],
+    "exit_code": 0,
+    "stdout": "rustc 1.100.0 (0ef1bc386 2026-11-09)\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.cargo/bin/cargo",
+      "--version"
+    ],
+    "exit_code": 0,
+    "stdout": "cargo 1.100.0 (3acc79c0c 2026-11-05)\n",
+    "stderr": ""
+  }
+]

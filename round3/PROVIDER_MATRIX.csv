@@ -1,0 +1,4 @@
+provider,instruments,daily,adjustment,statements,delisted,license,real_api_status,evidence
+RQData,待授权核验,文档有get_price,文档有adjust_type但独立因子待核验,待核验,待核验,未提供授权,BLOCKED,https://www.ricequant.com/doc/rqdata/cli/manual
+Tushare Pro,待接口逐项核验,待接口逐项核验,待接口逐项核验,待接口逐项核验,待接口逐项核验,未提供授权,BLOCKED,https://tushare.pro/document/2
+Synthetic,fixture,fixture,fixture,fixture,fixture,项目合成测试专用,NOT_REAL_DATA,fixtures.json

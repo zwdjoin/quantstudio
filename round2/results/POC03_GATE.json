@@ -1,0 +1,57 @@
+{
+  "cases": [
+    {
+      "id": "1m",
+      "status": "PASS",
+      "evidence": "round2/results/STORAGE_20261126T143936Z.json",
+      "scope": "synthetic integer-column workload; quiescent backup; sampling limits apply"
+    },
+    {
+      "id": "10m",
+      "status": "PASS",
+      "evidence": "round2/results/STORAGE_20261126T143936Z.json",
+      "scope": "synthetic integer-column workload; quiescent backup; sampling limits apply"
+    },
+    {
+      "id": "process_readers",
+      "status": "PASS",
+      "evidence": "round2/results/STORAGE_20261126T143936Z.json",
+      "scope": "synthetic integer-column workload; quiescent backup; sampling limits apply"
+    },
+    {
+      "id": "acquire_research",
+      "status": "PASS",
+      "evidence": "round2/results/STORAGE_20261126T143936Z.json",
+      "scope": "synthetic integer-column workload; quiescent backup; sampling limits apply"
+    },
+    {
+      "id": "immutable_versions",
+      "status": "PASS",
+      "evidence": "round2/results/STORAGE_20261126T143936Z.json",
+      "scope": "synthetic integer-column workload; quiescent backup; sampling limits apply"
+    },
+    {
+      "id": "corrupt_missing_orphan",
+      "status": "PASS",
+      "evidence": "round2/results/STORAGE_20261126T143936Z.json",
+      "scope": "synthetic integer-column workload; quiescent backup; sampling limits apply"
+    },
+    {
+      "id": "backup",
+      "status": "PASS",
+      "evidence": "round2/results/STORAGE_20261126T143936Z.json",
+      "scope": "synthetic integer-column workload; quiescent backup; sampling limits apply"
+    },
+    {
+      "id": "metrics",
+      "status": "PASS",
+      "evidence": "round2/results/STORAGE_20261126T143936Z.json",
+      "scope": "synthetic integer-column workload; quiescent backup; sampling limits apply"
+    },
+    {
+      "id": "crash_matrix",
+      "status": "BLOCKED",
+      "actual": "staging/rename/transaction/committed os._exit tested; validation failure and individual durability boundaries, power loss not covered"
+    }
+  ]
+}

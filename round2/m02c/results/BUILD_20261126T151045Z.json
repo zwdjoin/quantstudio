@@ -1,0 +1,47 @@
+[
+  {
+    "command": [
+      "node",
+      "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20/round2/node_modules/typescript/bin/tsc",
+      "--noEmit",
+      "-p",
+      "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20/round2/m02c/tsconfig.json"
+    ],
+    "exit_code": 0,
+    "log": "round2/m02c/results/BUILD_20261126T151045Z_0.log"
+  },
+  {
+    "command": [
+      "node",
+      "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20/round2/node_modules/vite/bin/vite.js",
+      "build",
+      "--config",
+      "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20/round2/vite.config.js"
+    ],
+    "exit_code": 0,
+    "log": "round2/m02c/results/BUILD_20261126T151045Z_1.log"
+  },
+  {
+    "command": [
+      "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20/round2/.cargo/bin/cargo",
+      "generate-lockfile",
+      "--offline",
+      "--manifest-path",
+      "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20/round2/m02c/desktop/Cargo.toml"
+    ],
+    "exit_code": 0,
+    "log": "round2/m02c/results/BUILD_20261126T151045Z_2.log"
+  },
+  {
+    "command": [
+      "node",
+      "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20/round2/node_modules/@tauri-apps/cli/tauri.js",
+      "build",
+      "--ci",
+      "--bundles",
+      "app,dmg"
+    ],
+    "exit_code": 0,
+    "log": "round2/m02c/results/BUILD_20261126T151045Z_3.log"
+  }
+]

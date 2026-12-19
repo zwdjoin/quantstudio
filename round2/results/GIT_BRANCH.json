@@ -1,0 +1,10 @@
+{
+  "command": [
+    "git",
+    "branch",
+    "--show-current"
+  ],
+  "exit_code": 0,
+  "stdout": "poc/m0.2-round2\n",
+  "stderr": ""
+}

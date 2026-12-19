@@ -1,0 +1,42 @@
+{
+  "query_scope": "own test bundle/process termination only",
+  "initial_filter_note": "system aggregate/multiline records and unrelated entries excluded before Git; no raw system dump retained",
+  "events": [
+    {
+      "timestamp": "2026-11-26 23:23:46.937867+0800",
+      "message": "[xpcservice<com.apple.WebKit.WebContent([app<application.local.pfrt.round2.18632514.18632520.70A7532C-2660-4034-A2F8-7A29A948E8E2(501)>:79979])(501)>{vt hash: 0}[uuid:36F0DB0D-1C30-4C74-8D4C-BFB7A114F6B5]{definition:com.apple.WebKit.WebContent[standard][client]}:79983:79983] termination reported by launchd (0, 0, 0)"
+    },
+    {
+      "timestamp": "2026-11-26 23:23:46.937958+0800",
+      "message": "Removing assertions for terminated process: [xpcservice<com.apple.WebKit.WebContent([app<application.local.pfrt.round2.18632514.18632520.70A7532C-2660-4034-A2F8-7A29A948E8E2(501)>:79979])(501)>{vt hash: 0}[uuid:36F0DB0D-1C30-4C74-8D4C-BFB7A114F6B5]{definition:com.apple.WebKit.WebContent[standard][client]}:79983:79983]"
+    },
+    {
+      "timestamp": "2026-11-26 23:23:46.940887+0800",
+      "message": "[xpcservice<com.apple.WebKit.GPU([app<application.local.pfrt.round2.18632514.18632520.70A7532C-2660-4034-A2F8-7A29A948E8E2(501)>:79979])(501)>{vt hash: 0}[uuid:928AF3BE-E112-4806-917E-5B6D6A83CCB9]{definition:com.apple.WebKit.GPU[standard][client]}:79981:79981] termination reported by launchd (0, 0, 0)"
+    },
+    {
+      "timestamp": "2026-11-26 23:23:46.940974+0800",
+      "message": "[xpcservice<com.apple.WebKit.Networking([app<application.local.pfrt.round2.18632514.18632520.70A7532C-2660-4034-A2F8-7A29A948E8E2(501)>:79979])(501)>{vt hash: 0}[uuid:967539DA-84B8-424B-ADFE-3AB684DBBD48]{definition:com.apple.WebKit.Networking[standard][client]}:79982:79982] termination reported by launchd (2, 9, 9)"
+    },
+    {
+      "timestamp": "2026-11-26 23:23:46.941003+0800",
+      "message": "Removing assertions for terminated process: [xpcservice<com.apple.WebKit.GPU([app<application.local.pfrt.round2.18632514.18632520.70A7532C-2660-4034-A2F8-7A29A948E8E2(501)>:79979])(501)>{vt hash: 0}[uuid:928AF3BE-E112-4806-917E-5B6D6A83CCB9]{definition:com.apple.WebKit.GPU[standard][client]}:79981:79981]"
+    },
+    {
+      "timestamp": "2026-11-26 23:23:46.941113+0800",
+      "message": "Removing assertions for terminated process: [xpcservice<com.apple.WebKit.Networking([app<application.local.pfrt.round2.18632514.18632520.70A7532C-2660-4034-A2F8-7A29A948E8E2(501)>:79979])(501)>{vt hash: 0}[uuid:967539DA-84B8-424B-ADFE-3AB684DBBD48]{definition:com.apple.WebKit.Networking[standard][client]}:79982:79982]"
+    },
+    {
+      "timestamp": "2026-11-26 23:23:46.943773+0800",
+      "message": "[app<application.local.pfrt.round2.18632514.18632520.70A7532C-2660-4034-A2F8-7A29A948E8E2(501)>:79979] termination reported by launchd (0, 0, 0)"
+    },
+    {
+      "timestamp": "2026-11-26 23:23:46.960195+0800",
+      "message": "Removing assertions for terminated process: [app<application.local.pfrt.round2.18632514.18632520.70A7532C-2660-4034-A2F8-7A29A948E8E2(501)>:79979]"
+    },
+    {
+      "timestamp": "2026-11-26 23:23:47.000444+0800",
+      "message": "-[ApplicationManager handleCASEvent:withData:] | CAS notification for appDeath for local.pfrt.round2 with asn: LSASN:{hi=0x0;lo=0x10141131} for bundle path: /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/install/v1-fixed/PFRT Round2 POC.app with URL: file:///Users/zwd/work/project/qc/qc%E6%8A%80%E6%9C%AF%E9%AA%8C%E8%AF%81/pfrt_v0.20/round2/m02c/install/v1-fixed/PFRT%20Round2%20POC.app/"
+    }
+  ]
+}

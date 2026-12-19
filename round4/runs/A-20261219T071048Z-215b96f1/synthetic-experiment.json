@@ -1,0 +1,137 @@
+{
+  "manifest": {
+    "version": "602866a45a2543129ab2c87d2c35bfa3",
+    "source": "synthetic-m04-v1",
+    "license": "project-test-only",
+    "schema": 1,
+    "files": {
+      "bars": {
+        "path": "602866a45a2543129ab2c87d2c35bfa3/bars.parquet",
+        "sha256": "9e39ff064819276e54f1e0bd16b89c1eb047830091f26fe2765055521f2818cb"
+      },
+      "facts": {
+        "path": "602866a45a2543129ab2c87d2c35bfa3/facts.parquet",
+        "sha256": "fdd3adf5b7a795a6ce42529e726ee28806bb7cc5fde4812d071114effd195583"
+      }
+    },
+    "calendar": [
+      "2024-01-02",
+      "2024-01-03",
+      "2024-01-04",
+      "2024-01-05",
+      "2024-01-08",
+      "2024-01-09"
+    ],
+    "corporate_actions": [
+      {
+        "instrument_id": "SYN00000",
+        "date": "2024-01-08",
+        "split_ratio": 2,
+        "dividend_per_share": 0.0
+      }
+    ]
+  },
+  "config": {
+    "initial_cash": 1000,
+    "fee_rate": 0.001,
+    "lot": 1,
+    "rule_version": "synthetic-long-only-v1",
+    "signals": [
+      {
+        "date": "2024-01-05",
+        "instrument_id": "SYN00002",
+        "quantity": 10
+      }
+    ]
+  },
+  "indicator_version": "m04.1",
+  "code_version": "m04-backtest-2",
+  "rule_version": "synthetic-long-only-v1",
+  "fills": [
+    {
+      "signal_date": "2024-01-05",
+      "date": "2024-01-08",
+      "instrument_id": "SYN00002",
+      "quantity": 10,
+      "price": "16.0",
+      "fee": "0.16",
+      "cash": "839.84"
+    }
+  ],
+  "rejects": [],
+  "curve": [
+    {
+      "date": "2024-01-02",
+      "cash": "1000.00",
+      "nav": "1000.00",
+      "positions": {},
+      "stale_prices": []
+    },
+    {
+      "date": "2024-01-03",
+      "cash": "1000.00",
+      "nav": "1000.00",
+      "positions": {},
+      "stale_prices": []
+    },
+    {
+      "date": "2024-01-04",
+      "cash": "1000.00",
+      "nav": "1000.00",
+      "positions": {},
+      "stale_prices": []
+    },
+    {
+      "date": "2024-01-05",
+      "cash": "1000.00",
+      "nav": "1000.00",
+      "positions": {},
+      "stale_prices": []
+    },
+    {
+      "date": "2024-01-08",
+      "cash": "839.84",
+      "nav": "999.84",
+      "positions": {
+        "SYN00002": "10"
+      },
+      "stale_prices": []
+    },
+    {
+      "date": "2024-01-09",
+      "cash": "839.84",
+      "nav": "999.84",
+      "positions": {
+        "SYN00002": "10"
+      },
+      "stale_prices": [
+        "SYN00002"
+      ]
+    }
+  ],
+  "final_nav": "999.84",
+  "return": "-0.00016",
+  "max_drawdown": "0.00016",
+  "code_hashes": {
+    "backtest.py": "1d735f0fc44b932dc0df901a4845c4bc84157700c8c7a2c595d201158e54781d",
+    "indicators.py": "f1940a228c05548db4c3f4c82a9cd4ec1c0dff99d80204d1ab1ec1614bff8429",
+    "data.py": "56b19c58434c89a9738b1881618ac1be1caf84e85ae9e4778d673a8648d9bab0"
+  },
+  "config_hash": "b906d009c1ab4efafd3b90138a2e709cd068aedbc486e7cc2b698711271644b7",
+  "selection": {
+    "version": "602866a45a2543129ab2c87d2c35bfa3",
+    "date": "2024-01-05",
+    "cutoff": "2024-01-05T23:59:59Z",
+    "window": 3,
+    "indicator_version": "m04.1",
+    "rule": "raw-close-above-ma-contiguous-v1",
+    "screen_hash": "06ab25da497c59ae4b42b3bff4ec208528a220ef17395539de834f69970f3063",
+    "matches": [
+      {
+        "instrument_id": "SYN00002",
+        "close": 15.0,
+        "ma": 14.0
+      }
+    ]
+  }
+}

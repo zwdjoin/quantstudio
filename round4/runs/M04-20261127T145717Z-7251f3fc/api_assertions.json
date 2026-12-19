@@ -1,0 +1,19 @@
+{
+  "version": "d35a86f14e14446788e762e47a1f6db4",
+  "rows": 10000,
+  "fields": 31,
+  "ma": [
+    null,
+    null,
+    11.0,
+    12.0,
+    13.0,
+    14.0
+  ],
+  "final_nav": "1185.90",
+  "experiments": [
+    "d2f58b3264888d6a4c7da753",
+    "1423ac366286b46fdd659006"
+  ],
+  "auth_rejected": true
+}

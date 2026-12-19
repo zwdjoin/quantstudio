@@ -1,0 +1,24 @@
+{
+  "productName": "PFRT M04 Synthetic",
+  "version": "0.0.3",
+  "identifier": "local.pfrt.m04",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "PFRT M0.3 synthetic only",
+        "width": 1200,
+        "height": 900
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:8784 ws://127.0.0.1:8784"
+    }
+  },
+  "bundle": {
+    "active": false
+  }
+}

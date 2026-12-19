@@ -1,0 +1,37 @@
+{
+  "command": [
+    "npm",
+    "audit",
+    "--json",
+    "--package-lock-only",
+    "--prefix",
+    "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2",
+    "--cache",
+    "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/.npm",
+    "--registry=https://registry.npmjs.org"
+  ],
+  "exit_code": 0,
+  "audit": {
+    "auditReportVersion": 2,
+    "vulnerabilities": {},
+    "metadata": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "dependencies": {
+        "prod": 4,
+        "dev": 81,
+        "optional": 64,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 84
+      }
+    }
+  },
+  "stderr": ""
+}

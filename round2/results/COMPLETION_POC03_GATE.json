@@ -1,0 +1,60 @@
+{
+  "scope": "POC-03",
+  "cases": [
+    {
+      "id": "1m",
+      "status": "PASS",
+      "evidence": "round2/results/PROTOCOL_SCALE_20261126T145546Z.json",
+      "scope": "same publication.py as fine-grained fault tests; 1m then10m,4 process readers and independent publisher"
+    },
+    {
+      "id": "10m",
+      "status": "PASS",
+      "evidence": "round2/results/PROTOCOL_SCALE_20261126T145546Z.json",
+      "scope": "same publication.py as fine-grained fault tests; 1m then10m,4 process readers and independent publisher"
+    },
+    {
+      "id": "process_readers",
+      "status": "PASS",
+      "evidence": "round2/results/PROTOCOL_SCALE_20261126T145546Z.json",
+      "scope": "same publication.py as fine-grained fault tests; 1m then10m,4 process readers and independent publisher"
+    },
+    {
+      "id": "acquire_research",
+      "status": "PASS",
+      "evidence": "round2/results/PROTOCOL_SCALE_20261126T145546Z.json",
+      "scope": "same publication.py as fine-grained fault tests; 1m then10m,4 process readers and independent publisher"
+    },
+    {
+      "id": "immutable_versions",
+      "status": "PASS",
+      "evidence": "round2/results/PROTOCOL_SCALE_20261126T145546Z.json",
+      "scope": "same publication.py as fine-grained fault tests; 1m then10m,4 process readers and independent publisher"
+    },
+    {
+      "id": "corrupt_missing_orphan",
+      "status": "PASS",
+      "evidence": "round2/results/STORAGE_20261126T143936Z.json",
+      "scope": "synthetic integer-column workload; quiescent backup; sampling limits apply"
+    },
+    {
+      "id": "backup",
+      "status": "PASS",
+      "evidence": "round2/results/FAULT_COMPLETION_20261126T145607Z.json",
+      "scope": "synthetic integer-column workload; quiescent backup; sampling limits apply",
+      "actual": "snapshot -> independent publish v2 -> copy pinned immutable v1 -> restore checksum/integrity"
+    },
+    {
+      "id": "metrics",
+      "status": "PASS",
+      "evidence": "round2/results/PROTOCOL_SCALE_20261126T145546Z.json",
+      "scope": "same publication.py as fine-grained fault tests; 1m then10m,4 process readers and independent publisher"
+    },
+    {
+      "id": "crash_matrix",
+      "status": "PASS",
+      "actual": "12 deterministic SIGKILL checkpoints +8 injected ENOSPC + invalid Parquet/duplicate rejection",
+      "evidence": "round2/results/FAULT_COMPLETION_20261126T145607Z.json"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "status": "FAIL",
+  "required_seconds": 1800,
+  "error": "ParserException",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/soak.py\", line 52, in <module>\n    publish(root,0)\n  File \"/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/round2/m02c/mixed_store.py\", line 12, in publish\n    stage=Path(str(dest)+'.staging');temps.append(stage);d.sql(query).write_parquet(str(stage))\n_duckdb.ParserException: Parser Error: syntax error at or near \"source\"\n\nLINE 1: ...+i*10+r+0)::BIGINT revenue_cents,'CNY_cent' unit,'synthetic' source from range(1000) t(i) cross join range(1,3) t2(r)\n                                                                        ^\n",
+  "events": [],
+  "heartbeats": [],
+  "resources": [],
+  "backups": [],
+  "elapsed_seconds": 0
+}
