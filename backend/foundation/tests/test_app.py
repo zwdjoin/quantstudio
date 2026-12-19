@@ -5,7 +5,8 @@ from pfrt.app import create_app
 
 class FoundationTest(unittest.TestCase):
     def setUp(self):
-        self.client = TestClient(create_app(), base_url="http://127.0.0.1")
+        self.client = TestClient(create_app(), base_url="http://127.0.0.1",
+                                 client=("127.0.0.1", 50000))
 
     def test_health_and_policy(self):
         response = self.client.get("/health")

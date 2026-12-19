@@ -13,7 +13,11 @@ class JobRequest(BaseModel):
     snapshot_id: str = Field(min_length=1, max_length=128, pattern=r'^[A-Za-z0-9_-]+$')
     rows: StrictInt = Field(ge=1, le=1000000)
 class Error(BaseModel):
-    code: Literal['NOT_ENABLED', 'REQUEST_TOO_LARGE', 'ORIGIN_DENIED']
+    code: Literal[
+        'NOT_ENABLED', 'REQUEST_TOO_LARGE', 'ORIGIN_DENIED', 'HOST_DENIED',
+        'LOCAL_ONLY', 'REQUEST_TIMEOUT', 'UNAUTHORIZED', 'JSON_REQUIRED',
+        'TIME_REQUIRED', 'INVALID_INPUT', 'RESPONSE_TOO_LARGE',
+    ]
     schema_version: Literal[1] = 1
 
 

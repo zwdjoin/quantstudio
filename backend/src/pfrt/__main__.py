@@ -8,5 +8,5 @@ def main():
     logging.getLogger('pfrt').info(json.dumps({'event':'foundation_start','host':'127.0.0.1','port':args.port}))
     import uvicorn
     from .app import create_app
-    uvicorn.run(create_app(),host='127.0.0.1',port=args.port,access_log=False)
+    uvicorn.run(create_app(),host='127.0.0.1',port=args.port,access_log=False,proxy_headers=False)
 if __name__=='__main__':main()
