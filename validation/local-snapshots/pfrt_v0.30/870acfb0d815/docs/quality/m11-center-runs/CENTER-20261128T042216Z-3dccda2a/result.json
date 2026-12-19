@@ -1,0 +1,65 @@
+{
+  "scope": "regression_only",
+  "regression_status": "PASS",
+  "formal_sha256": "945d27cf6c5aab7611cad23c1ad1b5c6446a5075e2f1d8615b26cbf7c0d3ade4",
+  "run_id": "CENTER-20261128T042216Z-3dccda2a",
+  "module": "DATA",
+  "status": "PASS",
+  "exit_code": 0,
+  "fingerprint": "3d3685f66be798d6c71c552757d2996ae1e7e29d849b07c1e9234c59c6b73a71",
+  "report_path": "docs/quality/m11-center-runs/CENTER-20261128T042216Z-3dccda2a/result.json",
+  "gates": {
+    "FIN-DATA": "PASS",
+    "FIN-PIT": "PASS",
+    "FIN-CALENDAR": "PASS",
+    "FIN-ACTION": "PASS",
+    "FIN-IND": "NOT_RUN",
+    "FIN-INCR": "NOT_RUN",
+    "FIN-FUND": "NOT_RUN",
+    "FIN-TRADE": "NOT_RUN",
+    "FIN-LEDGER": "NOT_RUN",
+    "FIN-BACKTEST": "NOT_RUN",
+    "FIN-PERF": "NOT_RUN",
+    "FIN-CROSS": "NOT_RUN",
+    "FIN-DATA-CROSS": "PASS"
+  },
+  "checks": [
+    {
+      "id": "formal",
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "id": "governance",
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "id": "history",
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "id": "required-test-ids-and-assertions",
+      "status": "PASS"
+    }
+  ],
+  "product_release": false,
+  "real_provider": "BLOCKED",
+  "effective_acceptance": {
+    "status": "INVALIDATED",
+    "scope": "DATA",
+    "run_id": "CENTER-20261128T041951Z-0a2a3f94",
+    "fingerprint": "e2ea79104809ef0e9f8a8169d83ef059c94bf01575c49d997a62c50c207ebe74",
+    "evidence": "docs/quality/m11-center-runs/CENTER-20261128T041951Z-0a2a3f94/result.json",
+    "evidence_sha256": "ff52cf567a53c40a92b52097538c049496325ab39a1c116f459c12ef634d794d",
+    "accepted_at": "2026-11-28T04:21:07.129447+00:00",
+    "scope_limit": "synthetic-data-center; real provider and product release excluded",
+    "reason": "code/test/policy changed or latest regression did not pass"
+  },
+  "environment": {
+    "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+    "executable": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+    "git_base": "76c5e4e327c793088b332f354d0cbb0ee5c10de4"
+  }
+}

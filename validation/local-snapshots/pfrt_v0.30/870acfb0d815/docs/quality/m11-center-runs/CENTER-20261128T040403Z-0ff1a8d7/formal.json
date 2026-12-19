@@ -1,0 +1,175 @@
+{
+  "implementation": "formal",
+  "tests": [
+    {
+      "test_id": "test_data.Data.test_CROSS_batch_incremental_revision",
+      "status": "PASS",
+      "assertions": 11
+    },
+    {
+      "test_id": "test_data.Data.test_DAT01_cached_strict_restart",
+      "status": "PASS",
+      "assertions": 4
+    },
+    {
+      "test_id": "test_data.Data.test_DAT01_corruption_same_size_mtime_and_replacement",
+      "status": "PASS",
+      "assertions": 2
+    },
+    {
+      "test_id": "test_data.Data.test_DAT01_mutation_during_hash",
+      "status": "PASS",
+      "assertions": 1
+    },
+    {
+      "test_id": "test_data.Data.test_DAT01_path_symlink_missing",
+      "status": "PASS",
+      "assertions": 3
+    },
+    {
+      "test_id": "test_data.Data.test_DAT02_calendar",
+      "status": "PASS",
+      "assertions": 4
+    },
+    {
+      "test_id": "test_data.Data.test_DAT03_duplicate_revision_timezone",
+      "status": "PASS",
+      "assertions": 5
+    },
+    {
+      "test_id": "test_data.Data.test_DAT03_multikey_pit_golden",
+      "status": "PASS",
+      "assertions": 12
+    },
+    {
+      "test_id": "test_data.Data.test_DAT03_sources_fields_units_missing",
+      "status": "PASS",
+      "assertions": 10
+    },
+    {
+      "test_id": "test_data.Data.test_DAT04_action_validation",
+      "status": "PASS",
+      "assertions": 8
+    },
+    {
+      "test_id": "test_data.Data.test_DAT04_golden_available_action",
+      "status": "PASS",
+      "assertions": 5
+    },
+    {
+      "test_id": "test_data.Data.test_DAT05_history_references_and_orphans",
+      "status": "PASS",
+      "assertions": 12
+    },
+    {
+      "test_id": "test_data.Data.test_DAT05_publish_failure_matrix",
+      "status": "PASS",
+      "assertions": 48
+    },
+    {
+      "test_id": "test_data.Data.test_DAT05_real_process_death",
+      "status": "PASS",
+      "assertions": 5
+    },
+    {
+      "test_id": "test_data.Data.test_DAT05_restore_independent",
+      "status": "PASS",
+      "assertions": 6
+    },
+    {
+      "test_id": "test_center.CenterTests.test_actions_complex_revision_times",
+      "status": "PASS",
+      "assertions": 8
+    },
+    {
+      "test_id": "test_center.CenterTests.test_alias_history_and_delisting",
+      "status": "PASS",
+      "assertions": 9
+    },
+    {
+      "test_id": "test_center.CenterTests.test_backup_restore_preserves_new_assets",
+      "status": "PASS",
+      "assertions": 12
+    },
+    {
+      "test_id": "test_center.CenterTests.test_bar_listing_bounds",
+      "status": "PASS",
+      "assertions": 2
+    },
+    {
+      "test_id": "test_center.CenterTests.test_bars_schema_ohlc_duplicates_unknown_calendar",
+      "status": "PASS",
+      "assertions": 8
+    },
+    {
+      "test_id": "test_center.CenterTests.test_factors_adjusted_view_not_execution_price",
+      "status": "PASS",
+      "assertions": 10
+    },
+    {
+      "test_id": "test_center.CenterTests.test_financial_dimensions_timezone_null",
+      "status": "PASS",
+      "assertions": 6
+    },
+    {
+      "test_id": "test_center.CenterTests.test_legacy_local_period_boundary",
+      "status": "PASS",
+      "assertions": 4
+    },
+    {
+      "test_id": "test_center.CenterTests.test_master_alias_listing_sessions_calendar",
+      "status": "PASS",
+      "assertions": 17
+    },
+    {
+      "test_id": "test_center.CenterTests.test_master_invalid_overlap_issuer_session",
+      "status": "PASS",
+      "assertions": 4
+    },
+    {
+      "test_id": "test_center.CenterTests.test_online_backup_is_frozen_and_restored_request_conflict",
+      "status": "PASS",
+      "assertions": 7
+    },
+    {
+      "test_id": "test_center.CenterTests.test_providers_blocked",
+      "status": "PASS",
+      "assertions": 1
+    },
+    {
+      "test_id": "test_center.CenterTests.test_quality_query_rejection",
+      "status": "PASS",
+      "assertions": 1
+    },
+    {
+      "test_id": "test_center.CenterTests.test_query_multi_range_and_resource",
+      "status": "PASS",
+      "assertions": 4
+    },
+    {
+      "test_id": "test_center.CenterTests.test_request_idempotency_crash_confirmation",
+      "status": "PASS",
+      "assertions": 20
+    },
+    {
+      "test_id": "test_center.CenterTests.test_stable_id_and_coordinator_only",
+      "status": "PASS",
+      "assertions": 2
+    },
+    {
+      "test_id": "test_center.CenterTests.test_staging_grace_and_recovery",
+      "status": "PASS",
+      "assertions": 3
+    },
+    {
+      "test_id": "test_center.CenterTests.test_suspension_distinct_from_missing",
+      "status": "PASS",
+      "assertions": 7
+    },
+    {
+      "test_id": "test_center.CenterTests.test_time_boundary_and_pit_revision_raw_unchanged",
+      "status": "PASS",
+      "assertions": 16
+    }
+  ]
+}

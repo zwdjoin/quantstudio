@@ -1,0 +1,36 @@
+test_acceptance_rejects_missing_assertion_and_evidence_tamper (test_acceptance.AcceptanceTests) ... ok
+test_latest_failure_and_code_change_invalidate_without_overwrite (test_acceptance.AcceptanceTests) ... ok
+test_all_real_exit_codes (test_gates.GateExitTests) ... ok
+test_financial_invalid_cli (test_gates.GateExitTests) ... ok
+test_formal_data_module_exit (test_gates.GateExitTests) ... ok
+test_incomplete_aggregate (test_gates.GateExitTests) ... ok
+test_invalid_cli (test_gates.GateExitTests) ... ok
+test_launch_error (test_gates.GateExitTests) ... ok
+test_legacy_entry_exit (test_gates.GateExitTests) ... ok
+test_module_not_implemented (test_gates.GateExitTests) ... ok
+test_release_cannot_skip_modules (test_gates.GateExitTests) ... ok
+test_completed_without_evidence (test_governance.GovernanceNegativeTests) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_governance.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmpsh68us0m/M1_BACKLOG.csv' mode='r' encoding='utf-8-sig'>
+  p=root/file;rows=list(csv.DictReader(p.open(encoding='utf-8-sig')));rows[0][field]=value
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_invalid_dependency (test_governance.GovernanceNegativeTests) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_governance.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmpaz724jk6/M1_BACKLOG.csv' mode='r' encoding='utf-8-sig'>
+  p=root/file;rows=list(csv.DictReader(p.open(encoding='utf-8-sig')));rows[0][field]=value
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_source_status_forgery (test_governance.GovernanceNegativeTests) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_governance.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmplosxxqb0/MVP_TRACEABILITY.csv' mode='r' encoding='utf-8-sig'>
+  p=root/file;rows=list(csv.DictReader(p.open(encoding='utf-8-sig')));rows[0][field]=value
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unproven_defect_closure (test_governance.GovernanceNegativeTests) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_governance.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmpqlynlexn/DEFECT_REGISTER.csv' mode='r' encoding='utf-8-sig'>
+  p=root/file;rows=list(csv.DictReader(p.open(encoding='utf-8-sig')));rows[0][field]=value
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_wrong_acceptance (test_governance.GovernanceNegativeTests) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_governance.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmpof7md0mn/MVP_TRACEABILITY.csv' mode='r' encoding='utf-8-sig'>
+  p=root/file;rows=list(csv.DictReader(p.open(encoding='utf-8-sig')));rows[0][field]=value
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 3.647s
+
+OK

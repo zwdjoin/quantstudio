@@ -1,0 +1,149 @@
+test_native_web_authentication_boundaries (test_api.MarketAPI) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/market/api.py:104: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event('shutdown')
+/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/applications.py:4579: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)
+ok
+test_one_use_cookie_pairing_and_no_credential_echo (test_api.MarketAPI) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/market/api.py:104: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event('shutdown')
+/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/applications.py:4579: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)
+ok
+test_persisted_directory_and_bar_metadata (test_api.MarketAPI) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/market/api.py:104: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event('shutdown')
+/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/applications.py:4579: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)
+FAIL
+test_preflight_exact_origin_no_wildcards (test_api.MarketAPI) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/market/api.py:104: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event('shutdown')
+/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/applications.py:4579: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)
+ok
+test_schema_limits_and_explicit_historical_time (test_api.MarketAPI) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/market/api.py:104: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event('shutdown')
+/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/applications.py:4579: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)
+ok
+test_search_status_calendar_and_financial_queries (test_api.MarketAPI) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/market/api.py:104: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event('shutdown')
+/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/applications.py:4579: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)
+FAIL
+test_transactional_workspace_restore_and_conflict (test_api.MarketAPI) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/market/api.py:104: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event('shutdown')
+/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/applications.py:4579: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)
+ok
+test_action_identity_and_explicit_new_id (test_data_completion.DataCompletion) ... ok
+test_explicit_correction_preserves_pit (test_data_completion.DataCompletion) ... ok
+test_factor_listing_and_delisting (test_data_completion.DataCompletion) ... ok
+test_volume_and_type_errors (test_data_completion.DataCompletion) ... ok
+
+======================================================================
+FAIL: test_persisted_directory_and_bar_metadata (test_api.MarketAPI)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/async_case.py", line 65, in _callTestMethod
+    self._callMaybeAsync(method)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/async_case.py", line 88, in _callMaybeAsync
+    return self._asyncioTestLoop.run_until_complete(fut)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py", line 642, in run_until_complete
+    return future.result()
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/async_case.py", line 102, in _asyncioLoopRunner
+    ret = await awaitable
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/market/test_api.py", line 37, in test_persisted_directory_and_bar_metadata
+    q=dict(instrument_id='INS_SYN_00000',start='2024-01-02',end='2024-01-08',as_of='2025-01-01T00:00:00Z');status,raw,_=await self.request('/api/v1/bars',q);self.assertEqual(status,200);self.assertEqual(len(raw['rows']),5);status,adj,_=await self.request('/api/v1/bars',dict(q,price_view='adjusted',anchor='2024-01-04'));self.assertEqual(status,200);self.assertEqual(adj['rows'][0]['close'],'5.0');self.assertEqual(raw['rows'][0]['close'],'10');self.assertEqual(raw['version'],self.version)
+AssertionError: '5.00000000' != '5.0'
+- 5.00000000
++ 5.0
+
+
+======================================================================
+FAIL: test_search_status_calendar_and_financial_queries (test_api.MarketAPI)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/async_case.py", line 65, in _callTestMethod
+    self._callMaybeAsync(method)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/async_case.py", line 88, in _callMaybeAsync
+    return self._asyncioTestLoop.run_until_complete(fut)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py", line 642, in run_until_complete
+    return future.result()
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/async_case.py", line 102, in _asyncioLoopRunner
+    ret = await awaitable
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/market/test_api.py", line 42, in test_search_status_calendar_and_financial_queries
+    status,body,_=await self.request('/api/v1/query',dict(version=self.version,dataset=kind,as_of='2025-01-01T00:00:00Z'));self.assertEqual(status,200);self.assertTrue(body['rows'])
+AssertionError: 422 != 200
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.328s
+
+FAILED (failures=2)

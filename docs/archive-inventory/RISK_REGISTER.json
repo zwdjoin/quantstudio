@@ -1,0 +1,440 @@
+[
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M10_REVIEW.tar.gz",
+    "origin": "f8df71f21e3282df227cfc00b144a3a84ed9108b",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M101_REVIEW.tar.gz",
+    "origin": "3cf5d000d70dbc9b7b7d2538984a2bb9afea6106",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M10_REVIEW.tar.gz",
+    "origin": "3cf5d000d70dbc9b7b7d2538984a2bb9afea6106",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M101_REVIEW.tar.gz",
+    "origin": "76c5e4e327c793088b332f354d0cbb0ee5c10de4",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M10_REVIEW.tar.gz",
+    "origin": "76c5e4e327c793088b332f354d0cbb0ee5c10de4",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M11_REVIEW.tar.gz",
+    "origin": "76c5e4e327c793088b332f354d0cbb0ee5c10de4",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M101_REVIEW.tar.gz",
+    "origin": "870acfb0d81541de19924ade75c9e1eaa2fb481e",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M10_REVIEW.tar.gz",
+    "origin": "870acfb0d81541de19924ade75c9e1eaa2fb481e",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M11_CENTER_REVIEW.tar.gz",
+    "origin": "870acfb0d81541de19924ade75c9e1eaa2fb481e",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M11_REVIEW.tar.gz",
+    "origin": "870acfb0d81541de19924ade75c9e1eaa2fb481e",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M101_REVIEW.tar.gz",
+    "origin": "865408a04c70529267eb3f64a8427a46688a6d0b",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M10_REVIEW.tar.gz",
+    "origin": "865408a04c70529267eb3f64a8427a46688a6d0b",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M11_CENTER_REVIEW.tar.gz",
+    "origin": "865408a04c70529267eb3f64a8427a46688a6d0b",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M11_REVIEW.tar.gz",
+    "origin": "865408a04c70529267eb3f64a8427a46688a6d0b",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M101_REVIEW.tar.gz",
+    "origin": "b08be4babeb8258b374f11ead3a339a1162fad0c",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M10_REVIEW.tar.gz",
+    "origin": "b08be4babeb8258b374f11ead3a339a1162fad0c",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M11_CENTER_REVIEW.tar.gz",
+    "origin": "b08be4babeb8258b374f11ead3a339a1162fad0c",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "M11_REVIEW.tar.gz",
+    "origin": "b08be4babeb8258b374f11ead3a339a1162fad0c",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "review_exports/20261127T123104Z/PFRT_ROUND2_REVIEW.zip",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "review_exports/20261127T123104Z/PFRT_ROUND2_REVIEW/project/round2/results/BUILD_20261126T145156Z_native.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "review_exports/20261127T123104Z/PFRT_ROUND2_REVIEW/project/round2/results/BUILD_20261126T145447Z_native.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "review_exports/20261127T123104Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T152252Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "review_exports/20261127T123104Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T151642Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "review_exports/20261127T123104Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T151045Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "review_exports/20261127T123104Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T154240Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "review_exports/20261127T123322Z/PFRT_ROUND2_REVIEW.zip",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "review_exports/20261127T123322Z/PFRT_ROUND2_REVIEW/project/round2/results/BUILD_20261126T145156Z_native.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "review_exports/20261127T123322Z/PFRT_ROUND2_REVIEW/project/round2/results/BUILD_20261126T145447Z_native.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "review_exports/20261127T123322Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T152252Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "review_exports/20261127T123322Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T151642Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "review_exports/20261127T123322Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T151045Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "review_exports/20261127T123322Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T154240Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "round2/results/BUILD_20261126T145156Z_native.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "round2/results/BUILD_20261126T145447Z_native.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "round2/m02c/artifacts/v1.dmg",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "round2/m02c/artifacts/v0.dmg",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "round2/m02c/artifacts/v2.dmg",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "round2/m02c/artifacts/v3.dmg",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "round2/m02c/artifacts/version-0.0.2-20261126T152252Z.dmg",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "round2/m02c/artifacts/v1-fixed.dmg",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "round2/m02c/artifacts/version-0.0.3-20261126T154240Z.dmg",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "round2/m02c/results/BUILD_20261126T152252Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "round2/m02c/results/BUILD_20261126T151642Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "round2/m02c/results/BUILD_20261126T151045Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20",
+    "path": "round2/m02c/results/BUILD_20261126T154240Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/M12_REVIEW-20261128T055735Z.tar.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/M12_CLOSEOUT_REVIEW-20261128T071524Z.tar.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/M12_CLOSEOUT_REVIEW-20261128T071347Z.tar.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/M12_CLOSEOUT_REVIEW-20261128T071234Z.tar.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/M12_REVIEW-20261128T055440Z.tar.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/M12_REVIEW-20261128T055628Z.tar.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/M12_REVIEW-20261128T055327Z.tar.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/20261127T123104Z/PFRT_ROUND2_REVIEW.zip",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/20261127T123104Z/PFRT_ROUND2_REVIEW/project/round2/results/BUILD_20261126T145156Z_native.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/20261127T123104Z/PFRT_ROUND2_REVIEW/project/round2/results/BUILD_20261126T145447Z_native.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/20261127T123104Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T152252Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/20261127T123104Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T151642Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/20261127T123104Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T151045Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/20261127T123104Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T154240Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/20261127T123322Z/PFRT_ROUND2_REVIEW.zip",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/20261127T123322Z/PFRT_ROUND2_REVIEW/project/round2/results/BUILD_20261126T145156Z_native.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/20261127T123322Z/PFRT_ROUND2_REVIEW/project/round2/results/BUILD_20261126T145447Z_native.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/20261127T123322Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T152252Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/20261127T123322Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T151642Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/20261127T123322Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T151045Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "review_exports/20261127T123322Z/PFRT_ROUND2_REVIEW/project/round2/m02c/results/BUILD_20261126T154240Z_3.log.original.gz",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "round2/m02c/artifacts/v1.dmg",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "round2/m02c/artifacts/v0.dmg",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "round2/m02c/artifacts/v2.dmg",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "round2/m02c/artifacts/v3.dmg",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "round2/m02c/artifacts/version-0.0.2-20261126T152252Z.dmg",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "round2/m02c/artifacts/v1-fixed.dmg",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  },
+  {
+    "repository": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30",
+    "path": "round2/m02c/artifacts/version-0.0.3-20261126T154240Z.dmg",
+    "origin": "filesystem",
+    "risk": "BINARY_DATA_OR_ARCHIVE_REQUIRES_REVIEW"
+  }
+]

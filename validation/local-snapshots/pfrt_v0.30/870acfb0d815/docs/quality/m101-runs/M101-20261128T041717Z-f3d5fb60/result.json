@@ -1,0 +1,31 @@
+{
+  "run_id": "M101-20261128T041717Z-f3d5fb60",
+  "gate": "L2",
+  "module": "DATA",
+  "checks": [
+    {
+      "id": "module-DATA",
+      "log": "module-DATA.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/financial_gate.py",
+        "--module",
+        "DATA",
+        "--regression-only"
+      ]
+    },
+    {
+      "id": "module-DATA-acceptance",
+      "status": "BLOCKED",
+      "reason": "explicit current acceptance required"
+    }
+  ],
+  "levels": {
+    "L2": "BLOCKED"
+  },
+  "product_release": false,
+  "status": "BLOCKED",
+  "exit_code": 2
+}

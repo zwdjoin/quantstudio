@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "run_id": "M12-TRACE-c3824bc4987e4d839cf0d2f31317a32f",
+  "rows": 7,
+  "sources": 2642,
+  "requirements": 2606,
+  "sha256": {
+    "SOURCE_REQUIREMENTS.csv": "c76dedb9b556d40a84416184430d0f689b871574e8586080815d331f400001f6",
+    "REQUIREMENTS.csv": "ee58af5466e7266c78fbff0e06d87dd189ae89a27a3f69983bb92ecf633f1132",
+    "M12_TRACEABILITY.csv": "f9d9ef37c5aa48306ade91e29894bc91a3fd01ee6d6c14e84b7d18b4bdcfdc52",
+    "M12_PLAN.md": "59797b8685cf7ce14b8f9391308573ee85a96a493d4aa5046724910a7ba551de"
+  },
+  "scope": "mapping audit only; no requirement acceptance"
+}

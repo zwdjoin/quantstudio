@@ -1,0 +1,27 @@
+{
+  "kind": "browser (not Tauri)",
+  "checks": [
+    "10000 persisted instruments; 49994 persisted bars; two actual 10000-bar histories",
+    "virtual rows bounded",
+    "all 10000 rows ascending/descending sorting",
+    "multi-column sorting full order",
+    "exact filtering and selection/chart linkage",
+    "SQLite watchlist/workspace restores after page restart",
+    "watchlist group create/delete and member add/remove/reorder"
+  ],
+  "samples": {
+    "sort": [
+      520.7446669999999,
+      409.350375,
+      398.019542,
+      434.30062499999985,
+      396.02858300000025,
+      420.9640419999996
+    ],
+    "switch": []
+  },
+  "sandbox": "Chromium sandbox enabled; independent ephemeral context; no external data",
+  "status": "FAIL",
+  "error": "TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.",
+  "errors": []
+}

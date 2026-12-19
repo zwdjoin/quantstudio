@@ -1,0 +1,50 @@
+test_actions_complex_revision_times (center.test_center.CenterTests) ... ok
+test_alias_history_and_delisting (center.test_center.CenterTests) ... ok
+test_backup_restore_preserves_new_assets (center.test_center.CenterTests) ... ok
+test_bar_listing_bounds (center.test_center.CenterTests) ... ok
+test_bars_schema_ohlc_duplicates_unknown_calendar (center.test_center.CenterTests) ... ok
+test_factors_adjusted_view_not_execution_price (center.test_center.CenterTests) ... ok
+test_financial_dimensions_timezone_null (center.test_center.CenterTests) ... ok
+test_legacy_default_latest_is_not_a_research_entrypoint (center.test_center.CenterTests) ... ok
+test_legacy_local_period_boundary (center.test_center.CenterTests) ... ok
+test_master_alias_listing_sessions_calendar (center.test_center.CenterTests) ... ok
+test_master_invalid_overlap_issuer_session (center.test_center.CenterTests) ... ok
+test_missing_and_unknown_dataset_fields_rejected (center.test_center.CenterTests) ... ok
+test_online_backup_is_frozen_and_restored_request_conflict (center.test_center.CenterTests) ... ok
+test_providers_blocked (center.test_center.CenterTests) ... ok
+test_quality_query_rejection (center.test_center.CenterTests) ... ok
+test_query_multi_range_and_resource (center.test_center.CenterTests) ... ok
+test_request_idempotency_crash_confirmation (center.test_center.CenterTests) ... ok
+test_restore_interrupted_then_idempotent (center.test_center.CenterTests) ... ok
+test_stable_id_and_coordinator_only (center.test_center.CenterTests) ... ok
+test_staging_grace_and_recovery (center.test_center.CenterTests) ... ok
+test_suspension_distinct_from_missing (center.test_center.CenterTests) ... ok
+test_time_boundary_and_pit_revision_raw_unchanged (center.test_center.CenterTests) ... ok
+test_CROSS_batch_incremental_revision (financial.test_data.Data) ... ok
+test_DAT01_cached_strict_restart (financial.test_data.Data) ... ok
+test_DAT01_corruption_same_size_mtime_and_replacement (financial.test_data.Data) ... ok
+test_DAT01_mutation_during_hash (financial.test_data.Data) ... ok
+test_DAT01_path_symlink_missing (financial.test_data.Data) ... ok
+test_DAT02_calendar (financial.test_data.Data) ... ok
+test_DAT03_duplicate_revision_timezone (financial.test_data.Data) ... ok
+test_DAT03_multikey_pit_golden (financial.test_data.Data) ... ok
+test_DAT03_sources_fields_units_missing (financial.test_data.Data) ... ok
+test_DAT04_action_validation (financial.test_data.Data) ... ok
+test_DAT04_golden_available_action (financial.test_data.Data) ... ok
+test_DAT05_history_references_and_orphans (financial.test_data.Data) ... ok
+test_DAT05_publish_failure_matrix (financial.test_data.Data) ... ok
+test_DAT05_real_process_death (financial.test_data.Data) ... ok
+test_DAT05_restore_independent (financial.test_data.Data) ... ok
+test_business_disabled (test_foundation.Foundation) ... ok
+test_chunked_size_limit (test_foundation.Foundation) ... ok
+test_health (test_foundation.Foundation) ... ok
+test_host_denied (test_foundation.Foundation) ... ok
+test_length_limit (test_foundation.Foundation) ... ok
+test_origin_denied (test_foundation.Foundation) ... ok
+test_platform (test_foundation.Foundation) ... ok
+test_schema (test_foundation.Foundation) ... ok
+
+----------------------------------------------------------------------
+Ran 45 tests in 1.084s
+
+OK

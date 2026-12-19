@@ -1,0 +1,87 @@
+{
+  "source_fingerprint": "d497ab591b95306ec8660b8d741beb19aa030cdf54d73d6ced9023d570afa356",
+  "kind": "browser (not Tauri)",
+  "checks": [
+    "served built index exactly matches current dist (same frontend as Tauri)",
+    "10000 persisted instruments; versioned actual history; two 10000-bar series",
+    "virtual rows bounded",
+    "all 10000 rows ascending/descending sorting",
+    "multi-column sorting full order",
+    "exact filtering and selection/chart linkage",
+    "SQLite watchlist/workspace restores after page restart",
+    "eight page exit/return cycles restore chart and release old chart resources",
+    "watchlist group create/delete and member add/remove/reorder",
+    "field configuration preserves independent code/name search",
+    "1000/10000 history range control; plotted raw/adjusted prices agree with formal API",
+    "light/dark theme toggle",
+    "crosshair callback and chart zoom range assertion",
+    "real pointer drag moves visible chart range",
+    "rapid selection and 3/10000-bar histories",
+    "persisted suspension with empty prices is distinct from missing session, no fabricated zero bars",
+    "synthetic data and explicit historical as-of labels"
+  ],
+  "samples": {
+    "sort": [
+      2515.102833000001,
+      940.3327499999996,
+      1974.0712910000002,
+      1339.130833000001,
+      1355.1715829999994,
+      1126.3824170000007
+    ],
+    "switch": [
+      697.2190410000003,
+      550.3561250000021,
+      184.4559999999983,
+      697.854374999999,
+      694.614834
+    ]
+  },
+  "sandbox": "Chromium sandbox enabled; independent ephemeral context; no external data",
+  "status": "FAIL",
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(await page.evaluate(()=>window.__PFRT.aborted)>0)\n",
+  "stack": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(await page.evaluate(()=>window.__PFRT.aborted)>0)\n\n    at file:///Users/zwd/work/project/qc/qc%E6%8A%80%E6%9C%AF%E9%AA%8C%E8%AF%81/pfrt_v0.30/scripts/m12_browser.mjs:28:583",
+  "errors": [],
+  "diagnostics": {
+    "count": 1,
+    "first": {
+      "instrument_id": "INS_SYN_00000",
+      "issuer_id": "ISS_SYN_00000",
+      "code": "SYN00000",
+      "name": "Synthetic 0",
+      "exchange": "XSHG",
+      "history_available": true,
+      "history_count": 10000,
+      "close": "12",
+      "volume": "100",
+      "turnover": "1200",
+      "trade_date": "2024-01-04",
+      "status": "TRADING"
+    },
+    "config": {
+      "instrument_id": "INS_SYN_00000",
+      "start": "1980-01-01",
+      "end": "2024-01-04",
+      "as_of": "2025-01-01T00:00:00Z",
+      "price_view": "raw",
+      "anchor": "2024-01-04",
+      "theme": "dark",
+      "fields": [
+        "close",
+        "volume",
+        "history_count",
+        "code",
+        "name"
+      ],
+      "groups": {
+        "我的自选": [
+          "INS_SYN_00001"
+        ]
+      }
+    },
+    "chartInstrument": "INS_SYN_00000",
+    "chartRows": 10000,
+    "footer": "● 已连接历史版本 be41f43e0cdd · INS_SYN_00000重新连接",
+    "chart": "Synthetic 0SYN00000 · XSHG12起始结束原始价格基准复权研究价加载历史日线 · 原始价格 · 10000 根历史 0 条停牌（空价）a#tv-attr-logo{--fill:#131722;--stroke:#fff;position:absolute;left:10px;bottom:10px;height:19px;width:35px;margin:0;padding:0;border:0;z-index:3;}a#tv-attr-logo[data-dark]{--fill:#D1D4DC;--stroke:#131722;}只绘制后台返回数据；无记录的交易日不补零、不生成K线。成交量单位：股。历史查询时点版本 be41f43e0cdd45179cb10f308a011712数据源 synthetic-m11 · VALIDATED_SYNTHETIC"
+  }
+}

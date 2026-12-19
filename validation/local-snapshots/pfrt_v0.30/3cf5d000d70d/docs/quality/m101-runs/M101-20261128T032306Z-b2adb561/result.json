@@ -1,0 +1,19 @@
+{
+  "run_id": "M101-20261128T032306Z-b2adb561",
+  "gate": "L5",
+  "module": "ALL",
+  "checks": [
+    {
+      "id": "invalid-command",
+      "log": "invalid-command.log",
+      "status": "ERROR",
+      "error": "[Errno 2] No such file or directory: '/nonexistent/pfrt-test-command'",
+      "command": [
+        "/nonexistent/pfrt-test-command"
+      ]
+    }
+  ],
+  "product_release": false,
+  "status": "ERROR",
+  "exit_code": 5
+}

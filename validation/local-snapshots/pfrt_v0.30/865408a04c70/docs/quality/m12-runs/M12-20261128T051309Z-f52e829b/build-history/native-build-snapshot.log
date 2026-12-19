@@ -1,0 +1,7 @@
+   Compiling objc2-web-kit v0.3.2
+   Compiling pfrt-mvp-shell v0.1.0 (/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/apps/desktop)
+   Compiling tauri-runtime v2.12.4
+   Compiling wry v0.57.4
+   Compiling tauri-runtime-wry v2.12.5
+   Compiling tauri v2.12.7
+    Finished `release` profile [optimized] target(s) in 25.42s

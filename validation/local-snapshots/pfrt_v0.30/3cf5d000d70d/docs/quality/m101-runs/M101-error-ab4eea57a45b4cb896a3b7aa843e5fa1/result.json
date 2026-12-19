@@ -1,0 +1,15 @@
+{
+  "run_id": "M101-error-ab4eea57a45b4cb896a3b7aa843e5fa1",
+  "gate": "L5",
+  "module": "ALL",
+  "product_release": false,
+  "checks": [
+    {
+      "id": "runner",
+      "status": "ERROR",
+      "error": "argument --gate: invalid choice: 'invalid' (choose from 'L1', 'L2', 'L3', 'L4', 'L5')"
+    }
+  ],
+  "status": "ERROR",
+  "exit_code": 5
+}

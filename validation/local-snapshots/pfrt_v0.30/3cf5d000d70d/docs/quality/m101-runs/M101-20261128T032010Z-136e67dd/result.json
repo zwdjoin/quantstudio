@@ -1,0 +1,14 @@
+{
+  "run_id": "M101-20261128T032010Z-136e67dd",
+  "gate": "L5",
+  "module": "IND",
+  "checks": [
+    {
+      "id": "invalid-release-scope",
+      "status": "ERROR"
+    }
+  ],
+  "product_release": false,
+  "status": "ERROR",
+  "exit_code": 5
+}

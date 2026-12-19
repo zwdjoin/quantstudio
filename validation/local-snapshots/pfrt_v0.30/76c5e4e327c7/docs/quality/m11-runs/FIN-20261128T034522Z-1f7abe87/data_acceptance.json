@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "implementation": "formal",
+  "module": "DATA",
+  "run_id": "FIN-20261128T034522Z-1f7abe87",
+  "code_hashes": {
+    "backend/src/pfrt/datasets/store.py": "c99536a7740650d267fbb28c2726fb132cb57361becc5c08dd8276f336c122fc",
+    "backend/src/pfrt/datasets/__init__.py": "c5b0775825ee8bf6261e821fb524bd9d089a50ca88b46afe556d7728fa594a41",
+    "backend/src/pfrt/datasets/model.py": "0da409dd38e3568c8b93965f6a567b0facac2504df278ba4a75edeca17a9d225"
+  },
+  "implementation_version": "datasets-m11.1",
+  "formal_tests": "03a7fdf0097e4bab8d8bd0d979bca24410d0a13b10efb0877bb3d091d9959f6d",
+  "gates": {
+    "FIN-DATA": "PASS",
+    "FIN-PIT": "PASS",
+    "FIN-CALENDAR": "PASS",
+    "FIN-ACTION": "PASS",
+    "FIN-CROSS": "PASS"
+  }
+}

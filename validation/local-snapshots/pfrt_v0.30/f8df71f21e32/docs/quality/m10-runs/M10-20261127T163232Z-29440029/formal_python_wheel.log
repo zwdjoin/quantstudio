@@ -1,0 +1,16 @@
+Processing /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: pfrt
+  Building wheel for pfrt (pyproject.toml): started
+  Building wheel for pfrt (pyproject.toml): finished with status 'done'
+  Created wheel for pfrt: filename=pfrt-0.1.0.dev0-py3-none-any.whl size=4003 sha256=e3483551586a1a3fb3637dbe8da50b9794639a09464e7bf60eecd77cc3b97e63
+  Stored in directory: /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/pip-ephem-wheel-cache-kjvux91w/wheels/e2/cc/11/83ab523c39151cf2a9d243b8da74c2cea5130b3f19940367ae
+Successfully built pfrt
+
+[notice] A new release of pip is available: 25.3 -> 26.0.1
+[notice] To update, run: /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/round2/.venv/bin/python -m pip install --upgrade pip

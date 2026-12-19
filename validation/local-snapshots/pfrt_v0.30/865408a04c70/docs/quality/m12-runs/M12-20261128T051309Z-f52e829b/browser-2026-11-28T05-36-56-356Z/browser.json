@@ -1,0 +1,47 @@
+{
+  "kind": "browser (not Tauri)",
+  "checks": [
+    "10000 persisted instruments; 49994 persisted bars; two actual 10000-bar histories",
+    "virtual rows bounded",
+    "all 10000 rows ascending/descending sorting",
+    "multi-column sorting full order",
+    "exact filtering and selection/chart linkage",
+    "SQLite watchlist/workspace restores after page restart",
+    "crosshair callback and chart zoom range assertion",
+    "real pointer drag moves visible chart range",
+    "rapid selection and 3/10000-bar histories",
+    "late response cannot replace current instrument",
+    "network outage and authenticated reconnect",
+    "actual backend process restart; browser must explicitly re-pair; SQLite workspace survives"
+  ],
+  "samples": {
+    "sort": [
+      634.5368750000002,
+      792.012917,
+      628.6432500000001,
+      655.1975000000002,
+      659.7075829999994,
+      720.7406250000004
+    ],
+    "switch": [
+      401.98441600000115,
+      337.8914999999997,
+      80.1497500000005,
+      308.0918750000001,
+      289.43083300000035
+    ]
+  },
+  "sandbox": "Chromium sandbox enabled; independent ephemeral context; no external data",
+  "status": "PASS",
+  "errors": [],
+  "render_ms": [
+    316.60000002384186,
+    359,
+    281.5,
+    40.200000047683716,
+    270.2000000476837,
+    253.60000002384186,
+    389.2999999523163,
+    407.5
+  ]
+}

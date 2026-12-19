@@ -1,0 +1,106 @@
+{
+  "run_id": "M101-20261128T042217Z-6ee1544c",
+  "gate": "L1",
+  "module": "ALL",
+  "checks": [
+    {
+      "id": "history",
+      "log": "history.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/quality/history.py"
+      ]
+    },
+    {
+      "id": "governance",
+      "log": "governance.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/m10_validate_governance.py"
+      ]
+    },
+    {
+      "id": "unit",
+      "log": "unit.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "backend/tests",
+        "-v"
+      ]
+    },
+    {
+      "id": "gate-tests",
+      "log": "gate-tests.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/quality",
+        "-p",
+        "test*.py",
+        "-v"
+      ]
+    },
+    {
+      "id": "contracts-security",
+      "log": "contracts-security.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/quality/contracts_security.py"
+      ]
+    },
+    {
+      "id": "wheel",
+      "log": "wheel.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "-m",
+        "pip",
+        "wheel",
+        "--no-deps",
+        "--no-build-isolation",
+        "--no-cache-dir",
+        "--wheel-dir",
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/wheels",
+        "."
+      ]
+    },
+    {
+      "id": "web",
+      "log": "web.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "npm",
+        "run",
+        "build",
+        "--prefix",
+        "apps/web"
+      ]
+    }
+  ],
+  "levels": {
+    "L1": "PASS"
+  },
+  "product_release": false,
+  "status": "PASS",
+  "exit_code": 0
+}

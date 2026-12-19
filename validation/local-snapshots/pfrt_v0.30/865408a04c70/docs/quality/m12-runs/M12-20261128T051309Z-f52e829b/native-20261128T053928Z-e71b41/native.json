@@ -1,0 +1,3772 @@
+{
+  "pid": 61416,
+  "alive": true,
+  "environment": "macOS-26.6.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "cpu_count": 10,
+  "samples": [
+    {
+      "second": 0,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 32,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        }
+      ],
+      "cpu_percent": 0.0,
+      "rss_kib": 32
+    },
+    {
+      "second": 1,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 21.6,
+          "rss_kib": 105104,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 11.3,
+          "rss_kib": 24288,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 2.5,
+          "rss_kib": 11056,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 22.4,
+          "rss_kib": 43264,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61423,
+          "ppid": 1,
+          "cpu_percent": 14.4,
+          "rss_kib": 47488,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 72.2,
+      "rss_kib": 231200
+    },
+    {
+      "second": 2,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 1.6,
+          "rss_kib": 87504,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 4.2,
+          "rss_kib": 34208,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 4.6,
+          "rss_kib": 12512,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 26.4,
+          "rss_kib": 76800,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61437,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 0,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 36.8,
+      "rss_kib": 211024
+    },
+    {
+      "second": 3,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 1.2,
+          "rss_kib": 86080,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 5.1,
+          "rss_kib": 43840,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 2.6,
+          "rss_kib": 18032,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 40.2,
+          "rss_kib": 227760,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61445,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21744,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 49.1,
+      "rss_kib": 397456
+    },
+    {
+      "second": 4,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 1.0,
+          "rss_kib": 104448,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.7,
+          "rss_kib": 49280,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.2,
+          "rss_kib": 12592,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 3.5,
+          "rss_kib": 113968,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61453,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 53776,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 5.4,
+      "rss_kib": 334064
+    },
+    {
+      "second": 5,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 82992,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 26896,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 9248,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 28752,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61459,
+          "ppid": 1,
+          "cpu_percent": 13.7,
+          "rss_kib": 53984,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 13.899999999999999,
+      "rss_kib": 201872
+    },
+    {
+      "second": 6,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 84208,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25904,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.6,
+          "rss_kib": 10848,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 27600,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61466,
+          "ppid": 1,
+          "cpu_percent": 10.9,
+          "rss_kib": 53808,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 11.700000000000001,
+      "rss_kib": 202368
+    },
+    {
+      "second": 7,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 82784,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25456,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 1.1,
+          "rss_kib": 12576,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 10.6,
+          "rss_kib": 140608,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61473,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21552,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 11.7,
+      "rss_kib": 282976
+    },
+    {
+      "second": 8,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 82960,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25280,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 9040,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.3,
+          "rss_kib": 27280,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61479,
+          "ppid": 1,
+          "cpu_percent": 13.3,
+          "rss_kib": 53840,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 13.700000000000001,
+      "rss_kib": 198400
+    },
+    {
+      "second": 9,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 81280,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25040,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8720,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25952,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61488,
+          "ppid": 1,
+          "cpu_percent": 12.9,
+          "rss_kib": 53792,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 12.9,
+      "rss_kib": 194784
+    },
+    {
+      "second": 10,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 84032,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.6,
+          "rss_kib": 12464,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 31232,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61496,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 240,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.7999999999999999,
+      "rss_kib": 153088
+    },
+    {
+      "second": 11,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 81952,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25280,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 10448,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 26688,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61502,
+          "ppid": 1,
+          "cpu_percent": 8.5,
+          "rss_kib": 53936,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 8.6,
+      "rss_kib": 198304
+    },
+    {
+      "second": 12,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 82592,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 9808,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 26496,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61508,
+          "ppid": 1,
+          "cpu_percent": 14.7,
+          "rss_kib": 53776,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 14.799999999999999,
+      "rss_kib": 197792
+    },
+    {
+      "second": 13,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 82608,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 12304,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 31248,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61516,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 0,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.2,
+      "rss_kib": 151280
+    },
+    {
+      "second": 14,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 82816,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25248,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 9040,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25456,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61523,
+          "ppid": 1,
+          "cpu_percent": 1.9,
+          "rss_kib": 21712,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 1.9,
+      "rss_kib": 164272
+    },
+    {
+      "second": 15,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.4,
+          "rss_kib": 83696,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8800,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 26272,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61529,
+          "ppid": 1,
+          "cpu_percent": 16.4,
+          "rss_kib": 53856,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 16.799999999999997,
+      "rss_kib": 197744
+    },
+    {
+      "second": 16,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 83920,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 12384,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 31296,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61535,
+          "ppid": 1,
+          "cpu_percent": 18.2,
+          "rss_kib": 53856,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 18.2,
+      "rss_kib": 206576
+    },
+    {
+      "second": 17,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 82928,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25264,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.7,
+          "rss_kib": 10368,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 27664,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61542,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 4944,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.8999999999999999,
+      "rss_kib": 151168
+    },
+    {
+      "second": 18,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 82640,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 2.5,
+          "rss_kib": 12480,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.9,
+          "rss_kib": 30928,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61550,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 53824,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 3.5,
+      "rss_kib": 204992
+    },
+    {
+      "second": 19,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 83840,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25280,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 12288,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 27024,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61556,
+          "ppid": 1,
+          "cpu_percent": 18.9,
+          "rss_kib": 53856,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 19.0,
+      "rss_kib": 202288
+    },
+    {
+      "second": 20,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 81344,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8832,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 24608,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61564,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 2224,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.0,
+      "rss_kib": 142128
+    },
+    {
+      "second": 21,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 84032,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25088,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.6,
+          "rss_kib": 12368,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.2,
+          "rss_kib": 31008,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61570,
+          "ppid": 1,
+          "cpu_percent": 12.5,
+          "rss_kib": 49344,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 13.4,
+      "rss_kib": 201840
+    },
+    {
+      "second": 22,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 81280,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25280,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8960,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25280,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61578,
+          "ppid": 1,
+          "cpu_percent": 11.8,
+          "rss_kib": 53776,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 11.9,
+      "rss_kib": 194576
+    },
+    {
+      "second": 23,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 82896,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 10352,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 26528,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61584,
+          "ppid": 1,
+          "cpu_percent": 11.9,
+          "rss_kib": 53952,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 11.9,
+      "rss_kib": 198848
+    },
+    {
+      "second": 24,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 82688,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 12384,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 32960,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61591,
+          "ppid": 1,
+          "cpu_percent": 9.5,
+          "rss_kib": 28304,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 9.7,
+      "rss_kib": 181456
+    },
+    {
+      "second": 25,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 82816,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25280,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8880,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25312,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61597,
+          "ppid": 1,
+          "cpu_percent": 3.4,
+          "rss_kib": 53856,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 3.4,
+      "rss_kib": 196144
+    },
+    {
+      "second": 26,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 81392,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8544,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 24592,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61603,
+          "ppid": 1,
+          "cpu_percent": 17.2,
+          "rss_kib": 54016,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 17.2,
+      "rss_kib": 193664
+    },
+    {
+      "second": 27,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 83760,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 12352,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 31232,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61612,
+          "ppid": 1,
+          "cpu_percent": 2.1,
+          "rss_kib": 53872,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 2.1,
+      "rss_kib": 206336
+    },
+    {
+      "second": 28,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.2,
+          "rss_kib": 85872,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25264,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.5,
+          "rss_kib": 10448,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 26672,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61618,
+          "ppid": 1,
+          "cpu_percent": 17.1,
+          "rss_kib": 53776,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 17.900000000000002,
+      "rss_kib": 202032
+    },
+    {
+      "second": 29,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.2,
+          "rss_kib": 85664,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 1.6,
+          "rss_kib": 12720,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.7,
+          "rss_kib": 31216,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61625,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 1440,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 2.5,
+      "rss_kib": 156160
+    },
+    {
+      "second": 30,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 83248,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25456,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 12320,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 30688,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61640,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 53824,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.1,
+      "rss_kib": 205536
+    },
+    {
+      "second": 31,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 81456,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8832,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 24592,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61658,
+          "ppid": 1,
+          "cpu_percent": 15.9,
+          "rss_kib": 53792,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 15.9,
+      "rss_kib": 193792
+    },
+    {
+      "second": 32,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 83984,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.9,
+          "rss_kib": 12448,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.5,
+          "rss_kib": 30912,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61667,
+          "ppid": 1,
+          "cpu_percent": 17.5,
+          "rss_kib": 53920,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 19.0,
+      "rss_kib": 206384
+    },
+    {
+      "second": 33,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 81696,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25264,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 9088,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 25424,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61675,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 9040,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.1,
+      "rss_kib": 150512
+    },
+    {
+      "second": 34,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 82640,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 10336,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 26576,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61681,
+          "ppid": 1,
+          "cpu_percent": 14.0,
+          "rss_kib": 53840,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 14.1,
+      "rss_kib": 198512
+    },
+    {
+      "second": 35,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 82768,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 12528,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 30832,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61687,
+          "ppid": 1,
+          "cpu_percent": 11.8,
+          "rss_kib": 53776,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 11.9,
+      "rss_kib": 205024
+    },
+    {
+      "second": 36,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 82736,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25248,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 9040,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25184,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61696,
+          "ppid": 1,
+          "cpu_percent": 8.4,
+          "rss_kib": 21808,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 8.4,
+      "rss_kib": 164016
+    },
+    {
+      "second": 37,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 81280,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8800,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 24592,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61702,
+          "ppid": 1,
+          "cpu_percent": 4.5,
+          "rss_kib": 53904,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 4.5,
+      "rss_kib": 193696
+    },
+    {
+      "second": 38,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 84080,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 12320,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 30832,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61708,
+          "ppid": 1,
+          "cpu_percent": 16.7,
+          "rss_kib": 53968,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 16.7,
+      "rss_kib": 206320
+    },
+    {
+      "second": 39,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.3,
+          "rss_kib": 82944,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25264,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.7,
+          "rss_kib": 10480,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.2,
+          "rss_kib": 26576,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61715,
+          "ppid": 1,
+          "cpu_percent": 4.3,
+          "rss_kib": 49632,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 5.5,
+      "rss_kib": 194896
+    },
+    {
+      "second": 40,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.3,
+          "rss_kib": 83888,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 1.8,
+          "rss_kib": 12656,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.6,
+          "rss_kib": 30912,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61721,
+          "ppid": 1,
+          "cpu_percent": 17.8,
+          "rss_kib": 53824,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 20.5,
+      "rss_kib": 206400
+    },
+    {
+      "second": 41,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 84720,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25248,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 12208,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 30704,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61731,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 1168,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.1,
+      "rss_kib": 154048
+    },
+    {
+      "second": 42,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 81520,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25040,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8864,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25312,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61736,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 48080,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.0,
+      "rss_kib": 188816
+    },
+    {
+      "second": 43,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 84080,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.6,
+          "rss_kib": 12400,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.2,
+          "rss_kib": 30816,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61742,
+          "ppid": 1,
+          "cpu_percent": 17.6,
+          "rss_kib": 53760,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 18.5,
+      "rss_kib": 206176
+    },
+    {
+      "second": 44,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 81488,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25264,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 9120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25568,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61749,
+          "ppid": 1,
+          "cpu_percent": 17.5,
+          "rss_kib": 53856,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 17.5,
+      "rss_kib": 195296
+    },
+    {
+      "second": 45,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 82816,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 10336,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 26560,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61761,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21408,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.0,
+      "rss_kib": 166240
+    },
+    {
+      "second": 46,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 82736,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.2,
+          "rss_kib": 12496,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 30816,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61767,
+          "ppid": 1,
+          "cpu_percent": 15.7,
+          "rss_kib": 53744,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 16.0,
+      "rss_kib": 204912
+    },
+    {
+      "second": 47,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 82864,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 24816,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8992,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25296,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61773,
+          "ppid": 1,
+          "cpu_percent": 14.2,
+          "rss_kib": 53808,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 14.2,
+      "rss_kib": 195776
+    },
+    {
+      "second": 48,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 81456,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25040,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8880,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 24592,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61780,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 7472,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.0,
+      "rss_kib": 147440
+    },
+    {
+      "second": 49,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 81520,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8560,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 24592,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61786,
+          "ppid": 1,
+          "cpu_percent": 10.1,
+          "rss_kib": 53776,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 10.2,
+      "rss_kib": 193568
+    },
+    {
+      "second": 50,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.6,
+          "rss_kib": 84032,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25248,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 12320,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 30784,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61794,
+          "ppid": 1,
+          "cpu_percent": 15.1,
+          "rss_kib": 53760,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 15.7,
+      "rss_kib": 206144
+    },
+    {
+      "second": 51,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 82816,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 10352,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 27392,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61801,
+          "ppid": 1,
+          "cpu_percent": 5.4,
+          "rss_kib": 7024,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 5.4,
+      "rss_kib": 152704
+    },
+    {
+      "second": 52,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 82976,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25248,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8896,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25248,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61807,
+          "ppid": 1,
+          "cpu_percent": 3.4,
+          "rss_kib": 53968,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 3.5,
+      "rss_kib": 196336
+    },
+    {
+      "second": 53,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 82544,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 1.4,
+          "rss_kib": 12464,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.6,
+          "rss_kib": 30768,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61813,
+          "ppid": 1,
+          "cpu_percent": 17.2,
+          "rss_kib": 53776,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 19.3,
+      "rss_kib": 204672
+    },
+    {
+      "second": 54,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 82736,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 24640,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 9008,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25536,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61820,
+          "ppid": 1,
+          "cpu_percent": 9.9,
+          "rss_kib": 53712,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 9.9,
+      "rss_kib": 195632
+    },
+    {
+      "second": 55,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 81152,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25248,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8880,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 24592,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61872,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 50448,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.0,
+      "rss_kib": 190320
+    },
+    {
+      "second": 56,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 83712,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25120,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8544,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 25584,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61882,
+          "ppid": 1,
+          "cpu_percent": 14.0,
+          "rss_kib": 53648,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 14.1,
+      "rss_kib": 196608
+    },
+    {
+      "second": 57,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 77184,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25104,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.2,
+          "rss_kib": 12192,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 30784,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61888,
+          "ppid": 1,
+          "cpu_percent": 12.9,
+          "rss_kib": 53968,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 13.200000000000001,
+      "rss_kib": 199232
+    },
+    {
+      "second": 58,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 76736,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 25088,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 10352,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 27040,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.0,
+      "rss_kib": 139216
+    },
+    {
+      "second": 59,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 71312,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21760,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 9344,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 22336,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61903,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21744,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.0,
+      "rss_kib": 146496
+    },
+    {
+      "second": 60,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 72992,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21456,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8400,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21648,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61909,
+          "ppid": 1,
+          "cpu_percent": 14.9,
+          "rss_kib": 53904,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 14.9,
+      "rss_kib": 178400
+    },
+    {
+      "second": 61,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 72704,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21424,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 12160,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 27904,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61915,
+          "ppid": 1,
+          "cpu_percent": 5.1,
+          "rss_kib": 53840,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 5.199999999999999,
+      "rss_kib": 188032
+    },
+    {
+      "second": 62,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 71568,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21456,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8768,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21808,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61921,
+          "ppid": 1,
+          "cpu_percent": 9.3,
+          "rss_kib": 53776,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 9.3,
+      "rss_kib": 177376
+    },
+    {
+      "second": 63,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 73056,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21456,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8384,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21632,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61928,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 3904,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.1,
+      "rss_kib": 128432
+    },
+    {
+      "second": 64,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 71600,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21456,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8384,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21632,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61937,
+          "ppid": 1,
+          "cpu_percent": 4.7,
+          "rss_kib": 46736,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 4.7,
+      "rss_kib": 169808
+    },
+    {
+      "second": 65,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 72976,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21456,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 10416,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 24176,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61943,
+          "ppid": 1,
+          "cpu_percent": 4.2,
+          "rss_kib": 53904,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 4.3,
+      "rss_kib": 182928
+    },
+    {
+      "second": 66,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 71616,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21584,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8864,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 22432,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61949,
+          "ppid": 1,
+          "cpu_percent": 13.2,
+          "rss_kib": 53936,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 13.2,
+      "rss_kib": 178432
+    },
+    {
+      "second": 67,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.1,
+          "rss_kib": 72784,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21456,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8752,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21648,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61955,
+          "ppid": 1,
+          "cpu_percent": 13.0,
+          "rss_kib": 53856,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 13.1,
+      "rss_kib": 178496
+    },
+    {
+      "second": 68,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 72528,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 20976,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.8,
+          "rss_kib": 12352,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.2,
+          "rss_kib": 27856,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61964,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 3824,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 1.0,
+      "rss_kib": 137536
+    },
+    {
+      "second": 69,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 73024,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21104,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8848,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 22992,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61970,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 53936,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.0,
+      "rss_kib": 179904
+    },
+    {
+      "second": 70,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 71504,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21456,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8720,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21648,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61976,
+          "ppid": 1,
+          "cpu_percent": 14.6,
+          "rss_kib": 53760,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 14.6,
+      "rss_kib": 177088
+    },
+    {
+      "second": 71,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 72736,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21456,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8384,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21632,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61984,
+          "ppid": 1,
+          "cpu_percent": 13.0,
+          "rss_kib": 53808,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 13.0,
+      "rss_kib": 178016
+    },
+    {
+      "second": 72,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 72800,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21584,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.2,
+          "rss_kib": 12048,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 27872,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61990,
+          "ppid": 1,
+          "cpu_percent": 9.0,
+          "rss_kib": 53968,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 9.3,
+      "rss_kib": 188272
+    },
+    {
+      "second": 73,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 72784,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21456,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 10272,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 24192,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 62000,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 12720,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 0.0,
+      "rss_kib": 141424
+    },
+    {
+      "second": 74,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 69280,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21456,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 9408,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 22368,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 62014,
+          "ppid": 1,
+          "cpu_percent": 12.1,
+          "rss_kib": 49616,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 12.1,
+      "rss_kib": 172128
+    },
+    {
+      "second": 75,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 70528,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21216,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8400,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21664,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 62020,
+          "ppid": 1,
+          "cpu_percent": 12.2,
+          "rss_kib": 53920,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 12.2,
+      "rss_kib": 175728
+    },
+    {
+      "second": 76,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 70480,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21456,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.1,
+          "rss_kib": 12096,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 27840,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 62027,
+          "ppid": 1,
+          "cpu_percent": 16.7,
+          "rss_kib": 53792,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 16.8,
+      "rss_kib": 185664
+    },
+    {
+      "second": 77,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 70560,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21296,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8832,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 22288,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 62036,
+          "ppid": 1,
+          "cpu_percent": 5.0,
+          "rss_kib": 14624,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 5.0,
+      "rss_kib": 137600
+    },
+    {
+      "second": 78,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 70768,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21600,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 8416,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21648,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 62044,
+          "ppid": 1,
+          "cpu_percent": 4.8,
+          "rss_kib": 53792,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 4.8,
+      "rss_kib": 176224
+    },
+    {
+      "second": 79,
+      "processes": [
+        {
+          "pid": 61416,
+          "ppid": 61405,
+          "cpu_percent": 0.0,
+          "rss_kib": 71808,
+          "name": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/PFRT M12 Review.app/Contents/MacOS/pfrt-mvp-shell",
+          "attribution": "descendant"
+        },
+        {
+          "pid": 61419,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 21456,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61420,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 12208,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 61421,
+          "ppid": 1,
+          "cpu_percent": 0.0,
+          "rss_kib": 28016,
+          "name": "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent",
+          "attribution": "new-WebKit-temporal"
+        },
+        {
+          "pid": 62050,
+          "ppid": 1,
+          "cpu_percent": 15.4,
+          "rss_kib": 53808,
+          "name": "(com.apple.WebKit)",
+          "attribution": "new-WebKit-temporal"
+        }
+      ],
+      "cpu_percent": 15.4,
+      "rss_kib": 187296
+    }
+  ],
+  "sample_count": 80,
+  "observation": {
+    "kind": "Tauri WebView",
+    "checks": [
+      "authenticated native API; 10000 persisted instruments; actual 10000-bar Kline",
+      "virtualized DOM",
+      "all-row sorting",
+      "filter and chart linkage",
+      "transactional watchlist/workspace save",
+      "native 3/10000-bar switching"
+    ],
+    "samples": {
+      "sort": [
+        69,
+        35,
+        31,
+        33.00000000000023,
+        34.99999999999977,
+        32,
+        33,
+        36
+      ],
+      "switch": [
+        306.9999999999998,
+        205,
+        106,
+        162.99999999999955,
+        162
+      ]
+    },
+    "status": "FAIL",
+    "restored_workspace": true,
+    "error": "Error: zoom",
+    "diagnostics": {
+      "footer": "\u25cf \u5df2\u8fde\u63a5\u5386\u53f2\u7248\u672c 071f7603fe5d \u00b7 INS_SYN_00001\u81ea\u9009\u4e0e\u5de5\u4f5c\u7a7a\u95f4\u5df2\u4e8b\u52a1\u4fdd\u5b58\u91cd\u65b0\u8fde\u63a5",
+      "connection": "connected",
+      "directory": 10000,
+      "chartRows": 10000,
+      "url": "tauri://localhost"
+    }
+  },
+  "resource_attribution": "All descendants plus newly appearing WebKit processes; temporally attributed non-child XPC helpers are not proven exclusive. ps %CPU is OS reported decayed CPU, not interval CPU.",
+  "status": "FAIL"
+}

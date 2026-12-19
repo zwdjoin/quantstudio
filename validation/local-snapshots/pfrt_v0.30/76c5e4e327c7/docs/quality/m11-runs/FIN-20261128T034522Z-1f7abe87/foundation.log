@@ -1,0 +1,28 @@
+test_CROSS_batch_incremental_revision (financial.test_data.Data) ... ok
+test_DAT01_cached_strict_restart (financial.test_data.Data) ... ok
+test_DAT01_corruption_same_size_mtime_and_replacement (financial.test_data.Data) ... ok
+test_DAT01_mutation_during_hash (financial.test_data.Data) ... ok
+test_DAT01_path_symlink_missing (financial.test_data.Data) ... ok
+test_DAT02_calendar (financial.test_data.Data) ... ok
+test_DAT03_duplicate_revision_timezone (financial.test_data.Data) ... ok
+test_DAT03_multikey_pit_golden (financial.test_data.Data) ... ok
+test_DAT03_sources_fields_units_missing (financial.test_data.Data) ... ok
+test_DAT04_action_validation (financial.test_data.Data) ... ok
+test_DAT04_golden_available_action (financial.test_data.Data) ... ok
+test_DAT05_history_references_and_orphans (financial.test_data.Data) ... ok
+test_DAT05_publish_failure_matrix (financial.test_data.Data) ... ok
+test_DAT05_real_process_death (financial.test_data.Data) ... ok
+test_DAT05_restore_independent (financial.test_data.Data) ... ok
+test_business_disabled (test_foundation.Foundation) ... ok
+test_chunked_size_limit (test_foundation.Foundation) ... ok
+test_health (test_foundation.Foundation) ... ok
+test_host_denied (test_foundation.Foundation) ... ok
+test_length_limit (test_foundation.Foundation) ... ok
+test_origin_denied (test_foundation.Foundation) ... ok
+test_platform (test_foundation.Foundation) ... ok
+test_schema (test_foundation.Foundation) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.480s
+
+OK

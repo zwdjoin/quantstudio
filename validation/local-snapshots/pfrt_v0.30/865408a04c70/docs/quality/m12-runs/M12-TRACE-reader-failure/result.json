@@ -1,0 +1,6 @@
+{
+  "status": "ERROR",
+  "error": "KeyError: source_id (UTF-8 BOM in original CSV header; fixed reader encoding, baseline file unchanged)",
+  "evidence_kind": "recorded console failure",
+  "exit_code": 1
+}

@@ -1,0 +1,121 @@
+{
+  "code_hashes": {
+    "backend/src/pfrt/datasets/store.py": "a87341f05ae837c86ac7d14514ddc7ab3e9297548a225ddad34388799aec063f",
+    "backend/src/pfrt/datasets/provider.py": "b825e293ab3a8e74c5f6962e387f0d9ac1213dcbc088398db3d492b9942e5fb1",
+    "backend/src/pfrt/datasets/center_model.py": "54fae48b7a9d56f972f13e823c58f1cedd04d56e457abd0852912b634d663a68",
+    "backend/src/pfrt/datasets/center.py": "a7ec0c735b29f55447bc7c7b12af981c8bd9fccb14b367a4969a221f64d7ad97",
+    "backend/src/pfrt/datasets/__init__.py": "c5b0775825ee8bf6261e821fb524bd9d089a50ca88b46afe556d7728fa594a41",
+    "backend/src/pfrt/datasets/model.py": "331d68048049fb28aac7df60c4abb5b73679fce6f602bccba6f079e7a9614731",
+    "backend/src/pfrt/master/__init__.py": "d451ee342334f3a3e2314cb15db4f249610533d600acc3c82268e0cc477625dd",
+    "scripts/m11_center_benchmark.py": "2c594f1df9b34f53e56ad50dae0537f5627934ae90e2dcab06fe1bfdc3b9de51",
+    "fixtures/financial_golden/center_fixture.py": "d3c36e6b4d4b12b7c2d5f09974eb7bb5e97f9b484d15bb43c7dd3c6703763465"
+  },
+  "git_base": "76c5e4e327c793088b332f354d0cbb0ee5c10de4",
+  "status": "PASS",
+  "scale": {
+    "instruments": 100,
+    "days": 1000,
+    "bars": 100000,
+    "factors": 100000,
+    "financial_rows": 200,
+    "actions": 1,
+    "published_versions": 2
+  },
+  "publish_seconds": 8.35646875,
+  "cold_single_ms": 14.522249999998849,
+  "single": {
+    "samples": [
+      12.697999999998544,
+      12.435500000000488,
+      12.0747080000001,
+      12.439040999998596,
+      13.633875000000018,
+      13.880249999999705,
+      13.348999999999833,
+      13.019084000001513,
+      14.508333000000206,
+      12.115291000000639,
+      12.606667000000016,
+      12.7704590000004,
+      12.13608399999977,
+      13.241292000000016,
+      12.475333000001143,
+      12.6413749999994,
+      12.596541000000627,
+      12.626334000000128,
+      13.65783399999998,
+      12.387791000000092
+    ],
+    "sample_count": 20,
+    "p50_ms": 12.633854499999764,
+    "p95_ms": 13.880249999999705
+  },
+  "multi_10_instruments": {
+    "samples": [
+      68.64512500000153,
+      60.30766700000001,
+      58.597499999999414,
+      58.283000000001195,
+      57.720208000000994,
+      60.183207999999766,
+      62.71558300000102,
+      96.5105830000006,
+      59.77579199999994,
+      59.90004100000057,
+      59.672332999999966,
+      65.5088329999991,
+      58.58412500000121,
+      60.42345800000071,
+      59.968833000001,
+      58.588041000000146,
+      68.40716700000016,
+      62.338583000000725,
+      59.58475000000085,
+      59.26354200000006
+    ],
+    "sample_count": 20,
+    "p50_ms": 59.934437000000784,
+    "p95_ms": 68.64512500000153
+  },
+  "financial_pit": {
+    "samples": [
+      10.632624999999507,
+      7.829292000000265,
+      7.49591599999988,
+      7.95749999999984,
+      13.348541999999242,
+      7.571041000000278,
+      7.622666999999694,
+      7.587125000000583,
+      7.464666999998926,
+      7.516749999998851,
+      7.57629199999954,
+      7.7209580000001665,
+      7.083707999999689,
+      7.641374999998618,
+      7.387041999999511,
+      7.922834000000378,
+      7.409917000000377,
+      7.439125000001212,
+      7.362915999999942,
+      7.451666000001467
+    ],
+    "sample_count": 20,
+    "p50_ms": 7.573666499999909,
+    "p95_ms": 10.632624999999507
+  },
+  "increment_one_revision_seconds": 11.346494041,
+  "increment_strategy": "immutable full snapshot rebuild; no claim of delta-partition optimization",
+  "integrity_cache": {
+    "cold_hash_reads": 4,
+    "reads_after_60_warm_queries": 4
+  },
+  "peak_process_rss_bytes": 1009270784,
+  "disk_bytes_two_versions": 1469777,
+  "limits": "synthetic daily bars only, 100 instruments, 1000 weekday-shaped synthetic sessions (not real exchange holiday calendar); in-process ru_maxrss includes fixture and publication copies; no OS cold-page-cache reset; not all-market/real-provider performance",
+  "environment": {
+    "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+    "platform": "darwin",
+    "cpu_count": 10
+  }
+}
