@@ -1,0 +1,22 @@
+{
+  "run_id": "I-20261219T145638Z-future-guard",
+  "scope": "indicator formula future-function guard",
+  "baseline_commit": "5ddc02fb1225e14ddf550b88044f89c97d0e1122",
+  "command": "/tmp/quantstudio-venv/bin/python -m pytest -q round4/tests",
+  "exit_code": 0,
+  "status": "PASS",
+  "source_sha256": {
+    "round4/core/indicators.py": "200938ac81edb9bcadf2c7f750ae9299543ce4cea56fad5e2bd6b37d536fa72c",
+    "round4/tests/test_indicators.py": "dda9bff5cd7575df1a8aa5381b55537078ba09ce7e87cc9f334f215e9aaa1258",
+    "round4/DESIGN_CONTRACTS.md": "3a89777b55c4db310634253cfc74cd905315e6118c9e3bb885785d8ae18433e6"
+  },
+  "log": "round4/runs/I-20261219T145638Z-future-guard/tests.log",
+  "output": "...................                                                   [100%]\n19 passed, 3 subtests passed in 1.14s",
+  "traceability": {
+    "requirement": "REQ-QUALITY-0039",
+    "task": "TASK-QUALITY-0039",
+    "test_case": "TC-QUALITY-0039",
+    "acceptance": "AC-QUALITY-0039",
+    "note": "Incremental implementation evidence only; register status and formal acceptance remain unchanged."
+  }
+}

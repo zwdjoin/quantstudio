@@ -6,7 +6,7 @@ bar业务键(instrument_id,date,revision)，PIT选择键(instrument_id,date)；�
 
 字段：OHLC CNY/share、volume股、factor无量纲、suspended/listed/delisted布尔；财务value CNY、period_end期间、revision整数；manifest含schema/version/source/license/calendar/corporate_actions/files(path/hash)。完整供应商标准化模式尚未形成，不接未知外部数据。
 
-指标m04.1：输入仅有限int/float/null，bool和NaN/Inf拒绝；每序列≤1,000,000点，整数N≤100,000；REF允许0，其他N≥1。运行溢出抛ValueError；除零输出null。所有入口共享校验。MA/SUM滚动和，HHV/LLV单调队列；EMA状态递推，缺失重置；RSI简单窗口涨跌和，平盘null；MACD固定12/26/9，2倍柱；BOLL总体标准差与2倍带，窗口均值只算一次，方差仍O(N)，没有宣称所有指标O(1)。批量通过同一Stream状态机，但独立黄金/朴素窗口参考校验语义。Stream.invalidate(new_revision)后拒绝更新，调用者必须重建新版本实例，禁止旧状态继续；没有自动历史修订订阅。
+指标m04.2：输入仅有限int/float/null，bool和NaN/Inf拒绝；每序列≤1,000,000点，整数N≤100,000；REF允许0，其他N≥1。运行溢出抛ValueError；除零输出null。所有入口共享校验。MA/SUM滚动和，HHV/LLV单调队列；EMA状态递推，缺失重置；RSI简单窗口涨跌和，平盘null；MACD固定12/26/9，2倍柱；BOLL总体标准差与2倍带，窗口均值只算一次，方差仍O(N)，没有宣称所有指标O(1)。批量通过同一Stream状态机，但独立黄金/朴素窗口参考校验语义。公式入口显式识别并拒绝BACKSET、FILTERX、PEAK、PEAKBARS、REFX、TROUGH、TROUGHBARS及ZIG，返回FUTURE_FUNCTION_DETECTED；该名单是已知未来函数护栏，不代表全部公式语言的完整未来函数分类。Stream.invalidate(new_revision)后拒绝更新，调用者必须重建新版本实例，禁止旧状态继续；没有自动历史修订订阅。
 
 受控AST仅字段、六基础函数及RSI、四则向量运算。MACD/BOLL为多列calc输出，尚不支持公式元组/字段选择；无任意属性、索引、导入、eval、赋值。基础函数子集语义自定义明确，不声称完整通达信兼容（RSI平滑、EMA种子/缺失规则尤其不同）。公式4096字、256节点、20M节点点积预算。
 

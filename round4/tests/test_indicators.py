@@ -16,6 +16,12 @@ class Boundaries(unittest.TestCase):
   with self.assertRaises(ValueError):evaluate('C*C',{'C':[1e308]})
  def test_rsi_missing(self):self.assertEqual(calc('RSI',[1,None,3,4,3],2),[None,None,None,None,50])
  def test_zero(self):self.assertEqual(evaluate('C/C',{'C':[0,None,2]}),[None,None,1])
+ def test_future_functions_are_explicitly_rejected(self):
+  for text,name in [('REFX(C,1)','REFX'),('MA(BACKSET(C,2),3)','BACKSET'),('zig(C,3)','ZIG')]:
+   with self.subTest(text=text),self.assertRaisesRegex(ValueError,'^FUTURE_FUNCTION_DETECTED:'+name+r'$'):
+    evaluate(text,{'C':[1,2,3,4]})
+  with self.assertRaisesRegex(ValueError,'^UNSUPPORTED_FORMULA_OUTPUT$'):
+   evaluate('UNKNOWN(C,2)',{'C':[1,2,3]})
  def test_incremental(self):
   random.seed(10);x=[None if i%17==0 else random.uniform(1,100) for i in range(500)]
   for name in NAMES:

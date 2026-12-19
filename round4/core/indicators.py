@@ -1,10 +1,14 @@
-"""PFRT indicator semantics m04.1. Stateful, bounded, causal."""
+"""PFRT indicator semantics m04.2. Stateful, bounded, causal."""
 import ast, math
 from collections import deque
-VERSION='m04.1'
+VERSION='m04.2'
 MAX_PERIOD=100000
 MAX_ROWS=1000000
 NAMES={'MA','EMA','REF','SUM','HHV','LLV','MACD','RSI','BOLL'}
+# These functions can read values from after the current bar in common formula
+# languages. Keep them separate from the supported function set so callers get
+# an explicit leakage diagnostic instead of a generic unsupported-syntax error.
+FUTURE_FUNCTIONS={'BACKSET','FILTERX','PEAK','PEAKBARS','REFX','TROUGH','TROUGHBARS','ZIG'}
 def period(name,n):
  if name not in NAMES:raise ValueError('UNSUPPORTED_FUNCTION')
  if type(n) is not int or not (0 if name=='REF' else 1)<=n<=MAX_PERIOD:raise ValueError('INVALID_PERIOD')
@@ -90,7 +94,12 @@ def evaluate(text,fields):
  if any(len(x)!=size for x in fields.values()):raise ValueError('LENGTH_MISMATCH')
  try:tree=ast.parse(text,mode='eval')
  except (SyntaxError,RecursionError):raise ValueError('INVALID_SYNTAX')
- if len(list(ast.walk(tree)))>256 or size*len(list(ast.walk(tree)))>20000000:raise ValueError('RESOURCE_LIMIT')
+ nodes=list(ast.walk(tree))
+ if len(nodes)>256 or size*len(nodes)>20000000:raise ValueError('RESOURCE_LIMIT')
+ future=sorted({node.func.id.upper() for node in nodes
+                if isinstance(node,ast.Call) and isinstance(node.func,ast.Name)
+                and node.func.id.upper() in FUTURE_FUNCTIONS})
+ if future:raise ValueError('FUTURE_FUNCTION_DETECTED:'+','.join(future))
  def run(t):
   if isinstance(t,ast.Name) and t.id in fields:return list(fields[t.id])
   if isinstance(t,ast.Call) and isinstance(t.func,ast.Name) and not t.keywords and len(t.args)==2:
