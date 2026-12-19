@@ -1,4 +1,6 @@
 from pathlib import Path
+from round4.core.research import screen, save, runs
+from pydantic import BaseModel, ConfigDict, Field
 import os,asyncio,json,secrets,time
 from fastapi import FastAPI,Request,HTTPException,WebSocket
 from fastapi.responses import JSONResponse
@@ -19,7 +21,7 @@ async def protect(req:Request,call_next):
 def quotes(seq=0):
  return [dict(instrument_id=f'SYN{i:05}',price=round(10+(i*17)%10000/100+(seq%10)/100,2),change=seq%10,volume=1000+i,**{f'synthetic_{j}':(i*13+j)%1000 for j in range(27)}) for i in range(10000)]
 @app.get('/api/v1/snapshot')
-def snapshot():return dict(version=version,synthetic=True,source='synthetic-m04-v1',license='project-test-only',rows=quotes(),schema_version=1)
+def snapshot():return dict(version=version,synthetic=True,source='synthetic-m04-v1',license='project-test-only',calendar=store.manifest(version)["calendar"],rows=quotes(),schema_version=1)
 @app.get('/api/v1/bars/{instrument}')
 def bars(instrument:str):
  rows=store.query(version,'bars',instrument=instrument);closes=[r['close'] for r in rows];ma=calc('MA',closes,3)
@@ -28,7 +30,61 @@ def bars(instrument:str):
 def facts(as_of:str):return jsonable_encoder(dict(version=version,rows=store.query(version,'facts',as_of)))
 @app.post('/api/v1/backtests')
 async def backtest(req:Request):
- body=await req.json();result=simulate(store,version,body);run=secrets.token_hex(12);(ROOT/(run+'.json')).write_text(json.dumps(jsonable_encoder(result),indent=2));return jsonable_encoder(dict(run_id=run,result=result))
+ body=await req.json()
+ try:
+  result=simulate(store,version,body)
+ except (KeyError,TypeError,AttributeError,ArithmeticError):
+  raise ValueError('INVALID_CONFIG')
+ return save(ROOT,jsonable_encoder(result))
+
+
+class Screen(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    version: str
+    date: str
+    window: int
+
+
+class Experiment(Screen):
+    instrument_id: str
+    quantity: int = Field(gt=0, le=1000000)
+    initial_cash: int = Field(gt=0, le=10**12)
+    fee_bps: int = Field(ge=0, le=10000)
+
+
+@app.post('/api/v1/screen')
+def select(body: Screen):
+    if body.version != version:
+        raise HTTPException(409, 'SNAPSHOT_CHANGED')
+    return screen(store, version, body.date, body.window)
+
+
+@app.post('/api/v1/research')
+def research(body: Experiment):
+    selection = select(body)
+    if not any(m['instrument_id'] == body.instrument_id for m in selection['matches']):
+        raise ValueError('NOT_SELECTED')
+    signal = dict(date=body.date, instrument_id=body.instrument_id, quantity=body.quantity)
+    config = dict(initial_cash=body.initial_cash, fee_rate=body.fee_bps / 10000,
+                  lot=1, rule_version='synthetic-long-only-v1', signals=[signal])
+    result = simulate(store, version, config)
+    result['selection'] = selection
+    return save(ROOT, jsonable_encoder(result))
+
+
+@app.get('/api/v1/runs')
+def history():
+    return [p.stem for p in runs(ROOT)]
+
+
+@app.get('/api/v1/runs/{run}')
+def reopen(run: str):
+    for path in runs(ROOT):
+        if path.stem == run:
+            return dict(run_id=run, result=json.loads(path.read_text()))
+    raise HTTPException(404, 'UNKNOWN_RUN')
+
+
 @app.websocket('/api/v1/ws')
 async def ws(socket:WebSocket):
  protocols=socket.headers.get('sec-websocket-protocol','').split(', ')

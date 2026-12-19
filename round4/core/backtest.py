@@ -4,7 +4,7 @@ from pathlib import Path
 from round3.core.hashing import sha256_file
 import hashlib,json
 from round4.core.indicators import VERSION
-CODE_VERSION='m04-backtest-1'
+CODE_VERSION='m04-backtest-2'
 def money(x):
  try:v=D(str(x))
  except InvalidOperation:raise ValueError('INVALID_MONEY')
@@ -24,20 +24,26 @@ def simulate(store,version,config):
    if a['date']==date and a['instrument_id'] in hold:
     k=a['instrument_id'];cash+=hold[k]*money(a['dividend_per_share']);hold[k]*=money(a['split_ratio'])
     if k in last:last[k]/=money(a['split_ratio'])
+  # Only shares held before the open are sellable under T+1.
+  sellable=hold.copy()
   for s in pending:
    k=s['instrument_id'];r=bars.get(k);q=money(s['quantity']);reason=None
    if r is None:reason='MISSING_BAR'
    elif r['suspended']:reason='SUSPENDED'
    elif not r['listed'] or r['delisted']:reason='NOT_LISTED'
-   elif q<0 and hold.get(k,D(0)) < -q:reason='INSUFFICIENT_POSITION'
+   elif q<0 and sellable.get(k,D(0)) < -q:reason='INSUFFICIENT_POSITION'
    # T+1 enforced by executing at most prior-date signals; no intraday generated orders.
    if reason is None:
     price=money(r['open']);value=q*price;cost=(abs(value)*fee).quantize(D("0.01"))
     if cash-value-cost<0:reason='INSUFFICIENT_CASH'
-    else:cash-=value+cost;hold[k]=hold.get(k,D(0))+q;fills.append(dict(signal_date=s['date'],date=date,instrument_id=k,quantity=int(q),price=str(price),fee=str(cost),cash=format(cash,'.2f')))
+    else:
+     if q<0:sellable[k]+=q
+     cash-=value+cost;hold[k]=hold.get(k,D(0))+q;fills.append(dict(signal_date=s['date'],date=date,instrument_id=k,quantity=int(q),price=str(price),fee=str(cost),cash=format(cash,'.2f')))
    if reason:rejects.append(dict(signal=s,execution_date=date,reason=reason))
-  for k,r in bars.items():last[k]=money(r['close'])
-  nav=cash+sum((q*last[k] for k,q in hold.items()),D(0));curve.append({'date':date,'cash':format(cash,'.2f'),'nav':format(nav,'.2f'),'positions':{k:str(q) for k,q in hold.items()},'stale_prices':[k for k,q in hold.items() if q and k not in bars]})
+  for k,r in bars.items():
+   if r['listed'] and not r['delisted'] and not r['suspended']:
+    last[k]=money(r['close'])
+  nav=cash+sum((q*last[k] for k,q in hold.items()),D(0));curve.append({'date':date,'cash':format(cash,'.2f'),'nav':format(nav,'.2f'),'positions':{k:str(q) for k,q in hold.items()},'stale_prices':[k for k,q in hold.items() if q and (k not in bars or bars[k]["delisted"] or bars[k]["suspended"] or not bars[k]["listed"])]})
   pending=[]
   for s in signals:
    if s['date']!=date:continue

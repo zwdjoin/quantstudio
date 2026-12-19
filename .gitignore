@@ -37,3 +37,5 @@ round4/ui/node_modules
 # Local review export duplicates and unpublished synthetic staging outputs
 /review_exports/
 *.parquet.staging
+
+/.quantstudio-local/
