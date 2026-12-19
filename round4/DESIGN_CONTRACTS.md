@@ -10,7 +10,7 @@ bar业务键(instrument_id,date,revision)，PIT选择键(instrument_id,date)；�
 
 受控AST仅字段、六基础函数及RSI、四则向量运算。MACD/BOLL为多列calc输出，尚不支持公式元组/字段选择；无任意属性、索引、导入、eval、赋值。基础函数子集语义自定义明确，不声称完整通达信兼容（RSI平滑、EMA种子/缺失规则尤其不同）。公式4096字、256节点、20M节点点积预算。
 
-API：GET /api/v1/snapshot → version,source,license,schema_version,synthetic,rows(10000×31)；GET /bars/{instrument}→version,indicator_version,rows,ma(3)；GET /facts?as_of →version,rows；POST /backtests 请求见回测配置，响应run_id/result，实验JSON追加独立随机文件。错误AUTH_REQUIRED(401)、HOST_DENIED(403)、INVALID_*等(422)；标准业务异常转422，尚无完整OpenAPI字段约束模型。WS子协议pfrt+临时token，事件version/sequence/generated_at/rows(1000)，1Hz；UI发现版本或序列缺口断线取全快照重连。报价明确是后台合成tick模拟，与持久历史日线分开。
+API：GET /api/v1/snapshot → version,source,license,schema_version,synthetic,rows(10000×31)；GET /bars/{instrument}→version,indicator_version,rows,ma(3)；POST /indicators/evaluate接收version、instrument_id及formula，仅按该已发布版本的O/H/L/C/V序列计算并返回日期、结果及指标版本，拒绝过期版本和已知未来函数；GET /facts?as_of →version,rows；POST /backtests 请求见回测配置，响应run_id/result，实验JSON追加独立随机文件。错误AUTH_REQUIRED(401)、HOST_DENIED(403)、INVALID_*等(422)；标准业务异常转422，尚无完整OpenAPI字段约束模型。WS子协议pfrt+临时token，事件version/sequence/generated_at/rows(1000)，1Hz；UI发现版本或序列缺口断线取全快照重连。报价明确是后台合成tick模拟，与持久历史日线分开。
 
 回测输入initial_cash,fee_rate,lot,rule_version,signals(date,instrument_id,quantity,optional required_period)。不内置买卖策略，外部显式信号列表；required_period通过当日PIT事实检查。下一日历日开盘成交，原始价格；不满足成交条件当日拒绝不无限挂单；长期仅多头、整手、资金约束、无当日信号当日成交（T+1等价受限日线模型），停牌/未上市/退市/缺价拒绝。synthetic-long-only-v1只适用本测试规则，不覆盖A股所有板块/涨跌停、佣金最低费/税费；未知rule_version拒绝。Decimal资金和费用（每笔分位四舍六入五成双），份额拆分和现金分红，未实现配股等复杂公司行动。每日收盘估值，缺价沿最后价格并显式stale_prices，NAV=现金+仓位市值；收益末值/初始-1；回撤由初始净值起历史峰值计算。实验保存完整manifest/hash、指标/规则/代码语义版本、配置hash、账本及拒绝原因。不是正式完整回测引擎。
 

@@ -1,0 +1,32 @@
+{
+  "run_id": "I-20261219T145923Z-formula-api",
+  "scope": "snapshot-locked indicator formula API and future-function rejection",
+  "baseline_commit": "2cbbd5f12108b409e8dd3c200215876bc80065ed",
+  "command": "/tmp/quantstudio-venv/bin/python -m pytest -q round4/tests",
+  "exit_code": 0,
+  "status": "PASS",
+  "source_sha256": {
+    "round4/api.py": "a2a8debf4729a008d9d7e3f302d262721a28e4790b71a4dd1738f5d776e9e03e",
+    "round4/core/indicators.py": "200938ac81edb9bcadf2c7f750ae9299543ce4cea56fad5e2bd6b37d536fa72c",
+    "round4/tests/test_indicators.py": "dda9bff5cd7575df1a8aa5381b55537078ba09ce7e87cc9f334f215e9aaa1258",
+    "round4/tests/test_research.py": "7082acc84b734f83659f5b252cff3bb3eee327ca37b309cb57e0e3b9072f5d5e",
+    "round4/DESIGN_CONTRACTS.md": "5521de920d61b8a00b8e3e4379ea5dbdda83722519b559f101e150d335df252f"
+  },
+  "traceability": [
+    {
+      "requirement": "REQ-QUALITY-0039",
+      "task": "TASK-QUALITY-0039",
+      "test_case": "TC-QUALITY-0039",
+      "acceptance": "AC-QUALITY-0039"
+    },
+    {
+      "requirement": "REQ-PRODUCT-0017",
+      "task": "TASK-PRODUCT-0017",
+      "test_case": "TC-PRODUCT-0017",
+      "acceptance": "AC-PRODUCT-0017"
+    }
+  ],
+  "register_note": "Implementation increment only; existing backlog and acceptance statuses remain unchanged.",
+  "log": "round4/runs/I-20261219T145923Z-formula-api/tests.log",
+  "output": "...................                                                   [100%]\n19 passed, 3 subtests passed in 1.68s"
+}
