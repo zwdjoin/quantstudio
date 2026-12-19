@@ -15,6 +15,16 @@ class FoundationTest(unittest.TestCase):
             "trading_enabled": False, "scripts_enabled": False,
         })
 
+    def test_capabilities_are_explicitly_unverified(self):
+        response = self.client.get("/capabilities")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertIn(body["system"], {"Darwin", "Windows", "Linux"})
+        self.assertFalse(body["service_installation_verified"])
+        self.assertFalse(body["sandbox_verified"])
+        self.assertFalse(body["trading_enabled"])
+        self.assertFalse(body["scripts_enabled"])
+
     def test_denies_origin_and_large_request(self):
         response = self.client.get("/health", headers={"origin": "https://example.invalid"})
         self.assertEqual(response.status_code, 403)
