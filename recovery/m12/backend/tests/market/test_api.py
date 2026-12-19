@@ -9,11 +9,12 @@ class MarketAPI(unittest.IsolatedAsyncioTestCase):
  async def asyncSetUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);self.version=Center(self.root/'data').publish_request(fixture(),'fixture');self.app=create_market_app(self.root/'data',self.version,self.root/'prefs.sqlite',TOKEN,CODE)
  async def asyncTearDown(self):await self.app.router.shutdown();self.tmp.cleanup()
- async def request(self,path,body=None,method=None,origin=NATIVE,auth=TOKEN,host='127.0.0.1:8785',cookie=''):
+ async def request(self,path,body=None,method=None,origin=NATIVE,auth=TOKEN,host='127.0.0.1:8785',cookie='',extra_headers=None):
   from urllib.parse import urlsplit
-  url=urlsplit(path);headers=[(b'host',host.encode()),(b'origin',origin.encode()),(b'content-type',b'application/json')]
+  url=urlsplit(path);headers=[(b'host',host.encode()),(b'origin',origin.encode()),(b'content-type',next((v for k,v in (extra_headers or {}).items() if k.lower()=='content-type'),'application/json').encode())]
   if auth:headers.append((b'authorization',('Bearer '+auth).encode()))
   if cookie:headers.append((b'cookie',cookie.encode()))
+  headers.extend((key.lower().encode(),value.encode()) for key,value in (extra_headers or {}).items() if key.lower()!='content-type')
   raw=body if isinstance(body,bytes) else json.dumps(body).encode() if body is not None else b'';events=[dict(type='http.request',body=raw,more_body=False)];sent=[]
   async def receive():return events.pop(0) if events else dict(type='http.disconnect')
   async def send(event):sent.append(event)
@@ -50,3 +51,33 @@ class MarketAPI(unittest.IsolatedAsyncioTestCase):
    self.assertEqual((await self.request('/api/v1/preferences',dict(expected_revision=1,workspace=dict(w,**extra)),method='PUT'))[0],422)
  async def test_preflight_exact_origin_no_wildcards(self):
   status,_,h=await self.request('/api/v1/preferences',method='OPTIONS',origin=WEB,auth='');self.assertIn(status,[200,405]);self.assertEqual(h[b'access-control-allow-origin'].decode(),WEB);self.assertNotEqual(h.get(b'access-control-allow-origin'),b'*')
+
+ async def test_authenticated_synthetic_preview_pit_quarantine_and_no_write(self):
+  from pfrt.datasets.center import Center
+  from pfrt.market.configuration import Preferences
+  data=fixture();data['facts']=[];data['actions']=[];data['factors']=[]
+  revision=dict(data['market_bar'][0],close='11',high='12',revision=2,available_at='2024-01-04T08:00:00Z')
+  data['market_bar'].append(revision)
+  raw=json.dumps(data,separators=(',',':')).encode()
+  before=Center(self.root/'data').recover()
+  status,early,_=await self.request('/api/v1/preview',raw,extra_headers={'X-As-Of':'2024-01-03T00:00:00Z'})
+  self.assertEqual(status,200);self.assertEqual(early['source'],'synthetic-m11');self.assertEqual(early['license'],'project-test-only');self.assertEqual(early['price_mode'],'raw');self.assertEqual(early['input_sha256'],__import__('hashlib').sha256(raw).hexdigest())
+  early_row=next(x for x in early['rows'] if x['instrument_id']=='INS_SYN_00000' and x['trade_date']=='2024-01-02');self.assertEqual(early_row['close'],'10');self.assertEqual(early_row['revision'],1)
+  status,late,_=await self.request('/api/v1/preview',raw,extra_headers={'X-As-Of':'2024-01-05T00:00:00Z'})
+  self.assertEqual(status,200);late_row=next(x for x in late['rows'] if x['instrument_id']=='INS_SYN_00000' and x['trade_date']=='2024-01-02');self.assertEqual(late_row['close'],'11');self.assertEqual(late_row['revision'],2)
+  data['market_bar'][-1]['quality']='QUARANTINED';quarantined=json.dumps(data,separators=(',',':')).encode()
+  status,body,_=await self.request('/api/v1/preview',quarantined,extra_headers={'X-As-Of':'2024-01-05T00:00:00Z'})
+  self.assertEqual(status,200);self.assertNotIn(('INS_SYN_00000','2024-01-02'),[(x['instrument_id'],x['trade_date']) for x in body['rows']]);self.assertEqual(body['quarantined'],[{'instrument_id':'INS_SYN_00000','trade_date':'2024-01-02','revision':2}])
+  self.assertEqual(Center(self.root/'data').recover(),before);self.assertEqual(Preferences(self.root/'prefs.sqlite',data['instruments']).load()['revision'],0)
+
+ async def test_preview_bounds_format_and_authentication(self):
+  data=fixture();data['facts']=[];data['actions']=[];data['factors']=[];raw=json.dumps(data).encode()
+  self.assertEqual((await self.request('/api/v1/preview',raw,auth=''))[0],401)
+  self.assertEqual((await self.request('/api/v1/preview',raw,origin='http://evil.invalid'))[0],403)
+  self.assertEqual((await self.request('/api/v1/preview',raw,extra_headers={'X-As-Of':'2024-01-03T00:00:00Z'}))[0],200)
+  self.assertEqual((await self.request('/api/v1/preview',raw,extra_headers={'X-As-Of':'bad'}))[0],422)
+  self.assertEqual((await self.request('/api/v1/preview',raw,extra_headers={'X-As-Of':'2024-01-03T00:00:00Z','Content-Type':'text/plain'}))[0],415)
+  self.assertEqual((await self.request('/api/v1/preview',b'x'*65537))[0],413)
+  invalid=json.dumps(dict(data,facts=[{'private':'input'}])).encode()
+  status,body,_=await self.request('/api/v1/preview',invalid,extra_headers={'X-As-Of':'2024-01-03T00:00:00Z'})
+  self.assertEqual(status,422);self.assertEqual(body['code'],'DAILY_BARS_ONLY');self.assertNotIn('private',json.dumps(body))

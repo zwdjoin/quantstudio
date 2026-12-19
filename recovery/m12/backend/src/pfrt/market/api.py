@@ -1,5 +1,5 @@
 """Authenticated read-only financial API. Only separate user preferences are writable."""
-import secrets,hmac,time,threading,asyncio
+import secrets,hmac,time,threading,asyncio,re
 from concurrent.futures import ThreadPoolExecutor
 from fastapi import FastAPI,Request,HTTPException,Query as Parameter
 from fastapi.responses import JSONResponse
@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel,ConfigDict,Field
 from pfrt.datasets.center import Center,Query
 from pfrt.datasets.model import utc,day
+from pfrt.datasets.preview import MAX_BYTES as PREVIEW_MAX_BYTES,preview as preview_selected
 from .quotes import aggregate_quotes
 from .configuration import Preferences,Workspace
 from .contracts import BootstrapResponse,BarsResponse,QueryResponse,MasterResponse,CalendarResponse,PreferenceResponse
@@ -75,7 +76,7 @@ class APIBoundary:
 def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5):
  if len(native_token)<32 or len(web_code)<32:raise ValueError('EPHEMERAL_SECRET_LENGTH')
  center=Center(root);manifest=center.verify(version,strict=True);master=center.master(version);prefs=Preferences(preferences,manifest['instruments']);app=FastAPI(title='PFRT local market',docs_url=None,redoc_url=None,openapi_url=None);pool=ThreadPoolExecutor(max_workers=2);semaphore=asyncio.Semaphore(2)
- app.add_middleware(APIBoundary,native_token=native_token,web_code=web_code,port=port,request_seconds=request_seconds);app.add_middleware(CORSMiddleware,allow_origins=[WEB,NATIVE],allow_credentials=True,allow_methods=['GET','POST','PUT'],allow_headers=['Authorization','Content-Type'])
+ app.add_middleware(APIBoundary,native_token=native_token,web_code=web_code,port=port,request_seconds=request_seconds);app.add_middleware(CORSMiddleware,allow_origins=[WEB,NATIVE],allow_credentials=True,allow_methods=['GET','POST','PUT'],allow_headers=['Authorization','Content-Type','X-As-Of'])
  async def work(fn):
   try:await asyncio.wait_for(semaphore.acquire(),timeout=.2)
   except asyncio.TimeoutError:raise HTTPException(503,"CAPACITY_LIMIT")
@@ -104,6 +105,16 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   q=Query(version=version,dataset='market_bar',as_of=body.as_of,instruments=[body.instrument_id],start=body.start,end=body.end,limit=10001)
   rows=await work(lambda:center.fetch(q) if body.price_view=='raw' else center.adjusted_bars(q,body.anchor))
   return {'version':version,'source':manifest['source'],'quality':manifest['quality_status'],'synthetic':True,'as_of':body.as_of,'price_view':body.price_view,'rows':rows,'returned_count':len(rows),'completeness':'COMPLETE'}
+ @app.post('/api/v1/preview')
+ async def preview_file(request:Request):
+  content_type=request.headers.get('content-type','')
+  if not re.fullmatch(r'application/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?',content_type,re.I):
+   raise HTTPException(415,'JSON_REQUIRED')
+  as_of=request.headers.get('x-as-of','')
+  if not as_of:raise HTTPException(422,'TIME_REQUIRED')
+  raw=await request.body()
+  if len(raw)>PREVIEW_MAX_BYTES:raise HTTPException(413,'REQUEST_TOO_LARGE')
+  return await work(lambda:preview_selected(raw,as_of))
  @app.post('/api/v1/query',response_model=QueryResponse)
  async def query(body:MarketQuery):
   if body.version!=version or body.limit>10000 or len(body.instruments)>100:raise ValueError('QUERY_SCOPE_LIMIT')

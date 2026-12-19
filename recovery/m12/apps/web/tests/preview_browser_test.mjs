@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright-core');
+const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const url = process.env.PREVIEW_WEB_URL || 'http://127.0.0.1:5184/';
+const executablePath = process.env.CHROMIUM_EXECUTABLE || '/usr/bin/chromium';
+const previewPath = 'http://127.0.0.1:8785/api/v1/preview';
+const bytes = Buffer.from(JSON.stringify({ selected: true, synthetic: true }));
+const digest = createHash('sha256').update(bytes).digest('hex');
+const temp = await mkdtemp(join(tmpdir(), 'pfrt-preview-browser-'));
+const file = join(temp, 'selected-synthetic.json');
+const vite = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', '5184', '--strictPort'], {
+  cwd: root,
+  stdio: 'ignore',
+});
+let browser;
+
+try {
+  await writeFile(file, bytes);
+  let ready = false;
+  for (let i = 0; i < 100; i += 1) {
+    if (vite.exitCode !== null) throw new Error(`Vite exited with ${vite.exitCode}`);
+    try {
+      const response = await fetch(url);
+      ready = response.ok;
+      if (ready) break;
+    } catch {}
+    await delay(50);
+  }
+  assert.equal(ready, true, 'Vite did not become ready');
+  browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox'] });
+  const page = await browser.newPage();
+  let exactUploadVerified = false;
+  await page.route('http://127.0.0.1:8785/**', async route => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (path === '/api/v1/preferences') {
+      return route.fulfill({ json: { revision: 0, workspace: null } });
+    }
+    if (path === '/api/v1/bootstrap') {
+      return route.fulfill({ json: {
+        version: 'a'.repeat(32), source: 'synthetic-m11', quality: 'VALIDATED_SYNTHETIC',
+        synthetic: true, calendar: [], instruments: [],
+        preferences: { revision: 0, workspace: null }, history_rows: 0, completeness: 'COMPLETE',
+      } });
+    }
+    if (path === '/api/v1/bars') {
+      return route.fulfill({ json: {
+        version: 'a'.repeat(32), source: 'synthetic-m11', quality: 'VALIDATED_SYNTHETIC',
+        synthetic: true, rows: [], returned_count: 0, completeness: 'COMPLETE',
+      } });
+    }
+    if (path === '/api/v1/preview') {
+      assert.equal(request.method(), 'POST');
+      assert.deepEqual(request.postDataBuffer(), bytes);
+      assert.equal(request.headers()['x-as-of'], '2025-01-01T00:00:00Z');
+      assert.equal(request.headers()['content-type'], 'application/json');
+      assert.equal(request.headers()['content-disposition'], undefined);
+      assert.equal(request.postData().includes(file), false);
+      exactUploadVerified = true;
+      return route.fulfill({ json: {
+        synthetic: true, source: 'synthetic-m11', license: 'project-test-only',
+        input_sha256: digest, as_of: '2025-01-01T00:00:00.000000+00:00', price_mode: 'raw',
+        rows: [{ instrument_id: 'INS_SYN_00000', trade_date: '2024-01-02', revision: 1,
+          open: '10', high: '11', low: '9', close: '10', volume: '100' }],
+        quarantined: [],
+      } });
+    }
+    return route.fulfill({ status: 404, body: 'not mocked' });
+  });
+
+  await page.goto(url);
+  await page.getByRole('button', { name: '数据中心' }).click();
+  await page.getByLabel('选择 JSON 文件').setInputFiles(file);
+  await page.getByRole('button', { name: '校验并预览' }).click();
+  await page.getByText('合成数据 · synthetic-m11 · project-test-only · 原始价格', { exact: false }).waitFor();
+  assert.equal(exactUploadVerified, true);
+  assert.match(await page.locator('.preview-table').innerText(), /INS_SYN_00000/);
+  console.log('PASS: selected bytes only; returned SHA-256 verified; synthetic preview rendered (mock API)');
+} finally {
+  if (browser) await browser.close();
+  vite.kill('SIGTERM');
+  await rm(temp, { recursive: true, force: true });
+}

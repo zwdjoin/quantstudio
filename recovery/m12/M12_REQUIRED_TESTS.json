@@ -78,5 +78,13 @@
   "test_closeout.CloseoutAPI.test_request_total_and_worker_deadlines": {
     "definition_sha256": "ceafebb64c4293126c29ef9c452839cb837ac1a678e77b1eee5bfd89d044a80f",
     "min_assertions": 6
+  },
+  "test_api.MarketAPI.test_authenticated_synthetic_preview_pit_quarantine_and_no_write": {
+    "definition_sha256": "65b1bdd68d97caa1d39693411a345fa4bea97d4f207b7dcfbd1f37df5ae5183f",
+    "min_assertions": 38
+  },
+  "test_api.MarketAPI.test_preview_bounds_format_and_authentication": {
+    "definition_sha256": "de6f6694ccb2a3b48d9cf64514ace673c6d9e07dfb97bbcfe4dd23b206b89e2b",
+    "min_assertions": 12
   }
 }
