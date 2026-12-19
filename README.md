@@ -6,7 +6,7 @@ QuantStudio 面向专业个人投资者、量化软件开发者和策略研究�
 
 > **当前仓库基线说明**
 >
-> 本分支从既有 `recovery/research-workbench` 工程基线创建，保留原有研究工作台、技术验证、需求登记、架构稿、质量报告及追踪数据。现有代码和验证成果属于阶段性研发资产，不代表完整产品已交付或通过正式生产验收。历史验证结果仅对其对应版本和测试范围有效。
+> `main` 已整合研究工作台、项目基线、技术验证归档、工程快照、UI归档及正式架构候选。现有代码和验证成果属于阶段性研发资产，不代表完整产品已交付或通过正式生产验收。历史验证结果仅对其对应版本和测试范围有效。
 
 ## 项目入口
 
@@ -23,6 +23,19 @@ QuantStudio 面向专业个人投资者、量化软件开发者和策略研究�
 | 开放问题 | [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md) |
 | 实施路线建议 | [ROADMAP.md](ROADMAP.md) |
 | AI/Codex协作规则 | [AGENTS.md](AGENTS.md) |
+
+## 研发成果统一入口（2026-12-19）
+
+| 成果 | 入口 |
+|---|---|
+| 正式架构 V1.0（待独立评审） | [architecture/README.md](architecture/README.md) |
+| 历史技术验证 | [validation/README_ARCHIVE.md](validation/README_ARCHIVE.md) |
+| 归档盘点 | [docs/archive-inventory/INVENTORY_REPORT.md](docs/archive-inventory/INVENTORY_REPORT.md) |
+| M1 工程快照索引 | [development_snapshots/ARCHIVE_INDEX.json](development_snapshots/ARCHIVE_INDEX.json) |
+| UI历史源码与截图 | [prototypes/ui/README_ARCHIVE.md](prototypes/ui/README_ARCHIVE.md) |
+| M1.2 收尾报告 | [报告](development_snapshots/local-m1/pfrt_v0.30/b08be4babeb8/M12_CLOSEOUT_REPORT.md) |
+
+最新已归档正式工程阶段为 M1.2 收尾：自动检查通过，整体部分通过；原生人工验收未执行，独立终端验收及真实数据授权阻塞，未进入 M1.3。归档按来源去重，不能直接作为完整可构建工程。下一步恢复统一可构建的正式代码基线，完成必要验收，再推进指标引擎。此次合并不改变历史验收状态，不代表产品发布。
 
 ## 已有工程资产
 
