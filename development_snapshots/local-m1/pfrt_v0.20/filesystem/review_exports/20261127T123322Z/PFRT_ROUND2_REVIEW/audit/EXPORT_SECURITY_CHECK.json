@@ -1,0 +1,11 @@
+{
+  "scope": "all exported text and decompressed gzip logs; known synthetic runtime tokens; path/provider/private-key/header credential patterns",
+  "scanned_files": 308,
+  "findings": [],
+  "runtime_credential_files": "excluded before copy",
+  "redaction_operations": 206,
+  "source_files_modified": false,
+  "network_used": false,
+  "tests_rerun": false,
+  "note": "No comprehensive DLP/person-name guarantee; corpus is requirements and synthetic PoC records."
+}

@@ -1,0 +1,1 @@
+{"productName":"PFRT MVP Review","version":"0.1.0","identifier":"local.pfrt.mvp","build":{"frontendDist":"../web/dist"},"app":{"windows":[{"title":"PFRT MVP Review","width":1100,"height":800}],"security":{"csp":"default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost"}},"bundle":{"active":false}}

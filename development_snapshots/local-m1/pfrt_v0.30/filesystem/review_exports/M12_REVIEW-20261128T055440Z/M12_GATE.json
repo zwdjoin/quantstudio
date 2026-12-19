@@ -1,0 +1,51 @@
+{
+  "stage": "M1.2",
+  "status": "FAIL",
+  "exit_code": 1,
+  "scope": "development review draft; no module or product acceptance granted",
+  "gates": {
+    "formal_new_15": "PASS",
+    "decimal_display_order": "PASS",
+    "original_39": "FAIL",
+    "governance": "PASS",
+    "history_protection": "PASS",
+    "locked_builds": "PASS",
+    "browser_built_artifact": "PASS",
+    "native_webview_dom_interactions": "PASS",
+    "evidence_source_binding": "PASS",
+    "native_hardware_pointer_acceptance": "NOT_RUN",
+    "native_exhaustive_process_attribution": "PARTIAL_PASS",
+    "synthetic_terminal_independent_acceptance": "BLOCKED",
+    "real_financial_quotes": "BLOCKED",
+    "full_financial_correctness": "NOT_RUN",
+    "product_release": "NOT_RUN"
+  },
+  "evidence": {
+    "current_source": "936c6a2fadfa8f014569e23790a3cf63194bd2fc51d8bd69bdb238f2133e0f51",
+    "local_check": "docs/quality/m12-runs/M12-CHECK-20261128T055029Z-81c04e5b/result.json",
+    "browser": "docs/quality/m12-runs/M12-20261128T051309Z-f52e829b/browser-2026-11-28T05-48-24-090Z/browser.json",
+    "native": "docs/quality/m12-runs/M12-20261128T051309Z-f52e829b/native-20261128T055035Z-30bae3/native.json",
+    "build": "docs/quality/m12-runs/M12-20261128T051309Z-f52e829b/build-0e78b797/build.json",
+    "data_benchmark": "docs/quality/m12-runs/M12-20261128T051309Z-f52e829b/data-bench-ea6ee8a1/benchmark.json",
+    "data_regression": "docs/quality/m11-center-runs/CENTER-20261128T055030Z-eb7a9c4f/result.json"
+  },
+  "original_39_counts": {
+    "ERROR": 1,
+    "PASS": 38
+  },
+  "new_tests": 15,
+  "known_blocker": "Original M1.1 delisting fixture retains a factor on/after delisting; strict new rule rejects it. Original test unchanged; independent review required.",
+  "effective_data_acceptance": {
+    "status": "INVALIDATED",
+    "scope": "DATA",
+    "run_id": "CENTER-20261128T043102Z-739be36f",
+    "fingerprint": "48d08bdb6781d05c8bd691bb386bfa2843eed61c948c453d08be1f84ac7dcd00",
+    "evidence": "docs/quality/m11-center-runs/CENTER-20261128T043102Z-739be36f/result.json",
+    "evidence_sha256": "ad11806c73fe0f84bbf443762d1dbc373170318a5d43f13e53d34aef7b4a46cc",
+    "accepted_at": "2026-11-28T04:33:05.564574+00:00",
+    "scope_limit": "synthetic-data-center; real provider and product release excluded",
+    "reason": "latest regression not PASS: CENTER-20261128T055030Z-eb7a9c4f"
+  },
+  "history_base": "870acfb0d81541de19924ade75c9e1eaa2fb481e",
+  "branch": "codex/m1.2-market-terminal"
+}

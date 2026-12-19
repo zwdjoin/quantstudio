@@ -1,0 +1,394 @@
+{
+  "test_data.Data.test_DAT01_cached_strict_restart": {
+    "source": "backend/tests/financial/test_data.py",
+    "definition_sha256": "c24061f6992faf49739b704646db357735e2277c57d0e21e37995840e1073559",
+    "min_assertions": 4,
+    "assertions": [
+      "self.assertEqual(first, 2)",
+      "self.assertEqual(self.s.hash_reads, first)",
+      "self.assertEqual(self.s.hash_reads, first + 2)",
+      "self.assertEqual(fresh.hash_reads, 2)"
+    ]
+  },
+  "test_data.Data.test_DAT01_corruption_same_size_mtime_and_replacement": {
+    "source": "backend/tests/financial/test_data.py",
+    "definition_sha256": "f5c31abb43505b85b427f0e2e87ea50170743b941de1038c9095c61156382e70",
+    "min_assertions": 2,
+    "assertions": [
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_data.Data.test_DAT01_path_symlink_missing": {
+    "source": "backend/tests/financial/test_data.py",
+    "definition_sha256": "4ff9ef5a07d9665b9ebe0070b3bd567dea49e025ae7092c7e18b70bef27a75ae",
+    "min_assertions": 3,
+    "assertions": [
+      "self.assertRaises(ValueError)",
+      "self.assertRaises(ValueError)",
+      "self.assertRaises(OSError)"
+    ]
+  },
+  "test_data.Data.test_DAT01_mutation_during_hash": {
+    "source": "backend/tests/financial/test_data.py",
+    "definition_sha256": "2564a40e66a9a03830cb85a8edc57550256c8a6ad6940250f9927ce7d5c251b8",
+    "min_assertions": 1,
+    "assertions": [
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_data.Data.test_DAT02_calendar": {
+    "source": "backend/tests/financial/test_data.py",
+    "definition_sha256": "e9ae489384a2130c8cbcbb46326bfe50547677e25133245a1407ce46f34bb3af",
+    "min_assertions": 4,
+    "assertions": [
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_data.Data.test_DAT03_multikey_pit_golden": {
+    "source": "backend/tests/financial/test_data.py",
+    "definition_sha256": "db34004b58a42ca3046d0aa3addb17dcb488535f2bd6d1edf79fb398b1ec8488",
+    "min_assertions": 12,
+    "assertions": [
+      "self.assertEqual(self.s.query(v, as_of='2024-01-01T00:00:00Z'), [])",
+      "self.assertEqual([r['value'] for r in self.s.query(v, as_of='2024-01-02T12:00:00Z')], [chosen[k] for k in sorted(chosen)])",
+      "self.assertEqual([r['value'] for r in rows], G['expected'][key])"
+    ]
+  },
+  "test_data.Data.test_DAT03_sources_fields_units_missing": {
+    "source": "backend/tests/financial/test_data.py",
+    "definition_sha256": "e6f8e52a66a1e1937341cdb9d883a40a49953f1d236842c9cf131a4963902414",
+    "min_assertions": 10,
+    "assertions": [
+      "self.assertIsNone(self.s.query(v, as_of='2024-01-02T02:00:00Z')[0]['value'])",
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_data.Data.test_DAT03_duplicate_revision_timezone": {
+    "source": "backend/tests/financial/test_data.py",
+    "definition_sha256": "d7e73dba3f34a7f92b4be34f908d39ddcc97f286b7e59fc3d74bc036d9865cef",
+    "min_assertions": 5,
+    "assertions": [
+      "self.assertEqual(self.s.query(v, as_of='2024-01-02T09:00:00+08:00'), self.s.query(v, as_of='2024-01-02T01:00:00Z'))",
+      "self.assertRaises(ValueError)",
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_data.Data.test_DAT04_action_validation": {
+    "source": "backend/tests/financial/test_data.py",
+    "definition_sha256": "c0a34189d94b1f384f46b3c5560ce2d8a5e9e3d98cb816a414d9d07e3cf01ae3",
+    "min_assertions": 8,
+    "assertions": [
+      "self.assertRaises(ValueError)",
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_data.Data.test_DAT04_golden_available_action": {
+    "source": "backend/tests/financial/test_data.py",
+    "definition_sha256": "1622ada8e20292ae4e704729e71d07b71015f8a7eb12b009477bc8d7e8c5f586",
+    "min_assertions": 5,
+    "assertions": [
+      "self.assertEqual(self.s.query(v, 'actions', '2024-01-02T23:59:00Z'), [])",
+      "self.assertEqual(Decimal(action['split_ratio']) * 10, Decimal(20))",
+      "self.assertEqual(Decimal(action['cash_per_share']) * 10, Decimal('2.50'))"
+    ]
+  },
+  "test_data.Data.test_DAT05_publish_failure_matrix": {
+    "source": "backend/tests/financial/test_data.py",
+    "definition_sha256": "8a2f44575ab4ec0e5a23ec3863c67508e0ef1ec990c8365bf6c7fac864f2458c",
+    "min_assertions": 48,
+    "assertions": [
+      "self.assertEqual(len(state['committed']), 1 if point == 'after_commit' else 0)",
+      "self.assertEqual(state['invalid'], [])",
+      "self.assertEqual(state['deleted'], [])",
+      "self.assertRaises(RuntimeError)"
+    ]
+  },
+  "test_data.Data.test_DAT05_history_references_and_orphans": {
+    "source": "backend/tests/financial/test_data.py",
+    "definition_sha256": "2f9ab9a1e1302fb02c1cf30ac8e93126357bc9a7867142f4e5726f79ecc0f387",
+    "min_assertions": 12,
+    "assertions": [
+      "self.assertNotEqual(a, b)",
+      "self.assertEqual(self.s.query(a, as_of='2024-01-02T01:00:00Z')[0]['value'], '101.125')",
+      "self.assertNotIn(orphan, self.s.recover()['orphans'])",
+      "self.assertEqual(self.s.recover()['invalid'], [])",
+      "self.assertRaises(ValueError)",
+      "self.assertRaises(RuntimeError)",
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_data.Data.test_DAT05_real_process_death": {
+    "source": "backend/tests/financial/test_data.py",
+    "definition_sha256": "e09b2b0eeb109b4b447ae902cdce5f05e647d5055c5951c30712c9e58689205e",
+    "min_assertions": 5,
+    "assertions": [
+      "self.assertEqual(p.returncode, 77, p.stderr)",
+      "self.assertEqual(state['committed'], [])",
+      "self.assertEqual(len(state['orphans']), 1)"
+    ]
+  },
+  "test_data.Data.test_DAT05_restore_independent": {
+    "source": "backend/tests/financial/test_data.py",
+    "definition_sha256": "c299a8defae52e83dcbf375a4b263c1f77cec0ba2718032dbbfb0073ae96982f",
+    "min_assertions": 6,
+    "assertions": [
+      "self.assertEqual(fresh.query(a), self.s.query(a))",
+      "self.assertEqual(fresh.recover()['invalid'], [])"
+    ]
+  },
+  "test_data.Data.test_CROSS_batch_incremental_revision": {
+    "source": "backend/tests/financial/test_data.py",
+    "definition_sha256": "bd0599105aa885f79741df265ab8f8ff252adc322dfee661afa855578b1a4f26",
+    "min_assertions": 11,
+    "assertions": [
+      "self.assertEqual(self.s.query(v1)[0]['value'], '101.125')",
+      "self.assertRaises(ValueError)",
+      "self.assertEqual(self.s.query(batch, as_of=at), self.s.query(v2, as_of=at))"
+    ]
+  },
+  "test_center.CenterTests.test_master_alias_listing_sessions_calendar": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "5add3c58008f948ee686ba0557d5c34eb20ebac7c9c49112bb4824a8d47274de",
+    "min_assertions": 17,
+    "assertions": [
+      "self.assertEqual(m.resolve('XSHG', 'SYN00000', '2024-01-02'), 'INS_SYN_00000')",
+      "self.assertEqual(m.adjacent('2024-01-08', 'previous'), '2024-01-05')",
+      "self.assertEqual(m.adjacent('2024-01-05', 'next'), '2024-01-08')",
+      "self.assertIsNone(m.adjacent('2024-01-02', 'previous'))",
+      "self.assertEqual(m.instruments('2023-01-01')[0]['status'], 'NOT_LISTED')"
+    ]
+  },
+  "test_center.CenterTests.test_alias_history_and_delisting": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "445c44ab4f62c4439dc592bddb72b522caafea5ab30ac09a43c73d99e81550cf",
+    "min_assertions": 9,
+    "assertions": [
+      "self.assertEqual(m.resolve('XSHG', 'NEW_SYN', '2024-01-04'), x['instrument_id'])",
+      "self.assertEqual(m.instruments('2024-01-08')[0]['status'], 'DELISTED')",
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_center.CenterTests.test_master_invalid_overlap_issuer_session": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "c3dd21db14c1a0c2c355d9189d8b344951f81a2b6b30057b3a8fe168c39c6dbf",
+    "min_assertions": 6,
+    "assertions": [
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_center.CenterTests.test_bars_schema_ohlc_duplicates_unknown_calendar": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "076106010f594c7bdf19e9d10a5888ffc07c77242248879ab15781c57b66da38",
+    "min_assertions": 8,
+    "assertions": [
+      "self.assertRaises(ValueError)",
+      "self.assertRaises((ValueError, TypeError))"
+    ]
+  },
+  "test_center.CenterTests.test_bar_listing_bounds": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "1543606f45441f9b5db92414c164ee595f91b79d717b81e3c5fd0f27bbe6e255",
+    "min_assertions": 2,
+    "assertions": [
+      "self.assertRaises(ValueError)",
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_center.CenterTests.test_suspension_distinct_from_missing": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "2ef1f2eed1ec7015e39bf3bf661072932f1089369b25293478b7be8dad360746",
+    "min_assertions": 7,
+    "assertions": [
+      "self.assertEqual(len(rows), 14)",
+      "self.assertEqual(rows[0]['status'], 'SUSPENDED')",
+      "self.assertIsNone(rows[0]['close'])",
+      "self.assertNotIn(('INS_SYN_00000', '2024-01-03'), [(r['instrument_id'], r['trade_date']) for r in rows])"
+    ]
+  },
+  "test_center.CenterTests.test_query_multi_range_and_resource": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "7871b406b25b90100e7f9e35681bc14847b44c8e95976a3029d6088601ebb152",
+    "min_assertions": 4,
+    "assertions": [
+      "self.assertEqual(len(rows), 4)",
+      "self.assertRaises(ValueError)",
+      "self.assertRaises(ValueError)",
+      "self.assertRaises(ValidationError)"
+    ]
+  },
+  "test_center.CenterTests.test_time_boundary_and_pit_revision_raw_unchanged": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "b84c81022fd42181735684aa3e3080154d65366b6309efb9bad68e7789cffbc1",
+    "min_assertions": 16,
+    "assertions": [
+      "self.assertEqual(rows, [])",
+      "self.assertEqual(len(self.c.fetch(Query(version=self.v, dataset='market_bar', as_of='2024-01-02T15:01:00+08:00'))), 3)",
+      "self.assertEqual(before[0]['close'], '10')",
+      "self.assertEqual(after[0]['close'], '11')",
+      "self.assertEqual(self.c.fetch(self.q())[0]['close'], '10')"
+    ]
+  },
+  "test_center.CenterTests.test_factors_adjusted_view_not_execution_price": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "fab0d4e0378230275aaf546de6009f5f5ae51c4deccd3a6ab155fafb39e29a35",
+    "min_assertions": 10,
+    "assertions": [
+      "self.assertEqual(Decimal(a[0]['close']), Decimal('5'))",
+      "self.assertEqual(raw[0]['close'], '10')",
+      "self.assertEqual(a[0]['price_view'], 'adjusted_research_only')",
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_center.CenterTests.test_financial_dimensions_timezone_null": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "76a1bb2d3cbff7ae234908069e13642cf19645a0fc2f8c98a83c7d72441de11f",
+    "min_assertions": 6,
+    "assertions": [
+      "self.assertEqual(len(rows), 6)",
+      "self.assertTrue(any((r['value'] is None for r in rows)))",
+      "self.assertEqual({r['scope'] for r in rows}, {'parent', 'consolidated'})",
+      "self.assertEqual(len(self.c.fetch(Query(version=v, dataset='facts', as_of='2024-01-01T00:01:00+08:00'))), 1)",
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_center.CenterTests.test_actions_complex_revision_times": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "cc47fb1faa0f7dcd950c2b5f4d247741e4d9d56b120d8e7b9292b455464fd4ac",
+    "min_assertions": 9,
+    "assertions": [
+      "self.assertEqual(self.c.fetch(self.q('actions'))[0]['type'], 'CASH_DIVIDEND')",
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_center.CenterTests.test_quality_query_rejection": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "ba7c463c8966b8ec623d972b939f8771ea9bcc753bb3f17428f440d58ee0be4a",
+    "min_assertions": 1,
+    "assertions": [
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_center.CenterTests.test_request_idempotency_crash_confirmation": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "2cb0b486cf9666ca1153683afbb283ba63effb3b2443f92952ded772ae2689e5",
+    "min_assertions": 20,
+    "assertions": [
+      "self.assertEqual(self.v, self.c.publish_request(self.data, 'initial'))",
+      "self.assertEqual(s['state'], 'COMMITTED')",
+      "self.assertEqual(self.c.publish_request(self.data, 'lost-response'), s['version'])",
+      "self.assertEqual(self.c.request_status('before-publish')['state'], 'NOT_COMMITTED')",
+      "self.assertIsNotNone(self.c.publish_request(self.data, 'before-publish'))",
+      "self.assertRaises(ValueError)",
+      "self.assertRaises(RuntimeError)",
+      "self.assertRaises(RuntimeError)"
+    ]
+  },
+  "test_center.CenterTests.test_backup_restore_preserves_new_assets": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "e13cdd409d80ead349431b7b07886e4180f926e7edac691a02ee58b86f744a28",
+    "min_assertions": 12,
+    "assertions": [
+      "self.assertEqual(self.c.fetch(Query(version=new, dataset='market_bar', as_of='2025-01-01T00:00:00Z'))[0]['close'], '11')",
+      "self.assertIn(self.v, self.c.recover()['committed'])",
+      "self.assertEqual(target.restore_missing(backup), [self.v])",
+      "self.assertEqual(target.fetch(self.q()), self.c.fetch(self.q()))",
+      "self.assertTrue(target.recover()['references'])"
+    ]
+  },
+  "test_center.CenterTests.test_providers_blocked": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "221bab1f8b64f3773742b649b7cdb9b791ea5847a50728c50413089ffe039f24",
+    "min_assertions": 1,
+    "assertions": [
+      "self.assertRaises(PermissionError)"
+    ]
+  },
+  "test_center.CenterTests.test_stable_id_and_coordinator_only": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "dd6f1c94fed82eaa1f50f2912999af93e4b4e42f2f5466ffbfa9fb0222f7f649",
+    "min_assertions": 2,
+    "assertions": [
+      "self.assertRaises(ValueError)",
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_center.CenterTests.test_online_backup_is_frozen_and_restored_request_conflict": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "86815c0ed729ad5b68a12c21ca4133f64dd416128e5fb9cc71cdb54c10456568",
+    "min_assertions": 7,
+    "assertions": [
+      "self.assertEqual(len(Center(backup).recover()['committed']), 1)",
+      "self.assertEqual(len(self.c.recover()['committed']), 2)",
+      "self.assertEqual(restored.publish_request(fixture(), 'initial'), self.v)",
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_center.CenterTests.test_staging_grace_and_recovery": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "d719c9b861b4c08bf6caf35392b9e4f8a6a7245c71fea9dd303e6ac77590f288",
+    "min_assertions": 3,
+    "assertions": [
+      "self.assertNotIn(stage, self.c.recover()['staging'])",
+      "self.assertRaises(RuntimeError)",
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_center.CenterTests.test_legacy_local_period_boundary": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "28f56942c70cd10d4f4905716c1a8d68a6bc45548d5528366ea2639508432006",
+    "min_assertions": 4,
+    "assertions": [
+      "self.assertEqual(validate(d)['facts'][0]['period_end'], '2024-01-01')"
+    ]
+  },
+  "test_center.CenterTests.test_restore_interrupted_then_idempotent": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "b44178bb875f91cefcea12d57b764e6918504636cd36d3ab87abe9729a90177c",
+    "min_assertions": 13,
+    "assertions": [
+      "self.assertEqual(target.recover()['committed'], [])",
+      "self.assertEqual(target.restore_missing(backup), [self.v])",
+      "self.assertEqual(target.restore_missing(backup), [])",
+      "self.assertEqual(target.fetch(self.q()), self.c.fetch(self.q()))",
+      "self.assertRaises(RuntimeError)"
+    ]
+  },
+  "test_center.CenterTests.test_missing_and_unknown_dataset_fields_rejected": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "95ccf4933e300cdaf73784225eed2b2da6fe26cc473857b7a5beaae0fdadd3ab",
+    "min_assertions": 8,
+    "assertions": [
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_center.CenterTests.test_legacy_default_latest_is_not_a_research_entrypoint": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "97d7da790f6047e77d549faac80ff569cc77dad31f52cbcf10a78dfd5021446e",
+    "min_assertions": 1,
+    "assertions": [
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_center.CenterTests.test_financial_periods_revision_and_unknown_availability": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "d4d113eb29ec88f5dd17745243ce2d8b77c17389d3cf56e6e4d6b3f1840d3ec2",
+    "min_assertions": 14,
+    "assertions": [
+      "self.assertEqual(target(before), '1234.125')",
+      "self.assertEqual(target(after), '2000.125')",
+      "self.assertEqual(len(after), 7)",
+      "self.assertEqual(target(self.c.fetch(self.q('facts'))), '1234.125')",
+      "self.assertRaises(ValueError)"
+    ]
+  },
+  "test_center.CenterTests.test_adjustment_rounding_is_explicit_and_context_independent": {
+    "source": "backend/tests/center/test_center.py",
+    "definition_sha256": "aa7d30e0607c994e6aa303f4bb4c77de955fd39ac9ea28a2ac98defc93912d1a",
+    "min_assertions": 12,
+    "assertions": [
+      "self.assertEqual(value, '3.33333333')",
+      "self.assertEqual(value, self.c.adjusted_bars(q, '2024-01-04')[0]['close'])",
+      "self.assertEqual(self.c.fetch(q)[0]['close'], '10')"
+    ]
+  }
+}

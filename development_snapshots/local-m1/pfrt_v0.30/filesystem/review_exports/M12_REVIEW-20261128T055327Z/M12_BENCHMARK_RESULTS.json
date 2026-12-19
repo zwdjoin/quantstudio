@@ -1,0 +1,173 @@
+{
+  "scope": "synthetic persisted history; no real market or all-market ingestion claim",
+  "data": {
+    "status": "PASS",
+    "scope": "persisted synthetic only; two long histories and 9998 short histories",
+    "scale": {
+      "version": "d3821acb02074549854f8d9d72db7576",
+      "instruments": 10000,
+      "persisted_bars": 49994,
+      "persisted_factors": 49994,
+      "full_history_instruments": 2,
+      "full_history_bars_each": 10000,
+      "other_instruments_bars_each": 3,
+      "synthetic": true
+    },
+    "publication_seconds": 14.907772333,
+    "one_bar_full_snapshot_append_seconds": 17.226770000000002,
+    "measurements": {
+      "single_10000": {
+        "samples": 15,
+        "p50_ms": 89.99224999999988,
+        "p95_ms": 131.98975000000246,
+        "max_ms": 131.98975000000246,
+        "rows": 10000,
+        "raw_ms": [
+          104.27220799999937,
+          89.99224999999988,
+          89.18166700000008,
+          88.78483300000006,
+          87.48199999999962,
+          87.43208300000127,
+          89.40787499999914,
+          90.307417,
+          88.02862500000153,
+          90.70495899999997,
+          119.80629199999981,
+          91.03270800000018,
+          91.29150000000053,
+          84.93075000000161,
+          131.98975000000246
+        ]
+      },
+      "multi_20000": {
+        "samples": 15,
+        "p50_ms": 149.60491700000134,
+        "p95_ms": 155.8676659999989,
+        "max_ms": 155.8676659999989,
+        "rows": 20000,
+        "raw_ms": [
+          155.8676659999989,
+          151.41462500000102,
+          147.207667,
+          149.31170799999904,
+          146.00412500000104,
+          152.8600830000002,
+          148.88979099999844,
+          149.60491700000134,
+          147.34337500000194,
+          150.07879099999855,
+          144.26979099999926,
+          154.6419169999993,
+          152.7969579999997,
+          146.58045799999897,
+          151.30750000000148
+        ]
+      },
+      "financial_pit_20000": {
+        "samples": 15,
+        "p50_ms": 147.71216599999804,
+        "p95_ms": 156.6305409999984,
+        "max_ms": 156.6305409999984,
+        "rows": 20000,
+        "raw_ms": [
+          156.6305409999984,
+          146.28166700000023,
+          152.43366599999675,
+          150.67000000000164,
+          146.05104099999977,
+          145.320875000003,
+          145.19337500000162,
+          142.069541999998,
+          156.3311669999976,
+          150.9351670000001,
+          150.11770899999988,
+          146.98708299999907,
+          143.41175000000206,
+          147.71216599999804,
+          150.41379200000193
+        ]
+      },
+      "warm_integrity": {
+        "samples": 15,
+        "p50_ms": 31.002332999999993,
+        "p95_ms": 60.378916999997756,
+        "max_ms": 60.378916999997756,
+        "rows": null,
+        "raw_ms": [
+          31.64491700000127,
+          58.49987499999898,
+          36.87183399999938,
+          31.532333000001245,
+          18.815040999999866,
+          27.852542000001534,
+          60.378916999997756,
+          34.31579200000101,
+          20.118499999998818,
+          26.007583000001944,
+          31.002332999999993,
+          36.98595800000248,
+          18.50762499999803,
+          28.38083400000002,
+          26.643332999999103
+        ]
+      }
+    },
+    "peak_rss_bytes": 659062784,
+    "disk_bytes": 21818589,
+    "environment": {
+      "platform": "macOS-26.6.2-arm64-arm-64bit",
+      "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+      "cpu_count": 10
+    },
+    "limitations": [
+      "15 sequential samples per query, P95 nearest-rank=max for n15",
+      "Weekday-only synthetic calendar; not actual exchange trading calendar",
+      "Append still rebuilds full snapshot; no all-market ingestion/concurrency claim"
+    ]
+  },
+  "browser": {
+    "sort": {
+      "n": 6,
+      "p50_ms": 522.8931455,
+      "p95_ms": 819.9815420000004,
+      "max_ms": 819.9815420000004
+    },
+    "switch": {
+      "n": 5,
+      "p50_ms": 238.89154100000087,
+      "p95_ms": 393.87995800000135,
+      "max_ms": 393.87995800000135
+    }
+  },
+  "native": {
+    "sort": {
+      "n": 8,
+      "p50_ms": 34.0,
+      "p95_ms": 100,
+      "max_ms": 100
+    },
+    "switch": {
+      "n": 5,
+      "p50_ms": 203,
+      "p95_ms": 210,
+      "max_ms": 210
+    }
+  },
+  "native_resources": {
+    "samples": 30,
+    "peak_observed_rss_bytes": 473071616,
+    "peak_reported_cpu_percent": 80.3,
+    "attribution": "All descendants plus newly appearing WebKit processes; temporally attributed non-child XPC helpers are not proven exclusive. ps %CPU is OS reported decayed CPU, not interval CPU.",
+    "status": "PARTIAL_PASS"
+  },
+  "evidence": {
+    "current_source": "936c6a2fadfa8f014569e23790a3cf63194bd2fc51d8bd69bdb238f2133e0f51",
+    "local_check": "docs/quality/m12-runs/M12-CHECK-20261128T055029Z-81c04e5b/result.json",
+    "browser": "docs/quality/m12-runs/M12-20261128T051309Z-f52e829b/browser-2026-11-28T05-48-24-090Z/browser.json",
+    "native": "docs/quality/m12-runs/M12-20261128T051309Z-f52e829b/native-20261128T055035Z-30bae3/native.json",
+    "build": "docs/quality/m12-runs/M12-20261128T051309Z-f52e829b/build-0e78b797/build.json",
+    "data_benchmark": "docs/quality/m12-runs/M12-20261128T051309Z-f52e829b/data-bench-ea6ee8a1/benchmark.json",
+    "data_regression": "docs/quality/m11-center-runs/CENTER-20261128T055030Z-eb7a9c4f/result.json"
+  }
+}

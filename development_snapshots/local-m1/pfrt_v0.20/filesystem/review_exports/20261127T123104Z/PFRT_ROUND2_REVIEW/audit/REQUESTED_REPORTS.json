@@ -1,0 +1,28 @@
+{
+  "present": [
+    "POC_ROUND2_PLAN.md",
+    "POC_ROUND2_REPORT.md",
+    "ENVIRONMENT_REPORT_ROUND2.md",
+    "PERMISSION_REGISTER.md",
+    "QUALITY_GATE_REPORT.md",
+    "SECURITY_TEST_REPORT.md",
+    "BLOCKERS_ROUND2.md",
+    "ARCHITECTURE_REVIEW_ROUND2.md"
+  ],
+  "missing": [
+    "ADR_PROPOSALS_ROUND2.md",
+    "REQUIREMENT_AUDIT_DELTA.md"
+  ],
+  "related_real_files": {
+    "ADR_PROPOSALS_ROUND2.md": [
+      "ADR_PROPOSALS.md (existing proposal, not round2 substitute)"
+    ],
+    "REQUIREMENT_AUDIT_DELTA.md": [
+      "AUDIT_V0.10.md",
+      "COVERAGE_AUDIT.md",
+      "TRACEABILITY_OVERLAY_ROUND2.csv",
+      "TRACEABILITY_OVERLAY_M02C.csv"
+    ]
+  },
+  "note": "No replacement report fabricated; original report dates/scopes retained."
+}

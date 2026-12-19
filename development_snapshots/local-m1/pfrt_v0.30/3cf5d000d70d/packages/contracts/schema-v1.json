@@ -1,0 +1,87 @@
+{
+  "Health": {
+    "additionalProperties": false,
+    "properties": {
+      "schema_version": {
+        "const": 1,
+        "default": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      },
+      "status": {
+        "const": "foundation_only",
+        "default": "foundation_only",
+        "title": "Status",
+        "type": "string"
+      },
+      "trading_enabled": {
+        "const": false,
+        "default": false,
+        "title": "Trading Enabled",
+        "type": "boolean"
+      },
+      "scripts_enabled": {
+        "const": false,
+        "default": false,
+        "title": "Scripts Enabled",
+        "type": "boolean"
+      }
+    },
+    "title": "Health",
+    "type": "object"
+  },
+  "JobRequest": {
+    "additionalProperties": false,
+    "properties": {
+      "kind": {
+        "const": "indicator_snapshot",
+        "title": "Kind",
+        "type": "string"
+      },
+      "snapshot_id": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "title": "Snapshot Id",
+        "type": "string"
+      },
+      "rows": {
+        "maximum": 1000000,
+        "minimum": 1,
+        "title": "Rows",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "kind",
+      "snapshot_id",
+      "rows"
+    ],
+    "title": "JobRequest",
+    "type": "object"
+  },
+  "Error": {
+    "properties": {
+      "code": {
+        "enum": [
+          "NOT_ENABLED",
+          "REQUEST_TOO_LARGE",
+          "ORIGIN_DENIED"
+        ],
+        "title": "Code",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": 1,
+        "default": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "code"
+    ],
+    "title": "Error",
+    "type": "object"
+  }
+}

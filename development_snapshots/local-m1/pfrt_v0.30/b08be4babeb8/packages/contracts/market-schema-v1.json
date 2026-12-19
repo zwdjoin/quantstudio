@@ -1,0 +1,912 @@
+{
+  "Login": {
+    "additionalProperties": false,
+    "properties": {
+      "enrollment_code": {
+        "maxLength": 128,
+        "minLength": 32,
+        "title": "Enrollment Code",
+        "type": "string"
+      }
+    },
+    "required": [
+      "enrollment_code"
+    ],
+    "title": "Login",
+    "type": "object"
+  },
+  "Bars": {
+    "additionalProperties": false,
+    "properties": {
+      "instrument_id": {
+        "maxLength": 80,
+        "minLength": 1,
+        "title": "Instrument Id",
+        "type": "string"
+      },
+      "start": {
+        "maxLength": 10,
+        "minLength": 10,
+        "title": "Start",
+        "type": "string"
+      },
+      "end": {
+        "maxLength": 10,
+        "minLength": 10,
+        "title": "End",
+        "type": "string"
+      },
+      "as_of": {
+        "maxLength": 40,
+        "minLength": 20,
+        "title": "As Of",
+        "type": "string"
+      },
+      "price_view": {
+        "default": "raw",
+        "title": "Price View",
+        "type": "string"
+      },
+      "anchor": {
+        "default": "",
+        "title": "Anchor",
+        "type": "string"
+      }
+    },
+    "required": [
+      "instrument_id",
+      "start",
+      "end",
+      "as_of"
+    ],
+    "title": "Bars",
+    "type": "object"
+  },
+  "MarketQuery": {
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "pattern": "^[a-f0-9]{32}$",
+        "title": "Version",
+        "type": "string"
+      },
+      "dataset": {
+        "enum": [
+          "facts",
+          "actions",
+          "market_bar",
+          "factors"
+        ],
+        "title": "Dataset",
+        "type": "string"
+      },
+      "as_of": {
+        "title": "As Of",
+        "type": "string"
+      },
+      "instruments": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 100,
+        "title": "Instruments",
+        "type": "array"
+      },
+      "start": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Start"
+      },
+      "end": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "End"
+      },
+      "limit": {
+        "default": 10000,
+        "maximum": 10000,
+        "minimum": 1,
+        "title": "Limit",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "version",
+      "dataset",
+      "as_of"
+    ],
+    "title": "MarketQuery",
+    "type": "object"
+  },
+  "Save": {
+    "$defs": {
+      "Workspace": {
+        "additionalProperties": false,
+        "properties": {
+          "instrument_id": {
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "price_view": {
+            "default": "raw",
+            "title": "Price View",
+            "type": "string"
+          },
+          "anchor": {
+            "default": "",
+            "title": "Anchor",
+            "type": "string"
+          },
+          "theme": {
+            "default": "dark",
+            "title": "Theme",
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "groups": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Groups",
+            "type": "object"
+          }
+        },
+        "required": [
+          "instrument_id",
+          "start",
+          "end",
+          "as_of"
+        ],
+        "title": "Workspace",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "expected_revision": {
+        "minimum": 0,
+        "title": "Expected Revision",
+        "type": "integer"
+      },
+      "workspace": {
+        "$ref": "#/$defs/Workspace"
+      }
+    },
+    "required": [
+      "expected_revision",
+      "workspace"
+    ],
+    "title": "Save",
+    "type": "object"
+  },
+  "Workspace": {
+    "additionalProperties": false,
+    "properties": {
+      "instrument_id": {
+        "title": "Instrument Id",
+        "type": "string"
+      },
+      "start": {
+        "title": "Start",
+        "type": "string"
+      },
+      "end": {
+        "title": "End",
+        "type": "string"
+      },
+      "as_of": {
+        "title": "As Of",
+        "type": "string"
+      },
+      "price_view": {
+        "default": "raw",
+        "title": "Price View",
+        "type": "string"
+      },
+      "anchor": {
+        "default": "",
+        "title": "Anchor",
+        "type": "string"
+      },
+      "theme": {
+        "default": "dark",
+        "title": "Theme",
+        "type": "string"
+      },
+      "fields": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Fields",
+        "type": "array"
+      },
+      "groups": {
+        "additionalProperties": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "title": "Groups",
+        "type": "object"
+      }
+    },
+    "required": [
+      "instrument_id",
+      "start",
+      "end",
+      "as_of"
+    ],
+    "title": "Workspace",
+    "type": "object"
+  },
+  "BootstrapResponse": {
+    "$defs": {
+      "DirectoryItem": {
+        "properties": {
+          "instrument_id": {
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "issuer_id": {
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "exchange": {
+            "title": "Exchange",
+            "type": "string"
+          },
+          "history_available": {
+            "title": "History Available",
+            "type": "boolean"
+          },
+          "history_count": {
+            "title": "History Count",
+            "type": "integer"
+          },
+          "close": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
+          },
+          "turnover": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnover"
+          },
+          "trade_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Date"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "instrument_id",
+          "issuer_id",
+          "code",
+          "name",
+          "exchange",
+          "history_available",
+          "history_count",
+          "close",
+          "volume",
+          "turnover",
+          "trade_date",
+          "status"
+        ],
+        "title": "DirectoryItem",
+        "type": "object"
+      },
+      "PreferenceResponse": {
+        "properties": {
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "workspace": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Workspace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "revision",
+          "workspace"
+        ],
+        "title": "PreferenceResponse",
+        "type": "object"
+      },
+      "Workspace": {
+        "additionalProperties": false,
+        "properties": {
+          "instrument_id": {
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "price_view": {
+            "default": "raw",
+            "title": "Price View",
+            "type": "string"
+          },
+          "anchor": {
+            "default": "",
+            "title": "Anchor",
+            "type": "string"
+          },
+          "theme": {
+            "default": "dark",
+            "title": "Theme",
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "groups": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Groups",
+            "type": "object"
+          }
+        },
+        "required": [
+          "instrument_id",
+          "start",
+          "end",
+          "as_of"
+        ],
+        "title": "Workspace",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "title": "Version",
+        "type": "string"
+      },
+      "source": {
+        "title": "Source",
+        "type": "string"
+      },
+      "quality": {
+        "title": "Quality",
+        "type": "string"
+      },
+      "synthetic": {
+        "const": true,
+        "title": "Synthetic",
+        "type": "boolean"
+      },
+      "calendar": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Calendar",
+        "type": "array"
+      },
+      "instruments": {
+        "items": {
+          "$ref": "#/$defs/DirectoryItem"
+        },
+        "title": "Instruments",
+        "type": "array"
+      },
+      "preferences": {
+        "$ref": "#/$defs/PreferenceResponse"
+      },
+      "history_rows": {
+        "title": "History Rows",
+        "type": "integer"
+      },
+      "completeness": {
+        "const": "COMPLETE",
+        "title": "Completeness",
+        "type": "string"
+      }
+    },
+    "required": [
+      "version",
+      "source",
+      "quality",
+      "synthetic",
+      "calendar",
+      "instruments",
+      "preferences",
+      "history_rows",
+      "completeness"
+    ],
+    "title": "BootstrapResponse",
+    "type": "object"
+  },
+  "BarsResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "title": "Version",
+        "type": "string"
+      },
+      "source": {
+        "title": "Source",
+        "type": "string"
+      },
+      "quality": {
+        "title": "Quality",
+        "type": "string"
+      },
+      "synthetic": {
+        "const": true,
+        "title": "Synthetic",
+        "type": "boolean"
+      },
+      "as_of": {
+        "title": "As Of",
+        "type": "string"
+      },
+      "price_view": {
+        "enum": [
+          "raw",
+          "adjusted"
+        ],
+        "title": "Price View",
+        "type": "string"
+      },
+      "rows": {
+        "items": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": "Rows",
+        "type": "array"
+      },
+      "returned_count": {
+        "title": "Returned Count",
+        "type": "integer"
+      },
+      "completeness": {
+        "const": "COMPLETE",
+        "title": "Completeness",
+        "type": "string"
+      }
+    },
+    "required": [
+      "version",
+      "source",
+      "quality",
+      "synthetic",
+      "as_of",
+      "price_view",
+      "rows",
+      "returned_count",
+      "completeness"
+    ],
+    "title": "BarsResponse",
+    "type": "object"
+  },
+  "QueryResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "title": "Version",
+        "type": "string"
+      },
+      "rows": {
+        "items": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": "Rows",
+        "type": "array"
+      },
+      "returned_count": {
+        "title": "Returned Count",
+        "type": "integer"
+      },
+      "completeness": {
+        "const": "COMPLETE",
+        "title": "Completeness",
+        "type": "string"
+      }
+    },
+    "required": [
+      "version",
+      "rows",
+      "returned_count",
+      "completeness"
+    ],
+    "title": "QueryResponse",
+    "type": "object"
+  },
+  "MasterResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "title": "Version",
+        "type": "string"
+      },
+      "rows": {
+        "items": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": "Rows",
+        "type": "array"
+      },
+      "offset": {
+        "title": "Offset",
+        "type": "integer"
+      },
+      "limit": {
+        "title": "Limit",
+        "type": "integer"
+      },
+      "total_count": {
+        "title": "Total Count",
+        "type": "integer"
+      },
+      "returned_count": {
+        "title": "Returned Count",
+        "type": "integer"
+      },
+      "has_more": {
+        "title": "Has More",
+        "type": "boolean"
+      },
+      "completeness": {
+        "enum": [
+          "COMPLETE",
+          "PARTIAL"
+        ],
+        "title": "Completeness",
+        "type": "string"
+      }
+    },
+    "required": [
+      "version",
+      "rows",
+      "offset",
+      "limit",
+      "total_count",
+      "returned_count",
+      "has_more",
+      "completeness"
+    ],
+    "title": "MasterResponse",
+    "type": "object"
+  },
+  "CalendarResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "title": "Version",
+        "type": "string"
+      },
+      "sessions": {
+        "additionalProperties": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "title": "Sessions",
+        "type": "object"
+      },
+      "previous": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Previous"
+      },
+      "next": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Next"
+      }
+    },
+    "required": [
+      "version",
+      "sessions",
+      "previous",
+      "next"
+    ],
+    "title": "CalendarResponse",
+    "type": "object"
+  },
+  "PreferenceResponse": {
+    "$defs": {
+      "Workspace": {
+        "additionalProperties": false,
+        "properties": {
+          "instrument_id": {
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "price_view": {
+            "default": "raw",
+            "title": "Price View",
+            "type": "string"
+          },
+          "anchor": {
+            "default": "",
+            "title": "Anchor",
+            "type": "string"
+          },
+          "theme": {
+            "default": "dark",
+            "title": "Theme",
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "groups": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Groups",
+            "type": "object"
+          }
+        },
+        "required": [
+          "instrument_id",
+          "start",
+          "end",
+          "as_of"
+        ],
+        "title": "Workspace",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "revision": {
+        "title": "Revision",
+        "type": "integer"
+      },
+      "workspace": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Workspace"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "revision",
+      "workspace"
+    ],
+    "title": "PreferenceResponse",
+    "type": "object"
+  },
+  "DirectoryItem": {
+    "properties": {
+      "instrument_id": {
+        "title": "Instrument Id",
+        "type": "string"
+      },
+      "issuer_id": {
+        "title": "Issuer Id",
+        "type": "string"
+      },
+      "code": {
+        "title": "Code",
+        "type": "string"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "exchange": {
+        "title": "Exchange",
+        "type": "string"
+      },
+      "history_available": {
+        "title": "History Available",
+        "type": "boolean"
+      },
+      "history_count": {
+        "title": "History Count",
+        "type": "integer"
+      },
+      "close": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Close"
+      },
+      "volume": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Volume"
+      },
+      "turnover": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Turnover"
+      },
+      "trade_date": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Trade Date"
+      },
+      "status": {
+        "title": "Status",
+        "type": "string"
+      }
+    },
+    "required": [
+      "instrument_id",
+      "issuer_id",
+      "code",
+      "name",
+      "exchange",
+      "history_available",
+      "history_count",
+      "close",
+      "volume",
+      "turnover",
+      "trade_date",
+      "status"
+    ],
+    "title": "DirectoryItem",
+    "type": "object"
+  }
+}

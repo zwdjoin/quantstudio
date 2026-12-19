@@ -1,0 +1,24 @@
+{
+  "archive": "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.20/review_exports/20261127T123322Z/PFRT_ROUND2_REVIEW.zip",
+  "archive_bytes": 2004833,
+  "archive_sha256": "e3b619fa0553edeab5665767d0a4bf513b06440cf08edf063829bc620db46338",
+  "archive_file_count": 414,
+  "original_source_mappings": 405,
+  "data_files_excluded_with_hash": 35936,
+  "data_bytes_excluded": 4071662756,
+  "excluded_directory_entries": 17,
+  "uncompressed_payload_bytes": 15787962,
+  "zip_crc_check": "PASS",
+  "real_extraction_and_sha256_check": "PASS",
+  "security_findings": 0,
+  "source_preservation": "PASS",
+  "head": "307364751153bad1f20114d53a3f41207483295e",
+  "branch": "poc/m0.2-round2",
+  "requested_reports_missing": [
+    "ADR_PROPOSALS_ROUND2.md",
+    "REQUIREMENT_AUDIT_DELTA.md"
+  ],
+  "single_archive_under_10MB": true,
+  "network_used": false,
+  "git_commits_created": false
+}

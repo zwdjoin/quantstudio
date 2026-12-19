@@ -1,0 +1,458 @@
+307364751153bad1f20114d53a3f41207483295e 2026-11-27T08:46:16+08:00 docs: report actual M0.2-C results and unresolved GUI activation
+
+ BENCHMARK_M02C.json           | 172 ++++++++++++++++++++++++++++++++++++++++++
+ M02C_CAUSE_ANALYSIS.md        |  13 ++++
+ M02C_REPORT.md                |  38 ++++++++++
+ PERMISSION_REGISTER_M02C.md   |  22 ++++++
+ QUALITY_GATE_M02C.md          |   4 +
+ TRACEABILITY_OVERLAY_M02C.csv |  12 +++
+ 6 files changed, 261 insertions(+)
+262ce148fb51fa1deacafc9749279ccb7b7d5389 2026-11-27T08:46:16+08:00 test: validate configured installation security backend soak and storage
+
+ .gitignore                                         |     7 +
+ round2/m02c/PLAN.md                                |     7 +
+ round2/m02c/acceptance.py                          |    19 +
+ round2/m02c/activation.py                          |    18 +
+ round2/m02c/build_local.py                         |    10 +
+ round2/m02c/common.py                              |    56 +
+ round2/m02c/desktop/Cargo.lock                     |  4574 +++
+ round2/m02c/desktop/Cargo.toml                     |     8 +
+ round2/m02c/desktop/build.rs                       |     1 +
+ round2/m02c/desktop/gen/schemas/acl-manifests.json |     1 +
+ round2/m02c/desktop/gen/schemas/capabilities.json  |     1 +
+ .../m02c/desktop/gen/schemas/desktop-schema.json   |  2316 ++
+ round2/m02c/desktop/gen/schemas/macOS-schema.json  |  2316 ++
+ round2/m02c/desktop/icons/128x128.png              |   Bin 0 -> 299 bytes
+ round2/m02c/desktop/icons/<REDACTED_EMAIL>           |   Bin 0 -> 666 bytes
+ round2/m02c/desktop/icons/32x32.png                |   Bin 0 -> 106 bytes
+ round2/m02c/desktop/icons/64x64.png                |   Bin 0 -> 161 bytes
+ round2/m02c/desktop/icons/Square107x107Logo.png    |   Bin 0 -> 240 bytes
+ round2/m02c/desktop/icons/Square142x142Logo.png    |   Bin 0 -> 329 bytes
+ round2/m02c/desktop/icons/Square150x150Logo.png    |   Bin 0 -> 348 bytes
+ round2/m02c/desktop/icons/Square284x284Logo.png    |   Bin 0 -> 763 bytes
+ round2/m02c/desktop/icons/Square30x30Logo.png      |   Bin 0 -> 105 bytes
+ round2/m02c/desktop/icons/Square310x310Logo.png    |   Bin 0 -> 853 bytes
+ round2/m02c/desktop/icons/Square44x44Logo.png      |   Bin 0 -> 121 bytes
+ round2/m02c/desktop/icons/Square71x71Logo.png      |   Bin 0 -> 173 bytes
+ round2/m02c/desktop/icons/Square89x89Logo.png      |   Bin 0 -> 200 bytes
+ round2/m02c/desktop/icons/StoreLogo.png            |   Bin 0 -> 131 bytes
+ .../android/mipmap-anydpi-v26/ic_launcher.xml      |     5 +
+ .../icons/android/mipmap-hdpi/ic_launcher.png      |   Bin 0 -> 229 bytes
+ .../android/mipmap-hdpi/ic_launcher_foreground.png |   Bin 0 -> 375 bytes
+ .../android/mipmap-hdpi/ic_launcher_round.png      |   Bin 0 -> 340 bytes
+ .../icons/android/mipmap-mdpi/ic_launcher.png      |   Bin 0 -> 174 bytes
+ .../android/mipmap-mdpi/ic_launcher_foreground.png |   Bin 0 -> 240 bytes
+ .../android/mipmap-mdpi/ic_launcher_round.png      |   Bin 0 -> 243 bytes
+ .../icons/android/mipmap-xhdpi/ic_launcher.png     |   Bin 0 -> 276 bytes
+ .../mipmap-xhdpi/ic_launcher_foreground.png        |   Bin 0 -> 516 bytes
+ .../android/mipmap-xhdpi/ic_launcher_round.png     |   Bin 0 -> 421 bytes
+ .../icons/android/mipmap-xxhdpi/ic_launcher.png    |   Bin 0 -> 430 bytes
+ .../mipmap-xxhdpi/ic_launcher_foreground.png       |   Bin 0 -> 903 bytes
+ .../android/mipmap-xxhdpi/ic_launcher_round.png    |   Bin 0 -> 680 bytes
+ .../icons/android/mipmap-xxxhdpi/ic_launcher.png   |   Bin 0 -> 572 bytes
+ .../mipmap-xxxhdpi/ic_launcher_foreground.png      |   Bin 0 -> 1357 bytes
+ .../android/mipmap-xxxhdpi/ic_launcher_round.png   |   Bin 0 -> 910 bytes
+ .../android/values/ic_launcher_background.xml      |     4 +
+ round2/m02c/desktop/icons/icon.icns                |   Bin 0 -> 12672 bytes
+ round2/m02c/desktop/icons/icon.ico                 |   Bin 0 -> 1960 bytes
+ round2/m02c/desktop/icons/icon.png                 |   Bin 0 -> 1817 bytes
+ round2/m02c/desktop/icons/ios/<REDACTED_EMAIL> |   Bin 0 -> 91 bytes
+ .../m02c/desktop/icons/ios/<REDACTED_EMAIL>  |   Bin 0 -> 117 bytes
+ round2/m02c/desktop/icons/ios/<REDACTED_EMAIL> |   Bin 0 -> 117 bytes
+ round2/m02c/desktop/icons/ios/<REDACTED_EMAIL> |   Bin 0 -> 147 bytes
+ round2/m02c/desktop/icons/ios/<REDACTED_EMAIL> |   Bin 0 -> 105 bytes
+ .../m02c/desktop/icons/ios/<REDACTED_EMAIL>  |   Bin 0 -> 143 bytes
+ round2/m02c/desktop/icons/ios/<REDACTED_EMAIL> |   Bin 0 -> 143 bytes
+ round2/m02c/desktop/icons/ios/<REDACTED_EMAIL> |   Bin 0 -> 195 bytes
+ round2/m02c/desktop/icons/ios/<REDACTED_EMAIL> |   Bin 0 -> 117 bytes
+ .../m02c/desktop/icons/ios/<REDACTED_EMAIL>  |   Bin 0 -> 186 bytes
+ round2/m02c/desktop/icons/ios/<REDACTED_EMAIL> |   Bin 0 -> 186 bytes
+ round2/m02c/desktop/icons/ios/<REDACTED_EMAIL> |   Bin 0 -> 264 bytes
+ round2/m02c/desktop/icons/ios/<REDACTED_EMAIL>   |   Bin 0 -> 5696 bytes
+ round2/m02c/desktop/icons/ios/<REDACTED_EMAIL> |   Bin 0 -> 264 bytes
+ round2/m02c/desktop/icons/ios/<REDACTED_EMAIL> |   Bin 0 -> 420 bytes
+ round2/m02c/desktop/icons/ios/<REDACTED_EMAIL> |   Bin 0 -> 180 bytes
+ round2/m02c/desktop/icons/ios/<REDACTED_EMAIL> |   Bin 0 -> 353 bytes
+ .../desktop/icons/ios/<REDACTED_EMAIL>     |   Bin 0 -> 389 bytes
+ round2/m02c/desktop/src/main.rs                    |     9 +
+ round2/m02c/desktop/tauri.conf.json                |    36 +
+ round2/m02c/index.html                             |     1 +
+ round2/m02c/install_fixed.py                       |     8 +
+ round2/m02c/install_test.py                        |    31 +
+ round2/m02c/install_v3.py                          |     4 +
+ round2/m02c/jobs_test.py                           |    24 +
+ round2/m02c/mixed_store.py                         |    40 +
+ round2/m02c/probe_activation.py                    |     9 +
+ round2/m02c/real_backup_validation.py              |    50 +
+ round2/m02c/redaction.py                           |     3 +
+ .../results/ACTIVATION_ENVIRONMENT_BLOCKER.json    |     7 +
+ round2/m02c/results/ACTIVATION_PROBE.json          |    12 +
+ round2/m02c/results/ACTIVATION_PROBE_INITIAL.json  |    12 +
+ round2/m02c/results/ACTIVATION_PROBE_PIDS.json     |     4 +
+ round2/m02c/results/ACTUAL_BACKUP_RESTORE.json     |    81 +
+ .../ACTUAL_BACKUP_RESTORE_INITIAL_FAILURE.json     |    36 +
+ ...TUAL_BACKUP_RESTORE_PRIOR_20261127T004411Z.json |    81 +
+ round2/m02c/results/BATCH_SUMMARY.json             |   172 +
+ round2/m02c/results/BUILD_20261126T151045Z.json    |    47 +
+ round2/m02c/results/BUILD_20261126T151045Z_0.log   |     0
+ round2/m02c/results/BUILD_20261126T151045Z_1.log   |     8 +
+ round2/m02c/results/BUILD_20261126T151045Z_2.log   |     3 +
+ round2/m02c/results/BUILD_20261126T151045Z_3.log   |    10 +
+ .../BUILD_20261126T151045Z_3.log.original.gz       |   Bin 0 -> 382 bytes
+ round2/m02c/results/BUILD_20261126T151642Z.json    |    47 +
+ round2/m02c/results/BUILD_20261126T151642Z_0.log   |     0
+ round2/m02c/results/BUILD_20261126T151642Z_1.log   |     8 +
+ round2/m02c/results/BUILD_20261126T151642Z_2.log   |     3 +
+ round2/m02c/results/BUILD_20261126T151642Z_3.log   |    18 +
+ .../BUILD_20261126T151642Z_3.log.original.gz       |   Bin 0 -> 550 bytes
+ round2/m02c/results/BUILD_20261126T152252Z.json    |    47 +
+ round2/m02c/results/BUILD_20261126T152252Z_0.log   |     0
+ round2/m02c/results/BUILD_20261126T152252Z_1.log   |     8 +
+ round2/m02c/results/BUILD_20261126T152252Z_2.log   |     3 +
+ round2/m02c/results/BUILD_20261126T152252Z_3.log   |    34 +
+ .../BUILD_20261126T152252Z_3.log.original.gz       |   Bin 0 -> 701 bytes
+ round2/m02c/results/BUILD_20261126T154240Z.json    |    47 +
+ round2/m02c/results/BUILD_20261126T154240Z_0.log   |     0
+ round2/m02c/results/BUILD_20261126T154240Z_1.log   |     8 +
+ round2/m02c/results/BUILD_20261126T154240Z_2.log   |     3 +
+ round2/m02c/results/BUILD_20261126T154240Z_3.log   |    18 +
+ .../BUILD_20261126T154240Z_3.log.original.gz       |   Bin 0 -> 551 bytes
+ round2/m02c/results/FINAL_QUALITY.json             |    63 +
+ round2/m02c/results/INSTALL_FIXED.json             |    35 +
+ .../results/INSTALL_INITIAL_SIGNATURE_FAILURE.json |    48 +
+ round2/m02c/results/INSTALL_MEDIA.json             |    82 +
+ round2/m02c/results/INSTALL_V2.json                |    35 +
+ round2/m02c/results/INSTALL_V3.json                |    35 +
+ round2/m02c/results/JOBS_CANCEL_RESUME.json        |    12 +
+ round2/m02c/results/LATEST_BUILT_MEDIA.json        |     4 +
+ round2/m02c/results/LOG_BYTE_PRESERVATION.json     |    22 +
+ round2/m02c/results/M02C_GATE.json                 |    59 +
+ round2/m02c/results/NATIVE_EXIT_DIAGNOSTICS.json   |     1 +
+ round2/m02c/results/NATIVE_EXIT_LIFECYCLE_LOG.json |    42 +
+ round2/m02c/results/NPM_AUDIT.json                 |    37 +
+ round2/m02c/results/POSTCHECK_EXECUTION.json       |    10 +
+ round2/m02c/results/PREFLIGHT_QUALITY.json         |    62 +
+ round2/m02c/results/QA_EXECUTION_CORRECTION.json   |     5 +
+ .../results/REPEATED_HIDDEN_SCOPE_CORRECTION.json  |    10 +
+ round2/m02c/results/SECURITY.json                  |    82 +
+ .../results/SECURITY_0.0.3_20261126T154542Z.json   |    82 +
+ .../SECURITY_PRE_HANDOFF_20261127T000954Z.json     |    82 +
+ round2/m02c/results/SESSION_RACE_TEST.json         |    18 +
+ round2/m02c/results/SOAK_20261126T152005Z.json     |    11 +
+ round2/m02c/results/SOAK_20261126T152137Z.json     |  2702 ++
+ round2/m02c/results/SOAK_20261126T152839Z.json     | 12762 +++++++
+ round2/m02c/results/SOAK_20261126T154548Z.json     | 30870 ++++++++++++++++
+ round2/m02c/results/SOAK_20261126T161528Z.json     |   742 +
+ round2/m02c/results/SOAK_20261126T162314Z.json     | 25939 +++++++++++++
+ round2/m02c/results/SOAK_20261127T001303Z.json     | 36667 +++++++++++++++++++
+ .../m02c/results/SOAK_INTERRUPTION_ANALYSIS.json   |    13 +
+ round2/m02c/results/SOAK_PROGRESS.json             |     6 +
+ round2/m02c/results/SOAK_STARTED.json              |    10 +
+ round2/m02c/results/SOAK_WORKER_SUMMARY.json       |    57 +
+ round2/m02c/results/START_BASELINE_SHA256.json     |   228 +
+ round2/m02c/results/STORAGE_EXTENDED.json          |   166 +
+ round2/m02c/results/UPGRADE.json                   |    90 +
+ round2/m02c/results/WS_STALL_ANALYSIS_PENDING.json |     8 +
+ round2/m02c/results/secure-runtime.log             |   314 +
+ round2/m02c/results/worker-reader1.log             |     0
+ round2/m02c/results/worker-reader2.log             |     0
+ round2/m02c/results/worker-writer.log              |     0
+ round2/m02c/run_upgrade.py                         |     5 +
+ round2/m02c/secure_api.py                          |   101 +
+ round2/m02c/security_test.py                       |    68 +
+ round2/m02c/session_race_test.py                   |    34 +
+ round2/m02c/soak.py                                |   142 +
+ round2/m02c/src/main.tsx                           |     8 +
+ round2/m02c/storage_extended.py                    |    67 +
+ round2/m02c/test_acceptance.py                     |    23 +
+ round2/m02c/tsconfig.json                          |     1 +
+ round2/m02c/upgrade_test.py                        |    64 +
+ 158 files changed, 122199 insertions(+)
+225e750e4e09d579074d2c13c4791a0c6cdf5fd4 2026-11-26T23:00:52+08:00 docs: analyze incomplete work and report validated completion scope
+
+ ARCHITECTURE_REVIEW_ROUND2.md       |   3 +
+ BENCHMARK_ROUND2.json               | 318 +++++++++++++++++++++++++++++++++++-
+ BLOCKERS_ROUND2.md                  |  16 +-
+ ENVIRONMENT_REPORT_ROUND2.md        |   3 +
+ INCOMPLETE_CAUSE_ANALYSIS_ROUND2.md |  34 ++++
+ PERMISSION_REGISTER.md              |  20 +++
+ POC_ROUND2_PLAN.md                  |   3 +
+ POC_ROUND2_REPORT.md                |  42 +++--
+ QUALITY_GATE_REPORT.md              |  16 +-
+ SECURITY_TEST_REPORT.md             |   3 +
+ TRACEABILITY_OVERLAY_ROUND2.csv     |   8 +-
+ 11 files changed, 420 insertions(+), 46 deletions(-)
+a4e4af02c088e6e1838830c3add85648d08558f2 2026-11-26T23:00:52+08:00 test: complete native reconnect WebKit metrics and commit fault matrix
+
+ round2/api.py                                      |    45 +-
+ round2/api_native_test.py                          |     6 +-
+ round2/fault_completion_test.py                    |    83 +
+ round2/gate.py                                     |     2 +
+ round2/native_completion_test.py                   |   130 +
+ round2/protocol_scale_test.py                      |    42 +
+ round2/publication.py                              |    46 +
+ round2/results/API_NATIVE_20261126T145705Z.json    |   134 +
+ round2/results/BUILD_20261126T145156Z.json         |    23 +
+ round2/results/BUILD_20261126T145156Z_frontend.log |    12 +
+ round2/results/BUILD_20261126T145156Z_native.log   |    10 +
+ .../BUILD_20261126T145156Z_native.log.original.gz  |   Bin 0 -> 375 bytes
+ round2/results/BUILD_20261126T145447Z.json         |    23 +
+ round2/results/BUILD_20261126T145447Z_frontend.log |    12 +
+ round2/results/BUILD_20261126T145447Z_native.log   |    10 +
+ .../BUILD_20261126T145447Z_native.log.original.gz  |   Bin 0 -> 376 bytes
+ round2/results/COMPLETION_BASELINE_VERIFY.json     |    10 +
+ round2/results/COMPLETION_FULL_POC01_GATE.json     |   220 +
+ .../results/COMPLETION_FULL_POC01_GATE_EXIT.json   |    12 +
+ round2/results/COMPLETION_GOVERNANCE_TESTS.json    |    17 +
+ round2/results/COMPLETION_LOG_FORMAT_EVIDENCE.json |    28 +
+ round2/results/COMPLETION_MACOS_GATE.json          |   210 +
+ round2/results/COMPLETION_MACOS_GATE_EXIT.json     |    12 +
+ round2/results/COMPLETION_PACKAGE_MANIFEST.json    |    32 +
+ round2/results/COMPLETION_POC03_GATE.json          |    60 +
+ round2/results/COMPLETION_POC03_GATE_EXIT.json     |    12 +
+ .../results/COMPLETION_START_20261126T145133Z.json |     7 +
+ round2/results/COMPLETION_SUMMARY.json             |   309 +
+ .../results/FAULT_COMPLETION_20261126T145138Z.json |   801 +
+ .../results/FAULT_COMPLETION_20261126T145607Z.json |   801 +
+ .../NATIVE_COMPLETION_20261126T145239Z.json        | 14873 +++++++++++++++++++
+ .../NATIVE_COMPLETION_20261126T145613Z.json        | 11621 +++++++++++++++
+ .../results/PROTOCOL_SCALE_20261126T145546Z.json   |   204 +
+ round2/results/REGRESSION_INITIAL_PORT_PROBE.json  |     6 +
+ round2/results/api-runtime.log                     |    28 +
+ round2/results/native-completion-runtime.log       |    46 +
+ round2/src/main.tsx                                |    28 +-
+ round2/test_gate_scope.py                          |     9 +
+ 38 files changed, 29904 insertions(+), 20 deletions(-)
+b373f9be9db08a8704f732d51b8d03d999e06a52 2026-11-26T22:44:22+08:00 docs: review round-two results and remaining full-gate blockers
+
+ ARCHITECTURE_REVIEW_ROUND2.md                     |  11 +-
+ BENCHMARK_ROUND2.json                             | 359 +++++++++++++++++++++-
+ BLOCKERS_ROUND2.md                                |  27 +-
+ ENVIRONMENT_REPORT_ROUND2.md                      |   2 +
+ PERMISSION_REGISTER.md                            |  17 +
+ POC_ROUND2_PLAN.md                                |   2 +
+ POC_ROUND2_REPORT.md                              |  34 +-
+ QUALITY_GATE_REPORT.md                            |  23 +-
+ SECURITY_TEST_REPORT.md                           |  11 +-
+ TRACEABILITY_OVERLAY_ROUND2.csv                   |  10 +-
+ round2/results/REVIEW_FORMAT_INITIAL_FAILURE.json |  11 +
+ 11 files changed, 441 insertions(+), 66 deletions(-)
+e7b3db838234d2502d9bbe12862cbc0e0c60ffb2 2026-11-26T22:44:00+08:00 test: record native Tauri and million-row storage evidence
+
+ round2/api.py                                      |   32 +
+ round2/api_native_test.py                          |   78 +
+ round2/desktop/gen/schemas/acl-manifests.json      |    1 +
+ round2/desktop/gen/schemas/capabilities.json       |    1 +
+ round2/desktop/gen/schemas/desktop-schema.json     | 2316 ++++++++++++++++++++
+ round2/desktop/gen/schemas/macOS-schema.json       | 2316 ++++++++++++++++++++
+ round2/desktop/icons/128x128.png                   |  Bin 0 -> 299 bytes
+ round2/desktop/icons/<REDACTED_EMAIL>                |  Bin 0 -> 666 bytes
+ round2/desktop/icons/32x32.png                     |  Bin 0 -> 106 bytes
+ round2/desktop/icons/64x64.png                     |  Bin 0 -> 161 bytes
+ round2/desktop/icons/Square107x107Logo.png         |  Bin 0 -> 240 bytes
+ round2/desktop/icons/Square142x142Logo.png         |  Bin 0 -> 329 bytes
+ round2/desktop/icons/Square150x150Logo.png         |  Bin 0 -> 348 bytes
+ round2/desktop/icons/Square284x284Logo.png         |  Bin 0 -> 763 bytes
+ round2/desktop/icons/Square30x30Logo.png           |  Bin 0 -> 105 bytes
+ round2/desktop/icons/Square310x310Logo.png         |  Bin 0 -> 853 bytes
+ round2/desktop/icons/Square44x44Logo.png           |  Bin 0 -> 121 bytes
+ round2/desktop/icons/Square71x71Logo.png           |  Bin 0 -> 173 bytes
+ round2/desktop/icons/Square89x89Logo.png           |  Bin 0 -> 200 bytes
+ round2/desktop/icons/StoreLogo.png                 |  Bin 0 -> 131 bytes
+ .../android/mipmap-anydpi-v26/ic_launcher.xml      |    5 +
+ .../icons/android/mipmap-hdpi/ic_launcher.png      |  Bin 0 -> 229 bytes
+ .../android/mipmap-hdpi/ic_launcher_foreground.png |  Bin 0 -> 375 bytes
+ .../android/mipmap-hdpi/ic_launcher_round.png      |  Bin 0 -> 340 bytes
+ .../icons/android/mipmap-mdpi/ic_launcher.png      |  Bin 0 -> 174 bytes
+ .../android/mipmap-mdpi/ic_launcher_foreground.png |  Bin 0 -> 240 bytes
+ .../android/mipmap-mdpi/ic_launcher_round.png      |  Bin 0 -> 243 bytes
+ .../icons/android/mipmap-xhdpi/ic_launcher.png     |  Bin 0 -> 276 bytes
+ .../mipmap-xhdpi/ic_launcher_foreground.png        |  Bin 0 -> 516 bytes
+ .../android/mipmap-xhdpi/ic_launcher_round.png     |  Bin 0 -> 421 bytes
+ .../icons/android/mipmap-xxhdpi/ic_launcher.png    |  Bin 0 -> 430 bytes
+ .../mipmap-xxhdpi/ic_launcher_foreground.png       |  Bin 0 -> 903 bytes
+ .../android/mipmap-xxhdpi/ic_launcher_round.png    |  Bin 0 -> 680 bytes
+ .../icons/android/mipmap-xxxhdpi/ic_launcher.png   |  Bin 0 -> 572 bytes
+ .../mipmap-xxxhdpi/ic_launcher_foreground.png      |  Bin 0 -> 1357 bytes
+ .../android/mipmap-xxxhdpi/ic_launcher_round.png   |  Bin 0 -> 910 bytes
+ .../android/values/ic_launcher_background.xml      |    4 +
+ round2/desktop/icons/icon.icns                     |  Bin 0 -> 12672 bytes
+ round2/desktop/icons/icon.ico                      |  Bin 0 -> 1960 bytes
+ round2/desktop/icons/icon.png                      |  Bin 0 -> 1817 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>      |  Bin 0 -> 91 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>    |  Bin 0 -> 117 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>      |  Bin 0 -> 117 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>      |  Bin 0 -> 147 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>      |  Bin 0 -> 105 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>    |  Bin 0 -> 143 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>      |  Bin 0 -> 143 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>      |  Bin 0 -> 195 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>      |  Bin 0 -> 117 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>    |  Bin 0 -> 186 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>      |  Bin 0 -> 186 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>      |  Bin 0 -> 264 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>        |  Bin 0 -> 5696 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>      |  Bin 0 -> 264 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>      |  Bin 0 -> 420 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>      |  Bin 0 -> 180 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>      |  Bin 0 -> 353 bytes
+ round2/desktop/icons/ios/<REDACTED_EMAIL>  |  Bin 0 -> 389 bytes
+ round2/desktop/tauri.conf.json                     |    2 +-
+ round2/results/API_NATIVE_20261126T144140Z.json    |  108 +
+ round2/results/BUILD_20261126T143812Z.json         |   23 +
+ round2/results/BUILD_20261126T143812Z_frontend.log |   12 +
+ round2/results/BUILD_20261126T143812Z_native.log   |  472 ++++
+ round2/results/BUILD_20261126T144059Z.json         |   23 +
+ round2/results/BUILD_20261126T144059Z_frontend.log |   12 +
+ round2/results/BUILD_20261126T144059Z_native.log   |   11 +
+ round2/results/FINAL_BASELINE_VERIFY.json          |   10 +
+ round2/results/FINAL_GOVERNANCE_TESTS.json         |   17 +
+ round2/results/PACKAGE_MANIFEST.json               |   32 +
+ round2/results/POC01_GATE.json                     |  108 +
+ round2/results/POC01_GATE_EXIT.json                |   12 +
+ round2/results/POC03_GATE.json                     |   57 +
+ round2/results/POC03_GATE_EXIT.json                |   12 +
+ round2/results/STORAGE_20261126T143725Z.json       |    8 +
+ round2/results/STORAGE_20261126T143832Z.json       |    8 +
+ round2/results/STORAGE_20261126T143902Z.json       |    8 +
+ round2/results/STORAGE_20261126T143936Z.json       |  230 ++
+ round2/results/api-runtime.log                     |  111 +
+ round2/src/main.tsx                                |   12 +-
+ round2/storage_test.py                             |   12 +-
+ round2/synthetic-icon.png                          |  Bin 0 -> 857 bytes
+ 81 files changed, 6039 insertions(+), 14 deletions(-)
+8d85c59d823290677a45714e98a15b41f021bfbe 2026-11-26T22:36:36+08:00 chore: pass M0.2-A engineering gate with complete dependency locks
+
+ BLOCKERS_ROUND2.md                                 |    2 +
+ PERMISSION_REGISTER.md                             |    2 +
+ POC_ROUND2_REPORT.md                               |    2 +
+ QUALITY_GATE_REPORT.md                             |    2 +
+ round2/desktop/Cargo.lock                          | 4574 ++++++++++++++++++++
+ round2/desktop/Cargo.toml                          |    8 +
+ round2/desktop/build.rs                            |    1 +
+ round2/desktop/src/main.rs                         |    1 +
+ round2/desktop/tauri.conf.json                     |   29 +
+ round2/index.html                                  |    1 +
+ round2/package-lock.json                           | 1480 +++++++
+ round2/package.json                                |   23 +
+ .../results/DEPENDENCY_LOCK_20261126T143503Z.json  |   40 +
+ round2/results/M02A_AFTER_LOCKS_EXIT.json          |    1 +
+ round2/results/M02A_GATE_AFTER_LOCKS.json          |  103 +
+ round2/src/main.tsx                                |   11 +
+ round2/storage_test.py                             |   75 +
+ round2/tsconfig.json                               |    1 +
+ round2/vite.config.js                              |    2 +
+ 19 files changed, 6358 insertions(+)
+992a7242605c25bb34621fc1b86a369cb97f71c0 2026-11-26T22:33:52+08:00 chore: install isolated round-two dependencies and preserve evidence
+
+ BENCHMARK_ROUND2.json                              |    3 +-
+ BLOCKERS_ROUND2.md                                 |    4 +
+ ENVIRONMENT_REPORT_ROUND2.md                       |    4 +
+ PERMISSION_REGISTER.md                             |    4 +
+ POC_ROUND2_REPORT.md                               |    4 +
+ QUALITY_GATE_REPORT.md                             |    4 +
+ round2/requirements-python.lock                    |   18 +
+ round2/results/DEPENDENCY_INSTALL_SUMMARY.json     |   22 +
+ .../results/PYTHON_INSTALL_20261126T143150Z.json   |  101 ++
+ .../results/PYTHON_RESOLVED_20261126T143150Z.json  | 1216 ++++++++++++++++++++
+ round2/results/RUST_INSTALL_20261126T143257Z.json  |   35 +
+ round2/results/rustup-init.sh                      |  930 +++++++++++++++
+ round2/rust-toolchain.toml                         |    3 +
+ 13 files changed, 2347 insertions(+), 1 deletion(-)
+059e65a1c6a543c85aee5a878d7d4f625a903aef 2026-11-26T22:17:10+08:00 chore: preserve existing PFRT round-one assets
+
+ ACCEPTANCE_CRITERIA.md            |   28 +
+ ADR_PROPOSALS.md                  |   11 +
+ AGENTS.md                         |    9 +
+ ARCHITECTURE_REVIEW.md            |   11 +
+ AUDIT_RESULTS.json                |   24 +
+ AUDIT_V0.10.md                    |   15 +
+ BENCHMARK_RESULTS.json            |  480 +++++++
+ BLOCKERS.md                       |   15 +
+ CAPABILITY_OWNERSHIP.csv          | 2607 ++++++++++++++++++++++++++++++++++++
+ CHANGELOG.md                      |    5 +
+ COVERAGE_AUDIT.md                 |   29 +
+ DATA_REQUIREMENTS.md              |   13 +
+ DEPENDENCIES.md                   |    3 +
+ ENVIRONMENT_REPORT.md             |   19 +
+ LEGACY_CROSSWALK.csv              | 2643 +++++++++++++++++++++++++++++++++++++
+ MVP_SCOPE.md                      |   16 +
+ NON_FUNCTIONAL.md                 |    2 +
+ OPEN_QUESTIONS.md                 |    2 +
+ POC_EXECUTION_PLAN.md             |   32 +
+ POC_REPORT.md                     |   33 +
+ POC_RESULTS.json                  |   58 +
+ POC_TEST_REPORT.md                |   29 +
+ POC_TRACEABILITY.csv              |   16 +
+ PRD.md                            |    7 +
+ QUESTION_COUNT_AUDIT.csv          |   73 +
+ README.md                         |   10 +
+ REQUIREMENTS.csv                  | 2607 ++++++++++++++++++++++++++++++++++++
+ RISK_REGISTER.md                  |   16 +
+ ROADMAP.md                        |    4 +
+ SECURITY_COMPLIANCE.md            |    2 +
+ SOURCE_REQUIREMENTS.csv           | 2643 +++++++++++++++++++++++++++++++++++++
+ SUPPLEMENT_CANDIDATES.csv         |   30 +
+ SYSTEM_ARCHITECTURE.md            |  157 +++
+ TASK_BACKLOG.csv                  | 2607 ++++++++++++++++++++++++++++++++++++
+ TEST_ACCEPTANCE.csv               | 2607 ++++++++++++++++++++++++++++++++++++
+ TRACEABILITY.csv                  | 2643 +++++++++++++++++++++++++++++++++++++
+ audit_upgrade.py                  |   57 +
+ poc/.gitignore                    |    4 +
+ poc/BENCHMARK_RESULTS.json        |  286 ++++
+ poc/FRONTEND_RESULTS.json         |  168 +++
+ poc/INITIAL_FRONTEND_RESULTS.json |  168 +++
+ poc/INITIAL_NPM_AUDIT.json        |  206 +++
+ poc/INITIAL_SANDBOX_RESULTS.json  |  281 ++++
+ poc/NPM_AUDIT.json                |   22 +
+ poc/TRACEABILITY_OVERLAY.csv      |   16 +
+ poc/browser-test.mjs              |   21 +
+ poc/desktop/Cargo.toml            |    8 +
+ poc/desktop/build.rs              |    1 +
+ poc/desktop/src/main.rs           |    1 +
+ poc/desktop/tauri.conf.json       |    1 +
+ poc/frontend.png                  |  Bin 0 -> 76757 bytes
+ poc/index.html                    |    1 +
+ poc/package-lock.json             | 1247 +++++++++++++++++
+ poc/package.json                  |    1 +
+ poc/report.py                     |   30 +
+ poc/requirements.txt              |    3 +
+ poc/run.py                        |  141 ++
+ poc/server.py                     |   15 +
+ poc/src/main.tsx                  |   11 +
+ poc/tsconfig.json                 |    1 +
+ poc/vite.config.js                |    2 +
+ poc_checks.py                     |   51 +
+ 62 files changed, 22249 insertions(+)
+6d5dbd42b40479b66ff17a66284fe213c2cee037 2026-11-26T22:17:10+08:00 chore: add round-two governance and blocked stage evidence
+
+ .gitignore                                |   23 +
+ ARCHITECTURE_REVIEW_ROUND2.md             |    5 +
+ BENCHMARK_ROUND2.json                     |   14 +
+ BLOCKERS_ROUND2.md                        |   11 +
+ ENVIRONMENT_REPORT_ROUND2.md              |    7 +
+ PERMISSION_REGISTER.md                    |   11 +
+ POC_ROUND2_PLAN.md                        |    7 +
+ POC_ROUND2_REPORT.md                      |    6 +
+ QUALITY_GATE_REPORT.md                    |    9 +
+ SECURITY_TEST_REPORT.md                   |    4 +
+ TRACEABILITY_OVERLAY_ROUND2.csv           |    5 +
+ round2/gate.py                            |   15 +
+ round2/package-lock.round1.reference.json | 1247 +++++++++++++++++++++++++++++
+ round2/redact.py                          |    3 +
+ round2/requirements-local.lock            |    3 +
+ round2/results/BASELINE_COMPARISON.json   |   65 ++
+ round2/results/BASELINE_SHA256.json       |   65 ++
+ round2/results/BASELINE_VERIFY.json       |   10 +
+ round2/results/ENVIRONMENT.json           |  117 +++
+ round2/results/GIT_BRANCH.json            |   10 +
+ round2/results/GIT_SETUP.json             |  108 +++
+ round2/results/GOVERNANCE_TESTS.json      |   17 +
+ round2/results/INITIAL_RESTRICTIONS.json  |    6 +
+ round2/results/M02A_GATE.json             |  103 +++
+ round2/results/M02A_GATE_EXIT.json        |   12 +
+ round2/results/PREPARATION_FAILURE.json   |    6 +
+ round2/test_gate.py                       |   10 +
+ round2/test_redact.py                     |    7 +
+ round2/verify_baseline.py                 |    6 +
+ 29 files changed, 1912 insertions(+)
