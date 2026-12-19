@@ -44,3 +44,9 @@ AI用于自然语言查询、知识库检索、研究辅助、公式/脚本解�
 ## 8. 范围管理
 
 用户确认的需求必须保留；助手建议、架构建议、合规约束及待决事项分别标注。MVP/P0/P1/P2为实施规划工具，不得反向删除长期需求。范围变更必须记录原因、影响模块、需求编号、任务、测试和验收变化。
+
+## 独立分支恢复入口 · 离线导入预览
+
+从 architecture/formal-baseline a72f796 分出 feature/offline-research。main ebb7eab 仅含 README。恢复先查 git status -sb、git rev-parse HEAD、分支与开放 PR，再读 AGENTS.md、本文、需求追踪说明、ROADMAP.md 和 architecture/MVP.md。沿用原 CSV 和本文记录进展。MAEF v0.5.0 aebb5b8 的 CLI 通过 PYTHONPATH 指向外部源码 src 验证，云端原生 Skill 正文与标签一致。无项目部署锁，不覆盖项目规则，不启动另一套账本。
+
+本批按 REQ/TASK/TC/AC-IO-0003、0009、0010、0011 与 DATA-0023 的合成子集执行。先恢复 M1 校验依赖，再离线读取 JSON，预览时间点可见的未复权日线，拒绝重复、越权来源和错误价格，不发布。只在本地验证 B1 输入，不开放 B0 API 或推进后续集成。架构表 IO-0009 的 UNASSIGNED 是工作包映射缺口，按 CONTRACT-DATA 在 B1 接入预检。DEF-API-01 的请求响应上限仍需对实际服务验证，不能以本地文件限制销项。
