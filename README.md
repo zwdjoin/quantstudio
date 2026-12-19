@@ -1,38 +1,72 @@
-# quantstudio
+# QuantStudio
 
-## 本机合成研究工作台
+个人专业金融研究终端（Personal Quantitative & Financial Research Studio）。
 
-在 Linux、Python 3.12 和 Node 24 下验证。仅限可信本机，使用三个合成标的、六个交易日。下方万行报价用于负载测试，与选股样本相互独立。实盘、真实供应商与不可信脚本保持关闭。
+QuantStudio 面向专业个人投资者、量化软件开发者和策略研究者，定位为长期演进的一体化多资产金融分析与研究工作台。项目以个人自用、国内市场优先、本地数据与计算优先为起点，逐步扩展全球市场、量化研究、组合风险、个人知识库、AI辅助研究及经授权的交易连接。
 
-```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r round4/requirements-linux.txt
-(cd round4/ui && npm ci && npm run build)
-.venv/bin/python -m round4.workbench
-```
+> **当前仓库基线说明**
+>
+> 本分支从既有 `recovery/research-workbench` 工程基线创建，保留原有研究工作台、技术验证、需求登记、架构稿、质量报告及追踪数据。现有代码和验证成果属于阶段性研发资产，不代表完整产品已交付或通过正式生产验收。历史验证结果仅对其对应版本和测试范围有效。
 
-使用终端打印的本次会话地址进入本机页面，勿分享。服务绑定回环地址 5184 和 8784。每次启动发布新样本，旧版本和实验保存在 .quantstudio-local/。可通过 PFRT_M04_DATA 指向专用本地目录。旧实验按原始 JSON 打开，无生产库迁移。关闭程序使用 Ctrl+C。
+## 项目入口
 
-选 2024-01-05 和 MA3，点击筛选按钮。SYN00002 收盘 15、均值 14。默认本金 1000 元，10 股，费率 10 基点。点击回测并保存，1 月 8 日开盘 16 元成交，费用 0.16 元。次日退市，界面标出估值受限，按最近有效价计算期末参考净值 999.84 元。刷新后从历史实验重新打开。该规则只用于演示，未模拟退市清算。图表 MA3 按已有记录计算，选股额外要求窗口内连续可交易。
+| 主题 | 文档 |
+|---|---|
+| 产品愿景与项目状态 | [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) |
+| 需求、任务、测试追踪 | [docs/REQUIREMENTS_AND_TRACEABILITY.md](docs/REQUIREMENTS_AND_TRACEABILITY.md) |
+| 现有资料清单及使用说明 | [docs/REPOSITORY_INVENTORY.md](docs/REPOSITORY_INVENTORY.md) |
+| 开发协作与提交规范 | [docs/DEVELOPMENT_GOVERNANCE.md](docs/DEVELOPMENT_GOVERNANCE.md) |
+| 需求基线候选 | [PRD.md](PRD.md) |
+| 需求覆盖审计 | [COVERAGE_AUDIT.md](COVERAGE_AUDIT.md) |
+| MVP建议范围 | [MVP_SCOPE.md](MVP_SCOPE.md) |
+| 总体架构评审稿 | [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) |
+| 开放问题 | [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md) |
+| 实施路线建议 | [ROADMAP.md](ROADMAP.md) |
+| AI/Codex协作规则 | [AGENTS.md](AGENTS.md) |
 
-本轮涉及 PRODUCT-0004、0007、0009 和 DATA-0068 的 REQ/TASK/TC/AC，同号原记录和 M04_TRACEABILITY.csv 保留。回测 m04-backtest-2 修复同批次买卖的 T+1 可卖余额与失效价格标记。旧版本结果不自动重算。可运行以下回归，存储测试另建运行目录。
+## 已有工程资产
 
-```sh
-.venv/bin/python -m pytest -q round4/tests round3/core/test_core.py
-.venv/bin/python round4/audit/run_a.py
-```
+仓库保留了需求与追踪CSV、架构与安全评审、技术验证计划和报告、质量门禁材料，以及多个阶段的PoC/研究工作台代码。请先阅读各目录README、报告中的版本范围和限制，再引用测试结论。
 
-[本轮测试记录](round4/runs/A-20261219T071048Z-215b96f1/) 包含有重叠的回归套件、API、浏览器、构建和合成账本。历史 M04_GATE.json 仅适用于当时版本。真实数据授权、交易规则、生产安全、跨平台和正式验收仍待完成。
+关键登记文件：
+- `SOURCE_REQUIREMENTS.csv`：需求来源登记；
+- `REQUIREMENTS.csv`：规范需求候选；
+- `TRACEABILITY.csv`：需求与任务/测试/验收关系；
+- `TASK_BACKLOG.csv`：开发任务候选；
+- `TEST_ACCEPTANCE.csv`：测试与验收候选；
+- `CAPABILITY_OWNERSHIP.csv`：能力归属及跨模块公共能力登记。
 
-## 原始资料
+这些登记库是持续维护的工作基线，不应被视为已逐条完成验收的清单。需求原文、助手建议、合规约束和待决事项必须保持来源区分。
 
-# PFRT 需求登记及总体架构评审包
+## 开发原则
 
-入口：PRD.md → COVERAGE_AUDIT.md → MVP_SCOPE.md → SYSTEM_ARCHITECTURE.md → OPEN_QUESTIONS.md。
+1. 用户确认需求是产品范围依据；助手建议必须单独标识并经确认后才能升级为承诺。
+2. 金融数据必须保留来源、授权、口径、时间可用性、修订版本及质量状态；不可把缺失值静默当作零。
+3. 回测和历史研究必须锁定数据、规则、公式及标的池版本，检查未来数据泄漏、幸存者偏差和交易约束。
+4. AI仅作为辅助研究能力；不得独立执行真实交易或修改核心金融数据。真实交易默认关闭并与研究脚本隔离。
+5. 真实账户信息、API密钥、凭证、受限金融数据及个人数据库不得提交Git。
+6. 每个开发任务关联需求、测试和验收证据；不得伪造测试结果或用新结果覆盖历史失败证据。
+7. 优先增量开发和可运行闭环，避免为治理而治理，也避免未验证的大规模重构。
 
-CSV均为UTF-8 BOM，可用Excel或其他表格工具读取。SOURCE_REQUIREMENTS.csv是来源登记（不是原始聊天导出），REQUIREMENTS.csv是规范候选，TRACEABILITY.csv是双向可查询关系，TASK_BACKLOG.csv及TEST_ACCEPTANCE.csv为未实施/未执行的任务与测试占位。groups.txt为转录数据，build.py为生成及内部结构检查脚本。AUDIT_COUNTS.json是生成时检查结果。
+## 当前状态
 
-不要把本包当冻结的开发范围：01–05早期原文不可见；06–11人工转录未独立核对；助手建议部分以摘要保留；语义归并仅有限；条目优先级是初始候选标签；具体验收仍需逐条设计。架构仅供评审及技术验证，未创建金融业务代码。见COVERAGE_AUDIT.md。
+- 产品需求：已完成多轮用户需求收集，已有结构化登记及覆盖审计材料；仍需持续核对原始需求和逐条验收。
+- 架构：已有总体架构评审稿和技术选型建议；不是冻结的最终架构。
+- 技术验证：仓库保留多轮PoC及评审记录；不因迁移提交而重新执行基础验证。
+- 代码：已有多个阶段的PoC/研究工作台实现；需明确生产代码与验证样例边界。
+- 质量：已有门禁、缺陷、权限、安全及追踪材料；后续开发继续执行适用门禁。
 
-## V0.10 增量入口
-先读 AUDIT_V0.10.md 与 POC_REPORT.md，再读原 V0.9 需求及架构。新增 CSV 为审计覆盖层，原登记库未重写。运行 python audit_upgrade.py 及 python poc_checks.py 复核。未通过目标平台及完整PoC前不得宣称可正式上线。
+## 本地开发
+
+具体运行方式以对应阶段目录的说明为准。当前研究工作台的已知运行说明见 [recovery README 历史版本](https://github.com/zwdjoin/quantstudio/blob/recovery/research-workbench/README.md) 及 `round4/` 下的文档。该说明描述的是受限本机合成数据环境，不是生产部署指南。
+
+## 分支策略
+
+- `main`：稳定基线，受保护；
+- `develop`：集成开发（按需启用）；
+- `feature/*`：功能开发；
+- `fix/*`：缺陷修复；
+- `docs/*`：文档整理；
+- `release/*`：阶段发布。
+
+禁止对已有历史分支做强制覆盖。合并前必须检查差异、测试证据和敏感文件。
