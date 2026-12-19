@@ -1,0 +1,221 @@
+{
+  "run_id": "M101-20261128T032431Z-81dcbf8e",
+  "gate": "L5",
+  "module": "ALL",
+  "checks": [
+    {
+      "id": "history",
+      "log": "history.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/quality/history.py"
+      ]
+    },
+    {
+      "id": "governance",
+      "log": "governance.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/m10_validate_governance.py"
+      ]
+    },
+    {
+      "id": "unit",
+      "log": "unit.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "backend/tests",
+        "-v"
+      ]
+    },
+    {
+      "id": "gate-tests",
+      "log": "gate-tests.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/quality",
+        "-p",
+        "test*.py",
+        "-v"
+      ]
+    },
+    {
+      "id": "contracts-security",
+      "log": "contracts-security.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/quality/contracts_security.py"
+      ]
+    },
+    {
+      "id": "wheel",
+      "log": "wheel.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "-m",
+        "pip",
+        "wheel",
+        "--no-deps",
+        "--no-build-isolation",
+        "--no-cache-dir",
+        "--wheel-dir",
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/wheels",
+        "."
+      ]
+    },
+    {
+      "id": "web",
+      "log": "web.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "npm",
+        "run",
+        "build",
+        "--prefix",
+        "apps/web"
+      ]
+    },
+    {
+      "id": "module-ALL",
+      "status": "NOT_RUN",
+      "reason": "formal financial modules not implemented; unrelated L1 remains independent"
+    },
+    {
+      "id": "historical-probes",
+      "log": "historical-probes.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/m10_reproduce.py",
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/docs/quality/m101-runs/M101-20261128T032431Z-81dcbf8e/defects.json"
+      ]
+    },
+    {
+      "id": "sync-defects",
+      "log": "sync-defects.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/quality/sync_defects.py",
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/docs/quality/m101-runs/M101-20261128T032431Z-81dcbf8e/defects.json",
+        "M101-20261128T032431Z-81dcbf8e"
+      ]
+    },
+    {
+      "id": "repro_ma_precision",
+      "defect_id": "DEF-IND-01",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_extrema_HHV",
+      "defect_id": "DEF-IND-02",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_extrema_LLV",
+      "defect_id": "DEF-IND-02",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_random",
+      "defect_id": "DEF-IND-03",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_calendar",
+      "defect_id": "DEF-DAT-02",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_fact_source",
+      "defect_id": "DEF-DAT-03",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_action",
+      "defect_id": "DEF-DAT-04",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_integrity_cache",
+      "defect_id": "DEF-DAT-01",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_t_plus_one",
+      "defect_id": "DEF-BT-02",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_fill_revision",
+      "defect_id": "DEF-BT-01",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "native",
+      "log": "native.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/quality/native.py",
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/docs/quality/m101-runs/M101-20261128T032431Z-81dcbf8e"
+      ]
+    },
+    {
+      "id": "real-provider",
+      "status": "BLOCKED",
+      "reason": "no verified authorization"
+    },
+    {
+      "id": "production-auth-and-isolation",
+      "status": "NOT_RUN"
+    }
+  ],
+  "product_release": false,
+  "status": "FAIL",
+  "exit_code": 1
+}

@@ -1,0 +1,13 @@
+test_business_disabled (test_foundation.Foundation) ... ok
+test_chunked_size_limit (test_foundation.Foundation) ... ok
+test_health (test_foundation.Foundation) ... ok
+test_host_denied (test_foundation.Foundation) ... ok
+test_length_limit (test_foundation.Foundation) ... ok
+test_origin_denied (test_foundation.Foundation) ... ok
+test_platform (test_foundation.Foundation) ... ok
+test_schema (test_foundation.Foundation) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.022s
+
+OK

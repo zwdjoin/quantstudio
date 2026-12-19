@@ -1,0 +1,67 @@
+{
+  "tasks": {
+    "DEF-DAT-01": {
+      "status": "PASS",
+      "implementation": "formal",
+      "path": "docs/quality/m11-runs/FIN-20261128T034841Z-52f191c9/data_acceptance.json",
+      "sha256": "d6bbb4050e0628fe64f83cb8871a04dfef75b94942c7acd25d41bd78426273c8"
+    },
+    "DEF-DAT-02": {
+      "status": "PASS",
+      "implementation": "formal",
+      "path": "docs/quality/m11-runs/FIN-20261128T034841Z-52f191c9/data_acceptance.json",
+      "sha256": "d6bbb4050e0628fe64f83cb8871a04dfef75b94942c7acd25d41bd78426273c8"
+    },
+    "DEF-DAT-03": {
+      "status": "PASS",
+      "implementation": "formal",
+      "path": "docs/quality/m11-runs/FIN-20261128T034841Z-52f191c9/data_acceptance.json",
+      "sha256": "d6bbb4050e0628fe64f83cb8871a04dfef75b94942c7acd25d41bd78426273c8"
+    },
+    "DEF-DAT-04": {
+      "status": "PASS",
+      "implementation": "formal",
+      "path": "docs/quality/m11-runs/FIN-20261128T034841Z-52f191c9/data_acceptance.json",
+      "sha256": "d6bbb4050e0628fe64f83cb8871a04dfef75b94942c7acd25d41bd78426273c8"
+    },
+    "DEF-DAT-05": {
+      "status": "PASS",
+      "implementation": "formal",
+      "path": "docs/quality/m11-runs/FIN-20261128T034841Z-52f191c9/data_acceptance.json",
+      "sha256": "d6bbb4050e0628fe64f83cb8871a04dfef75b94942c7acd25d41bd78426273c8"
+    }
+  },
+  "requirements": {},
+  "defects": {
+    "DEF-DAT-01": {
+      "status": "PASS",
+      "implementation": "formal",
+      "path": "docs/quality/m11-runs/FIN-20261128T034841Z-52f191c9/data_acceptance.json",
+      "sha256": "d6bbb4050e0628fe64f83cb8871a04dfef75b94942c7acd25d41bd78426273c8"
+    },
+    "DEF-DAT-02": {
+      "status": "PASS",
+      "implementation": "formal",
+      "path": "docs/quality/m11-runs/FIN-20261128T034841Z-52f191c9/data_acceptance.json",
+      "sha256": "d6bbb4050e0628fe64f83cb8871a04dfef75b94942c7acd25d41bd78426273c8"
+    },
+    "DEF-DAT-03": {
+      "status": "PASS",
+      "implementation": "formal",
+      "path": "docs/quality/m11-runs/FIN-20261128T034841Z-52f191c9/data_acceptance.json",
+      "sha256": "d6bbb4050e0628fe64f83cb8871a04dfef75b94942c7acd25d41bd78426273c8"
+    },
+    "DEF-DAT-04": {
+      "status": "PASS",
+      "implementation": "formal",
+      "path": "docs/quality/m11-runs/FIN-20261128T034841Z-52f191c9/data_acceptance.json",
+      "sha256": "d6bbb4050e0628fe64f83cb8871a04dfef75b94942c7acd25d41bd78426273c8"
+    },
+    "DEF-DAT-05": {
+      "status": "PASS",
+      "implementation": "formal",
+      "path": "docs/quality/m11-runs/FIN-20261128T034841Z-52f191c9/data_acceptance.json",
+      "sha256": "d6bbb4050e0628fe64f83cb8871a04dfef75b94942c7acd25d41bd78426273c8"
+    }
+  }
+}

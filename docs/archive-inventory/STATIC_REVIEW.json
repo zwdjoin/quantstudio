@@ -1,0 +1,7 @@
+{
+  "content_candidates": 1366,
+  "public_copy_hashes_verified": true,
+  "additional_token_patterns": 0,
+  "visual_review_images": 1,
+  "scope": "static inventory only; dependency caches and private data contents not audited; no baseline tests rerun"
+}

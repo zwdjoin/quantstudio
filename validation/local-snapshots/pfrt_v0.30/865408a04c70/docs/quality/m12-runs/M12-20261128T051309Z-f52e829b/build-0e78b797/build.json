@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "source_fingerprint": "936c6a2fadfa8f014569e23790a3cf63194bd2fc51d8bd69bdb238f2133e0f51",
+  "source_unchanged": true,
+  "checks": [
+    {
+      "id": "react",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "native-default",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "native-review",
+      "exit_code": 0,
+      "status": "PASS"
+    }
+  ],
+  "binary_sha256": "a5978cd6744d980009b620d94ed1acc5a8947e1c5948ed9e10a9948755a1f0b2"
+}

@@ -1,0 +1,103 @@
+{
+  "run_id": "M101-20261128T032138Z-a5d7cefe",
+  "gate": "L3",
+  "module": "ALL",
+  "checks": [
+    {
+      "id": "historical-probes",
+      "log": "historical-probes.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/m10_reproduce.py",
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/docs/quality/m101-runs/M101-20261128T032138Z-a5d7cefe/defects.json"
+      ]
+    },
+    {
+      "id": "sync-defects",
+      "log": "sync-defects.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/quality/sync_defects.py",
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/docs/quality/m101-runs/M101-20261128T032138Z-a5d7cefe/defects.json",
+        "M101-20261128T032138Z-a5d7cefe"
+      ]
+    },
+    {
+      "id": "repro_ma_precision",
+      "defect_id": "DEF-IND-01",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_extrema_HHV",
+      "defect_id": "DEF-IND-02",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_extrema_LLV",
+      "defect_id": "DEF-IND-02",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_random",
+      "defect_id": "DEF-IND-03",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_calendar",
+      "defect_id": "DEF-DAT-02",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_fact_source",
+      "defect_id": "DEF-DAT-03",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_action",
+      "defect_id": "DEF-DAT-04",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_integrity_cache",
+      "defect_id": "DEF-DAT-01",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_t_plus_one",
+      "defect_id": "DEF-BT-02",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    },
+    {
+      "id": "repro_fill_revision",
+      "defect_id": "DEF-BT-01",
+      "status": "FAIL",
+      "reproduction_status": "FAIL",
+      "reason": "Only new formal-module regression and acceptance evidence can close defect"
+    }
+  ],
+  "product_release": false,
+  "status": "FAIL",
+  "exit_code": 1
+}

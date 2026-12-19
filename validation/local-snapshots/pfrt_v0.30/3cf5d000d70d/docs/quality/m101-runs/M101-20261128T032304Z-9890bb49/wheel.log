@@ -1,0 +1,15 @@
+Processing /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30
+  DEPRECATION: A future pip version will change local packages to be built in-place without first copying to a temporary directory. We recommend you use --use-feature=in-tree-build to test your packages with this new behavior before it becomes the default.
+   pip 21.3 will remove support for this functionality. You can find discussion regarding this at https://github.com/pypa/pip/issues/7555.
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+    Preparing wheel metadata: started
+    Preparing wheel metadata: finished with status 'done'
+Building wheels for collected packages: pfrt
+  Building wheel for pfrt (PEP 517): started
+  Building wheel for pfrt (PEP 517): finished with status 'done'
+  Created wheel for pfrt: filename=pfrt-0.1.0.dev0-py3-none-any.whl size=4003 sha256=7ff76c61b9aa77ef3f7c53a9c794aab8b08137347bfc7a0b891d4913dd8aded5
+  Stored in directory: /private/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/pip-ephem-wheel-cache-z1vtv4sy/wheels/e2/cc/11/83ab523c39151cf2a9d243b8da74c2cea5130b3f19940367ae
+Successfully built pfrt

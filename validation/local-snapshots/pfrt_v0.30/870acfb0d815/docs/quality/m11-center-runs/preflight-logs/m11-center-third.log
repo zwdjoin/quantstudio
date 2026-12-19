@@ -1,0 +1,23 @@
+test_actions_complex_revision_times (test_center.CenterTests) ... ok
+test_alias_history_and_delisting (test_center.CenterTests) ... ok
+test_backup_restore_preserves_new_assets (test_center.CenterTests) ... ok
+test_bar_listing_bounds (test_center.CenterTests) ... ok
+test_bars_schema_ohlc_duplicates_unknown_calendar (test_center.CenterTests) ... ok
+test_factors_adjusted_view_not_execution_price (test_center.CenterTests) ... ok
+test_financial_dimensions_timezone_null (test_center.CenterTests) ... ok
+test_master_alias_listing_sessions_calendar (test_center.CenterTests) ... ok
+test_master_invalid_overlap_issuer_session (test_center.CenterTests) ... ok
+test_online_backup_is_frozen_and_restored_request_conflict (test_center.CenterTests) ... ok
+test_providers_blocked (test_center.CenterTests) ... ok
+test_quality_query_rejection (test_center.CenterTests) ... ok
+test_query_multi_range_and_resource (test_center.CenterTests) ... ok
+test_request_idempotency_crash_confirmation (test_center.CenterTests) ... ok
+test_stable_id_and_coordinator_only (test_center.CenterTests) ... ok
+test_staging_grace_and_recovery (test_center.CenterTests) ... ok
+test_suspension_distinct_from_missing (test_center.CenterTests) ... ok
+test_time_boundary_and_pit_revision_raw_unchanged (test_center.CenterTests) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.600s
+
+OK

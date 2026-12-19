@@ -1,0 +1,14 @@
+{
+  "run_id": "M101-20261128T032221Z-4415f85c",
+  "gate": "L5",
+  "module": "ALL",
+  "checks": [
+    {
+      "id": "explicit-test-fixture",
+      "status": "BLOCKED"
+    }
+  ],
+  "product_release": false,
+  "status": "BLOCKED",
+  "exit_code": 2
+}

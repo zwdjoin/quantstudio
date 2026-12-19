@@ -1,0 +1,61 @@
+{
+  "run_id": "FIN-20261128T034059Z-bcaa8506",
+  "module": "DATA",
+  "status": "PASS",
+  "exit_code": 0,
+  "gates": {
+    "FIN-DATA": "PASS",
+    "FIN-PIT": "PASS",
+    "FIN-CALENDAR": "PASS",
+    "FIN-ACTION": "PASS",
+    "FIN-IND": "NOT_RUN",
+    "FIN-INCR": "NOT_RUN",
+    "FIN-FUND": "NOT_RUN",
+    "FIN-TRADE": "NOT_RUN",
+    "FIN-LEDGER": "NOT_RUN",
+    "FIN-BACKTEST": "NOT_RUN",
+    "FIN-PERF": "NOT_RUN",
+    "FIN-CROSS": "PASS"
+  },
+  "checks": [
+    {
+      "id": "formal-data",
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "id": "historical-reproduction",
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "id": "foundation",
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "id": "governance",
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "id": "history",
+      "status": "PASS",
+      "exit_code": 0
+    }
+  ],
+  "implementation": "formal",
+  "implementation_version": "datasets-m11.1",
+  "code_hashes": {
+    "backend/src/pfrt/datasets/store.py": "fb51f8eb50c3649d6c6dbae5a0ebd9417d9bf3d65fc297d10f8820eb057c0754",
+    "backend/src/pfrt/datasets/__init__.py": "c5b0775825ee8bf6261e821fb524bd9d089a50ca88b46afe556d7728fa594a41",
+    "backend/src/pfrt/datasets/model.py": "0da409dd38e3568c8b93965f6a567b0facac2504df278ba4a75edeca17a9d225"
+  },
+  "environment": {
+    "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+    "executable": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+    "platform": "darwin"
+  },
+  "module_acceptance": "BLOCKED_PENDING_INDEPENDENT_REVIEW",
+  "release": "BLOCKED_NO_REAL_DATA_AUTHORIZATION"
+}

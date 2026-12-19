@@ -1,0 +1,20 @@
+test_CROSS_batch_incremental_revision (test_data.Data) ... ok
+test_DAT01_cached_strict_restart (test_data.Data) ... ok
+test_DAT01_corruption_same_size_mtime_and_replacement (test_data.Data) ... ok
+test_DAT01_mutation_during_hash (test_data.Data) ... ok
+test_DAT01_path_symlink_missing (test_data.Data) ... ok
+test_DAT02_calendar (test_data.Data) ... ok
+test_DAT03_duplicate_revision_timezone (test_data.Data) ... ok
+test_DAT03_multikey_pit_golden (test_data.Data) ... ok
+test_DAT03_sources_fields_units_missing (test_data.Data) ... ok
+test_DAT04_action_validation (test_data.Data) ... ok
+test_DAT04_golden_available_action (test_data.Data) ... ok
+test_DAT05_history_references_and_orphans (test_data.Data) ... ok
+test_DAT05_publish_failure_matrix (test_data.Data) ... ok
+test_DAT05_real_process_death (test_data.Data) ... ok
+test_DAT05_restore_independent (test_data.Data) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.437s
+
+OK

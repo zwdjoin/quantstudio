@@ -1,0 +1,45 @@
+{
+  "run_id": "M12-CHECK-20261128T054216Z-dfa63b86",
+  "status": "FAIL",
+  "exit_code": 1,
+  "scope": "local regression; no independent acceptance",
+  "checks": [
+    {
+      "id": "market-regression",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "old-39-regression",
+      "exit_code": 1,
+      "status": "FAIL"
+    },
+    {
+      "id": "governance",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "base-contract-security",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "market-contracts",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "react-build",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "history-protection",
+      "status": "PASS"
+    }
+  ],
+  "git_base": "870acfb0d81541de19924ade75c9e1eaa2fb481e",
+  "real_provider": "BLOCKED",
+  "product_release": "NOT_RUN"
+}

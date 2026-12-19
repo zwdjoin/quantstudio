@@ -1,0 +1,16 @@
+{
+  "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+  "dependency_environment": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv",
+  "node_modules_is_symlink": false,
+  "runtime_packages": {
+    "fastapi": "0.128.8",
+    "uvicorn": "0.39.0",
+    "pydantic": "2.13.5",
+    "duckdb": "1.4.2",
+    "jsonschema": "4.25.1",
+    "pip": "25.3",
+    "setuptools": "75.8.2"
+  },
+  "node": "v26.4.0",
+  "cargo_target": ".m101/target"
+}

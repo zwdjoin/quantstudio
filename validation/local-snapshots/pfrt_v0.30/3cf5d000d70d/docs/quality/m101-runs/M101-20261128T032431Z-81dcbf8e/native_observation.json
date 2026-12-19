@@ -1,0 +1,7 @@
+{
+  "pid": 16508,
+  "seconds": 10.083458457999999,
+  "alive": true,
+  "environment": "macOS-26.6.2-arm64-arm-64bit",
+  "scope": "actual formal Tauri process; no browser substitution; startup only, business interactions NOT_RUN"
+}

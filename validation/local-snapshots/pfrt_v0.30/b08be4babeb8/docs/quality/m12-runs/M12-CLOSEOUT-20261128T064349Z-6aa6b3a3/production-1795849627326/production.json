@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "source_fingerprint": "9d87ea39c99289f15a06dcafcb6b0cc1bb5169c2ab2fbce9be759f040e2f89cc",
+  "checks": [
+    "actual optimized production artifact; no global __PFRT",
+    "production navigation restores Kline without test hooks",
+    "production search, watchlist/workspace save and restore"
+  ],
+  "source_unchanged": true,
+  "errors": []
+}

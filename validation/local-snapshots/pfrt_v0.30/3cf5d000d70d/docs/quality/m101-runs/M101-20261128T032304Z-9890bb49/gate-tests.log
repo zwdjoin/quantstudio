@@ -1,0 +1,27 @@
+test_all_real_exit_codes (test_gates.GateExitTests) ... ok
+test_incomplete_aggregate (test_gates.GateExitTests) ... ok
+test_invalid_cli (test_gates.GateExitTests) ... ok
+test_launch_error (test_gates.GateExitTests) ... ok
+test_module_not_implemented (test_gates.GateExitTests) ... ok
+test_release_cannot_skip_modules (test_gates.GateExitTests) ... ok
+test_completed_without_evidence (test_governance.GovernanceNegativeTests) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_governance.py:9: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmp7txoyfee/M1_BACKLOG.csv' mode='r' encoding='utf-8-sig'>
+  p=root/file;rows=list(csv.DictReader(p.open(encoding='utf-8-sig')));rows[0][field]=value
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_invalid_dependency (test_governance.GovernanceNegativeTests) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_governance.py:9: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmpuag632xd/M1_BACKLOG.csv' mode='r' encoding='utf-8-sig'>
+  p=root/file;rows=list(csv.DictReader(p.open(encoding='utf-8-sig')));rows[0][field]=value
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_source_status_forgery (test_governance.GovernanceNegativeTests) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_governance.py:9: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmp2ed04yxp/MVP_TRACEABILITY.csv' mode='r' encoding='utf-8-sig'>
+  p=root/file;rows=list(csv.DictReader(p.open(encoding='utf-8-sig')));rows[0][field]=value
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_wrong_acceptance (test_governance.GovernanceNegativeTests) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_governance.py:9: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmp53p4uep9/MVP_TRACEABILITY.csv' mode='r' encoding='utf-8-sig'>
+  p=root/file;rows=list(csv.DictReader(p.open(encoding='utf-8-sig')));rows[0][field]=value
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.003s
+
+OK

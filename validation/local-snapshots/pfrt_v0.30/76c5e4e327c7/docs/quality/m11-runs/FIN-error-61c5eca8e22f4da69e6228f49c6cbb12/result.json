@@ -1,0 +1,7 @@
+{
+  "run_id": "FIN-error-61c5eca8e22f4da69e6228f49c6cbb12",
+  "status": "ERROR",
+  "exit_code": 5,
+  "error": "argument --module: invalid choice: 'INVALID' (choose from 'DATA', 'IND', 'BACKTEST', 'ALL')",
+  "product_release": false
+}

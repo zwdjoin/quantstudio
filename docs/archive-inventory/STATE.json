@@ -1,0 +1,68 @@
+{
+  "commits": [
+    "f8df71f21e3282df227cfc00b144a3a84ed9108b",
+    "3cf5d000d70dbc9b7b7d2538984a2bb9afea6106",
+    "76c5e4e327c793088b332f354d0cbb0ee5c10de4",
+    "870acfb0d81541de19924ade75c9e1eaa2fb481e",
+    "865408a04c70529267eb3f64a8427a46688a6d0b",
+    "b08be4babeb8258b374f11ead3a339a1162fad0c"
+  ],
+  "remote_refs": [
+    "refs/remotes/origin/HEAD",
+    "refs/remotes/origin/docs/project-baseline",
+    "refs/remotes/origin/main",
+    "refs/remotes/origin/poc/m0.4-research-loop",
+    "refs/remotes/origin/recovery/research-workbench"
+  ],
+  "statuses": {
+    "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.10": "NO_GIT",
+    "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.20": " M round2/m02c/results/secure-runtime.log\n M round2/m02c/secure_api.py\n M round2/m02c/src/main.tsx\n?? review_exports/\n?? round2/m02c/manual_foreground_test.py\n?? round2/m02c/results/MANUAL_FOREGROUND_20261127T115606Z.json\n?? round2/m02c/results/MANUAL_FOREGROUND_ARCHIVE_20261127T120510Z.json\n?? round2/m02c/results/MANUAL_FOREGROUND_LIVE.json\n?? round2/m02c/results/TIMED_BUILD_20261127T120532Z.json\n?? round2/m02c/results/TIMED_BUILD_20261127T120532Z_0.log\n?? round2/m02c/results/TIMED_BUILD_20261127T120532Z_1.log\n?? round2/m02c/results/TIMED_BUILD_20261127T120532Z_2.log\n?? round2/m02c/results/TIMED_FOREGROUND_20261127T120621Z.json\n?? round2/m02c/results/TIMED_FOREGROUND_20261127T121755Z.json\n?? round2/m02c/results/TIMED_FOREGROUND_LIVE.json\n?? round2/m02c/timed_foreground_test.py\n",
+    "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30": ""
+  },
+  "pruned": {
+    "pfrt_v0.10/poc/node_modules": 1,
+    "pfrt_v0.10/poc/.venv": 1,
+    "pfrt_v0.20/.git": 1,
+    "pfrt_v0.20/poc/node_modules": 1,
+    "pfrt_v0.20/poc/.venv": 1,
+    "pfrt_v0.20/round2/node_modules": 1,
+    "pfrt_v0.20/round2/.cargo": 1,
+    "pfrt_v0.20/round2/.venv": 1,
+    "pfrt_v0.20/round2/.rustup": 1,
+    "pfrt_v0.20/round2/.npm": 1,
+    "pfrt_v0.20/round2/.cache": 1,
+    "pfrt_v0.20/round2/desktop/target": 1,
+    "pfrt_v0.30/.m1": 1,
+    "pfrt_v0.30/.m101": 1,
+    "pfrt_v0.30/.m12": 1,
+    "pfrt_v0.30/.git": 1,
+    "pfrt_v0.30/poc/node_modules": 1,
+    "pfrt_v0.30/poc/.venv": 1,
+    "pfrt_v0.30/round4/ui/node_modules": 1,
+    "pfrt_v0.30/round4/runs/M04-20261127T145717Z-7251f3fc/pycache/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/round2/.venv": 1,
+    "pfrt_v0.30/round4/runs/M04-20261127T150048Z-877ff183/pycache/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/round2/.venv": 1,
+    "pfrt_v0.30/round4/runs/M04-20261127T145917Z-9af734ab/pycache/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/round2/.venv": 1,
+    "pfrt_v0.30/round4/runs/M04-20261127T145334Z-619728bc/pycache/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/round2/.venv": 1,
+    "pfrt_v0.30/round3/ui/node_modules": 1,
+    "pfrt_v0.30/round2/node_modules": 1,
+    "pfrt_v0.30/round2/.cargo": 1,
+    "pfrt_v0.30/round2/.venv": 1,
+    "pfrt_v0.30/round2/.rustup": 1,
+    "pfrt_v0.30/round2/.npm": 1,
+    "pfrt_v0.30/round2/.cache": 1,
+    "pfrt_v0.30/round2/desktop/target": 1,
+    "pfrt_v0.30/apps/web/node_modules": 1
+  },
+  "rows": 85789,
+  "safe_unique": 3731,
+  "risks": 73,
+  "counts": {
+    "C_DESIGN_ENGINEERING/LOCAL_ONLY": 2876,
+    "B_UI/LOCAL_ONLY": 121,
+    "A_VALIDATION/LOCAL_ONLY": 8948,
+    "C_DESIGN_ENGINEERING/ALREADY_REMOTE": 1042,
+    "A_VALIDATION/ALREADY_REMOTE": 440,
+    "B_UI/ALREADY_REMOTE": 499,
+    "EXCLUDED/NOT_CONTENT_INSPECTED": 71863
+  }
+}

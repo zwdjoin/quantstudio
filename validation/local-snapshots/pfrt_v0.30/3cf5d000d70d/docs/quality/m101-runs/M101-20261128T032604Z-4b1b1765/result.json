@@ -1,0 +1,18 @@
+{
+  "run_id": "M101-20261128T032604Z-4b1b1765",
+  "gate": "L2",
+  "module": "DATA",
+  "checks": [
+    {
+      "id": "module-DATA",
+      "status": "NOT_RUN",
+      "reason": "formal financial modules not implemented; unrelated L1 remains independent"
+    }
+  ],
+  "levels": {
+    "L2": "NOT_RUN"
+  },
+  "product_release": false,
+  "status": "NOT_RUN",
+  "exit_code": 3
+}

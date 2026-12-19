@@ -1,0 +1,10 @@
+{
+  "status": "FAIL",
+  "scale": {
+    "bars": 100000,
+    "factors": 100000,
+    "instruments": 100,
+    "days": 1000
+  },
+  "reason": "DuckDB publication budget128MB OOM; no performance PASS inferred"
+}

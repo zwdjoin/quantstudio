@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/m11_center_benchmark.py", line 11, in <module>
+    data=fixture(100,1000);c=Center(td);start=time.perf_counter();v=c.publish_request(data,'scaled');publish=time.perf_counter()-start
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/center.py", line 54, in publish_request
+    v=super().publish(data,failpoint)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 54, in publish
+    d.sql('select * from read_json(?,columns={'+cols+'})',params=[str(src)]).write_parquet(str(out));src.unlink()
+_duckdb.OutOfMemoryException: Out of Memory Error: failed to allocate data of size 64.0 MiB (112.9 MiB/122.0 MiB used)
+
+Possible solutions:
+* Reducing the number of threads (SET threads=X)
+* Disabling insertion-order preservation (SET preserve_insertion_order=false)
+* Increasing the memory limit (SET memory_limit='...GB')
+
+See also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads

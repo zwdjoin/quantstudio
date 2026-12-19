@@ -1,0 +1,1 @@
+Historical execution helpers retained as audit source, not current entry points. Use scripts/m12_check.py, m12_build.py, m12_runtime.py and m12_launch.py. Old helper process IDs and intermediate root paths must not be replayed. No actual runtime session values are included.

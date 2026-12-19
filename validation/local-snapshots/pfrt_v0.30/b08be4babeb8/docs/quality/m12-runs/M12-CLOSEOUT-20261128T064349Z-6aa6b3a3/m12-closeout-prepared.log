@@ -1,0 +1,24 @@
+{
+  "version": "be41f43e0cdd45179cb10f308a011712",
+  "instruments": 10000,
+  "persisted_bars": 49993,
+  "persisted_factors": 49994,
+  "full_history_instruments": 2,
+  "full_history_bars_each": 10000,
+  "other_instruments_bars_each": 3,
+  "synthetic": true,
+  "base_version": "071f7603fe5d4579b6831969422408d3",
+  "root": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/closeout/market",
+  "special_states": {
+    "INS_SYN_00002": {
+      "suspended": "2024-01-03",
+      "missing": "2024-01-04"
+    }
+  },
+  "old_files_sha256": {
+    "versions/071f7603fe5d4579b6831969422408d3/actions.parquet": "acf25581953d7ea7cafa32b0c1ed0cb244d74c91f37fe255df820e67160323e5",
+    "versions/071f7603fe5d4579b6831969422408d3/factors.parquet": "3298a061cd0ae08080888d7a97f84483d81ff5ea78fe461cf1d8a3e935b3c7fe",
+    "versions/071f7603fe5d4579b6831969422408d3/facts.parquet": "638d10b3bc6e20feea6e42e6e05a2fc2780df38282e9d108a72adec6fbd8c964",
+    "versions/071f7603fe5d4579b6831969422408d3/market_bar.parquet": "770f6a441c160a41e7ee09ebaed4e80f10f1e367a82e90f55e4ed06bd58771e9"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "run_id": "M101-20261128T032010Z-bdf04485",
+  "gate": "L5",
+  "module": "ALL",
+  "checks": [
+    {
+      "id": "explicit-test-fixture",
+      "status": "ERROR"
+    }
+  ],
+  "product_release": false,
+  "status": "ERROR",
+  "exit_code": 5
+}

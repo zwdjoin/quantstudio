@@ -1,0 +1,8 @@
+
+> pfrt-mvp-web@0.0.0 dev
+> vite --host 127.0.0.1 --port 5184
+
+
+  VITE v7.3.8  ready in 160 ms
+
+  ➜  Local:   http://127.0.0.1:5184/

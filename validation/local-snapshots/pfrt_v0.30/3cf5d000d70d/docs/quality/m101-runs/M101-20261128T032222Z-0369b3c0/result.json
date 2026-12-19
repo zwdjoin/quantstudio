@@ -1,0 +1,14 @@
+{
+  "run_id": "M101-20261128T032222Z-0369b3c0",
+  "gate": "L5",
+  "module": "ALL",
+  "checks": [
+    {
+      "id": "explicit-test-fixture",
+      "status": "PARTIAL_PASS"
+    }
+  ],
+  "product_release": false,
+  "status": "PARTIAL_PASS",
+  "exit_code": 4
+}

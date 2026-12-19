@@ -1,0 +1,58 @@
+{
+  "scope": "regression_only",
+  "regression_status": "PASS",
+  "formal_sha256": "9d45f2daa49c52057c207e350f7f05556f0e1511ee765d1b144105c28112b317",
+  "run_id": "CENTER-20261128T041716Z-dfcbea1a",
+  "module": "DATA",
+  "status": "PASS",
+  "exit_code": 0,
+  "fingerprint": "479f9476cd0e9e603dfd8b60a6fd81309d4e5e14e047b056c8ffc4556af1399f",
+  "report_path": "docs/quality/m11-center-runs/CENTER-20261128T041716Z-dfcbea1a/result.json",
+  "gates": {
+    "FIN-DATA": "PASS",
+    "FIN-PIT": "PASS",
+    "FIN-CALENDAR": "PASS",
+    "FIN-ACTION": "PASS",
+    "FIN-IND": "NOT_RUN",
+    "FIN-INCR": "NOT_RUN",
+    "FIN-FUND": "NOT_RUN",
+    "FIN-TRADE": "NOT_RUN",
+    "FIN-LEDGER": "NOT_RUN",
+    "FIN-BACKTEST": "NOT_RUN",
+    "FIN-PERF": "NOT_RUN",
+    "FIN-CROSS": "NOT_RUN",
+    "FIN-DATA-CROSS": "PASS"
+  },
+  "checks": [
+    {
+      "id": "formal",
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "id": "governance",
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "id": "history",
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "id": "required-test-ids-and-assertions",
+      "status": "PASS"
+    }
+  ],
+  "product_release": false,
+  "real_provider": "BLOCKED",
+  "effective_acceptance": {
+    "status": "NOT_RUN",
+    "reason": "no explicit acceptance"
+  },
+  "environment": {
+    "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+    "executable": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+    "git_base": "76c5e4e327c793088b332f354d0cbb0ee5c10de4"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "run_id": "M101-20261128T032222Z-266514eb",
+  "gate": "L2",
+  "module": "IND",
+  "checks": [
+    {
+      "id": "module-IND",
+      "status": "NOT_RUN",
+      "reason": "formal financial modules not implemented; unrelated L1 remains independent"
+    }
+  ],
+  "product_release": false,
+  "status": "NOT_RUN",
+  "exit_code": 3
+}

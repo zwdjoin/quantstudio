@@ -1,0 +1,55 @@
+{
+  "source_fingerprint": "798b359cd3032bb9d1e632f1143d1b85f3bdda4e1aa3e8f748c194e5a1a452ac",
+  "kind": "browser (not Tauri)",
+  "checks": [
+    "10000 persisted instruments; 49994 persisted bars; two actual 10000-bar histories",
+    "virtual rows bounded",
+    "all 10000 rows ascending/descending sorting",
+    "multi-column sorting full order",
+    "exact filtering and selection/chart linkage",
+    "SQLite watchlist/workspace restores after page restart",
+    "watchlist group create/delete and member add/remove/reorder"
+  ],
+  "samples": {
+    "sort": [
+      589.37275,
+      710.0954170000005,
+      635.6118750000005,
+      501.377708,
+      502.0275419999998,
+      510.2750840000008
+    ],
+    "switch": []
+  },
+  "sandbox": "Chromium sandbox enabled; independent ephemeral context; no external data",
+  "status": "FAIL",
+  "error": "TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.",
+  "stack": "page.waitForFunction: Timeout 30000ms exceeded.\n    at /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/m12_browser.mjs:18:210",
+  "errors": [],
+  "diagnostics": {
+    "count": 0,
+    "config": {
+      "instrument_id": "INS_SYN_00000",
+      "start": "1980-01-01",
+      "end": "2024-01-04",
+      "as_of": "2025-01-01T00:00:00Z",
+      "price_view": "raw",
+      "anchor": "2024-01-04",
+      "theme": "dark",
+      "fields": [
+        "close",
+        "volume",
+        "history_count"
+      ],
+      "groups": {
+        "我的自选": [
+          "INS_SYN_00001"
+        ]
+      }
+    },
+    "chartInstrument": "INS_SYN_00000",
+    "chartRows": 10000,
+    "footer": "● 已连接历史版本 071f7603fe5d · INS_SYN_00000重新连接",
+    "chart": "Synthetic 0SYN00000 · XSHG12起始结束原始价格基准复权研究价加载历史日线 · 原始价格 · 10000 根历史 0 条停牌（空价）a#tv-attr-logo{--fill:#131722;--stroke:#fff;position:absolute;left:10px;bottom:10px;height:19px;width:35px;margin:0;padding:0;border:0;z-index:3;}a#tv-attr-logo[data-dark]{--fill:#D1D4DC;--stroke:#131722;}只绘制后台返回数据；无记录的交易日不补零、不生成K线。成交量单位：股。历史查询时点版本 071f7603fe5d4579b6831969422408d3数据源 synthetic-m11 · VALIDATED_SYNTHETIC"
+  }
+}

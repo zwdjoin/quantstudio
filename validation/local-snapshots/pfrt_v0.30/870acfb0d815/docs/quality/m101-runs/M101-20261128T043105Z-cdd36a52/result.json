@@ -1,0 +1,15 @@
+{
+  "run_id": "M101-20261128T043105Z-cdd36a52",
+  "gate": "L5",
+  "module": "ALL",
+  "checks": [
+    {
+      "id": "explicit-test-fixture",
+      "status": "NOT_RUN"
+    }
+  ],
+  "levels": {},
+  "product_release": false,
+  "status": "NOT_RUN",
+  "exit_code": 3
+}

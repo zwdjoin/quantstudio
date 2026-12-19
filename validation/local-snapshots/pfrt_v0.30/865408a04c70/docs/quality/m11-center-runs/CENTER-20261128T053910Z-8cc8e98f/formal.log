@@ -1,0 +1,67 @@
+test_CROSS_batch_incremental_revision (test_data.Data) ... ok
+test_DAT01_cached_strict_restart (test_data.Data) ... ok
+test_DAT01_corruption_same_size_mtime_and_replacement (test_data.Data) ... ok
+test_DAT01_mutation_during_hash (test_data.Data) ... ok
+test_DAT01_path_symlink_missing (test_data.Data) ... ok
+test_DAT02_calendar (test_data.Data) ... ok
+test_DAT03_duplicate_revision_timezone (test_data.Data) ... ok
+test_DAT03_multikey_pit_golden (test_data.Data) ... ok
+test_DAT03_sources_fields_units_missing (test_data.Data) ... ok
+test_DAT04_action_validation (test_data.Data) ... ok
+test_DAT04_golden_available_action (test_data.Data) ... ok
+test_DAT05_history_references_and_orphans (test_data.Data) ... ok
+test_DAT05_publish_failure_matrix (test_data.Data) ... ok
+test_DAT05_real_process_death (test_data.Data) ... ok
+test_DAT05_restore_independent (test_data.Data) ... ok
+test_actions_complex_revision_times (test_center.CenterTests) ... ok
+test_adjustment_rounding_is_explicit_and_context_independent (test_center.CenterTests) ... ok
+test_alias_history_and_delisting (test_center.CenterTests) ... ERROR
+test_backup_restore_preserves_new_assets (test_center.CenterTests) ... ok
+test_bar_listing_bounds (test_center.CenterTests) ... ok
+test_bars_schema_ohlc_duplicates_unknown_calendar (test_center.CenterTests) ... ok
+test_factors_adjusted_view_not_execution_price (test_center.CenterTests) ... ok
+test_financial_dimensions_timezone_null (test_center.CenterTests) ... ok
+test_financial_periods_revision_and_unknown_availability (test_center.CenterTests) ... ok
+test_legacy_default_latest_is_not_a_research_entrypoint (test_center.CenterTests) ... ok
+test_legacy_local_period_boundary (test_center.CenterTests) ... ok
+test_master_alias_listing_sessions_calendar (test_center.CenterTests) ... ok
+test_master_invalid_overlap_issuer_session (test_center.CenterTests) ... ok
+test_missing_and_unknown_dataset_fields_rejected (test_center.CenterTests) ... ok
+test_online_backup_is_frozen_and_restored_request_conflict (test_center.CenterTests) ... ok
+test_providers_blocked (test_center.CenterTests) ... ok
+test_quality_query_rejection (test_center.CenterTests) ... ok
+test_query_multi_range_and_resource (test_center.CenterTests) ... ok
+test_request_idempotency_crash_confirmation (test_center.CenterTests) ... ok
+test_restore_interrupted_then_idempotent (test_center.CenterTests) ... ok
+test_stable_id_and_coordinator_only (test_center.CenterTests) ... ok
+test_staging_grace_and_recovery (test_center.CenterTests) ... ok
+test_suspension_distinct_from_missing (test_center.CenterTests) ... ok
+test_time_boundary_and_pit_revision_raw_unchanged (test_center.CenterTests) ... ok
+
+======================================================================
+ERROR: test_alias_history_and_delisting (test_center.CenterTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/center_model.py", line 11, in validate
+    try:return _validate(data)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/center_model.py", line 65, in _validate
+    if r['trade_date']<x['listed_on'] or x['delisted_on'] and r['trade_date']>=x['delisted_on']:raise ValueError('FACTOR_LISTING_PERIOD')
+ValueError: FACTOR_LISTING_PERIOD
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/center/test_center.py", line 16, in test_alias_history_and_delisting
+    d=fixture();x=d['master'][0];x['aliases'][0]['valid_to']='2024-01-04';x['aliases'].append(dict(code='NEW_SYN',name='Renamed synthetic',valid_from='2024-01-04',valid_to=None));x['delisted_on']='2024-01-08';d['market_bar']=[r for r in d['market_bar'] if not(r['instrument_id']==x['instrument_id'] and r['trade_date']>='2024-01-08')];v=self.c.publish_request(d,'rename');m=self.c.master(v);self.assertEqual(m.resolve('XSHG','NEW_SYN','2024-01-04'),x['instrument_id']);self.assertEqual(m.instruments('2024-01-08')[0]['status'],'DELISTED')
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/center.py", line 36, in publish_request
+    data=self.validate_payload(payload)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/center.py", line 32, in validate_payload
+    def validate_payload(self,payload):return validate(payload)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/center_model.py", line 13, in validate
+    except (ValueError,TypeError,KeyError,AttributeError,OverflowError) as e:raise DataValidationError(str(e)) from e
+pfrt.datasets.center_model.DataValidationError: FACTOR_LISTING_PERIOD
+
+----------------------------------------------------------------------
+Ran 39 tests in 1.326s
+
+FAILED (errors=1)

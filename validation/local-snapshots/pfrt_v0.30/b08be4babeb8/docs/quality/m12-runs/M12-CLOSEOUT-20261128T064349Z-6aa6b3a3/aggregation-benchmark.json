@@ -1,0 +1,83 @@
+{
+  "status": "PASS",
+  "source_fingerprint": "d497ab591b95306ec8660b8d741beb19aa030cdf54d73d6ced9023d570afa356",
+  "same_input": {
+    "version": "be41f43e0cdd45179cb10f308a011712",
+    "instruments": 10000,
+    "persisted_bars": 49993,
+    "persisted_factors": 49994,
+    "full_history_instruments": 2,
+    "full_history_bars_each": 10000,
+    "other_instruments_bars_each": 3,
+    "synthetic": true,
+    "base_version": "071f7603fe5d4579b6831969422408d3",
+    "root": "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m12/closeout/market",
+    "special_states": {
+      "INS_SYN_00002": {
+        "suspended": "2024-01-03",
+        "missing": "2024-01-04"
+      }
+    },
+    "old_files_sha256": {
+      "versions/071f7603fe5d4579b6831969422408d3/actions.parquet": "acf25581953d7ea7cafa32b0c1ed0cb244d74c91f37fe255df820e67160323e5",
+      "versions/071f7603fe5d4579b6831969422408d3/factors.parquet": "3298a061cd0ae08080888d7a97f84483d81ff5ea78fe461cf1d8a3e935b3c7fe",
+      "versions/071f7603fe5d4579b6831969422408d3/facts.parquet": "638d10b3bc6e20feea6e42e6e05a2fc2780df38282e9d108a72adec6fbd8c964",
+      "versions/071f7603fe5d4579b6831969422408d3/market_bar.parquet": "770f6a441c160a41e7ee09ebaed4e80f10f1e367a82e90f55e4ed06bd58771e9"
+    }
+  },
+  "aggregation": {
+    "baseline": {
+      "mode": "baseline",
+      "rows": 10000,
+      "history_rows": 49993,
+      "answer_sha256": "9e9e579f4e6e59e80a4d757e0bf72d10ed983b4bfc2eef2837b471b6601949a6",
+      "samples_ms": [
+        812.7565,
+        1008.7692499999998,
+        831.338208,
+        528.1053330000001,
+        609.1268340000005,
+        628.483084,
+        563.3132500000002,
+        685.8287499999998,
+        568.0665420000004,
+        500.74895900000007,
+        485.4028329999993,
+        957.581832999999,
+        958.5845410000004,
+        861.490667,
+        584.0406659999999
+      ],
+      "p50_ms": 628.483084,
+      "p95_ms": 1008.7692499999998,
+      "peak_rss_bytes": 418988032
+    },
+    "optimized": {
+      "mode": "optimized",
+      "rows": 10000,
+      "history_rows": 49993,
+      "answer_sha256": "9e9e579f4e6e59e80a4d757e0bf72d10ed983b4bfc2eef2837b471b6601949a6",
+      "samples_ms": [
+        120.25849999999998,
+        101.84416600000002,
+        92.76424999999999,
+        117.05362500000005,
+        106.99704200000004,
+        106.72804199999997,
+        99.68083299999996,
+        104.76183300000008,
+        131.7329999999999,
+        131.60683299999997,
+        113.11533300000009,
+        119.84491599999991,
+        272.2439999999999,
+        216.63770799999972,
+        167.4382920000004
+      ],
+      "p50_ms": 117.05362500000005,
+      "p95_ms": 272.2439999999999,
+      "peak_rss_bytes": 175636480
+    }
+  },
+  "scope": "same persisted synthetic version, 15 sequential samples per isolated process; not full-market ingestion"
+}

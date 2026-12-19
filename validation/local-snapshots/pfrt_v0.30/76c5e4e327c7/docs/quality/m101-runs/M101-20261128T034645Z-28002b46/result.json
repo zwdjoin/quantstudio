@@ -1,0 +1,25 @@
+{
+  "run_id": "M101-20261128T034645Z-28002b46",
+  "gate": "L2",
+  "module": "DATA",
+  "checks": [
+    {
+      "id": "module-DATA",
+      "log": "module-DATA.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/financial_gate.py",
+        "--module",
+        "DATA"
+      ]
+    }
+  ],
+  "levels": {
+    "L2": "PASS"
+  },
+  "product_release": false,
+  "status": "PASS",
+  "exit_code": 0
+}

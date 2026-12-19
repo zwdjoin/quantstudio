@@ -1,0 +1,229 @@
+test_CROSS_batch_incremental_revision (test_data.Data) ... ERROR
+test_DAT01_cached_strict_restart (test_data.Data) ... ERROR
+test_DAT01_corruption_same_size_mtime_and_replacement (test_data.Data) ... test_DAT01_path_symlink_missing (test_data.Data) ... ERROR
+test_DAT02_calendar (test_data.Data) ... ok
+test_DAT03_duplicate_revision_timezone (test_data.Data) ... ERROR
+test_DAT03_multikey_pit_golden (test_data.Data) ... ERROR
+test_DAT03_sources_fields_units_missing (test_data.Data) ... ERROR
+test_DAT04_action_validation (test_data.Data) ... ok
+test_DAT04_golden_available_action (test_data.Data) ... ERROR
+test_DAT05_history_references_and_orphans (test_data.Data) ... ERROR
+test_DAT05_publish_failure_matrix (test_data.Data) ... test_DAT05_real_process_death (test_data.Data) ... FAIL
+test_DAT05_restore_independent (test_data.Data) ... ERROR
+
+======================================================================
+ERROR: test_CROSS_batch_incremental_revision (test_data.Data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 88, in test_CROSS_batch_incremental_revision
+    batch=self.s.publish(fixture());first=fixture();first['facts']=[r for r in first['facts'] if r['revision']==1];v1=self.s.publish(first)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT01_cached_strict_restart (test_data.Data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 12, in test_DAT01_cached_strict_restart
+    v=self.s.publish(fixture());self.s.query(v);first=self.s.hash_reads;self.s.query(v);self.assertEqual(first,2);self.assertEqual(self.s.hash_reads,first)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT01_corruption_same_size_mtime_and_replacement (test_data.Data) (mode='mutation')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 17, in test_DAT01_corruption_same_size_mtime_and_replacement
+    s=Store(Path(self.t.name)/mode);v=s.publish(fixture());s.query(v);p=s.path(s.manifest(v)['files']['facts']['path']);st=p.stat();raw=p.read_bytes();changed=bytes([raw[0]^1])+raw[1:]
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT01_corruption_same_size_mtime_and_replacement (test_data.Data) (mode='replacement')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 17, in test_DAT01_corruption_same_size_mtime_and_replacement
+    s=Store(Path(self.t.name)/mode);v=s.publish(fixture());s.query(v);p=s.path(s.manifest(v)['files']['facts']['path']);st=p.stat();raw=p.read_bytes();changed=bytes([raw[0]^1])+raw[1:]
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT01_path_symlink_missing (test_data.Data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 23, in test_DAT01_path_symlink_missing
+    v=self.s.publish(fixture());p=self.s.path(self.s.manifest(v)['files']['facts']['path']);original=p.with_suffix('.saved');p.rename(original);p.symlink_to(original)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT03_duplicate_revision_timezone (test_data.Data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 50, in test_DAT03_duplicate_revision_timezone
+    v=self.s.publish(fixture());self.assertEqual(self.s.query(v,as_of='2024-01-02T09:00:00+08:00'),self.s.query(v,as_of='2024-01-02T01:00:00Z'))
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT03_multikey_pit_golden (test_data.Data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 32, in test_DAT03_multikey_pit_golden
+    v=self.s.publish(fixture());self.assertEqual(self.s.query(v,as_of='2024-01-01T00:00:00Z'),[])
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT03_sources_fields_units_missing (test_data.Data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 44, in test_DAT03_sources_fields_units_missing
+    data=fixture();data['facts'][0]['value']=None;v=self.s.publish(data);self.assertIsNone(self.s.query(v,as_of='2024-01-02T02:00:00Z')[0]['value'])
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT04_golden_available_action (test_data.Data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 58, in test_DAT04_golden_available_action
+    v=self.s.publish(fixture());self.assertEqual(self.s.query(v,'actions','2024-01-02T23:59:00Z'),[])
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT05_history_references_and_orphans (test_data.Data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 68, in test_DAT05_history_references_and_orphans
+    a=self.s.publish(fixture());self.s.reference('experiment-1',a);data=fixture();data['facts'][0]['value']='999.0';b=self.s.publish(data)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT05_publish_failure_matrix (test_data.Data) (point='after_facts')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 64, in test_DAT05_publish_failure_matrix
+    with self.assertRaises(RuntimeError):s.publish(fixture(),point)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT05_publish_failure_matrix (test_data.Data) (point='after_actions')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 64, in test_DAT05_publish_failure_matrix
+    with self.assertRaises(RuntimeError):s.publish(fixture(),point)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT05_publish_failure_matrix (test_data.Data) (point='before_rename')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 64, in test_DAT05_publish_failure_matrix
+    with self.assertRaises(RuntimeError):s.publish(fixture(),point)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT05_publish_failure_matrix (test_data.Data) (point='after_rename')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 64, in test_DAT05_publish_failure_matrix
+    with self.assertRaises(RuntimeError):s.publish(fixture(),point)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT05_publish_failure_matrix (test_data.Data) (point='before_commit')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 64, in test_DAT05_publish_failure_matrix
+    with self.assertRaises(RuntimeError):s.publish(fixture(),point)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT05_publish_failure_matrix (test_data.Data) (point='after_commit')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 64, in test_DAT05_publish_failure_matrix
+    with self.assertRaises(RuntimeError):s.publish(fixture(),point)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+ERROR: test_DAT05_restore_independent (test_data.Data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 84, in test_DAT05_restore_independent
+    a=self.s.publish(fixture());self.s.reference('run',a);dest=Path(self.t.name)/'restore';dest.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish
+    data=validate(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path
+    if part.is_symlink():raise ValueError('SYMLINK')
+ValueError: SYMLINK
+
+======================================================================
+FAIL: test_DAT05_real_process_death (test_data.Data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/financial/test_data.py", line 80, in test_DAT05_real_process_death
+    root=Path(self.t.name)/'death';p=subprocess.run([sys.executable,'-c',script,str(root),str(R/'fixtures/financial_golden/m11.json')],capture_output=True);self.assertEqual(p.returncode,77,p.stderr)
+AssertionError: 1 != 77 : b'Traceback (most recent call last):\n  File "<string>", line 5, in <module>\n  File "/Users/zwd/work/project/qc/qc\xe6\x8a\x80\xe6\x9c\xaf\xe9\xaa\x8c\xe8\xaf\x81/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 36, in publish\n    data=validate(payload);v=uuid.uuid4().hex;stage=self.path(\'staging/\'+v);dest=self.path(\'versions/\'+v);stage.mkdir()\n  File "/Users/zwd/work/project/qc/qc\xe6\x8a\x80\xe6\x9c\xaf\xe9\xaa\x8c\xe8\xaf\x81/pfrt_v0.30/backend/src/pfrt/datasets/store.py", line 32, in path\n    if part.is_symlink():raise ValueError(\'SYMLINK\')\nValueError: SYMLINK\n'
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.108s
+
+FAILED (failures=1, errors=17)

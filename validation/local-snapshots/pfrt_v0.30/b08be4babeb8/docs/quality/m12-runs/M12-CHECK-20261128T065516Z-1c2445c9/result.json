@@ -1,0 +1,60 @@
+{
+  "source_fingerprint": "872bc6ad77cf633db5b588a3cf983c314a6a56d168e38b6a950371232a4e216c",
+  "run_id": "M12-CHECK-20261128T065516Z-1c2445c9",
+  "status": "FAIL",
+  "exit_code": 1,
+  "scope": "local regression; no independent acceptance",
+  "checks": [
+    {
+      "id": "approved-migration",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "decimal-display-order",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "market-regression",
+      "exit_code": 1,
+      "status": "FAIL"
+    },
+    {
+      "id": "financial-data-v2",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "governance",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "base-contract-security",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "market-contracts",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "react-build",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "history-protection",
+      "status": "PASS"
+    },
+    {
+      "id": "source-unchanged",
+      "status": "PASS"
+    }
+  ],
+  "git_base": "865408a04c70529267eb3f64a8427a46688a6d0b",
+  "real_provider": "BLOCKED",
+  "product_release": "NOT_RUN"
+}

@@ -1,0 +1,10 @@
+{
+  "version": "071f7603fe5d4579b6831969422408d3",
+  "instruments": 10000,
+  "persisted_bars": 49994,
+  "persisted_factors": 49994,
+  "full_history_instruments": 2,
+  "full_history_bars_each": 10000,
+  "other_instruments_bars_each": 3,
+  "synthetic": true
+}

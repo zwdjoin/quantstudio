@@ -1,0 +1,65 @@
+{
+  "scope": "historical M0.4 defects; FAIL means open defect reproduced, not hidden by xfail",
+  "cases": [
+    {
+      "id": "repro_ma_precision",
+      "status": "FAIL",
+      "observed": "{'actual': 0.5, 'expected': 1}",
+      "type": "AssertionError"
+    },
+    {
+      "id": "repro_extrema_HHV",
+      "status": "FAIL",
+      "observed": "NUMERIC_OVERFLOW",
+      "type": "ValueError"
+    },
+    {
+      "id": "repro_extrema_LLV",
+      "status": "FAIL",
+      "observed": "NUMERIC_OVERFLOW",
+      "type": "ValueError"
+    },
+    {
+      "id": "repro_random",
+      "status": "FAIL",
+      "observed": "{'max_abs_error': 4.181727272727272, 'threshold': 1e-10}",
+      "type": "AssertionError"
+    },
+    {
+      "id": "repro_calendar",
+      "status": "FAIL",
+      "observed": "invalid calendar was published",
+      "type": "AssertionError"
+    },
+    {
+      "id": "repro_fact_source",
+      "status": "FAIL",
+      "observed": "invalid fact_source was published",
+      "type": "AssertionError"
+    },
+    {
+      "id": "repro_action",
+      "status": "FAIL",
+      "observed": "invalid action was published",
+      "type": "AssertionError"
+    },
+    {
+      "id": "repro_integrity_cache",
+      "status": "FAIL",
+      "observed": "{'hash_file_reads': 4, 'expected_at_most': 2}",
+      "type": "AssertionError"
+    },
+    {
+      "id": "repro_t_plus_one",
+      "status": "FAIL",
+      "observed": "{'executed_quantities': [10, -10], 'expected': 'same execution day sell rejected'}",
+      "type": "AssertionError"
+    },
+    {
+      "id": "repro_fill_revision",
+      "status": "FAIL",
+      "observed": "{'actual_price': 99.0, 'expected': 11.0, 'revision_available_after_fill': True}",
+      "type": "AssertionError"
+    }
+  ]
+}

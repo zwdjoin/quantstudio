@@ -1,0 +1,49 @@
+{
+  "run_id": "M101-20261128T034410Z-8a809e94",
+  "gate": "L3",
+  "module": "DATA",
+  "checks": [
+    {
+      "id": "formal-data-regression",
+      "log": "formal-data-regression.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/financial_gate.py",
+        "--module",
+        "DATA",
+        "--regression-only"
+      ]
+    },
+    {
+      "id": "historical-probes",
+      "log": "historical-probes.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/m10_reproduce.py",
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/docs/quality/m101-runs/M101-20261128T034410Z-8a809e94/defects.json"
+      ]
+    },
+    {
+      "id": "sync-defects",
+      "log": "sync-defects.log",
+      "status": "PASS",
+      "child_exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+        "scripts/quality/sync_defects.py",
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/docs/quality/m101-runs/M101-20261128T034410Z-8a809e94/defects.json",
+        "M101-20261128T034410Z-8a809e94"
+      ]
+    }
+  ],
+  "levels": {
+    "L3": "PASS"
+  },
+  "product_release": false,
+  "status": "PASS",
+  "exit_code": 0
+}

@@ -1,0 +1,60 @@
+test_acceptance_rejects_missing_assertion_and_evidence_tamper (test_acceptance.AcceptanceTests) ... ERROR
+test_latest_failure_and_code_change_invalidate_without_overwrite (test_acceptance.AcceptanceTests) ... ERROR
+test_all_real_exit_codes (test_gates.GateExitTests) ... ok
+test_financial_invalid_cli (test_gates.GateExitTests) ... ok
+test_formal_data_module_exit (test_gates.GateExitTests) ... ok
+test_incomplete_aggregate (test_gates.GateExitTests) ... ok
+test_invalid_cli (test_gates.GateExitTests) ... ok
+test_launch_error (test_gates.GateExitTests) ... ok
+test_legacy_entry_exit (test_gates.GateExitTests) ... ok
+test_module_not_implemented (test_gates.GateExitTests) ... ok
+test_release_cannot_skip_modules (test_gates.GateExitTests) ... ok
+test_completed_without_evidence (test_governance.GovernanceNegativeTests) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_governance.py:9: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmpcvw036wk/M1_BACKLOG.csv' mode='r' encoding='utf-8-sig'>
+  p=root/file;rows=list(csv.DictReader(p.open(encoding='utf-8-sig')));rows[0][field]=value
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_invalid_dependency (test_governance.GovernanceNegativeTests) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_governance.py:9: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmpiwh0lfuo/M1_BACKLOG.csv' mode='r' encoding='utf-8-sig'>
+  p=root/file;rows=list(csv.DictReader(p.open(encoding='utf-8-sig')));rows[0][field]=value
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_source_status_forgery (test_governance.GovernanceNegativeTests) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_governance.py:9: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmpf5mhalt9/MVP_TRACEABILITY.csv' mode='r' encoding='utf-8-sig'>
+  p=root/file;rows=list(csv.DictReader(p.open(encoding='utf-8-sig')));rows[0][field]=value
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unproven_defect_closure (test_governance.GovernanceNegativeTests) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_governance.py:9: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmp32fqfpqt/DEFECT_REGISTER.csv' mode='r' encoding='utf-8-sig'>
+  p=root/file;rows=list(csv.DictReader(p.open(encoding='utf-8-sig')));rows[0][field]=value
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_wrong_acceptance (test_governance.GovernanceNegativeTests) ... /Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_governance.py:9: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmppk70ygfl/MVP_TRACEABILITY.csv' mode='r' encoding='utf-8-sig'>
+  p=root/file;rows=list(csv.DictReader(p.open(encoding='utf-8-sig')));rows[0][field]=value
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+======================================================================
+ERROR: test_acceptance_rejects_missing_assertion_and_evidence_tamper (test_acceptance.AcceptanceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_acceptance.py", line 21, in test_acceptance_rejects_missing_assertion_and_evidence_tamper
+    formal=folder/'formal.json';formal.write_text(json.dumps({'tests':[dict(test_id='T',status='PASS',assertions=0)]}));report=dict(module='DATA',scope='regression_only',run_id='run',status='PASS',regression_status='PASS',fingerprint=a.fingerprint(),report_path=str((folder/'result.json').relative_to(root)),formal_sha256=a.hashlib.sha256(formal.read_bytes()).hexdigest());(folder/'result.json').write_text(json.dumps(report));a.record_regression(report)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/acceptance.py", line 8, in fingerprint
+    for p in sorted(files):h.update(str(p.relative_to(R)).encode());h.update(p.read_bytes())
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pathlib.py", line 929, in relative_to
+    raise ValueError("{!r} is not in the subpath of {!r}"
+ValueError: '/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/acceptance.py' is not in the subpath of '/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmpeofn0gg3' OR one path is relative and the other is absolute.
+
+======================================================================
+ERROR: test_latest_failure_and_code_change_invalidate_without_overwrite (test_acceptance.AcceptanceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/test_acceptance.py", line 11, in test_latest_failure_and_code_change_invalidate_without_overwrite
+    formal=folder/'formal.json';formal.write_text(json.dumps({'tests':[dict(test_id='T',status='PASS',assertions=1)]}));report=dict(module='DATA',scope='regression_only',run_id='run',status='PASS',regression_status='PASS',fingerprint=a.fingerprint(),report_path=str((folder/'result.json').relative_to(root)),formal_sha256=a.hashlib.sha256(formal.read_bytes()).hexdigest());(folder/'result.json').write_text(json.dumps(report));a.record_regression(report)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/acceptance.py", line 8, in fingerprint
+    for p in sorted(files):h.update(str(p.relative_to(R)).encode());h.update(p.read_bytes())
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pathlib.py", line 929, in relative_to
+    raise ValueError("{!r} is not in the subpath of {!r}"
+ValueError: '/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/quality/acceptance.py' is not in the subpath of '/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/tmpzqbv_51w' OR one path is relative and the other is absolute.
+
+----------------------------------------------------------------------
+Ran 16 tests in 3.393s
+
+FAILED (errors=2)

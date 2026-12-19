@@ -1,0 +1,128 @@
+{
+  "run_id": "M10-20261127T163044Z-9f519427",
+  "stages": {
+    "formal_foundation": "PASS",
+    "historical_financial_defects": "FAIL",
+    "formal_desktop_build": "NOT_RUN",
+    "module_acceptance": "NOT_RUN",
+    "real_supplier": "BLOCKED",
+    "mvp_release": "NOT_RUN"
+  },
+  "overall": "FAIL",
+  "product_release": false,
+  "architecture_frozen": false,
+  "cases": [
+    {
+      "id": "formal_backend",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/round2/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "backend/tests",
+        "-v"
+      ],
+      "log": "docs/quality/m10-runs/M10-20261127T163044Z-9f519427/formal_backend.log"
+    },
+    {
+      "id": "formal_web",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "npm",
+        "run",
+        "build",
+        "--prefix",
+        "apps/web"
+      ],
+      "log": "docs/quality/m10-runs/M10-20261127T163044Z-9f519427/formal_web.log"
+    },
+    {
+      "id": "historical_defect_probes",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/round2/.venv/bin/python",
+        "scripts/m10_reproduce.py",
+        "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/docs/quality/m10-runs/M10-20261127T163044Z-9f519427/defects.json"
+      ],
+      "log": "docs/quality/m10-runs/M10-20261127T163044Z-9f519427/historical_defect_probes.log"
+    },
+    {
+      "id": "history_and_scope",
+      "status": "PASS",
+      "changed": [],
+      "forbidden_imports": [],
+      "counts": {
+        "REQUIREMENTS.csv": 2606,
+        "SOURCE_REQUIREMENTS.csv": 2642
+      }
+    }
+  ],
+  "defects": [
+    {
+      "id": "repro_ma_precision",
+      "status": "FAIL",
+      "observed": "{'actual': 0.5, 'expected': 1}",
+      "type": "AssertionError"
+    },
+    {
+      "id": "repro_extrema_HHV",
+      "status": "FAIL",
+      "observed": "NUMERIC_OVERFLOW",
+      "type": "ValueError"
+    },
+    {
+      "id": "repro_extrema_LLV",
+      "status": "FAIL",
+      "observed": "NUMERIC_OVERFLOW",
+      "type": "ValueError"
+    },
+    {
+      "id": "repro_random",
+      "status": "FAIL",
+      "observed": "{'max_abs_error': 4.181727272727272, 'threshold': 1e-10}",
+      "type": "AssertionError"
+    },
+    {
+      "id": "repro_calendar",
+      "status": "FAIL",
+      "observed": "invalid calendar was published",
+      "type": "AssertionError"
+    },
+    {
+      "id": "repro_fact_source",
+      "status": "FAIL",
+      "observed": "invalid fact_source was published",
+      "type": "AssertionError"
+    },
+    {
+      "id": "repro_action",
+      "status": "FAIL",
+      "observed": "invalid action was published",
+      "type": "AssertionError"
+    },
+    {
+      "id": "repro_integrity_cache",
+      "status": "FAIL",
+      "observed": "{'hash_file_reads': 4, 'expected_at_most': 2}",
+      "type": "AssertionError"
+    },
+    {
+      "id": "repro_t_plus_one",
+      "status": "FAIL",
+      "observed": "{'executed_quantities': [10, -10], 'expected': 'same execution day sell rejected'}",
+      "type": "AssertionError"
+    },
+    {
+      "id": "repro_fill_revision",
+      "status": "FAIL",
+      "observed": "{'actual_price': 99.0, 'expected': 11.0, 'revision_available_after_fill': True}",
+      "type": "AssertionError"
+    }
+  ],
+  "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]"
+}
