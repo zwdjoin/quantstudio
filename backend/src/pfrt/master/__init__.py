@@ -1,7 +1,11 @@
 """Versioned security master, independent of vendor identifiers."""
+import re
 from datetime import datetime,time
 from zoneinfo import ZoneInfo
 from pfrt.datasets.model import ID,day
+
+SESSION_TIME = re.compile(r"[0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:[.][0-9]{1,6})?)?")
+
 
 def validate_master(data):
  issuers=data['issuers'];master=data['master'];sessions=data['sessions']
@@ -30,7 +34,14 @@ def validate_master(data):
  if set(sessions)!=set(data['calendar']):raise ValueError('SESSION_CALENDAR')
  for d,parts in sessions.items():
   previous=None
-  for opening,closing in parts:
+  if not isinstance(parts, list):
+   raise ValueError("SESSION_FORMAT")
+  for pair in parts:
+   if not isinstance(pair, list) or len(pair) != 2 or not all(
+       isinstance(value, str) and SESSION_TIME.fullmatch(value) for value in pair
+   ):
+    raise ValueError("SESSION_FORMAT")
+   opening, closing = pair
    o=time.fromisoformat(opening);c=time.fromisoformat(closing)
    if o.tzinfo is not None or c.tzinfo is not None or o>=c or previous is not None and o<previous:raise ValueError('SESSION_ORDER')
    previous=c

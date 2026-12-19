@@ -48,6 +48,16 @@ class PreviewTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.read(at)
 
+    def test_session_precision(self):
+        parts = self.data["sessions"]["2024-01-02"]
+        for pair in [["13:00", "15:00:00.0000009"], ["13:00", "1500"],
+                     ["13:00"], {"13:00": 1, "15:00": 2}]:
+            parts[-1] = pair
+            with self.subTest(pair=pair), self.assertRaisesRegex(ValueError, "SESSION_FORMAT"):
+                self.read(FIRST)
+        parts[-1] = ["13:00", "15:00:00.000000"]
+        self.assertEqual(self.read(FIRST)["rows"][0]["close"], "10.20")
+
     def test_license(self):
         self.data["license"] = "other"
         with self.assertRaisesRegex(ValueError, "UNAUTHORIZED_SOURCE"):
