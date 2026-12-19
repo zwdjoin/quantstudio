@@ -39,3 +39,7 @@ round4/ui/node_modules
 *.parquet.staging
 
 /.quantstudio-local/
+
+# Python build artifacts
+**/build/
+*.egg-info/
