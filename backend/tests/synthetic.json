@@ -1,0 +1,89 @@
+{
+  "calendar": [
+    "2024-01-02"
+  ],
+  "instruments": [
+    "INS_SYN"
+  ],
+  "source": "synthetic-m11",
+  "license": "project-test-only",
+  "facts": [],
+  "actions": [],
+  "master": [
+    {
+      "instrument_id": "INS_SYN",
+      "issuer_id": "SYN",
+      "exchange": "XSHG",
+      "market": "CN",
+      "asset_type": "equity",
+      "timezone": "Asia/Shanghai",
+      "listed_on": "2024-01-02",
+      "delisted_on": null,
+      "aliases": [
+        {
+          "code": "SYN",
+          "name": "Synthetic",
+          "valid_from": "2024-01-02",
+          "valid_to": null
+        }
+      ]
+    }
+  ],
+  "issuers": [
+    {
+      "issuer_id": "SYN",
+      "name": "Synthetic"
+    }
+  ],
+  "sessions": {
+    "2024-01-02": [
+      [
+        "09:30",
+        "11:30"
+      ],
+      [
+        "13:00",
+        "15:00"
+      ]
+    ]
+  },
+  "market_bar": [
+    {
+      "instrument_id": "INS_SYN",
+      "period": "1d",
+      "trade_date": "2024-01-02",
+      "open": "10",
+      "high": "11",
+      "low": "9",
+      "close": "10.20",
+      "volume": "100",
+      "turnover": "1020",
+      "status": "TRADING",
+      "source": "synthetic-m11",
+      "currency": "CNY",
+      "quality": "VALID",
+      "event_time": "2024-01-02T07:00:00Z",
+      "available_at": "2024-01-02T07:00:00Z",
+      "revision": 1
+    },
+    {
+      "instrument_id": "INS_SYN",
+      "period": "1d",
+      "trade_date": "2024-01-02",
+      "open": "10",
+      "high": "11",
+      "low": "9",
+      "close": "10.30",
+      "volume": "100",
+      "turnover": "1020",
+      "status": "TRADING",
+      "source": "synthetic-m11",
+      "currency": "CNY",
+      "quality": "VALID",
+      "event_time": "2024-01-02T07:00:00Z",
+      "available_at": "2024-01-03T07:00:00Z",
+      "revision": 2
+    }
+  ],
+  "factors": []
+}

@@ -6,6 +6,7 @@ ID=re.compile(r'^[A-Za-z0-9_-]{1,80}$')
 FIELDS={'income':{'revenue','net_income'},'balance':{'assets','liabilities'},'cashflow':{'operating_cashflow'}}
 def utc(s):
  if type(s) is not str:raise ValueError('TIME_REQUIRED')
+ if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",s):raise ValueError("INVALID_TIME")
  try:t=datetime.fromisoformat(s.replace('Z','+00:00'))
  except ValueError:raise ValueError('INVALID_TIME')
  if t.tzinfo is None:raise ValueError('TIMEZONE_REQUIRED')
@@ -15,6 +16,7 @@ def day(s):
  return s
 def number(s,positive=False):
  if type(s) is not str or len(s)>64:raise ValueError('DECIMAL_STRING_REQUIRED')
+ if not re.fullmatch(r"-?[0-9]+(?:[.][0-9]+)?",s):raise ValueError("INVALID_DECIMAL")
  try:v=Decimal(s)
  except InvalidOperation:raise ValueError('INVALID_DECIMAL')
  if not v.is_finite() or (positive and v<=0) or v.adjusted()>19 or v.as_tuple().exponent < -8:raise ValueError('DECIMAL_RANGE')
