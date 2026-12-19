@@ -25,9 +25,3 @@ class Capabilities(BaseModel):
     sandbox_verified: Literal[False] = False
     trading_enabled: Literal[False] = False
     scripts_enabled: Literal[False] = False
-
-
-class PreviewRequest(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-    path: str = Field(min_length=1, max_length=4096)
-    as_of: str = Field(min_length=20, max_length=40)

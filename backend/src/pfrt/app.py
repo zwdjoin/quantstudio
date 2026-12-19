@@ -4,9 +4,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.responses import JSONResponse
 from .contracts import Health,Error,Capabilities
 from .platform import capabilities
-from pfrt.preview import preview
-from pathlib import Path
-MAX_BODY = 65536
+from .preview import MAX_BYTES as MAX_BODY
 class Boundary:
     def __init__(self, app): self.app=app
     async def __call__(self, scope, receive, send):
@@ -37,18 +35,6 @@ def create_app():
     app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost','[::1]'])
     @app.get('/capabilities',response_model=Capabilities)
     def get_capabilities():return Capabilities(**capabilities(__import__('platform').system()).__dict__)
-    @app.post('/preview')
-    def preview_file(request: __import__('fastapi').Request, body: __import__('.contracts', fromlist=['PreviewRequest']).PreviewRequest):
-        path=Path(body.path).resolve()
-        if not path.is_file():
-            return JSONResponse({'code':'FILE_REQUIRED'},status_code=422)
-        try:
-            with path.open('rb') as stream: result=preview(stream.read(65537),body.as_of)
-            return result
-        except (OSError,ValueError,TypeError) as error:
-            code=str(error)
-            if not code.replace('_','').isalnum(): code='INVALID_INPUT'
-            return JSONResponse({'code':code},status_code=422)
     @app.get('/health',response_model=Health)
     def health():return Health()
     return app
