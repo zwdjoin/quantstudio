@@ -49,4 +49,11 @@ AI用于自然语言查询、知识库检索、研究辅助、公式/脚本解�
 
 从 architecture/formal-baseline a72f796 分出 feature/offline-research。main ebb7eab 仅含 README。恢复先查 git status -sb、git rev-parse HEAD、分支与开放 PR，再读 AGENTS.md、本文、需求追踪说明、ROADMAP.md 和 architecture/MVP.md。沿用原 CSV 和本文记录进展。MAEF v0.5.0 aebb5b8 的 CLI 通过 PYTHONPATH 指向外部源码 src 验证，云端原生 Skill 正文与标签一致。无项目部署锁，不覆盖项目规则，不启动另一套账本。
 
-本批按 REQ/TASK/TC/AC-IO-0003、0009、0010、0011 与 DATA-0023 的合成子集执行。先恢复 M1 校验依赖，再离线读取 JSON，预览时间点可见的未复权日线，拒绝重复、越权来源和错误价格，不发布。只在本地验证 B1 输入，不开放 B0 API 或推进后续集成。架构表 IO-0009 的 UNASSIGNED 是工作包映射缺口，按 CONTRACT-DATA 在 B1 接入预检。DEF-API-01 的请求响应上限仍需对实际服务验证，不能以本地文件限制销项。
+本批按 REQ/TASK/TC/AC-IO-0003、0009、0010、0011 与 DATA-0023 的合成子集执行。先恢复 M1 校验依赖，再离线读取 JSON，预览时间点可见的未复权日线，拒绝重复、越权来源和错误价格，不发布。只在本地验证 B1 输入，不开放 B0 API 或推进后续集成。架构表 IO-0009 的 UNASSIGNED 表示尚未指派发布版本，按 CONTRACT-DATA 在 B1 接入预检。DEF-API-01 的请求响应上限仍需对实际服务验证，不能以本地文件限制销项。
+
+### 本批验证和恢复点
+
+- 工程归档 9d88197 的 development_snapshots/local-m1/pfrt_v0.30 下，取 870acfb0d815 的 backend/src/pfrt/datasets/model.py 和 master/__init__.py，取 865408a04c70 的 datasets/center_model.py。58657fd 三文件分别匹配 ARCHIVE_INDEX.json 的 SHA-256，后者不同于旧 870acfb0d815 同名文件。只恢复所列模块，不宣称还原整棵 M1 树。
+- c1adff0 增加 backend/src/pfrt/preview.py、backend/tests/test_preview.py、synthetic.json，收紧数字和时间文本。Reviewer /root/review 在 c1adff0d929c01785ee29c0a5afa933458103bab 发现收盘 15:00:00.0000009 被截断，7 项通过时仍有提前可见风险。b65d2cf68d66b9f00df603981d90dbb626ecdfb6 修复并补回归。同一 Reviewer 复评 a72f796 至该提交整个 backend 通过，原例拒绝。后续文档不改变代码范围。
+- Linux Python 3.12.14，标准库与系统时区。按 README 两条预览命令及 PYTHONPATH=backend/src python -m unittest discover -s backend/tests 实跑，8 项通过。另以临时文件子进程核查两个时点、填充空格至 65536 和 65537 字节、非法结构错误脱敏，5 项通过，输入字节和所在目录列表不变。python architecture/check.py 及需求追踪说明内联核查通过。仅此次合成预览有执行证据，根验收模板仍未正式执行。
+- 不修改数据格式或数据库，无迁移。回退可切回 a72f796。下一步优先为 B0 恢复服务契约与依赖，在隔离环境复现缺陷，再为 B1 验证发布幂等、旧版锁定与中断恢复。不要将 CLI 的输入指纹当作版本目录。人工、供应商、跨平台、远端 CI 和发布均未验收。公开仓库未获公开本批资料授权，仅保留本地分支。

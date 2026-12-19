@@ -70,3 +70,19 @@ QuantStudio 面向专业个人投资者、量化软件开发者和策略研究�
 - `release/*`：阶段发布。
 
 禁止对已有历史分支做强制覆盖。合并前必须检查差异、测试证据和敏感文件。
+
+## 在本地预览合成日线
+
+在仓库根目录用 Python 3.12 和系统 IANA 时区库运行。该入口只读 M1 格式的合成股票 JSON，不连接供应商，不写入数据库。
+
+```sh
+export PYTHONPATH=backend/src
+python -m pfrt.preview backend/tests/synthetic.json --as-of 2024-01-02T15:00:00+08:00
+python -m pfrt.preview backend/tests/synthetic.json --as-of 2024-01-03T15:00:00+08:00
+python -m unittest discover -s backend/tests
+python architecture/check.py
+```
+
+样例的同一交易日先显示 10.20 元，次日修订为 10.30 元。按标的、周期、交易日、来源选取截止时点已可用的最新修订。价格为未复权人民币元，成交量为股，停牌价为空。隔离修订只列标识，不回退旧价。文件指纹标识整个输入，不能用作历史发布凭证。
+
+输入上限 65536 字节，时间带时区，精度至微秒。仅接受 synthetic-m11 和 project-test-only 声明，声明本身不能证明外部数据授权。全文件先校验，再筛可见行，未来错误也会阻止预览。仅供本地导入核查，不能直接充当回测数据源。见[当前进度](docs/PROJECT_STATUS.md)、[来源与追踪](docs/REQUIREMENTS_AND_TRACEABILITY.md)及[后续计划](ROADMAP.md)。
