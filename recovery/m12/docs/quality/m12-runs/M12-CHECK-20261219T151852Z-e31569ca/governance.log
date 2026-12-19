@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/quantstudio-m12/recovery/m12/scripts/m10_validate_governance.py", line 40, in <module>
+    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,default=R);a=p.parse_args();validate(a.root)
+                                                                                              ^^^^^^^^^^^^^^^^
+  File "/workspace/quantstudio-m12/recovery/m12/scripts/m10_validate_governance.py", line 29, in validate
+    ev=accepted['tasks'].get(k);assert ev and ev['status']=='PASS' and ev['implementation']=='formal'
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

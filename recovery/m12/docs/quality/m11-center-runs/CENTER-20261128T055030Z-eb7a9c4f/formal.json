@@ -1,0 +1,238 @@
+{
+  "implementation": "formal",
+  "tests": [
+    {
+      "test_id": "test_data.Data.test_CROSS_batch_incremental_revision",
+      "status": "PASS",
+      "assertions": 11,
+      "definition_sha256": "bd0599105aa885f79741df265ab8f8ff252adc322dfee661afa855578b1a4f26"
+    },
+    {
+      "test_id": "test_data.Data.test_DAT01_cached_strict_restart",
+      "status": "PASS",
+      "assertions": 4,
+      "definition_sha256": "c24061f6992faf49739b704646db357735e2277c57d0e21e37995840e1073559"
+    },
+    {
+      "test_id": "test_data.Data.test_DAT01_corruption_same_size_mtime_and_replacement",
+      "status": "PASS",
+      "assertions": 2,
+      "definition_sha256": "f5c31abb43505b85b427f0e2e87ea50170743b941de1038c9095c61156382e70"
+    },
+    {
+      "test_id": "test_data.Data.test_DAT01_mutation_during_hash",
+      "status": "PASS",
+      "assertions": 1,
+      "definition_sha256": "2564a40e66a9a03830cb85a8edc57550256c8a6ad6940250f9927ce7d5c251b8"
+    },
+    {
+      "test_id": "test_data.Data.test_DAT01_path_symlink_missing",
+      "status": "PASS",
+      "assertions": 3,
+      "definition_sha256": "4ff9ef5a07d9665b9ebe0070b3bd567dea49e025ae7092c7e18b70bef27a75ae"
+    },
+    {
+      "test_id": "test_data.Data.test_DAT02_calendar",
+      "status": "PASS",
+      "assertions": 4,
+      "definition_sha256": "e9ae489384a2130c8cbcbb46326bfe50547677e25133245a1407ce46f34bb3af"
+    },
+    {
+      "test_id": "test_data.Data.test_DAT03_duplicate_revision_timezone",
+      "status": "PASS",
+      "assertions": 5,
+      "definition_sha256": "d7e73dba3f34a7f92b4be34f908d39ddcc97f286b7e59fc3d74bc036d9865cef"
+    },
+    {
+      "test_id": "test_data.Data.test_DAT03_multikey_pit_golden",
+      "status": "PASS",
+      "assertions": 12,
+      "definition_sha256": "db34004b58a42ca3046d0aa3addb17dcb488535f2bd6d1edf79fb398b1ec8488"
+    },
+    {
+      "test_id": "test_data.Data.test_DAT03_sources_fields_units_missing",
+      "status": "PASS",
+      "assertions": 10,
+      "definition_sha256": "e6f8e52a66a1e1937341cdb9d883a40a49953f1d236842c9cf131a4963902414"
+    },
+    {
+      "test_id": "test_data.Data.test_DAT04_action_validation",
+      "status": "PASS",
+      "assertions": 8,
+      "definition_sha256": "c0a34189d94b1f384f46b3c5560ce2d8a5e9e3d98cb816a414d9d07e3cf01ae3"
+    },
+    {
+      "test_id": "test_data.Data.test_DAT04_golden_available_action",
+      "status": "PASS",
+      "assertions": 5,
+      "definition_sha256": "1622ada8e20292ae4e704729e71d07b71015f8a7eb12b009477bc8d7e8c5f586"
+    },
+    {
+      "test_id": "test_data.Data.test_DAT05_history_references_and_orphans",
+      "status": "PASS",
+      "assertions": 12,
+      "definition_sha256": "2f9ab9a1e1302fb02c1cf30ac8e93126357bc9a7867142f4e5726f79ecc0f387"
+    },
+    {
+      "test_id": "test_data.Data.test_DAT05_publish_failure_matrix",
+      "status": "PASS",
+      "assertions": 48,
+      "definition_sha256": "8a2f44575ab4ec0e5a23ec3863c67508e0ef1ec990c8365bf6c7fac864f2458c"
+    },
+    {
+      "test_id": "test_data.Data.test_DAT05_real_process_death",
+      "status": "PASS",
+      "assertions": 5,
+      "definition_sha256": "e09b2b0eeb109b4b447ae902cdce5f05e647d5055c5951c30712c9e58689205e"
+    },
+    {
+      "test_id": "test_data.Data.test_DAT05_restore_independent",
+      "status": "PASS",
+      "assertions": 6,
+      "definition_sha256": "c299a8defae52e83dcbf375a4b263c1f77cec0ba2718032dbbfb0073ae96982f"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_actions_complex_revision_times",
+      "status": "PASS",
+      "assertions": 9,
+      "definition_sha256": "cc47fb1faa0f7dcd950c2b5f4d247741e4d9d56b120d8e7b9292b455464fd4ac"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_adjustment_rounding_is_explicit_and_context_independent",
+      "status": "PASS",
+      "assertions": 12,
+      "definition_sha256": "aa7d30e0607c994e6aa303f4bb4c77de955fd39ac9ea28a2ac98defc93912d1a"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_alias_history_and_delisting",
+      "status": "ERROR",
+      "error": "Traceback (most recent call last):\n  File \"/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/backend/src/pfrt/datasets/center_model.py\", line 11, in validate\n    try:return _validate(data)\n  File \"/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/backend/src/pfrt/datasets/center_model.py\", line 65, in _validate\n    if r['trade_date']<x['listed_on'] or x['delisted_on'] and r['trade_date']>=x['delisted_on']:raise ValueError('FACTOR_LISTING_PERIOD')\nValueError: FACTOR_LISTING_PERIOD\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/backend/tests/center/test_center.py\", line 16, in test_alias_history_and_delisting\n    d=fixture();x=d['master'][0];x['aliases'][0]['valid_to']='2024-01-04';x['aliases'].append(dict(code='NEW_SYN',name='Renamed synthetic',valid_from='2024-01-04',valid_to=None));x['delisted_on']='2024-01-08';d['market_bar']=[r for r in d['market_bar'] if not(r['instrument_id']==x['instrument_id'] and r['trade_date']>='2024-01-08')];v=self.c.publish_request(d,'rename');m=self.c.master(v);self.assertEqual(m.resolve('XSHG','NEW_SYN','2024-01-04'),x['instrument_id']);self.assertEqual(m.instruments('2024-01-08')[0]['status'],'DELISTED')\n  File \"/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/backend/src/pfrt/datasets/center.py\", line 36, in publish_request\n    data=self.validate_payload(payload)\n  File \"/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/backend/src/pfrt/datasets/center.py\", line 32, in validate_payload\n    def validate_payload(self,payload):return validate(payload)\n  File \"/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/backend/src/pfrt/datasets/center_model.py\", line 13, in validate\n    except (ValueError,TypeError,KeyError,AttributeError,OverflowError) as e:raise DataValidationError(str(e)) from e\npfrt.datasets.center_model.DataValidationError: FACTOR_LISTING_PERIOD\n"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_backup_restore_preserves_new_assets",
+      "status": "PASS",
+      "assertions": 12,
+      "definition_sha256": "e13cdd409d80ead349431b7b07886e4180f926e7edac691a02ee58b86f744a28"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_bar_listing_bounds",
+      "status": "PASS",
+      "assertions": 2,
+      "definition_sha256": "1543606f45441f9b5db92414c164ee595f91b79d717b81e3c5fd0f27bbe6e255"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_bars_schema_ohlc_duplicates_unknown_calendar",
+      "status": "PASS",
+      "assertions": 8,
+      "definition_sha256": "076106010f594c7bdf19e9d10a5888ffc07c77242248879ab15781c57b66da38"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_factors_adjusted_view_not_execution_price",
+      "status": "PASS",
+      "assertions": 10,
+      "definition_sha256": "fab0d4e0378230275aaf546de6009f5f5ae51c4deccd3a6ab155fafb39e29a35"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_financial_dimensions_timezone_null",
+      "status": "PASS",
+      "assertions": 6,
+      "definition_sha256": "76a1bb2d3cbff7ae234908069e13642cf19645a0fc2f8c98a83c7d72441de11f"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_financial_periods_revision_and_unknown_availability",
+      "status": "PASS",
+      "assertions": 14,
+      "definition_sha256": "d4d113eb29ec88f5dd17745243ce2d8b77c17389d3cf56e6e4d6b3f1840d3ec2"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_legacy_default_latest_is_not_a_research_entrypoint",
+      "status": "PASS",
+      "assertions": 1,
+      "definition_sha256": "97d7da790f6047e77d549faac80ff569cc77dad31f52cbcf10a78dfd5021446e"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_legacy_local_period_boundary",
+      "status": "PASS",
+      "assertions": 4,
+      "definition_sha256": "28f56942c70cd10d4f4905716c1a8d68a6bc45548d5528366ea2639508432006"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_master_alias_listing_sessions_calendar",
+      "status": "PASS",
+      "assertions": 17,
+      "definition_sha256": "5add3c58008f948ee686ba0557d5c34eb20ebac7c9c49112bb4824a8d47274de"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_master_invalid_overlap_issuer_session",
+      "status": "PASS",
+      "assertions": 6,
+      "definition_sha256": "c3dd21db14c1a0c2c355d9189d8b344951f81a2b6b30057b3a8fe168c39c6dbf"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_missing_and_unknown_dataset_fields_rejected",
+      "status": "PASS",
+      "assertions": 8,
+      "definition_sha256": "95ccf4933e300cdaf73784225eed2b2da6fe26cc473857b7a5beaae0fdadd3ab"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_online_backup_is_frozen_and_restored_request_conflict",
+      "status": "PASS",
+      "assertions": 7,
+      "definition_sha256": "86815c0ed729ad5b68a12c21ca4133f64dd416128e5fb9cc71cdb54c10456568"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_providers_blocked",
+      "status": "PASS",
+      "assertions": 1,
+      "definition_sha256": "221bab1f8b64f3773742b649b7cdb9b791ea5847a50728c50413089ffe039f24"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_quality_query_rejection",
+      "status": "PASS",
+      "assertions": 1,
+      "definition_sha256": "ba7c463c8966b8ec623d972b939f8771ea9bcc753bb3f17428f440d58ee0be4a"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_query_multi_range_and_resource",
+      "status": "PASS",
+      "assertions": 4,
+      "definition_sha256": "7871b406b25b90100e7f9e35681bc14847b44c8e95976a3029d6088601ebb152"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_request_idempotency_crash_confirmation",
+      "status": "PASS",
+      "assertions": 20,
+      "definition_sha256": "2cb0b486cf9666ca1153683afbb283ba63effb3b2443f92952ded772ae2689e5"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_restore_interrupted_then_idempotent",
+      "status": "PASS",
+      "assertions": 13,
+      "definition_sha256": "b44178bb875f91cefcea12d57b764e6918504636cd36d3ab87abe9729a90177c"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_stable_id_and_coordinator_only",
+      "status": "PASS",
+      "assertions": 2,
+      "definition_sha256": "dd6f1c94fed82eaa1f50f2912999af93e4b4e42f2f5466ffbfa9fb0222f7f649"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_staging_grace_and_recovery",
+      "status": "PASS",
+      "assertions": 3,
+      "definition_sha256": "d719c9b861b4c08bf6caf35392b9e4f8a6a7245c71fea9dd303e6ac77590f288"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_suspension_distinct_from_missing",
+      "status": "PASS",
+      "assertions": 7,
+      "definition_sha256": "2ef1f2eed1ec7015e39bf3bf661072932f1089369b25293478b7be8dad360746"
+    },
+    {
+      "test_id": "test_center.CenterTests.test_time_boundary_and_pit_revision_raw_unchanged",
+      "status": "PASS",
+      "assertions": 16,
+      "definition_sha256": "b84c81022fd42181735684aa3e3080154d65366b6309efb9bad68e7789cffbc1"
+    }
+  ]
+}

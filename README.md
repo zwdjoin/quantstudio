@@ -35,7 +35,7 @@ QuantStudio 面向专业个人投资者、量化软件开发者和策略研究�
 | UI历史源码与截图 | [prototypes/ui/README_ARCHIVE.md](prototypes/ui/README_ARCHIVE.md) |
 | M1.2 收尾报告 | [报告](development_snapshots/local-m1/pfrt_v0.30/b08be4babeb8/M12_CLOSEOUT_REPORT.md) |
 
-最新已归档正式工程阶段为 M1.2 收尾：自动检查通过，整体部分通过；原生人工验收未执行，独立终端验收及真实数据授权阻塞，未进入 M1.3。归档按来源去重，不能直接作为完整可构建工程。下一步恢复统一可构建的正式代码基线，完成必要验收，再推进指标引擎。此次合并不改变历史验收状态，不代表产品发布。
+最新已归档正式工程阶段为 M1.2 收尾：历史结论为整体部分通过；原生人工验收未执行，独立终端验收及真实数据授权阻塞，未进入 M1.3。用户提供的 closeout review 包已恢复至 `recovery/m12/`，该工作区的 Web 构建及市场/财务回归测试通过；恢复说明记录了仍缺失的历史 Git 和治理证据，完整门禁仍未通过。详见 [M1.2 恢复记录](recovery/m12/M12_RECOVERY_REPORT.md)。此次恢复不改变历史验收状态，也不代表产品发布。
 
 ## 已有工程资产
 

@@ -1,0 +1,16 @@
+# Resolved runtime closure on current platform; other platforms require validation.
+annotated-doc==0.0.5
+annotated-types==0.7.0
+anyio==4.12.1
+click==8.1.8
+duckdb==1.4.2
+exceptiongroup==1.3.2
+fastapi==0.128.8
+h11==0.16.0
+idna==3.20
+pydantic==2.13.5
+pydantic-core==2.46.5
+starlette==0.49.3
+typing-extensions==4.16.0
+typing-inspection==0.4.2
+uvicorn==0.39.0

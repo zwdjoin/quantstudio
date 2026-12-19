@@ -1,0 +1,157 @@
+{
+  "source_fingerprint": "9d87ea39c99289f15a06dcafcb6b0cc1bb5169c2ab2fbce9be759f040e2f89cc",
+  "scope": "aggregation uses the same persisted synthetic version; sorting uses a separate deterministic 10000-row in-memory decimal fixture; not full-market throughput",
+  "aggregation": {
+    "baseline": {
+      "mode": "baseline",
+      "rows": 10000,
+      "history_rows": 49993,
+      "answer_sha256": "9e9e579f4e6e59e80a4d757e0bf72d10ed983b4bfc2eef2837b471b6601949a6",
+      "samples_ms": [
+        1322.911,
+        1648.9669160000003,
+        1954.7122080000001,
+        1521.006708,
+        1491.9249580000003,
+        1590.9936249999994,
+        1048.3667089999997,
+        1892.5068340000007,
+        2442.5412919999994,
+        1846.1229169999988,
+        994.3787079999993,
+        1983.7742919999996,
+        2253.220791999997,
+        1757.196459000003,
+        1218.4271249999981
+      ],
+      "p50_ms": 1648.9669160000003,
+      "p95_ms": 2442.5412919999994,
+      "peak_rss_bytes": 361299968
+    },
+    "optimized": {
+      "mode": "optimized",
+      "rows": 10000,
+      "history_rows": 49993,
+      "answer_sha256": "9e9e579f4e6e59e80a4d757e0bf72d10ed983b4bfc2eef2837b471b6601949a6",
+      "samples_ms": [
+        141.072083,
+        121.69533300000002,
+        128.164375,
+        117.65174999999995,
+        115.88412500000001,
+        113.84562499999996,
+        108.76591700000004,
+        99.05912499999991,
+        113.93862500000007,
+        105.732084,
+        115.65687499999999,
+        100.7188750000001,
+        108.78104100000007,
+        105.65679100000014,
+        111.67645800000004
+      ],
+      "p50_ms": 113.84562499999996,
+      "p95_ms": 141.072083,
+      "peak_rss_bytes": 165298176
+    }
+  },
+  "sorting": {
+    "status": "PASS",
+    "count": 10000,
+    "independent_goldens": 5,
+    "identical_full_order_sha256": "80e35d8a1dbf4b91e3602b6ae4bf0d1463c4f1b16314184927f30b6c0e60703e",
+    "preparation_ms": 27.282583999999986,
+    "comparisons": {
+      "baseline": 1797000,
+      "optimized": 1797000
+    },
+    "actual_decimal_parses_baseline": 3594000,
+    "cached_keys_built": 40000,
+    "measurements": {
+      "baseline": {
+        "samples_ms": [
+          51.041042000000004,
+          64.91316699999999,
+          51.32975000000005,
+          59.52441700000003,
+          51.272334,
+          56.38525000000004,
+          57.80000000000007,
+          51.70858300000009,
+          63.87625000000003,
+          71.17212499999994,
+          61.70029099999999,
+          67.18904099999997,
+          68.24795799999993,
+          83.61820799999987,
+          64.5150000000001
+        ],
+        "p50_ms": 61.70029099999999,
+        "p95_ms": 83.61820799999987
+      },
+      "optimized": {
+        "samples_ms": [
+          6.154375000000016,
+          5.421291999999994,
+          3.989958999999999,
+          4.046333999999945,
+          3.9737919999998894,
+          5.150250000000028,
+          4.63879200000008,
+          3.943416999999954,
+          4.85166700000002,
+          4.517416000000026,
+          4.516583000000082,
+          5.619291999999973,
+          5.4400419999999485,
+          4.750166000000036,
+          7.402249999999867
+        ],
+        "p50_ms": 4.750166000000036,
+        "p95_ms": 7.402249999999867
+      }
+    }
+  },
+  "actual_ui_samples": {
+    "sort": {
+      "samples": 8,
+      "p50_ms": 34.5,
+      "p95_ms": 46
+    },
+    "switch": {
+      "samples": 5,
+      "p50_ms": 267.9999999999991,
+      "p95_ms": 272
+    }
+  },
+  "native_resources": {
+    "sample_count": 30,
+    "peak_observed_rss_bytes": 461176832,
+    "peak_reported_cpu_percent": 72.7,
+    "attribution": "All descendants plus newly appearing WebKit processes; temporally attributed non-child XPC helpers are not proven exclusive. ps %CPU is OS reported decayed CPU, not interval CPU.",
+    "status": "PARTIAL_PASS"
+  },
+  "limits": [
+    "15 samples per aggregation and sort mode; nearest-rank P95=max for n15",
+    "Shared host is not exclusive; substantial run-to-run variability is retained, no SLO or general speedup guarantee",
+    "RSS is a high-water observation including allocator caches and prior-loop temporaries, not isolated per-request net allocation",
+    "Sorting preparation time separately reported, not hidden in sort-only latency",
+    "Browser/UI test artifacts contain extra review instrumentation; production artifact separately tested without __PFRT",
+    "Native XPC helpers are temporally attributed; no exclusive or exhaustive ownership proof",
+    "Eight navigation cycles prove chart disposal counters, not absence of all long-term heap leaks"
+  ],
+  "evidence": {
+    "local_check": "docs/quality/m12-runs/M12-CHECK-20261128T070459Z-71c31c5d/result.json",
+    "production_browser": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/production-1795849627326/production.json",
+    "review_browser": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/browser-2026-11-28T07-08-06-427Z/browser.json",
+    "native": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/native-20261128T070932Z-1c8f0f/native.json",
+    "build": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/build-19be98a2/build.json",
+    "aggregate_benchmark": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/bench-final-f897c82f/aggregation-benchmark.json",
+    "sort_benchmark": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/bench-final-f897c82f/sort-benchmark.json",
+    "data_regression": "docs/quality/m11-center-runs/CENTER-20261128T070501Z-40fed102/result.json",
+    "trace": "docs/quality/m12-runs/M12-TRACE-3d2c7c33ac3a40c68d777e9475374e2e/result.json",
+    "native_snapshot": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/native-20261128T070932Z-1c8f0f/native.png",
+    "production_snapshot": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/production-1795849627326/production.png",
+    "browser_snapshot": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/browser-2026-11-28T07-08-06-427Z/browser.png"
+  }
+}

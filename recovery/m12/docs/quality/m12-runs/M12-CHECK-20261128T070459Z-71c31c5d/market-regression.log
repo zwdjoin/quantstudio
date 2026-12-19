@@ -1,0 +1,25 @@
+test_native_web_authentication_boundaries (test_api.MarketAPI) ... ok
+test_one_use_cookie_pairing_and_no_credential_echo (test_api.MarketAPI) ... ok
+test_persisted_directory_and_bar_metadata (test_api.MarketAPI) ... ok
+test_preflight_exact_origin_no_wildcards (test_api.MarketAPI) ... ok
+test_schema_limits_and_explicit_historical_time (test_api.MarketAPI) ... ok
+test_search_status_calendar_and_financial_queries (test_api.MarketAPI) ... ok
+test_transactional_workspace_restore_and_conflict (test_api.MarketAPI) ... ok
+test_master_pagination_explicit_completeness (test_closeout.CloseoutAPI) ... ok
+test_query_complete_at_exact_limit_and_refuses_overflow (test_closeout.CloseoutAPI) ... ok
+test_request_total_and_worker_deadlines (test_closeout.CloseoutAPI) ... ok
+test_aggregate_corruption_not_hidden_by_cache (test_closeout.QuoteAggregation) ... ok
+test_duckdb_summary_matches_independent_pit_reference (test_closeout.QuoteAggregation) ... ok
+test_action_identity_and_explicit_new_id (test_data_completion.DataCompletion) ... ok
+test_action_identity_cross_snapshot (test_data_completion.DataCompletion) ... ok
+test_alias_delisting_under_strict_factor_contract (test_data_completion.DataCompletion) ... ok
+test_correction_cycle_and_fork_rejected (test_data_completion.DataCompletion) ... ok
+test_explicit_correction_preserves_pit (test_data_completion.DataCompletion) ... ok
+test_factor_listing_and_delisting (test_data_completion.DataCompletion) ... ok
+test_financial_raw_units_and_missing_unchanged (test_data_completion.DataCompletion) ... ok
+test_volume_and_type_errors (test_data_completion.DataCompletion) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.738s
+
+OK

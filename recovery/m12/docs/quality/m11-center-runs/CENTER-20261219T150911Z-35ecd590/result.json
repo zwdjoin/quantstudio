@@ -1,0 +1,65 @@
+{
+  "scope": "regression_only",
+  "regression_status": "FAIL",
+  "formal_sha256": "ce62fdef17e6ec300d8095f4a0f4ab6f22b43e76e9b302250d3347d260d87bf1",
+  "run_id": "CENTER-20261219T150911Z-35ecd590",
+  "module": "DATA",
+  "status": "FAIL",
+  "exit_code": 1,
+  "fingerprint": "f27259a7f1f8ec389457b7e2f6bc3aa4bfcc9b8c430d3d76cb6df893608d6d6d",
+  "report_path": "docs/quality/m11-center-runs/CENTER-20261219T150911Z-35ecd590/result.json",
+  "gates": {
+    "FIN-DATA": "FAIL",
+    "FIN-PIT": "FAIL",
+    "FIN-CALENDAR": "FAIL",
+    "FIN-ACTION": "FAIL",
+    "FIN-IND": "NOT_RUN",
+    "FIN-INCR": "NOT_RUN",
+    "FIN-FUND": "NOT_RUN",
+    "FIN-TRADE": "NOT_RUN",
+    "FIN-LEDGER": "NOT_RUN",
+    "FIN-BACKTEST": "NOT_RUN",
+    "FIN-PERF": "NOT_RUN",
+    "FIN-CROSS": "NOT_RUN",
+    "FIN-DATA-CROSS": "FAIL"
+  },
+  "checks": [
+    {
+      "id": "formal",
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "id": "governance",
+      "status": "FAIL",
+      "exit_code": 1
+    },
+    {
+      "id": "history",
+      "status": "FAIL",
+      "exit_code": 1
+    },
+    {
+      "id": "required-test-ids-and-assertions",
+      "status": "FAIL"
+    }
+  ],
+  "product_release": false,
+  "real_provider": "BLOCKED",
+  "effective_acceptance": {
+    "status": "INVALIDATED",
+    "scope": "DATA",
+    "run_id": "CENTER-20261128T070501Z-40fed102",
+    "fingerprint": "f27259a7f1f8ec389457b7e2f6bc3aa4bfcc9b8c430d3d76cb6df893608d6d6d",
+    "evidence": "docs/quality/m11-center-runs/CENTER-20261128T070501Z-40fed102/result.json",
+    "evidence_sha256": "0f80931865ed1112b9e18936db8383e0dfca33e62cfbe31aa9aacb1cd0f070b0",
+    "accepted_at": "2026-11-28T07:06:03.506321+00:00",
+    "scope_limit": "synthetic-data-center; real provider and product release excluded",
+    "reason": "latest regression not PASS: CENTER-20261219T150911Z-35ecd590"
+  },
+  "environment": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "executable": "/tmp/quantstudio-m12-venv/bin/python",
+    "git_base": "5ddc02fb1225e14ddf550b88044f89c97d0e1122"
+  }
+}

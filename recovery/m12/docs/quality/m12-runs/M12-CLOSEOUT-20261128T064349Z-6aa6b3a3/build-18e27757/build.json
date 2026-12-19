@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "source_fingerprint": "588debb8f5ca3052962de2acc89fa403c98a8bdd154a1daad73aa01ab543c13b",
+  "source_unchanged": true,
+  "checks": [
+    {
+      "id": "react-production",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "native-production",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "react-review",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "native-review",
+      "exit_code": 0,
+      "status": "PASS"
+    }
+  ],
+  "binary_sha256": "c7575db8d12a91f8bac5c7fb93fb41480d197dec6116ab4ac9faac9dd4b4f537",
+  "production_binary_sha256": "2a9594a9ecff947f29d4ba5016f0fd1b97b5ed6855f81f97a70ae1418ef8f329",
+  "production_probe_absent": true
+}

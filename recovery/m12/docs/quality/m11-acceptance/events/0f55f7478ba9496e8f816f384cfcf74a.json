@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "scope": "DATA",
+  "run_id": "CENTER-20261128T042511Z-53d9ca53",
+  "fingerprint": "37328555a95e31154236cfc9ec348506b50043325db57e23cd290827af90afcb",
+  "evidence": "docs/quality/m11-center-runs/CENTER-20261128T042511Z-53d9ca53/result.json",
+  "evidence_sha256": "ff190850163cd73fd4b8013f7f75d0fd60c2e16b2c898b4312cfbc4e83dd4ae9",
+  "accepted_at": "2026-11-28T04:27:27.504200+00:00",
+  "scope_limit": "synthetic-data-center; real provider and product release excluded"
+}

@@ -1,0 +1,73 @@
+{
+  "FIN-DATA": [
+    "test_data.Data.test_DAT01_cached_strict_restart",
+    "test_data.Data.test_DAT01_corruption_same_size_mtime_and_replacement",
+    "test_data.Data.test_DAT01_path_symlink_missing",
+    "test_data.Data.test_DAT01_mutation_during_hash",
+    "test_data.Data.test_DAT02_calendar",
+    "test_data.Data.test_DAT03_multikey_pit_golden",
+    "test_data.Data.test_DAT03_sources_fields_units_missing",
+    "test_data.Data.test_DAT03_duplicate_revision_timezone",
+    "test_data.Data.test_DAT04_action_validation",
+    "test_data.Data.test_DAT04_golden_available_action",
+    "test_data.Data.test_DAT05_publish_failure_matrix",
+    "test_data.Data.test_DAT05_history_references_and_orphans",
+    "test_data.Data.test_DAT05_real_process_death",
+    "test_data.Data.test_DAT05_restore_independent",
+    "test_data.Data.test_CROSS_batch_incremental_revision",
+    "test_center.CenterTests.test_master_alias_listing_sessions_calendar",
+    "test_center.CenterTests.test_alias_history_and_delisting",
+    "test_center.CenterTests.test_master_invalid_overlap_issuer_session",
+    "test_center.CenterTests.test_bars_schema_ohlc_duplicates_unknown_calendar",
+    "test_center.CenterTests.test_bar_listing_bounds",
+    "test_center.CenterTests.test_suspension_distinct_from_missing",
+    "test_center.CenterTests.test_query_multi_range_and_resource",
+    "test_center.CenterTests.test_time_boundary_and_pit_revision_raw_unchanged",
+    "test_center.CenterTests.test_factors_adjusted_view_not_execution_price",
+    "test_center.CenterTests.test_financial_dimensions_timezone_null",
+    "test_center.CenterTests.test_actions_complex_revision_times",
+    "test_center.CenterTests.test_quality_query_rejection",
+    "test_center.CenterTests.test_request_idempotency_crash_confirmation",
+    "test_center.CenterTests.test_backup_restore_preserves_new_assets",
+    "test_center.CenterTests.test_providers_blocked",
+    "test_center.CenterTests.test_stable_id_and_coordinator_only",
+    "test_center.CenterTests.test_online_backup_is_frozen_and_restored_request_conflict",
+    "test_center.CenterTests.test_staging_grace_and_recovery",
+    "test_center.CenterTests.test_legacy_local_period_boundary",
+    "test_center.CenterTests.test_restore_interrupted_then_idempotent",
+    "test_center.CenterTests.test_missing_and_unknown_dataset_fields_rejected",
+    "test_center.CenterTests.test_legacy_default_latest_is_not_a_research_entrypoint",
+    "test_center.CenterTests.test_financial_periods_revision_and_unknown_availability",
+    "test_center.CenterTests.test_adjustment_rounding_is_explicit_and_context_independent"
+  ],
+  "FIN-PIT": [
+    "test_data.Data.test_DAT03_multikey_pit_golden",
+    "test_center.CenterTests.test_time_boundary_and_pit_revision_raw_unchanged",
+    "test_center.CenterTests.test_financial_dimensions_timezone_null",
+    "test_center.CenterTests.test_legacy_local_period_boundary",
+    "test_center.CenterTests.test_legacy_default_latest_is_not_a_research_entrypoint",
+    "test_center.CenterTests.test_financial_periods_revision_and_unknown_availability"
+  ],
+  "FIN-CALENDAR": [
+    "test_data.Data.test_DAT02_calendar",
+    "test_center.CenterTests.test_master_alias_listing_sessions_calendar",
+    "test_center.CenterTests.test_alias_history_and_delisting",
+    "test_center.CenterTests.test_master_invalid_overlap_issuer_session",
+    "test_center.CenterTests.test_bars_schema_ohlc_duplicates_unknown_calendar",
+    "test_center.CenterTests.test_bar_listing_bounds"
+  ],
+  "FIN-ACTION": [
+    "test_data.Data.test_DAT04_action_validation",
+    "test_data.Data.test_DAT04_golden_available_action",
+    "test_center.CenterTests.test_factors_adjusted_view_not_execution_price",
+    "test_center.CenterTests.test_actions_complex_revision_times",
+    "test_center.CenterTests.test_adjustment_rounding_is_explicit_and_context_independent"
+  ],
+  "FIN-DATA-CROSS": [
+    "test_data.Data.test_CROSS_batch_incremental_revision",
+    "test_center.CenterTests.test_query_multi_range_and_resource",
+    "test_center.CenterTests.test_backup_restore_preserves_new_assets",
+    "test_center.CenterTests.test_online_backup_is_frozen_and_restored_request_conflict",
+    "test_center.CenterTests.test_restore_interrupted_then_idempotent"
+  ]
+}

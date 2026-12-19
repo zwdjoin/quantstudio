@@ -1,0 +1,175 @@
+test_native_web_authentication_boundaries (test_api.MarketAPI) ... ok
+test_one_use_cookie_pairing_and_no_credential_echo (test_api.MarketAPI) ... ok
+test_persisted_directory_and_bar_metadata (test_api.MarketAPI) ... ok
+test_preflight_exact_origin_no_wildcards (test_api.MarketAPI) ... ok
+test_schema_limits_and_explicit_historical_time (test_api.MarketAPI) ... ok
+test_search_status_calendar_and_financial_queries (test_api.MarketAPI) ... ok
+test_transactional_workspace_restore_and_conflict (test_api.MarketAPI) ... ok
+test_master_pagination_explicit_completeness (test_closeout.CloseoutAPI) ... ok
+test_query_complete_at_exact_limit_and_refuses_overflow (test_closeout.CloseoutAPI) ... ok
+test_request_total_and_worker_deadlines (test_closeout.CloseoutAPI) ... Future exception was never retrieved
+future: <Future finished exception=TypeError("'NoneType' object is not iterable") created at /Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py:424>
+source_traceback: Object created at (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/m12_tests.py", line 19, in <module>
+    suite=unittest.TestLoader().discover(str(R/'backend/tests/market'));result=unittest.TextTestRunner(verbosity=2,resultclass=Result).run(suite);required=json.loads((R/'M12_REQUIRED_TESTS.json').read_text());actual={x['test_id']:x for x in observed};bindings=all(k in actual and actual[k]['status']=='PASS' and actual[k]['assertions']>=v['min_assertions'] and actual[k]['definition_sha256']==v['definition_sha256'] for k,v in required.items());status='PASS' if result.wasSuccessful() and bindings and len(required)==len(actual) else 'FAIL';Path(sys.argv[1]).write_text(json.dumps(dict(status=status,required_binding=bindings,tests=observed),indent=2));raise SystemExit(0 if status=='PASS' else 1)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/runner.py", line 176, in run
+    test(result)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/suite.py", line 122, in run
+    test(result)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/suite.py", line 122, in run
+    test(result)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/suite.py", line 122, in run
+    test(result)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/case.py", line 653, in __call__
+    return self.run(*args, **kwds)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/async_case.py", line 158, in run
+    return super().run(result)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/case.py", line 593, in run
+    self._callTestMethod(testMethod)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/async_case.py", line 65, in _callTestMethod
+    self._callMaybeAsync(method)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/async_case.py", line 88, in _callMaybeAsync
+    return self._asyncioTestLoop.run_until_complete(fut)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py", line 629, in run_until_complete
+    self.run_forever()
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py", line 596, in run_forever
+    self._run_once()
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py", line 1882, in _run_once
+    handle._run()
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/events.py", line 80, in _run
+    self._context.run(self._callback, *self._args)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/routing.py", line 121, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/routing.py", line 107, in app
+    response = await f(request)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/routing.py", line 426, in app
+    raw_response = await run_endpoint_function(
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/routing.py", line 314, in run_endpoint_function
+    return await dependant.call(**values)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/market/api.py", line 97, in bootstrap
+    return await work(load)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/market/api.py", line 80, in work
+    try:future=asyncio.get_running_loop().run_in_executor(pool,fn)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py", line 813, in run_in_executor
+    return futures.wrap_future(
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/futures.py", line 412, in wrap_future
+    new_future = loop.create_future()
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py", line 424, in create_future
+    return futures.Future(loop=self)
+Traceback (most recent call last):
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/concurrent/futures/thread.py", line 52, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/market/api.py", line 92, in load
+    summaries=aggregate_quotes(center,version,as_of,query_seconds);quotes={r['instrument_id']:r for r in summaries};counts={r['instrument_id']:r['history_count'] for r in summaries}
+TypeError: 'NoneType' object is not iterable
+Future exception was never retrieved
+future: <Future finished exception=TypeError("'NoneType' object is not iterable") created at /Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py:424>
+source_traceback: Object created at (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/scripts/m12_tests.py", line 19, in <module>
+    suite=unittest.TestLoader().discover(str(R/'backend/tests/market'));result=unittest.TextTestRunner(verbosity=2,resultclass=Result).run(suite);required=json.loads((R/'M12_REQUIRED_TESTS.json').read_text());actual={x['test_id']:x for x in observed};bindings=all(k in actual and actual[k]['status']=='PASS' and actual[k]['assertions']>=v['min_assertions'] and actual[k]['definition_sha256']==v['definition_sha256'] for k,v in required.items());status='PASS' if result.wasSuccessful() and bindings and len(required)==len(actual) else 'FAIL';Path(sys.argv[1]).write_text(json.dumps(dict(status=status,required_binding=bindings,tests=observed),indent=2));raise SystemExit(0 if status=='PASS' else 1)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/runner.py", line 176, in run
+    test(result)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/suite.py", line 122, in run
+    test(result)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/suite.py", line 122, in run
+    test(result)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/suite.py", line 122, in run
+    test(result)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/case.py", line 653, in __call__
+    return self.run(*args, **kwds)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/async_case.py", line 158, in run
+    return super().run(result)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/case.py", line 593, in run
+    self._callTestMethod(testMethod)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/async_case.py", line 65, in _callTestMethod
+    self._callMaybeAsync(method)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/async_case.py", line 88, in _callMaybeAsync
+    return self._asyncioTestLoop.run_until_complete(fut)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py", line 629, in run_until_complete
+    self.run_forever()
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py", line 596, in run_forever
+    self._run_once()
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py", line 1882, in _run_once
+    handle._run()
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/events.py", line 80, in _run
+    self._context.run(self._callback, *self._args)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/routing.py", line 121, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/routing.py", line 107, in app
+    response = await f(request)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/routing.py", line 426, in app
+    raw_response = await run_endpoint_function(
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/.m101/venv/lib/python3.9/site-packages/fastapi/routing.py", line 314, in run_endpoint_function
+    return await dependant.call(**values)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/market/api.py", line 97, in bootstrap
+    return await work(load)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/market/api.py", line 80, in work
+    try:future=asyncio.get_running_loop().run_in_executor(pool,fn)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py", line 813, in run_in_executor
+    return futures.wrap_future(
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/futures.py", line 412, in wrap_future
+    new_future = loop.create_future()
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py", line 424, in create_future
+    return futures.Future(loop=self)
+Traceback (most recent call last):
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/concurrent/futures/thread.py", line 52, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/src/pfrt/market/api.py", line 92, in load
+    summaries=aggregate_quotes(center,version,as_of,query_seconds);quotes={r['instrument_id']:r for r in summaries};counts={r['instrument_id']:r['history_count'] for r in summaries}
+TypeError: 'NoneType' object is not iterable
+ok
+test_aggregate_corruption_not_hidden_by_cache (test_closeout.QuoteAggregation) ... ok
+test_duckdb_summary_matches_independent_pit_reference (test_closeout.QuoteAggregation) ... ok
+test_action_identity_and_explicit_new_id (test_data_completion.DataCompletion) ... ok
+test_action_identity_cross_snapshot (test_data_completion.DataCompletion) ... ok
+test_alias_delisting_under_strict_factor_contract (test_data_completion.DataCompletion) ... ok
+test_correction_cycle_and_fork_rejected (test_data_completion.DataCompletion) ... ok
+test_explicit_correction_preserves_pit (test_data_completion.DataCompletion) ... ok
+test_factor_listing_and_delisting (test_data_completion.DataCompletion) ... ok
+test_financial_raw_units_and_missing_unchanged (test_data_completion.DataCompletion) ... ok
+test_volume_and_type_errors (test_data_completion.DataCompletion) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 1.224s
+
+OK
