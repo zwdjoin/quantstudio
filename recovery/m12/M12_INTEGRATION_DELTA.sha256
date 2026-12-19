@@ -1,0 +1,21 @@
+# Integration delta checksums relative to M1.2 recovered snapshot fd5c384
+# This sidecar records current integration changes; the original archive MANIFEST.sha256 is preserved as provenance.
+# Format: SHA256  relative/path
+ea4d711496aa9108b5a8765420bd00e2c00d72c34701950a48eb9a71f55a6b4d  recovery/m12/M12_REQUIRED_TESTS.json
+d26fbe6a3110f3ce5066592d3c2e0f7bef89e0253235bbdb38fa62ece8ded297  recovery/m12/apps/web/package.json
+c6d78f627a0f2d9324c8a6c066e56e95166ca9257e58869dbf2167be55e3e9bd  recovery/m12/apps/web/src/main.tsx
+cd60b54a900b0f2ee716ffd0c212c91c20fcb55d65b7e4071153830dee068a80  recovery/m12/apps/web/src/style.css
+cb20c7e2a04dad49c568e0959d19e8d23efd2874639c5be72b80f22058ddfd31  recovery/m12/apps/web/tests/preview_browser_test.mjs
+cb3b6472b6d7a22d91e0d5b04553c0ca09d808325471b8d96854c07d915e8996  recovery/m12/backend/src/pfrt/datasets/preview.py
+c241c1b05e1104d42094778989d5b12b0195056119fc004339565a3c6261ee79  recovery/m12/backend/src/pfrt/market/api.py
+8a1123d969fb7f16c042cc24b3d1e3d5e562b2022115f9a9d40b013af9d1eab4  recovery/m12/backend/tests/market/test_api.py
+71a1e8cf81d48e87b6a6aa8daff470665c36280e628f1470a9b30a93d78eca14  recovery/m12/docs/quality/m12-runs/M12-PREVIEW-20261219T154100Z/financial-regression.log
+a7435c3aea375603bc84cd11ccb5a2ef4b8f2ddb82554a2a3aa8b648e082b277  recovery/m12/docs/quality/m12-runs/M12-PREVIEW-20261219T154100Z/financial-tests.json
+873fd0adaa7bb1fd7a77f05ece7a656c63c9a335436dc5eb5c8dc1c402d0094d  recovery/m12/docs/quality/m12-runs/M12-PREVIEW-20261219T154100Z/market-regression.log
+d65ffeba29cb6ed0418c4f3e2f6dd97f7e5b4d4607dd32862db203195ed7312c  recovery/m12/docs/quality/m12-runs/M12-PREVIEW-20261219T154100Z/market-tests.json
+ad6e605c741056872221baa115396621d10418d13d95943dfc7e6f8b18a84a29  recovery/m12/docs/quality/m12-runs/M12-PREVIEW-20261219T154100Z/result.json
+bb5ee8015ed1820f98c1c151e1c5e2bd9af2c7fb457e94274fdb7a5bb280a503  recovery/m12/docs/quality/m12-runs/M12-PREVIEW-20261219T154100Z/web-browser-e2e.log
+6567590db150dbe7905d59a2819ef68ca1e47e11cd7f205e419635711b2520ef  recovery/m12/docs/quality/m12-runs/M12-PREVIEW-20261219T154100Z/web-build.log
+acf9b935637dba34d4d8d84b5babc1dbd4e6c41b53e5534e7cade2ccdfbd4c39  recovery/m12/docs/quality/m12-runs/M12-PREVIEW-WEB-20261219T154423Z/browser_preview.log
+590ffe9f22d28f1e8dfe5db98041d6132c62fdfcb71553b36d56ed5120d984d3  recovery/m12/docs/quality/m12-runs/M12-PREVIEW-WEB-20261219T154423Z/result.json
+057b1661179411a0b9b98655525efe426bb42ce276c4d89e9ef9ad0e8fd6a0ad  recovery/m12/docs/quality/m12-runs/M12-PREVIEW-WEB-20261219T154423Z/web_build.log

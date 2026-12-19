@@ -997,9 +997,9 @@ TASK-IO-0005,REQ-IO-0005,详细设计并实现：第三方历史行情文件导�
 TASK-IO-0006,REQ-IO-0006,详细设计并实现：第三方公式及指标数据导入,P0,未计划,需求复核及依赖确认,
 TASK-IO-0007,REQ-IO-0007,详细设计并实现：批量文件导入,P0,未计划,需求复核及依赖确认,
 TASK-IO-0008,REQ-IO-0008,详细设计并实现：导入字段映射,P0,未计划,需求复核及依赖确认,
-TASK-IO-0009,REQ-IO-0009,详细设计并实现：导入前数据预览,P0,未计划,需求复核及依赖确认,
-TASK-IO-0010,REQ-IO-0010,详细设计并实现：导入数据格式及质量验证,P0,未计划,需求复核及依赖确认,
-TASK-IO-0011,REQ-IO-0011,详细设计并实现：重复及冲突数据处理,P0,未计划,需求复核及依赖确认,
+TASK-IO-0009,REQ-IO-0009,详细设计并实现：导入前数据预览,P0,进行中（限定子集）,仅完成 M1.2 schema v2 合成日线 JSON 的本机预览/时点质量校验/修订冲突显示；不持久化、不通用导入；全需求验收仍待设计，真实数据授权与 macOS 原生验收未解决。,feature/mvp-synthetic-file-preview，commit ea58c26 + 后续图表/计划增量；recovery/m12/docs/quality/m12-runs/M12-PREVIEW-20261219T154100Z；M12-PREVIEW-WEB-20261219T154423Z（合成样本、mock API）。
+TASK-IO-0010,REQ-IO-0010,详细设计并实现：导入数据格式及质量验证,P0,进行中（限定子集）,仅完成 M1.2 schema v2 合成日线 JSON 的本机预览/时点质量校验/修订冲突显示；不持久化、不通用导入；全需求验收仍待设计，真实数据授权与 macOS 原生验收未解决。,feature/mvp-synthetic-file-preview，commit ea58c26 + 后续图表/计划增量；recovery/m12/docs/quality/m12-runs/M12-PREVIEW-20261219T154100Z；M12-PREVIEW-WEB-20261219T154423Z（合成样本、mock API）。
+TASK-IO-0011,REQ-IO-0011,详细设计并实现：重复及冲突数据处理,P0,进行中（限定子集）,仅完成 M1.2 schema v2 合成日线 JSON 的本机预览/时点质量校验/修订冲突显示；不持久化、不通用导入；全需求验收仍待设计，真实数据授权与 macOS 原生验收未解决。,feature/mvp-synthetic-file-preview，commit ea58c26 + 后续图表/计划增量；recovery/m12/docs/quality/m12-runs/M12-PREVIEW-20261219T154100Z；M12-PREVIEW-WEB-20261219T154423Z（合成样本、mock API）。
 TASK-IO-0012,REQ-IO-0012,详细设计并实现：CSV数据导出,P0,未计划,需求复核及依赖确认,
 TASK-IO-0013,REQ-IO-0013,详细设计并实现：Excel数据导出,P0,未计划,需求复核及依赖确认,
 TASK-IO-0014,REQ-IO-0014,详细设计并实现：JSON数据导出,P0,未计划,需求复核及依赖确认,

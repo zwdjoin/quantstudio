@@ -71,7 +71,7 @@ try {
         synthetic: true, source: 'synthetic-m11', license: 'project-test-only',
         input_sha256: digest, as_of: '2025-01-01T00:00:00.000000+00:00', price_mode: 'raw',
         rows: [{ instrument_id: 'INS_SYN_00000', trade_date: '2024-01-02', revision: 1,
-          open: '10', high: '11', low: '9', close: '10', volume: '100' }],
+          open: '10', high: '11', low: '9', close: '10', volume: '100', status: 'TRADING' }],
         quarantined: [],
       } });
     }
@@ -85,7 +85,9 @@ try {
   await page.getByText('合成数据 · synthetic-m11 · project-test-only · 原始价格', { exact: false }).waitFor();
   assert.equal(exactUploadVerified, true);
   assert.match(await page.locator('.preview-table').innerText(), /INS_SYN_00000/);
-  console.log('PASS: selected bytes only; returned SHA-256 verified; synthetic preview rendered (mock API)');
+  await page.locator('#preview-chart').waitFor();
+  assert.equal(await page.getByLabel('预览标的').inputValue(), 'INS_SYN_00000');
+  console.log('PASS: selected bytes only; returned SHA-256 verified; synthetic preview and chart rendered (mock API)');
 } finally {
   if (browser) await browser.close();
   vite.kill('SIGTERM');
