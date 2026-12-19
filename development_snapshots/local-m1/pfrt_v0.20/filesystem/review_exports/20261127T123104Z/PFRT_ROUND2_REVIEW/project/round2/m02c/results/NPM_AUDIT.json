@@ -1,0 +1,37 @@
+{
+  "command": [
+    "npm",
+    "audit",
+    "--json",
+    "--package-lock-only",
+    "--prefix",
+    "<PROJECT_ROOT>/round2",
+    "--cache",
+    "<PROJECT_ROOT>/round2/.npm",
+    "--registry=https://registry.npmjs.org"
+  ],
+  "exit_code": 0,
+  "audit": {
+    "auditReportVersion": 2,
+    "vulnerabilities": {},
+    "metadata": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "dependencies": {
+        "prod": 4,
+        "dev": 81,
+        "optional": 64,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 84
+      }
+    }
+  },
+  "stderr": ""
+}

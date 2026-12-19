@@ -1,0 +1,24 @@
+{
+  "productName": "PFRT MVP Review",
+  "version": "0.1.0",
+  "identifier": "local.pfrt.mvp",
+  "build": {
+    "frontendDist": "../web/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "PFRT 专业行情 · 合成数据评审",
+        "width": 1440,
+        "height": 920
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:8785"
+    },
+    "withGlobalTauri": true
+  },
+  "bundle": {
+    "active": false
+  }
+}

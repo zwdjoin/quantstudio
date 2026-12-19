@@ -1,0 +1,10 @@
+﻿poc_id,round2_review_status,cumulative_review_status,scope_and_limits,evidence
+POC-01,BLOCKED,PARTIAL_PASS,macOS native REST/WS/reconnect/resources and configured install proven; full cross-platform gate blocked; automatic foreground still unresolved,round2/results/COMPLETION_FULL_POC01_GATE.json;round2/m02c/results/BATCH_SUMMARY.json;round2/m02c/results/TIMED_FOREGROUND_20261127T121755Z.json
+POC-02,BLOCKED,BLOCKED,No licensed real data credentials or explicit API authorization; no collection performed,BLOCKERS_ROUND2.md
+POC-03,PARTIAL_PASS,PARTIAL_PASS,"1m/10m, independent readers/publisher, immutable versions, software faults and restore pass; 100m/physical power loss not run",round2/results/PROTOCOL_SCALE_20261126T145546Z.json;round2/results/FAULT_COMPLETION_20261126T145607Z.json;round2/m02c/results/STORAGE_EXTENDED.json
+POC-04,NOT_RUN,PARTIAL_PASS,Round1 browser chart/list smoke only; no new round2 full chart/native multiwindow validation,POC_TEST_REPORT.md;poc/FRONTEND_RESULTS.json
+POC-05,NOT_RUN,PARTIAL_PASS,Round1 MA golden reference only; no controlled parser or complete formula engine,POC_TEST_REPORT.md;POC_RESULTS.json
+POC-06,PARTIAL_PASS,PARTIAL_PASS,Synthetic PIT revisions/NULL/joins checked; real dual backtest engines not run,round2/m02c/results/STORAGE_EXTENDED.json;POC_TEST_REPORT.md
+POC-07,PARTIAL_PASS,PARTIAL_PASS,"1800.566s backend, task cancellation/checkpoint/dedup, process pause/restart and soft memory guard;72h/real sleep/external exactly-once not run",round2/m02c/results/SOAK_20261127T001303Z.json;round2/m02c/results/JOBS_CANCEL_RESUME.json
+POC-08,PARTIAL_PASS,PARTIAL_PASS,Auth/session/Host/Origin/path/file modes and known-token checks pass; same-user untrusted code OS isolation unproven and disabled,round2/m02c/results/SECURITY.json;round2/m02c/results/SESSION_RACE_TEST.json
+POC-09,PARTIAL_PASS,PARTIAL_PASS,Configured DMG upgrade/rollback/backup tests pass; formal Developer ID notarization skipped by user and previous rejection retained; cross-platform production recovery not run,round2/m02c/results/UPGRADE.json;round2/m02c/results/ACTUAL_BACKUP_RESTORE.json;round2/m02c/results/INSTALL_V3.json

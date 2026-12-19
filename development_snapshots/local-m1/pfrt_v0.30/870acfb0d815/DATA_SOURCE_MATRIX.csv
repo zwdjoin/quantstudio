@@ -1,0 +1,4 @@
+provider_id,datasets,authorization,license,evidence,network_calls,status
+synthetic-m11,master/calendar/market_bar/factors/facts/actions,project test fixture,project-test-only,fixtures/financial_golden/center_fixture.py,0,PASS_SYNTHETIC_ONLY
+Tushare-Pro,A股标的/日线/复权/财务/退市待核验,未验证,未提供,无授权证据,0,BLOCKED
+RQData,A股标的/日线/复权/财务/退市待核验,未验证,未提供,无授权证据,0,BLOCKED

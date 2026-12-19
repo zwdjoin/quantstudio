@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "round2/gate.py",
+    "M0.2-A",
+    "<PROJECT_ROOT>/round2/results/M02A_GATE_AFTER_LOCKS.json"
+  ],
+  "exit_code": 0
+}

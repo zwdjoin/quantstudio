@@ -1,0 +1,36 @@
+[
+  {
+    "command": [
+      "node",
+      "<PROJECT_ROOT>/round2/node_modules/typescript/bin/tsc",
+      "--noEmit",
+      "-p",
+      "<PROJECT_ROOT>/round2/m02c/tsconfig.json"
+    ],
+    "exit_code": 0,
+    "log": "round2/m02c/results/TIMED_BUILD_20261127T120532Z_0.log"
+  },
+  {
+    "command": [
+      "node",
+      "<PROJECT_ROOT>/round2/node_modules/vite/bin/vite.js",
+      "build",
+      "--config",
+      "<PROJECT_ROOT>/round2/vite.config.js"
+    ],
+    "exit_code": 0,
+    "log": "round2/m02c/results/TIMED_BUILD_20261127T120532Z_1.log"
+  },
+  {
+    "command": [
+      "node",
+      "<PROJECT_ROOT>/round2/node_modules/@tauri-apps/cli/tauri.js",
+      "build",
+      "--ci",
+      "--bundles",
+      "app"
+    ],
+    "exit_code": 0,
+    "log": "round2/m02c/results/TIMED_BUILD_20261127T120532Z_2.log"
+  }
+]

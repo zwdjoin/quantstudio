@@ -1,0 +1,82 @@
+{
+  "test_api.MarketAPI.test_native_web_authentication_boundaries": {
+    "definition_sha256": "39c08289a88a4957910a13a65bbe77c2ce92e28713247f11983e4c80d36fcd95",
+    "min_assertions": 6
+  },
+  "test_api.MarketAPI.test_one_use_cookie_pairing_and_no_credential_echo": {
+    "definition_sha256": "5707e7ff8889c16eb146ca591158ec05c21e4e1926da47f5fca241c2fedf3b96",
+    "min_assertions": 6
+  },
+  "test_api.MarketAPI.test_schema_limits_and_explicit_historical_time": {
+    "definition_sha256": "8ba0586be4186b7734d24af4d896c8f480b1afaf505f8b4dc917aef87e4e0440",
+    "min_assertions": 5
+  },
+  "test_api.MarketAPI.test_persisted_directory_and_bar_metadata": {
+    "definition_sha256": "92d35df25246188fad2762158420dee7f9570a366104fdb4f2f5ac79f6586c9d",
+    "min_assertions": 20
+  },
+  "test_api.MarketAPI.test_search_status_calendar_and_financial_queries": {
+    "definition_sha256": "e63fe5ccd0cef5c53a2531737a2c50c921cd58ecf3bfa56973a14f4cac101f49",
+    "min_assertions": 21
+  },
+  "test_api.MarketAPI.test_transactional_workspace_restore_and_conflict": {
+    "definition_sha256": "d2b1a54f28f2a1c5286937fd68bd6067b51c0cb5c8da554f9d6eaee3bad94192",
+    "min_assertions": 16
+  },
+  "test_api.MarketAPI.test_preflight_exact_origin_no_wildcards": {
+    "definition_sha256": "c6a08bc93c3377977114ef42fc07eae67d42ff52a27a75daded72b1174533845",
+    "min_assertions": 6
+  },
+  "test_data_completion.DataCompletion.test_factor_listing_and_delisting": {
+    "definition_sha256": "a3714e3b28b2f8c27613e6ff5640d4f34054a08227cc6cf0e41fab25094d7c7e",
+    "min_assertions": 2
+  },
+  "test_data_completion.DataCompletion.test_action_identity_and_explicit_new_id": {
+    "definition_sha256": "2ff6747eacfb4e90c3af6d7803f32f3627791f1b0e40f2788d1fe8a0d5e2dc7e",
+    "min_assertions": 2
+  },
+  "test_data_completion.DataCompletion.test_volume_and_type_errors": {
+    "definition_sha256": "2ffe150693235940ff5a955896955767d80cb0f4a344c435a63d56691b9c556b",
+    "min_assertions": 4
+  },
+  "test_data_completion.DataCompletion.test_explicit_correction_preserves_pit": {
+    "definition_sha256": "932af245f57a109a43f17168c18bbcf468beb4772b873df05bcb9e9f197fcbfc",
+    "min_assertions": 6
+  },
+  "test_data_completion.DataCompletion.test_alias_delisting_under_strict_factor_contract": {
+    "definition_sha256": "e54ce30849f10c238983bef9142db966a2b0854d670baad0a5626d16d47c4803",
+    "min_assertions": 9
+  },
+  "test_data_completion.DataCompletion.test_action_identity_cross_snapshot": {
+    "definition_sha256": "d5e175010ea179652808f05b6176d265b1044e25a9aae0d32763f51e6bf4e80c",
+    "min_assertions": 1
+  },
+  "test_data_completion.DataCompletion.test_financial_raw_units_and_missing_unchanged": {
+    "definition_sha256": "c56986758ce9f43b104a9d940dd70423b8206d10232de68a10a23718863c986e",
+    "min_assertions": 9
+  },
+  "test_data_completion.DataCompletion.test_correction_cycle_and_fork_rejected": {
+    "definition_sha256": "a54a82817ee380032fe62c7d6df0ddf14bf9d3cd9e4aed4f888696dce654aa3b",
+    "min_assertions": 2
+  },
+  "test_closeout.QuoteAggregation.test_duckdb_summary_matches_independent_pit_reference": {
+    "definition_sha256": "bd8ec763f6db619be02f57aebaa36b1d666e2926346030bf5d2636a2ae23fc90",
+    "min_assertions": 129
+  },
+  "test_closeout.QuoteAggregation.test_aggregate_corruption_not_hidden_by_cache": {
+    "definition_sha256": "5cc9d5cd62da0c6b66d80539b6435e8af5ba79bf686e8df1d320a3a77b773c24",
+    "min_assertions": 1
+  },
+  "test_closeout.CloseoutAPI.test_query_complete_at_exact_limit_and_refuses_overflow": {
+    "definition_sha256": "afeaf8027cf2935647839de6cd5acd7fd174cc99e081338a830f384d13341f50",
+    "min_assertions": 7
+  },
+  "test_closeout.CloseoutAPI.test_master_pagination_explicit_completeness": {
+    "definition_sha256": "accb40f7877d94fac2b7a20157ec57dea2fd9de217239b83e8fa35b9afa42adc",
+    "min_assertions": 14
+  },
+  "test_closeout.CloseoutAPI.test_request_total_and_worker_deadlines": {
+    "definition_sha256": "ceafebb64c4293126c29ef9c452839cb837ac1a678e77b1eee5bfd89d044a80f",
+    "min_assertions": 6
+  }
+}

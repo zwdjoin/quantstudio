@@ -1,0 +1,20 @@
+{
+  "docs/management/m12_review_pack.py": "5125d336080ec9cb0bb5af6f4c95dda4ddcfb3c9446bcdd84bab6d01cba3f17c",
+  "docs/quality/m12-audit/m12_docs.py": "4260e33e41e22852a47ac5416687a91ab8144d9985ff8c5ffc3813318ac0ec60",
+  "docs/quality/m12-audit/m12_edits.py": "86fe04aeb202bf9685d4b032ffe83b1375b36b1516881f4aa69e161d9320367a",
+  "docs/quality/m12-audit/m12_edits2.py": "51c6d0594fd25e5abe89528445aaa7fea314a3d24ca979af86848a8f4d07802f",
+  "docs/quality/m12-audit/m12_native_start.py": "b997903e71b44d08221741e2c755b9e5b1faa16b11c894016077cf210e340060",
+  "scripts/m12_benchmark.py": "866006bce8d9adcacf5d3c919e72dcb60f859262cb31339f0e097a2f80c2ba93",
+  "scripts/m12_browser.mjs": "bb853d25bb64966a84771dc7181f805e07206d2fc9cb5fef9c29e6450c355d31",
+  "scripts/m12_build.py": "4818ec3bd2c6b5b354b68b4ebb7570e5af12466fd7216c2c78a7ceb5dc4fcac8",
+  "scripts/m12_check.py": "a81046d6f2ac4c32aa1cbcdd4dd25c9a814825ffcb679823758482c0a39e40a5",
+  "scripts/m12_contracts.py": "19aa16637d23b453cb192aa9add7d1bf91aba07c9981073f86681167cc357598",
+  "scripts/m12_decimal_test.mjs": "82742faa3cd5a905a34a1a2af91ec610adc3b8584c4ce72f33727eefa0e39c93",
+  "scripts/m12_fingerprint.py": "ad41460ed23917b981030298faeceffdc55b9c7fc329b4639ddaecddfcd2175d",
+  "scripts/m12_launch.py": "3612c204f900a4095f1d24fdae77666b8fc91cdb509f95361aa127691bcefc83",
+  "scripts/m12_native.py": "d332adb03455c38d1dc5a54f71ec64222f5bf1ae7db519f1f28c7bf41d087bbb",
+  "scripts/m12_native_probe.js": "a919b21343ee3929669d44c6e24d050e9172802368434a87f8083b915da3b778",
+  "scripts/m12_prepare.py": "d91b7dbcc2c5635f123511e0cb156bc72d8c1105f0167e9b278d2e8bb7d01a46",
+  "scripts/m12_runtime.py": "abc0ed563d5cae02a788888221f56ee53c745661ec17c6973d7110932d574b9b",
+  "scripts/m12_tests.py": "e79487d3f541c40ad0b732c6edd9c1775273768bc941f4904a713f5cc5da2827"
+}

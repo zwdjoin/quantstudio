@@ -1,0 +1,17 @@
+defect_id,description,dependencies,acceptance_test_plan,test_reference,status,implementation_iteration,executed_status,evidence
+DEF-IND-01,滚动和混合数量级精度,无,MA大数独立参考/长期随机fsum窗口,repro_ma_precision,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,FAIL,docs/quality/m10-runs/M10-20261127T163232Z-29440029/defects.json
+DEF-IND-02,HHV/LLV去除无关求和状态,DEF-IND-01,两点1e308极值应有限,repro_extrema,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,FAIL,docs/quality/m10-runs/M10-20261127T163232Z-29440029/defects.json
+DEF-IND-03,长序列误差与随机黄金,DEF-IND-01,固定seed，对独立窗口/高精度参考比对误差,repro_random,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,FAIL,docs/quality/m10-runs/M10-20261127T163232Z-29440029/defects.json
+DEF-IND-04,自动修订失效与重建,DEF-DAT-05,新manifest事件使旧缓存失效并全量重建，无手动触发,NOT_RUN,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,NOT_RUN,docs/quality/m10-runs/M10-20261127T163232Z-29440029/result.json
+DEF-DAT-01,完整性校验缓存与失效,无,首次hash、命中缓存、外部篡改/替换/重启失效,NOT_RUN,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,NOT_RUN,docs/quality/m10-runs/M10-20261127T163232Z-29440029/result.json
+DEF-DAT-02,交易日历排序唯一性,无,乱序及重复日历拒绝发布,repro_calendar,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,FAIL,docs/quality/m10-runs/M10-20261127T163232Z-29440029/defects.json
+DEF-DAT-03,财务业务键/字段/来源/单位,DEF-DAT-02,未知来源、缺字段/重复业务键/非法值拒绝,repro_fact_source,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,FAIL,docs/quality/m10-runs/M10-20261127T163232Z-29440029/defects.json
+DEF-DAT-04,公司行动数据验证,DEF-DAT-02,负拆分/无效日期/重复及来源拒绝,repro_action,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,FAIL,docs/quality/m10-runs/M10-20261127T163232Z-29440029/defects.json
+DEF-DAT-05,版本发布恢复与孤立文件,DEF-DAT-01,各崩溃点故障矩阵、引用保护、宽限GC、幂等恢复,NOT_RUN,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,NOT_RUN,docs/quality/m10-runs/M10-20261127T163232Z-29440029/result.json
+DEF-BT-01,成交事件/数据可用时点分离,DEF-DAT-03,成交后可用的修订不能改变此前成交,repro_fill_revision,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,FAIL,docs/quality/m10-runs/M10-20261127T163232Z-29440029/defects.json
+DEF-BT-02,总持仓/可卖/冻结及T+1,DEF-BT-01,同一执行日买入后卖出必须拒绝，账本恒等式,repro_t_plus_one,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,FAIL,docs/quality/m10-runs/M10-20261127T163232Z-29440029/defects.json
+DEF-BT-03,现金费用/公司行动/退市估值,DEF-BT-02;DEF-DAT-04,缺价及退市显式处置，独立人工账本逐笔对账,NOT_RUN,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,NOT_RUN,docs/quality/m10-runs/M10-20261127T163232Z-29440029/result.json
+DEF-BT-04,统一指标和筛选信号,DEF-IND-04;DEF-BT-03,锁定指标版本与时点，无未来数据访问,NOT_RUN,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,NOT_RUN,docs/quality/m10-runs/M10-20261127T163232Z-29440029/result.json
+DEF-API-01,请求响应Schema及规模上限,无,本轮基础schema边界；业务API待模块实施,backend/tests/test_foundation.py,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,PARTIAL_PASS,docs/quality/m10-runs/M10-20261127T163232Z-29440029/formal_backend.log
+DEF-JOB-01,重计算独立进程/持久租约fencing,DEF-DAT-05,竞争领取/旧worker提交拒绝/心跳丢失恢复,NOT_RUN,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,NOT_RUN,docs/quality/m10-runs/M10-20261127T163232Z-29440029/result.json
+DEF-EXP-01,实验受控发布与恢复,DEF-JOB-01,中断不可见/原子发布/重复提交/孤立清理,NOT_RUN,OPEN（未声明修复）,M1.0复现/计划；后续按依赖实施,NOT_RUN,docs/quality/m10-runs/M10-20261127T163232Z-29440029/result.json

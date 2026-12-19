@@ -1,0 +1,30 @@
+# Generated environments and local data; no credentials in Git
+**/.venv/
+**/node_modules/
+**/__pycache__/
+*.py[cod]
+**/dist/
+**/target/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+**/credentials*
+**/secrets*
+round2/data/
+round2/.cargo/
+round2/.rustup/
+round2/.npm/
+round2/.cache/
+*.sqlite*
+*.parquet
+
+# M0.2-C runtime credentials, mounted media and installed test apps
+round2/m02c/runtime/
+round2/m02c/install/
+round2/m02c/mounts/
+round2/m02c/artifacts/
+round2/m02c/data/

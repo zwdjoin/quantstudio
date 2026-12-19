@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "round2/gate.py",
+    "POC-01-macOS",
+    "<PROJECT_ROOT>/round2/results/COMPLETION_MACOS_GATE.json"
+  ],
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": ""
+}

@@ -1,0 +1,29 @@
+task_id,description,iteration,dependencies,tests,acceptance,priority,status
+M1-FOUNDATION,基础配置/无业务健康服务/输入边界/可重复检查,本轮,无,backend/tests/test_foundation.py,基础测试与Web构建通过，历史零修改,MVP_REVIEW,INITIALIZATION_REVIEW
+M1-DATA-AUTH,合法供应商许可/凭证/字段/退市/PIT验证,最高优先级,授权,NOT_RUN,独立许可记录和真实五类数据证据，无授权BLOCKED,P0,BLOCKED_NO_AUTHORIZATION
+M1-BACKTEST,设计并实施选定BACKTEST候选需求（详见覆盖层）,后续分批,M1-DATA;M1-IND;DEF-BT-01;DEF-BT-02;DEF-BT-03;DEF-BT-04,TC-M1-BACKTEST,Event-time fills unchanged by late revisions; total=sellable+frozen; T+1 rejection; independent cash/fee/action/delist ledger; reproducible versions,MVP_REVIEW,PLANNED_NOT_IMPLEMENTED
+M1-BACKUP,设计并实施选定BACKUP候选需求（详见覆盖层）,后续分批,M1-DATA;DEF-DAT-05,TC-M1-BACKUP,Restore immutable snapshot to independent directory; reject corrupt/missing references; preserve newly added live versions,MVP_REVIEW,PLANNED_NOT_IMPLEMENTED
+M1-DATA,设计并实施选定DATA候选需求（详见覆盖层）,后续分批,M1-MASTER;DEF-DAT-01;DEF-DAT-03;DEF-DAT-04;DEF-DAT-05,TC-M1-DATA,Authorized source/unit/schema; multi-key PIT; revision visibility; immutable publish crash matrix and integrity-cache mutation rejection,MVP_REVIEW,PLANNED_NOT_IMPLEMENTED
+M1-MASTER,设计并实施选定MASTER候选需求（详见覆盖层）,后续分批,DEF-DAT-02,TC-M1-MASTER,Unique stable IDs; sorted unique calendar; list/delist and alias as-of goldens,MVP_REVIEW,PLANNED_NOT_IMPLEMENTED
+M1-OPS,设计并实施选定OPS候选需求（详见覆盖层）,后续分批,M1-DATA;DEF-DAT-05,TC-M1-OPS,Transaction crash tests never publish incomplete manifest; durable audit and recovery evidence,MVP_REVIEW,PLANNED_NOT_IMPLEMENTED
+M1-PRODUCT,设计并实施选定PRODUCT候选需求（详见覆盖层）,后续分批,M1-DATA;M1-IND;M1-UI,TC-M1-PRODUCT,Read-only authorized daily research loop; shared result semantics; unsupported functions explicit; end-to-end replay,MVP_REVIEW,PLANNED_NOT_IMPLEMENTED
+M1-SEC,设计并实施选定SEC候选需求（详见覆盖层）,后续分批,M1-FOUNDATION,TC-M1-SEC,No credential/log leakage; deny core writes and untrusted scripts; production auth and OS isolation independently accepted,MVP_REVIEW,PLANNED_NOT_IMPLEMENTED
+M1-TASK,设计并实施选定TASK候选需求（详见覆盖层）,后续分批,DEF-JOB-01;DEF-EXP-01,TC-M1-TASK,Durable lease contention; stale fencing token rejection; bounded independent workers; interrupted experiment not published,MVP_REVIEW,PLANNED_NOT_IMPLEMENTED
+M1-UI,设计并实施选定UI候选需求（详见覆盖层）,后续分批,M1-DATA;M1-IND,TC-M1-UI,Backend versioned quotes and MA; full sorting/filter/linkage/workspace goldens and native CPU/RSS/latency budget review,MVP_REVIEW,PLANNED_NOT_IMPLEMENTED
+DEF-IND-01,滚动和混合数量级精度,"M1-next: reproduce now, fix after review",无,repro_ma_precision,MA大数独立参考/长期随机fsum窗口,P1,PLANNED_NOT_IMPLEMENTED
+DEF-IND-02,HHV/LLV去除无关求和状态,"M1-next: reproduce now, fix after review",DEF-IND-01,repro_extrema,两点1e308极值应有限,P1,PLANNED_NOT_IMPLEMENTED
+DEF-IND-03,长序列误差与随机黄金,"M1-next: reproduce now, fix after review",DEF-IND-01,repro_random,固定seed，对独立窗口/高精度参考比对误差,P1,PLANNED_NOT_IMPLEMENTED
+DEF-IND-04,自动修订失效与重建,"M1-next: reproduce now, fix after review",DEF-DAT-05,NOT_RUN,新manifest事件使旧缓存失效并全量重建，无手动触发,P1,PLANNED_NOT_IMPLEMENTED
+DEF-DAT-01,完整性校验缓存与失效,"M1-next: reproduce now, fix after review",无,NOT_RUN,首次hash、命中缓存、外部篡改/替换/重启失效,P1,PLANNED_NOT_IMPLEMENTED
+DEF-DAT-02,交易日历排序唯一性,"M1-next: reproduce now, fix after review",无,repro_calendar,乱序及重复日历拒绝发布,P1,PLANNED_NOT_IMPLEMENTED
+DEF-DAT-03,财务业务键/字段/来源/单位,"M1-next: reproduce now, fix after review",DEF-DAT-02,repro_fact_source,未知来源、缺字段/重复业务键/非法值拒绝,P1,PLANNED_NOT_IMPLEMENTED
+DEF-DAT-04,公司行动数据验证,"M1-next: reproduce now, fix after review",DEF-DAT-02,repro_action,负拆分/无效日期/重复及来源拒绝,P1,PLANNED_NOT_IMPLEMENTED
+DEF-DAT-05,版本发布恢复与孤立文件,"M1-next: reproduce now, fix after review",DEF-DAT-01,NOT_RUN,各崩溃点故障矩阵、引用保护、宽限GC、幂等恢复,P1,PLANNED_NOT_IMPLEMENTED
+DEF-BT-01,成交事件/数据可用时点分离,"M1-next: reproduce now, fix after review",DEF-DAT-03,repro_fill_revision,成交后可用的修订不能改变此前成交,P1,PLANNED_NOT_IMPLEMENTED
+DEF-BT-02,总持仓/可卖/冻结及T+1,"M1-next: reproduce now, fix after review",DEF-BT-01,repro_t_plus_one,同一执行日买入后卖出必须拒绝，账本恒等式,P1,PLANNED_NOT_IMPLEMENTED
+DEF-BT-03,现金费用/公司行动/退市估值,"M1-next: reproduce now, fix after review",DEF-BT-02;DEF-DAT-04,NOT_RUN,缺价及退市显式处置，独立人工账本逐笔对账,P1,PLANNED_NOT_IMPLEMENTED
+DEF-BT-04,统一指标和筛选信号,"M1-next: reproduce now, fix after review",DEF-IND-04;DEF-BT-03,NOT_RUN,锁定指标版本与时点，无未来数据访问,P1,PLANNED_NOT_IMPLEMENTED
+DEF-API-01,请求响应Schema及规模上限,"M1-next: reproduce now, fix after review",无,backend/tests/test_foundation.py,本轮基础schema边界；业务API待模块实施,P1,PLANNED_NOT_IMPLEMENTED
+DEF-JOB-01,重计算独立进程/持久租约fencing,"M1-next: reproduce now, fix after review",DEF-DAT-05,NOT_RUN,竞争领取/旧worker提交拒绝/心跳丢失恢复,P1,PLANNED_NOT_IMPLEMENTED
+DEF-EXP-01,实验受控发布与恢复,"M1-next: reproduce now, fix after review",DEF-JOB-01,NOT_RUN,中断不可见/原子发布/重复提交/孤立清理,P1,PLANNED_NOT_IMPLEMENTED
+M1-IND,Unified indicator contract and reviewed implementation,next reviewed increment,M1-DATA;DEF-IND-01;DEF-IND-02;DEF-IND-03;DEF-IND-04,TC-M1-IND,MA large-small golden=1; extrema finite; independent random tolerances; automatic revision rebuild; no unrestricted eval,MVP_REVIEW,PLANNED_NOT_IMPLEMENTED

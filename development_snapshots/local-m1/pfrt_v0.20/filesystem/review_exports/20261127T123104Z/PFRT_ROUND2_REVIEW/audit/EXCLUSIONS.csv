@@ -1,0 +1,32 @@
+﻿source_path,kind,bytes,source_sha256,reason
+review_exports/,directory,,,review export output (excluded from source snapshot)
+.git/,directory,,,Git object database; selected history/diff exported separately
+poc/dist/,directory,,,frontend compiled output
+poc/node_modules/,directory,,,Node dependencies
+poc/.venv/,directory,,,project Python environment
+poc/.DS_Store,file,6148,,non-source temporary/unknown binary
+round2/dist/,directory,,,frontend compiled output
+round2/node_modules/,directory,,,Node dependencies
+round2/.cargo/,directory,,,Cargo toolchain and registry cache
+round2/.venv/,directory,,,project Python environment
+round2/.rustup/,directory,,,Rust toolchain/cache
+round2/.npm/,directory,,,npm cache
+round2/.cache/,directory,,,dependency cache
+round2/desktop/target/,directory,,,Rust compiled artifacts
+round2/m02c/artifacts/,directory,,,Tauri media and binaries
+round2/m02c/install/,directory,,,installed native application bundles
+round2/m02c/mounts/,directory,,,mounted installation media
+round2/m02c/dist/,directory,,,frontend compiled output
+round2/m02c/runtime/upgrade-native/session.json,file,135,,credential/private runtime file; contents not exported
+round2/m02c/runtime/live/session.json,file,134,,credential/private runtime file; contents not exported
+round2/m02c/runtime/live/files/outside-link,symlink,,,no symlink dereference
+round2/m02c/results/BUILD_20261126T151642Z_0.log,duplicate_log,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,canonical full log retained at project/round2/m02c/results/BUILD_20261126T151045Z_0.log
+round2/m02c/results/BUILD_20261126T151642Z_2.log,duplicate_log,165,2a4f6e3169b58b48e22903f3a783a33eebb31c48ab7dda2e4ebe9f8f6439b7bb,canonical full log retained at project/round2/m02c/results/BUILD_20261126T151045Z_2.log
+round2/m02c/results/BUILD_20261126T152252Z_0.log,duplicate_log,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,canonical full log retained at project/round2/m02c/results/BUILD_20261126T151045Z_0.log
+round2/m02c/results/BUILD_20261126T152252Z_2.log,duplicate_log,165,2a4f6e3169b58b48e22903f3a783a33eebb31c48ab7dda2e4ebe9f8f6439b7bb,canonical full log retained at project/round2/m02c/results/BUILD_20261126T151045Z_2.log
+round2/m02c/results/BUILD_20261126T154240Z_0.log,duplicate_log,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,canonical full log retained at project/round2/m02c/results/BUILD_20261126T151045Z_0.log
+round2/m02c/results/BUILD_20261126T154240Z_2.log,duplicate_log,165,2a4f6e3169b58b48e22903f3a783a33eebb31c48ab7dda2e4ebe9f8f6439b7bb,canonical full log retained at project/round2/m02c/results/BUILD_20261126T151045Z_2.log
+round2/m02c/results/TIMED_BUILD_20261127T120532Z_0.log,duplicate_log,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,canonical full log retained at project/round2/m02c/results/BUILD_20261126T151045Z_0.log
+round2/m02c/results/worker-reader1.log,duplicate_log,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,canonical full log retained at project/round2/m02c/results/BUILD_20261126T151045Z_0.log
+round2/m02c/results/worker-reader2.log,duplicate_log,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,canonical full log retained at project/round2/m02c/results/BUILD_20261126T151045Z_0.log
+round2/m02c/results/worker-writer.log,duplicate_log,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,canonical full log retained at project/round2/m02c/results/BUILD_20261126T151045Z_0.log

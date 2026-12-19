@@ -1,0 +1,48 @@
+{
+  "cases": [
+    {
+      "id": "dmg_v0_install_copy",
+      "status": "PASS",
+      "actual": "DMG verify and installed files hash equal"
+    },
+    {
+      "id": "dmg_v0_install_signature_integrity",
+      "status": "FAIL",
+      "actual": {
+        "command": [
+          "codesign",
+          "--verify",
+          "--deep",
+          "--strict",
+          "--verbose=2",
+          "<PROJECT_ROOT>/round2/m02c/install/v0/PFRT Round2 POC.app"
+        ],
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "<PROJECT_ROOT>/round2/m02c/install/v0/PFRT Round2 POC.app: code has no resources but signature indicates they must be present\n"
+      }
+    },
+    {
+      "id": "dmg_v1_install_copy",
+      "status": "PASS",
+      "actual": "DMG verify and installed files hash equal"
+    },
+    {
+      "id": "dmg_v1_install_signature_integrity",
+      "status": "FAIL",
+      "actual": {
+        "command": [
+          "codesign",
+          "--verify",
+          "--deep",
+          "--strict",
+          "--verbose=2",
+          "<PROJECT_ROOT>/round2/m02c/install/v1/PFRT Round2 POC.app"
+        ],
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "<PROJECT_ROOT>/round2/m02c/install/v1/PFRT Round2 POC.app: code has no resources but signature indicates they must be present\n"
+      }
+    }
+  ]
+}

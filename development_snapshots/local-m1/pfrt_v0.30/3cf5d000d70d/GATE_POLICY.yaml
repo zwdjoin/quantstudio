@@ -1,0 +1,24 @@
+{
+  "policy_version": 1,
+  "exit_codes": {
+    "PASS": 0,
+    "FAIL": 1,
+    "BLOCKED": 2,
+    "NOT_RUN": 3,
+    "PARTIAL_PASS": 4,
+    "ERROR": 5
+  },
+  "required_release_gates": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5"
+  ],
+  "module_gates": {
+    "IND": "L3",
+    "DATA": "L3",
+    "BACKTEST": "L3"
+  },
+  "formal_regression_required_to_close": true
+}

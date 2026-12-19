@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "round2/gate.py",
+    "POC-03",
+    "<PROJECT_ROOT>/round2/results/POC03_GATE.json"
+  ],
+  "exit_code": 2,
+  "stdout": "",
+  "stderr": ""
+}

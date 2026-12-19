@@ -1,0 +1,73 @@
+{
+  "schema-1": [
+    {
+      "table": "versions",
+      "ddl": "CREATE TABLE versions(v integer primary key,minute text,facts text,mhash text,fhash text)"
+    }
+  ],
+  "schema-2": [
+    {
+      "name": "id",
+      "type": "BIGINT",
+      "nullable": "YES"
+    },
+    {
+      "name": "instrument_id",
+      "type": "BIGINT",
+      "nullable": "YES"
+    },
+    {
+      "name": "event_time",
+      "type": "TIMESTAMP",
+      "nullable": "YES"
+    },
+    {
+      "name": "price_cents",
+      "type": "BIGINT",
+      "nullable": "YES"
+    }
+  ],
+  "schema-3": [
+    {
+      "name": "issuer_id",
+      "type": "BIGINT",
+      "nullable": "YES"
+    },
+    {
+      "name": "revision_id",
+      "type": "BIGINT",
+      "nullable": "YES"
+    },
+    {
+      "name": "period_end",
+      "type": "DATE",
+      "nullable": "YES"
+    },
+    {
+      "name": "available_at",
+      "type": "TIMESTAMP",
+      "nullable": "YES"
+    },
+    {
+      "name": "revenue_cents",
+      "type": "BIGINT",
+      "nullable": "YES"
+    },
+    {
+      "name": "unit",
+      "type": "VARCHAR",
+      "nullable": "YES"
+    },
+    {
+      "name": "source_id",
+      "type": "VARCHAR",
+      "nullable": "YES"
+    }
+  ],
+  "schema-4": [
+    {
+      "table": "user_data",
+      "ddl": "CREATE TABLE user_data(k text primary key,v text)"
+    }
+  ]
+}

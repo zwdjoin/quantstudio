@@ -1,0 +1,11 @@
+test_id,defect_id,affected_module,mandatory_gate,formal_regression,closure_rule
+repro_ma_precision,DEF-IND-01,IND,L3,NOT_IMPLEMENTED,new formal implementation + independent regression PASS + acceptance review
+repro_extrema_HHV,DEF-IND-02,IND,L3,NOT_IMPLEMENTED,new formal implementation + independent regression PASS + acceptance review
+repro_extrema_LLV,DEF-IND-02,IND,L3,NOT_IMPLEMENTED,new formal implementation + independent regression PASS + acceptance review
+repro_random,DEF-IND-03,IND,L3,NOT_IMPLEMENTED,new formal implementation + independent regression PASS + acceptance review
+repro_calendar,DEF-DAT-02,DATA,L3,NOT_IMPLEMENTED,new formal implementation + independent regression PASS + acceptance review
+repro_fact_source,DEF-DAT-03,DATA,L3,NOT_IMPLEMENTED,new formal implementation + independent regression PASS + acceptance review
+repro_action,DEF-DAT-04,DATA,L3,NOT_IMPLEMENTED,new formal implementation + independent regression PASS + acceptance review
+repro_integrity_cache,DEF-DAT-01,DATA,L3,NOT_IMPLEMENTED,new formal implementation + independent regression PASS + acceptance review
+repro_t_plus_one,DEF-BT-02,BACKTEST,L3,NOT_IMPLEMENTED,new formal implementation + independent regression PASS + acceptance review
+repro_fill_revision,DEF-BT-01,BACKTEST,L3,NOT_IMPLEMENTED,new formal implementation + independent regression PASS + acceptance review

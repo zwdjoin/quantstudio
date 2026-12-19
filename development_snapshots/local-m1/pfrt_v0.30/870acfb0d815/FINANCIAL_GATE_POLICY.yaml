@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "all_gates": [
+    "FIN-DATA",
+    "FIN-PIT",
+    "FIN-CALENDAR",
+    "FIN-ACTION",
+    "FIN-IND",
+    "FIN-INCR",
+    "FIN-FUND",
+    "FIN-TRADE",
+    "FIN-LEDGER",
+    "FIN-BACKTEST",
+    "FIN-PERF",
+    "FIN-CROSS",
+    "FIN-DATA-CROSS"
+  ],
+  "modules": {
+    "DATA": [
+      "FIN-DATA",
+      "FIN-PIT",
+      "FIN-CALENDAR",
+      "FIN-ACTION",
+      "FIN-DATA-CROSS"
+    ],
+    "IND": [
+      "FIN-IND",
+      "FIN-INCR"
+    ],
+    "BACKTEST": [
+      "FIN-TRADE",
+      "FIN-LEDGER",
+      "FIN-BACKTEST",
+      "FIN-PERF",
+      "FIN-CROSS"
+    ]
+  },
+  "acceptance_requires_all_critical_defects_closed": true,
+  "release_requires_all_applicable_gates": true,
+  "release_required": [
+    "FIN-DATA",
+    "FIN-PIT",
+    "FIN-CALENDAR",
+    "FIN-ACTION",
+    "FIN-IND",
+    "FIN-INCR",
+    "FIN-FUND",
+    "FIN-TRADE",
+    "FIN-LEDGER",
+    "FIN-BACKTEST",
+    "FIN-PERF",
+    "FIN-CROSS"
+  ]
+}

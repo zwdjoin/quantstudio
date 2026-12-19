@@ -1,0 +1,11 @@
+{
+  "unit": "raw status fields in original evidence JSON; NOT unique tests or acceptance counts",
+  "counts": {
+    "PASS": 244,
+    "BLOCKED": 20,
+    "FAIL": 20,
+    "NOT_OBSERVED": 2,
+    "NOT_RUN": 3
+  },
+  "warning": "Repeated gates, historical reruns and nested status fields are counted separately; do not interpret as independent test totals."
+}

@@ -1,0 +1,17 @@
+HEAD 307364751153bad1f20114d53a3f41207483295e
+BRANCH poc/m0.2-round2
+ M round2/m02c/results/secure-runtime.log
+ M round2/m02c/secure_api.py
+ M round2/m02c/src/main.tsx
+?? round2/m02c/manual_foreground_test.py
+?? round2/m02c/results/MANUAL_FOREGROUND_20261127T115606Z.json
+?? round2/m02c/results/MANUAL_FOREGROUND_ARCHIVE_20261127T120510Z.json
+?? round2/m02c/results/MANUAL_FOREGROUND_LIVE.json
+?? round2/m02c/results/TIMED_BUILD_20261127T120532Z.json
+?? round2/m02c/results/TIMED_BUILD_20261127T120532Z_0.log
+?? round2/m02c/results/TIMED_BUILD_20261127T120532Z_1.log
+?? round2/m02c/results/TIMED_BUILD_20261127T120532Z_2.log
+?? round2/m02c/results/TIMED_FOREGROUND_20261127T120621Z.json
+?? round2/m02c/results/TIMED_FOREGROUND_20261127T121755Z.json
+?? round2/m02c/results/TIMED_FOREGROUND_LIVE.json
+?? round2/m02c/timed_foreground_test.py
