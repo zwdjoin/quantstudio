@@ -57,3 +57,11 @@ AI用于自然语言查询、知识库检索、研究辅助、公式/脚本解�
 - c1adff0 增加 backend/src/pfrt/preview.py、backend/tests/test_preview.py、synthetic.json，收紧数字和时间文本。Reviewer /root/review 在 c1adff0d929c01785ee29c0a5afa933458103bab 发现收盘 15:00:00.0000009 被截断，7 项通过时仍有提前可见风险。b65d2cf68d66b9f00df603981d90dbb626ecdfb6 修复并补回归。同一 Reviewer 复评 a72f796 至该提交整个 backend 通过，原例拒绝。后续文档不改变代码范围。
 - Linux Python 3.12.14，标准库与系统时区。按 README 两条预览命令及 PYTHONPATH=backend/src python -m unittest discover -s backend/tests 实跑，8 项通过。另以临时文件子进程核查两个时点、填充空格至 65536 和 65537 字节、非法结构错误脱敏，5 项通过，输入字节和所在目录列表不变。python architecture/check.py 及需求追踪说明内联核查通过。仅此次合成预览有执行证据，根验收模板仍未正式执行。
 - 不修改数据格式或数据库，无迁移。回退可切回 a72f796。下一步优先为 B0 恢复服务契约与依赖，在隔离环境复现缺陷，再为 B1 验证发布幂等、旧版锁定与中断恢复。不要将 CLI 的输入指纹当作版本目录。人工、供应商、跨平台、远端 CI 和发布均未验收。公开仓库未获公开本批资料授权，仅保留本地分支。
+
+### B0 工程基础局部恢复
+
+本批选用工程候选快照 9d88197 所索引的 pfrt_v0.30/f8df71f21e32，恢复其隔离的 foundation health-only 服务。该快照明确无业务数据访问，提供 65536 字节请求体限制和受信主机约束。恢复至 backend/foundation，保留依赖版本约束，并将打包源码路径改为该隔离项目的本地 src。这不是完整 M1 恢复，未与其他 commit 的 API 或数据代码拼装。
+
+本地 Python 3.12.14 环境下，wheel 构建成功；PYTHONPATH=../src:src python -m unittest discover -s tests -v 的 3 项测试通过，覆盖健康响应、来源拒绝、65536/65537 字节边界和不受信主机。FastAPI TestClient 有 httpx deprecation warning。测试入口是应用内存客户端，不等同于真实端口、进程启停、并发/超时或 UI 集成测试。候选快照的固定依赖尚未按锁文件隔离安装，本次验证使用宿主依赖版本。
+
+pytest 不在宿主环境，改用 unittest 执行；初次 unittest 因测试函数命名约定未发现用例，改为 unittest.TestCase 后完成。超限及拒绝路径有证据，API业务缺陷仍需依据适用契约逐端点重现，不宣布 DEF-API-01 整体关闭。
