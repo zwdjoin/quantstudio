@@ -1,4 +1,5 @@
 from pathlib import Path
+import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -41,3 +42,17 @@ class RawDayStore(unittest.TestCase):
         self.file.unlink()
         with self.assertRaisesRegex(ValueError, 'REMOVAL'):
             ingest(self.src, self.dest)
+
+    def test_copied_partition_tampering_is_rejected(self):
+        catalog = self.dest/'tdx-raw/catalog.sqlite'
+        with sqlite3.connect(catalog) as db:
+            version, manifest = db.execute('SELECT version,manifest FROM day_versions').fetchone()
+        import json
+        item = json.loads(manifest)
+        partition = next(iter(item['parts'].values()))
+        path = self.dest/'tdx-raw/versions'/f"{partition['id']}.parquet"
+        with path.open('ab') as stream:
+            stream.write(b'bad')
+        with self.assertRaisesRegex(ValueError, 'INTEGRITY'):
+            sample(self.dest, version, 'sh600000')
+        self.assertTrue(self.file.exists())

@@ -184,6 +184,8 @@ def sample(directory, version, symbol):
     root, manifest = manifest_at(directory, version)
     if symbol not in manifest['hashes']:
         return []
+    for part in manifest['parts'].values():
+        verified_path(root, part)
     path = verified_path(root, manifest['parts'][bucket(symbol)])
     with duckdb.connect() as db:
         rows = db.execute("SELECT trade_date,open_raw,high_raw,low_raw,close_raw,volume_raw "
