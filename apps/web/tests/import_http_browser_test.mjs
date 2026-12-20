@@ -295,6 +295,23 @@ try {
   }).then(r=>r.json());
   assert.equal(result.rows[0].close,'10.00');
   console.log('PASS: synthetic .day gap publication and query');
+  await page.getByRole('button',{name:'数据中心'}).click();
+  const csv = 'instrument_id,trade_date,open,high,low,close,volume,turnover,available_at,revision\nINS_SYN_00002,2024-01-03,10,11,9,10.50,100,1050,2024-01-03T08:00:00Z,1';
+  await page.getByLabel('选择 JSON 文件').setInputFiles({name:'daily.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+  await page.getByRole('button',{name:'校验并预览'}).click();
+  await page.locator('.preview-table').waitFor();
+  assert.match(await page.locator('.preview-table').innerText(), /2024-01-03/);
+  const csvResponse = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/imports');
+  await page.getByRole('button',{name:'确认并发布导入'}).click();
+  const csvReceipt = await (await csvResponse).json();
+  assert.equal(csvReceipt.imported_rows,1);
+  const csvQuery = await fetch(`${base}/api/v1/bars`, {
+    method:'POST', headers:{Origin:'tauri://localhost',Authorization:`Bearer ${nativeToken}`,'Content-Type':'application/json'},
+    body:JSON.stringify({instrument_id:'INS_SYN_00002',start:'2024-01-03',end:'2024-01-03',
+      as_of:'2025-01-01T00:00:00Z',price_view:'raw',anchor:'2024-01-03',version:csvReceipt.version})
+  }).then(r=>r.json());
+  assert.equal(csvQuery.rows[0].close,'10.50');
+  console.log('PASS: synthetic CSV publication and query');
   console.log('PASS: real HTTP import with dropped commit response and idempotent retry, persisted search and fixed watchlist across restart, immutable version history, PIT historical bars and fundamentals, configurable MA/EMA overlays and insufficient-window legend, raw/adjusted MA(3) overlay and MA(C,3) workbench, future-function guard, and API/Web restart persistence');
 } finally {
   if (browser) await browser.close();
