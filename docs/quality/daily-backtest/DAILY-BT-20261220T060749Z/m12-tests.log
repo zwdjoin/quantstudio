@@ -4,8 +4,7 @@ test_historical_api_rejects_non_authorized_snapshot (test_api.MarketAPI.test_his
 test_import_publish_failure_does_not_activate_partial_version (test_api.MarketAPI.test_import_publish_failure_does_not_activate_partial_version) ... ok
 test_import_rejects_duplicate_payload_conflict_and_quarantine (test_api.MarketAPI.test_import_rejects_duplicate_payload_conflict_and_quarantine) ... ok
 test_native_web_authentication_boundaries (test_api.MarketAPI.test_native_web_authentication_boundaries) ... ok
-test_one_use_cookie_pairing_and_no_credential_echo (test_api.MarketAPI.test_one_use_cookie_pairing_and_no_credential_echo) ... Executing <Task finished name='Task-31' coro=<MarketAPI.asyncSetUp() done, defined at /workspace/quantstudio-mvp/backend/tests/market/test_api.py:9> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.102 seconds
-ok
+test_one_use_cookie_pairing_and_no_credential_echo (test_api.MarketAPI.test_one_use_cookie_pairing_and_no_credential_echo) ... ok
 test_persisted_directory_and_bar_metadata (test_api.MarketAPI.test_persisted_directory_and_bar_metadata) ... ok
 test_preflight_exact_origin_no_wildcards (test_api.MarketAPI.test_preflight_exact_origin_no_wildcards) ... ok
 test_preview_bounds_format_and_authentication (test_api.MarketAPI.test_preview_bounds_format_and_authentication) ... ok
@@ -30,6 +29,6 @@ test_known_future_functions_and_invalid_numeric_values_are_rejected (test_indica
 test_moving_average_uses_causal_full_windows (test_indicators.IndicatorSemantics.test_moving_average_uses_causal_full_windows) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 2.678s
+Ran 29 tests in 2.450s
 
 OK

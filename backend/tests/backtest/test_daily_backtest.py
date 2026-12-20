@@ -32,7 +32,7 @@ class DailyBacktestTests(unittest.TestCase):
             bar('2024-01-08', 10),
         ])
         self.assertEqual([x['signal_date'] for x in result['fills']], ['2024-01-03', '2024-01-05'])
-        self.assertEqual(result['fills'][0]['signal_available_at'], '2024-01-03T07:01:00Z')
+        self.assertEqual(result['fills'][0]['signal_available_at'], '2024-01-03T07:01:00.000000+00:00')
         self.assertEqual([x['fill_date'] for x in result['fills']], ['2024-01-04', '2024-01-08'])
         self.assertEqual(result['fills'][0]['price'], '11')
         self.assertEqual(result['fills'][0]['cash_after'], '889')
@@ -58,6 +58,25 @@ class DailyBacktestTests(unittest.TestCase):
             self.run_bars([bar('2024-01-03', 10), bar('2024-01-02', 9)])
         with self.assertRaisesRegex(ValueError, 'FUTURE_FUNCTION_DETECTED'):
             self.run_bars([bar('2024-01-02', 9)], formula='BACKSET(C,1)')
+
+    def test_money_exponents_and_scale_are_bounded_before_ledger_formatting(self):
+        for value in ('1e999999999', '1e-999999999', '1.000000000'):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'BACKTEST_INITIAL_CASH'):
+                simulate_single_asset(
+                    instrument_id=INSTRUMENT, bars=[bar('2024-01-02', 9)], formula='C',
+                    initial_cash=value, quantity=10, commission_per_fill='1',
+                    version=VERSION, as_of=AS_OF,
+                )
+
+    def test_timezone_offsets_and_fractional_pit_are_compared_as_instants(self):
+        equivalent = bar('2024-01-02', 9)
+        equivalent['available_at'] = '2024-12-31T19:00:00.000000-05:00'
+        self.run_bars([equivalent], as_of='2024-12-31T19:00:00-05:00')
+
+        later_by_fraction = dict(equivalent)
+        later_by_fraction['available_at'] = '2025-01-01T00:00:00.000001Z'
+        with self.assertRaisesRegex(ValueError, 'BACKTEST_BAR_NOT_PIT_VISIBLE'):
+            self.run_bars([later_by_fraction], as_of='2025-01-01T00:00:00Z')
 
     def test_suspended_mark_is_unknown_and_not_zero_while_holding(self):
         result = self.run_bars([

@@ -10,10 +10,13 @@ from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, Iterable, List, Mapping, Optional
 
 from pfrt.indicators import evaluate, VERSION as INDICATOR_VERSION
+from pfrt.datasets.model import utc
 
 
 MAX_BARS = 10_000
 MAX_FORMULA_BYTES = 512
+MAX_MONEY = Decimal("1000000000000000")
+MAX_MONEY_SCALE = 8
 
 
 def _money(value: Any, name: str, *, positive: bool = False) -> Decimal:
@@ -23,7 +26,16 @@ def _money(value: Any, name: str, *, positive: bool = False) -> Decimal:
         amount = Decimal(str(value))
     except InvalidOperation:
         raise ValueError(name) from None
-    if not amount.is_finite() or (amount <= 0 if positive else amount < 0):
+    # Bound both magnitude and scale before formatting any ledger values. This
+    # rejects tiny/huge exponents that can expand to enormous strings in f format.
+    parts = amount.as_tuple()
+    if (
+        not amount.is_finite()
+        or (amount <= 0 if positive else amount < 0)
+        or len(parts.digits) > 32
+        or parts.exponent < -MAX_MONEY_SCALE
+        or amount > MAX_MONEY
+    ):
         raise ValueError(name)
     return amount
 
@@ -50,7 +62,9 @@ def simulate_single_asset(
     commission = _money(commission_per_fill, "BACKTEST_COMMISSION")
     if not isinstance(version, str) or len(version) != 32 or any(c not in "0123456789abcdef" for c in version):
         raise ValueError("BACKTEST_VERSION")
-    if not isinstance(as_of, str) or len(as_of) < 20 or not as_of.endswith("Z"):
+    try:
+        cutoff = utc(as_of)
+    except (TypeError, ValueError):
         raise ValueError("BACKTEST_AS_OF")
 
     rows = list(bars)
@@ -71,7 +85,11 @@ def simulate_single_asset(
         if day <= previous:
             raise ValueError("BACKTEST_BAR_ORDER")
         previous = day
-        if not isinstance(raw.get("available_at"), str) or raw["available_at"] > as_of:
+        try:
+            available_at = utc(raw.get("available_at"))
+        except (TypeError, ValueError):
+            raise ValueError("BACKTEST_BAR_NOT_PIT_VISIBLE") from None
+        if available_at > cutoff:
             raise ValueError("BACKTEST_BAR_NOT_PIT_VISIBLE")
         status = raw.get("status")
         if status not in ("TRADING", "SUSPENDED"):
@@ -82,7 +100,7 @@ def simulate_single_asset(
             raise ValueError("BACKTEST_TRADING_PRICE_MISSING")
         if status == "SUSPENDED" and (close is not None or open_price is not None):
             raise ValueError("BACKTEST_SUSPENSION_PRICE_PRESENT")
-        normalized.append({"trade_date": day, "status": status, "open": open_price, "close": close, "available_at": raw["available_at"]})
+        normalized.append({"trade_date": day, "status": status, "open": open_price, "close": close, "available_at": available_at})
         dates.append(day)
         closes.append(None if close is None else float(close))
 
@@ -136,7 +154,7 @@ def simulate_single_asset(
     if pending is not None:
         orders.append({**pending, "status": "PENDING", "reason": "NO_NEXT_BAR"})
     return {
-        "version": version, "as_of": as_of, "instrument_id": instrument_id,
+        "version": version, "as_of": cutoff, "instrument_id": instrument_id,
         "formula": formula, "formula_engine": INDICATOR_VERSION, "price_view": "raw", "initial_cash": format(_money(initial_cash, "BACKTEST_INITIAL_CASH", positive=True), "f"),
         "quantity": quantity, "commission_per_fill": format(commission, "f"),
         "cash": format(cash, "f"), "position": position,

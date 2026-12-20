@@ -38,11 +38,11 @@
     },
     {
       "command": "./.venv/bin/python -m unittest discover -s backend/tests/research -p 'test*.py'",
-      "result": "PASS 14/14; authenticated API, PIT, persistence, replay, action and coverage rejection"
+      "result": "PASS 15/15; authenticated API, normalized offset PIT, persistence, replay, action and coverage rejection"
     },
     {
       "command": "./.venv/bin/python -m unittest discover -s backend/tests/backtest -p 'test*.py'",
-      "result": "PASS 5/5; independent ledger, no same-day fill, PIT/order/future guard and suspension semantics"
+      "result": "PASS 7/7; independent ledger, bounded decimal input, normalized offset/fractional PIT, no same-day fill and suspension semantics"
     },
     {
       "command": "./.venv/bin/python scripts/financial_test_driver.py work/daily-backtest-final-financial.json",
@@ -85,7 +85,14 @@
     "research-backtest-http.log",
     "triage.log"
   ],
-  "revalidated_at": "2026-12-20T06:21:53Z",
-  "github_actions": "not yet run for this feature branch",
+  "revalidated_at": "2026-12-20T06:29:24Z",
+  "github_actions": {
+    "run_number": 22,
+    "run_id": 50590849853,
+    "head_commit": "7d66f966c5124ae007de588297d23a257f94548f",
+    "conclusion": "success",
+    "applies_to_current_evidence": false,
+    "note": "Run 22 passed before review fixes; updated local evidence needs a new remote run."
+  },
   "base_commit": "25935055a8585edbb0457fba35fc845f37fccee8"
 }

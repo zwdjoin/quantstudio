@@ -119,6 +119,14 @@ class ResearchAPI(unittest.IsolatedAsyncioTestCase):
   self.assertEqual(restored,run)
   self.assertEqual((await self.request('/api/v1/backtest-runs'))[1]['count'],2)
 
+ async def test_daily_backtest_normalizes_offset_pit_before_query_and_persistence(self):
+  definition={'version':self.version,'instrument_id':'INS_SYN_00001','start':'2024-01-02','end':'2024-01-08','as_of':'2024-12-31T19:00:00-05:00','formula':'MA(C,2)','initial_cash':'1000','quantity':10,'commission_per_fill':'1'}
+  status,run,_=await self.request('/api/v1/backtest-runs',{'name':'offset PIT','definition':definition})
+  self.assertEqual(status,200)
+  self.assertEqual(run['definition']['as_of'],definition['as_of'])
+  self.assertEqual(run['result']['as_of'],'2025-01-01T00:00:00.000000+00:00')
+  self.assertEqual(run['result']['equity'],'1019')
+
  async def test_synthetic_daily_backtest_endpoint_requires_local_auth(self):
   status,body,_=await self.request('/api/v1/backtest-runs',{'name':'unauthorized','definition':{}},auth=None)
   self.assertEqual(status,401);self.assertEqual(body['code'],'AUTH_REQUIRED')

@@ -412,7 +412,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   name=original['name'][:70]+'（复现）';replay=await work(lambda:research_runs.create(name,original['definition'],result,run_id,started_at))
   return {'original_run_id':run_id,'replay':replay,'matches_original':result==original['result']}
  async def execute_backtest(body:BacktestDefinition):
-  day(body.start);day(body.end);utc(body.as_of)
+  day(body.start);day(body.end);as_of=utc(body.as_of)
   if body.start>body.end:raise ValueError('BACKTEST_DATE_RANGE')
   def load():
    manifest=center.verify(body.version,strict=True)
@@ -423,12 +423,12 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
    listed_start=bool(start_item and start_item['status']=='LISTED' and start_item['asset_type']=='equity')
    listed_end=bool(end_item and end_item['status']=='LISTED' and end_item['asset_type']=='equity')
    if not listed_start or not listed_end:raise ValueError('BACKTEST_INSTRUMENT_SCOPE')
-   actions=center.fetch(Query(version=body.version,dataset='actions',as_of=body.as_of,instruments=[body.instrument_id],start=body.start,end=body.end,limit=10000))
+   actions=center.fetch(Query(version=body.version,dataset='actions',as_of=as_of,instruments=[body.instrument_id],start=body.start,end=body.end,limit=10000))
    if actions:raise ValueError('BACKTEST_CORPORATE_ACTION_UNSUPPORTED')
-   bars=center.fetch(Query(version=body.version,dataset='market_bar',as_of=body.as_of,instruments=[body.instrument_id],start=body.start,end=body.end,limit=10000))
+   bars=center.fetch(Query(version=body.version,dataset='market_bar',as_of=as_of,instruments=[body.instrument_id],start=body.start,end=body.end,limit=10000))
    expected=[on for on in manifest.get('calendar',[]) if body.start<=on<=body.end]
    if not expected or [row['trade_date'] for row in bars]!=expected:raise ValueError('BACKTEST_BAR_COVERAGE')
-   result=simulate_single_asset(instrument_id=body.instrument_id,bars=bars,formula=body.formula,initial_cash=body.initial_cash,quantity=body.quantity,commission_per_fill=body.commission_per_fill,version=body.version,as_of=body.as_of)
+   result=simulate_single_asset(instrument_id=body.instrument_id,bars=bars,formula=body.formula,initial_cash=body.initial_cash,quantity=body.quantity,commission_per_fill=body.commission_per_fill,version=body.version,as_of=as_of)
    return {**result,'source':manifest['source'],'license':manifest['license'],'quality_status':manifest['quality_status'],'synthetic':True,'coverage':'VERSIONED_SYNTHETIC_DATASET_ONLY'}
   return await work(load)
  @app.get('/api/v1/backtest-runs')

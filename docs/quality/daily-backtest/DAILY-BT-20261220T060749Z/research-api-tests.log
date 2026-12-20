@@ -68,20 +68,6 @@
         [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
 
   return self.router.on_event(event_type)
-/workspace/quantstudio-mvp/backend/src/pfrt/market/api.py:459: DeprecationWarning:
-        on_event is deprecated, use lifespan event handlers instead.
-
-        Read more about it in the
-        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
-
-  @app.on_event('shutdown')
-/workspace/quantstudio-mvp/.venv/lib/python3.12/site-packages/fastapi/applications.py:4579: DeprecationWarning:
-        on_event is deprecated, use lifespan event handlers instead.
-
-        Read more about it in the
-        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
-
-  return self.router.on_event(event_type)
 ./workspace/quantstudio-mvp/backend/src/pfrt/market/api.py:459: DeprecationWarning:
         on_event is deprecated, use lifespan event handlers instead.
 
@@ -124,7 +110,34 @@
         [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
 
   return self.router.on_event(event_type)
-Executing <Task finished name='Task-32' coro=<ResearchAPI.test_research_run_storage_fails_closed_on_scope_and_size() done, defined at /workspace/quantstudio-mvp/backend/tests/research/test_research_api.py:98> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.119 seconds
+/workspace/quantstudio-mvp/backend/src/pfrt/market/api.py:459: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  @app.on_event('shutdown')
+/workspace/quantstudio-mvp/.venv/lib/python3.12/site-packages/fastapi/applications.py:4579: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  return self.router.on_event(event_type)
+./workspace/quantstudio-mvp/backend/src/pfrt/market/api.py:459: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  @app.on_event('shutdown')
+/workspace/quantstudio-mvp/.venv/lib/python3.12/site-packages/fastapi/applications.py:4579: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  return self.router.on_event(event_type)
 ./workspace/quantstudio-mvp/backend/src/pfrt/market/api.py:459: DeprecationWarning:
         on_event is deprecated, use lifespan event handlers instead.
 
@@ -183,6 +196,6 @@ Executing <Task finished name='Task-32' coro=<ResearchAPI.test_research_run_stor
   return self.router.on_event(event_type)
 .....
 ----------------------------------------------------------------------
-Ran 14 tests in 1.685s
+Ran 15 tests in 1.680s
 
 OK
