@@ -70,6 +70,7 @@ try {
   await page.getByText('研究快照已保存',{exact:true}).waitFor();
   await page.getByRole('button',{name:'复现研究运行'}).click();
   await page.getByText('历史研究已复现，结果一致',{exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'加入自选'}).first().isDisabled(),false);
   await page.getByRole('button',{name:'指标'}).click();
   await page.getByLabel('公式名称').fill('HTTP MA 三'); await page.getByRole('button',{name:'保存公式'}).click();
   await page.getByRole('button',{name:'应用到行情图表'}).click();

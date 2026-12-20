@@ -107,7 +107,7 @@ AI用于自然语言查询、知识库检索、研究辅助、公式/脚本解�
 ### 2026-12-20 研究运行快照检查点
 
 - 新分支 `feature/research-run-snapshots` 从 PR #11 已通过 CI 的产品开发分支提交 `fb00b0e0092a0544b9bd705bb58a088cb54e0d7a` 建立；PR #12 为 draft 并以 `feature/mvp-pool-formula-screening` 为 base。初始 head `2bc3552df428b6464f4b3ff34d00153fab92fab6` 的 Actions Run 16 已通过；分页和 stale-result 后续修正已本地通过，正在形成新远程检查点。
-- 新增受限筛选研究运行快照：只保存经当前服务实际执行并验证为授权 synthetic 数据的 screening 定义及结果，记录版本、授权范围、effective_on、PIT、价格口径、完成状态、开始/结束时间。SQLite 记录只追加，单份结果最大 5 MiB；历史列表默认 50 条、可分页并受 100 条单页上限约束；列表用 SQLite JSON 元数据投影读取，不载入每个完整结果。筛选条件变化后旧结果会标记过期，并禁止把旧结果加入自选。
+- 新增受限筛选研究运行快照：只保存经当前服务实际执行并验证为授权 synthetic 数据的 screening 定义及结果，记录版本、授权范围、effective_on、PIT、价格口径、完成状态、开始/结束时间。SQLite 记录只追加，单份结果最大 5 MiB；历史列表默认 50 条、可分页并受 100 条单页上限约束；列表用 SQLite JSON 元数据投影读取，不载入每个完整结果。筛选条件变化后旧结果会标记过期并禁止加入自选；复现定义以规范化 JSON 加载，浏览器回归确认一致复现仍可加入自选。
 - 复现会使用原快照中的不可变版本及筛选参数重新运行，新增关联记录并对比完整结果；不覆盖历史运行。真实 HTTP/Chromium 已验证保存、复现、API 重启后的读取。
 - 关联 TASK/TC `TASK-RESEARCH-0020/0021/0024/0026/0029` 仅将本限定筛选子集验收为 PASS；通用研究项目、Python/notebook、失败任务日志/进度、环境及包锁定和完整历史复现仍未实现。正式 REQ 验收仍未通过。
 - 证据目录：`docs/quality/research-runs/RESEARCH-RUNS-20261220T051546Z/`。GitHub CI 及 PR #12 需推送后确认。
