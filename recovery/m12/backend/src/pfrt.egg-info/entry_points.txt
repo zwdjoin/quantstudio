@@ -1,0 +1,2 @@
+[console_scripts]
+pfrt-service = pfrt.__main__:main

@@ -1,0 +1,17 @@
+{
+  "run_id": "M12-IMPORT-20261220T023214Z",
+  "scope": "CI sequence setup check, not product test outcome",
+  "formal_acceptance": "NOT_RUN",
+  "results": [
+    {
+      "name": "market",
+      "command": [
+        "/tmp/quantstudio-m12-venv/bin/python",
+        "recovery/m12/scripts/m12_tests.py"
+      ],
+      "exit_code": 1,
+      "result": "FAILED_SETUP",
+      "detail": "pfrt package had not yet been installed in the local venv; runner then raised StopIteration while processing unittest._FailedTest. The normal CI workflow installs recovery/m12 first. After editable install, the complete market suite passed."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "command": [
+    "/Users/zwd/work/project/qc/qc\u6280\u672f\u9a8c\u8bc1/pfrt_v0.30/.m101/venv/bin/python",
+    "scripts/financial_gate.py",
+    "--module",
+    "DATA",
+    "--accept",
+    "CENTER-20261128T070501Z-40fed102"
+  ],
+  "exit_code": 0
+}

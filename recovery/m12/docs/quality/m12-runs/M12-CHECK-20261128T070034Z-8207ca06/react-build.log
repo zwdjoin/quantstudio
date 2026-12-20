@@ -1,0 +1,13 @@
+
+> pfrt-mvp-web@0.0.0 build
+> tsc --noEmit && vite build --mode review
+
+vite v7.3.8 building client environment for review...
+transforming...
+✓ 44 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.26 kB │ gzip:   0.22 kB
+dist/assets/index-B-gYSkPH.css    4.63 kB │ gzip:   1.59 kB
+dist/assets/index-DEx180Za.js   465.28 kB │ gzip: 144.86 kB
+✓ built in 896ms

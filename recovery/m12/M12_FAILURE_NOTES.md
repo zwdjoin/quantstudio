@@ -1,0 +1,9 @@
+# 保留的早期失败及采集限制
+
+初次直接unittest未设置PYTHONPATH，导入pfrt失败；正式入口固定环境后15项通过。初次规模发布DAILY_EVENT_CLOSE来自历史夏令时，生成器已用ZoneInfo处理；这是控制台摘录，不冒充原始文件日志。第一次API启动误将root/data再次拼接data，UNKNOWN_VERSION；api.log保留。首次新接口测试的Decimal文本5.0与实际5.00000000不同，另有Query默认限额超出API限额；已修正新测试的精确表示及独立MarketQuery限额。first-market-tests.log保留失败。原39项测试未改。
+
+浏览器首次启动受执行环境限制SIGABRT退出；后续按次审批、独立配置运行，没有关闭浏览器sandbox。CUA原生窗口采集超时和continuation失效，未授予新增系统权限。改用本应用测试特性的WKWebView自有内容快照，明确不是桌面全屏或窗口边框截图。
+
+旧开发服务器返回过缓存前端模块，导致隐藏代码/名称列后的搜索测试超时。现场保留。后续使用构建后的dist预览，先断言实际响应index与本次dist逐字一致，再执行交互；旧服务结果不算最终界面证据。
+
+原生首次观察在页面加载前注入、能力URL斜杠检查及观察时间不足导致NOT_RUN/超时；后续使用PageLoadEvent::Finished及scheme/host检查。首次十字光标缺少mouseenter、首次缩放断言抢在fitContent稳定前执行，失败保留；驱动改为等待真实范围变化，不降低金融断言。记录位于docs/quality/m12-runs及m11-center-runs。

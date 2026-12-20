@@ -1,0 +1,11 @@
+fatal: invalid object name '865408a'.
+Traceback (most recent call last):
+  File "/workspace/quantstudio-m12/recovery/m12/scripts/m12_migration_check.py", line 5, in <module>
+    assert old_path.read_bytes()==subprocess.check_output(['git','show','865408a:backend/tests/center/test_center.py'],cwd=R)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', 'show', '865408a:backend/tests/center/test_center.py']' returned non-zero exit status 128.

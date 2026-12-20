@@ -1,0 +1,6 @@
+
+> pfrt-mvp-web@0.0.0 build
+> tsc --noEmit && vite build --mode review
+
+src/main.tsx(14,1211): error TS2304: Cannot find name 'indicator'.
+src/main.tsx(14,1242): error TS2304: Cannot find name 'indicator'.

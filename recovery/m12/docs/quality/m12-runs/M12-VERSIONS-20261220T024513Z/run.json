@@ -1,0 +1,68 @@
+{
+  "run_id": "M12-VERSIONS-20261220T024513Z",
+  "scope": "synthetic M1.2 schema v2 only",
+  "formal_acceptance": "NOT_RUN",
+  "real_provider_data": "NOT_USED",
+  "results": [
+    {
+      "name": "market",
+      "command": [
+        "/tmp/quantstudio-m12-venv/bin/python",
+        "recovery/m12/scripts/m12_tests.py",
+        "/workspace/quantstudio-mvp/recovery/m12/docs/quality/m12-runs/M12-VERSIONS-20261220T024513Z/market-tests.json"
+      ],
+      "exit_code": 0,
+      "log": "market.log"
+    },
+    {
+      "name": "financial_data",
+      "command": [
+        "/tmp/quantstudio-m12-venv/bin/python",
+        "recovery/m12/scripts/financial_test_driver.py",
+        "/workspace/quantstudio-mvp/recovery/m12/docs/quality/m12-runs/M12-VERSIONS-20261220T024513Z/financial-tests.json"
+      ],
+      "exit_code": 0,
+      "log": "financial_data.log"
+    },
+    {
+      "name": "web_build",
+      "command": [
+        "npm",
+        "run",
+        "build",
+        "--prefix",
+        "recovery/m12/apps/web",
+        "--",
+        "--mode",
+        "review"
+      ],
+      "exit_code": 0,
+      "log": "web_build.log"
+    },
+    {
+      "name": "mock_api_browser",
+      "command": [
+        "npm",
+        "run",
+        "test:preview:browser",
+        "--prefix",
+        "recovery/m12/apps/web"
+      ],
+      "exit_code": 0,
+      "log": "mock_api_browser.log"
+    },
+    {
+      "name": "real_http_versions_import_restart",
+      "command": [
+        "npm",
+        "run",
+        "test:import:http",
+        "--prefix",
+        "recovery/m12/apps/web"
+      ],
+      "exit_code": 0,
+      "log": "real_http_versions_import_restart.log"
+    }
+  ],
+  "triage": "Earlier runs exposed a missing work/ parent directory in the E2E harness, a post-import version selection race, and Playwright response body cleanup during a page transition. The harness now creates its scratch parent; import navigation selects the committed version before chart refresh; old-version HTTP data is checked through direct authenticated HTTP and the UI is checked for the rendered version."
+}

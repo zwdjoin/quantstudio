@@ -1,0 +1,146 @@
+{
+  "status": "FAIL",
+  "required_binding": false,
+  "tests": [
+    {
+      "test_id": "test_api.MarketAPI.test_native_web_authentication_boundaries",
+      "status": "PASS",
+      "assertions": 6,
+      "definition_sha256": "7a3100701d30dbb0330b58e4fb4ff718c5026a610ad1679594baaff50cc3962c",
+      "error": null
+    },
+    {
+      "test_id": "test_api.MarketAPI.test_one_use_cookie_pairing_and_no_credential_echo",
+      "status": "PASS",
+      "assertions": 6,
+      "definition_sha256": "5c79be0d2d1bdaa67629884ef7c6b94a7057228e57b33fe48c9b6719da851984",
+      "error": null
+    },
+    {
+      "test_id": "test_api.MarketAPI.test_persisted_directory_and_bar_metadata",
+      "status": "PASS",
+      "assertions": 20,
+      "definition_sha256": "83c5022996cb02286284e2eefc40531b00603b026738527693eb4e203bd8d85b",
+      "error": null
+    },
+    {
+      "test_id": "test_api.MarketAPI.test_preflight_exact_origin_no_wildcards",
+      "status": "PASS",
+      "assertions": 6,
+      "definition_sha256": "2c62064d7a088c78c3ee0a66d17237a368def7b18569a5791f22e5f18e523b1a",
+      "error": null
+    },
+    {
+      "test_id": "test_api.MarketAPI.test_schema_limits_and_explicit_historical_time",
+      "status": "PASS",
+      "assertions": 5,
+      "definition_sha256": "285c23b7cf4213832b8836b812004b18322dca633883efbc8103f2a4aa6988ae",
+      "error": null
+    },
+    {
+      "test_id": "test_api.MarketAPI.test_search_status_calendar_and_financial_queries",
+      "status": "PASS",
+      "assertions": 21,
+      "definition_sha256": "811c880f1e86879f8d6774c42dc2d04f8794e4c1b46cf44a1e00aba06a217323",
+      "error": null
+    },
+    {
+      "test_id": "test_api.MarketAPI.test_transactional_workspace_restore_and_conflict",
+      "status": "PASS",
+      "assertions": 16,
+      "definition_sha256": "16621f707ade836ba65fcf0c11b922d5ee01ab65b7a6e30634366ceb145053b5",
+      "error": null
+    },
+    {
+      "test_id": "test_closeout.CloseoutAPI.test_master_pagination_explicit_completeness",
+      "status": "PASS",
+      "assertions": 14,
+      "definition_sha256": "59c8a778a555f2df673be052566b3c81f5c8c58ff5756f4b50a3dc253c3352e4",
+      "error": null
+    },
+    {
+      "test_id": "test_closeout.CloseoutAPI.test_query_complete_at_exact_limit_and_refuses_overflow",
+      "status": "PASS",
+      "assertions": 7,
+      "definition_sha256": "838184c333dc3ac4a0e1615505f8fe7e1b871597d769a50f28787181db81cf62",
+      "error": null
+    },
+    {
+      "test_id": "test_closeout.CloseoutAPI.test_request_total_and_worker_deadlines",
+      "status": "PASS",
+      "assertions": 6,
+      "definition_sha256": "4e0c84ac48af31c4b048ff38730fb34d5b3edd6d9867d5570cf1f09bcb6ba610",
+      "error": null
+    },
+    {
+      "test_id": "test_closeout.QuoteAggregation.test_aggregate_corruption_not_hidden_by_cache",
+      "status": "PASS",
+      "assertions": 1,
+      "definition_sha256": "75fd27d2eba4819e3c237f9366086f5c7f3f8d078cc8fedb9b33c5c8f616b3cb",
+      "error": null
+    },
+    {
+      "test_id": "test_closeout.QuoteAggregation.test_duckdb_summary_matches_independent_pit_reference",
+      "status": "PASS",
+      "assertions": 129,
+      "definition_sha256": "445ee0ec1ef7738e414ef4e588eeeab787b78ca1ca7f529e3438f7e8b2c3799a",
+      "error": null
+    },
+    {
+      "test_id": "test_data_completion.DataCompletion.test_action_identity_and_explicit_new_id",
+      "status": "PASS",
+      "assertions": 2,
+      "definition_sha256": "804581813a6831ba13c315c30083f9f97c64d5f8a7644cea5e9bd9503c1fa3a7",
+      "error": null
+    },
+    {
+      "test_id": "test_data_completion.DataCompletion.test_action_identity_cross_snapshot",
+      "status": "PASS",
+      "assertions": 1,
+      "definition_sha256": "59b60a2c9584c604fcda0fb6fc1f4085e428f324cb28ec7fc993972c740c2cf0",
+      "error": null
+    },
+    {
+      "test_id": "test_data_completion.DataCompletion.test_alias_delisting_under_strict_factor_contract",
+      "status": "PASS",
+      "assertions": 9,
+      "definition_sha256": "3d8f2ec7e13e67cc12a90b902fe8a98180badfc387c50ef4f4297a666bc7ef78",
+      "error": null
+    },
+    {
+      "test_id": "test_data_completion.DataCompletion.test_correction_cycle_and_fork_rejected",
+      "status": "PASS",
+      "assertions": 2,
+      "definition_sha256": "b439ae948ca34af73d4e4cdc2c09b55d2ded8b637c6d1d730f6b5771b8e00507",
+      "error": null
+    },
+    {
+      "test_id": "test_data_completion.DataCompletion.test_explicit_correction_preserves_pit",
+      "status": "PASS",
+      "assertions": 6,
+      "definition_sha256": "fd3fa42946925efa8c4d1b48697153bdc32ba3d22c9622fa91910109f6c63c26",
+      "error": null
+    },
+    {
+      "test_id": "test_data_completion.DataCompletion.test_factor_listing_and_delisting",
+      "status": "PASS",
+      "assertions": 2,
+      "definition_sha256": "dee7fa6622fc1641e2ce5d6450b7011a244b691ba7719c82e86efbe7b85a3425",
+      "error": null
+    },
+    {
+      "test_id": "test_data_completion.DataCompletion.test_financial_raw_units_and_missing_unchanged",
+      "status": "PASS",
+      "assertions": 9,
+      "definition_sha256": "b31b54df0699dc361302bfa2a1a2c131e39ad562ae1ea21217939c96707094cb",
+      "error": null
+    },
+    {
+      "test_id": "test_data_completion.DataCompletion.test_volume_and_type_errors",
+      "status": "PASS",
+      "assertions": 4,
+      "definition_sha256": "fe88d35519a96fa5dd0ffb819e45221b78f3d4d75819a19ea0f536b44173fbdb",
+      "error": null
+    }
+  ]
+}

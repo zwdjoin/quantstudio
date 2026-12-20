@@ -1,0 +1,1 @@
+PASS: Pydantic/JSON Schema/OpenAPI/TypeScript exact agreement; AST PoC isolation, credential pattern, path escape, loopback and disabled business boundaries
