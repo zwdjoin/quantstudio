@@ -1,6 +1,7 @@
 from pathlib import Path
 import sqlite3,json,uuid,os,hashlib,shutil,time
 import duckdb
+from .catalog import LocalCatalog
 from .model import validate,utc
 VERSION='datasets-m11.1'
 def digest(p):
@@ -13,7 +14,7 @@ def fsync_dir(p):
  fd=os.open(p,os.O_RDONLY)
  try:os.fsync(fd)
  finally:os.close(fd)
-class Store:
+class Store(LocalCatalog):
  memory_limit="128MB"
  kinds=("facts","actions")
  def validate_payload(self,payload):return validate(payload)
@@ -40,7 +41,10 @@ class Store:
   if not p.resolve().is_relative_to(self.root.resolve()):raise ValueError('ESCAPE')
   return p
  def publish(self,payload,failpoint=None):
-  data=self.validate_payload(payload);v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
+  data=self.validate_payload(payload)
+  # Allow for temporary JSON and Parquet; check again before atomic promotion.
+  self.require_space(2*sum(len(json.dumps(row)) for kind in self.kinds for row in data[kind]))
+  v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
   def fail(point):
    if failpoint==point:raise RuntimeError('INJECTED_'+point)
   m={'version':v,'schema_version':1,'quality_status':'VALIDATED_SYNTHETIC','implementation_version':VERSION,'source':data['source'],'license':data['license'],'calendar':data['calendar'],'instruments':data['instruments'],'files':{}}
@@ -54,11 +58,11 @@ class Store:
     cols=','.join('"'+k+'":"'+('BIGINT' if k=='revision' else 'VARCHAR')+'"' for k in data[kind][0])
     d.sql('select * from read_json(?,columns={'+cols+'})',params=[str(src)]).write_parquet(str(out));src.unlink()
     with out.open('rb') as f:os.fsync(f.fileno())
-    m['files'][kind]={'path':f'versions/{v}/{kind}.parquet','sha256':digest(out)}
+    m['files'][kind]={'path':f'versions/{v}/{kind}.parquet','sha256':digest(out),'rows':len(data[kind])}
     fail('after_'+kind)
    (stage/'manifest.json').write_text(json.dumps(m,sort_keys=True))
    with (stage/'manifest.json').open('rb') as f:os.fsync(f.fileno())
-   fsync_dir(stage);fail('before_rename');os.rename(stage,dest);fsync_dir(self.root/'staging');fsync_dir(self.root/'versions');fail('after_rename')
+   self.require_space((stage/'manifest.json').stat().st_size);fsync_dir(stage);fail('before_rename');os.rename(stage,dest);fsync_dir(self.root/'staging');fsync_dir(self.root/'versions');fail('after_rename')
    with self.db() as c:
     c.execute('insert into snapshots values(?,?)',(v,json.dumps(m,sort_keys=True)));fail('before_commit')
    fail('after_commit');return v
