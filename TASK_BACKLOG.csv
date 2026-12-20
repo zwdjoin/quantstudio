@@ -307,7 +307,7 @@ TASK-IND-0077,REQ-IND-0077,详细设计并实现：AI辅助,P0,未计划,需求�
 TASK-IND-0078,REQ-IND-0078,详细设计并实现：公开授权公式,P0,未计划,需求复核及依赖确认,
 TASK-FUND-0008,REQ-FUND-0008,详细设计并实现：发布事件自动更新并定期补漏,P0,未计划,需求复核及依赖确认,
 TASK-FUND-0009,REQ-FUND-0009,详细设计并实现：所有可获得历史和版本,P0,未计划,需求复核及依赖确认,
-TASK-FUND-0010,REQ-FUND-0010,详细设计并实现：最新修订及PIT,P0,未计划,需求复核及依赖确认,
+TASK-FUND-0010,REQ-FUND-0010,详细设计并实现：最新修订及PIT,P0,进行中（限定合成子集）,基本面工作台按标的、不可变数据版本及 as-of 查询合成 facts，并显示报告期/报表口径/数值与单位/披露可用时间/修订。Center 负责 PIT 可见修订；受限来源版本拒绝。真实数据与完整需求未验收。,feature/mvp-synthetic-file-preview；recovery/m12/docs/quality/m12-runs/M12-FUNDAMENTALS-20261220T032814Z/
 TASK-FUND-0011,REQ-FUND-0011,详细设计并实现：结构化及授权原始资料,P0,未计划,需求复核及依赖确认,
 TASK-FUND-0012,REQ-FUND-0012,详细设计并实现：全市场基础深度按需,P0,未计划,需求复核及依赖确认,
 TASK-FUND-0013,REQ-FUND-0013,详细设计并实现：国内优先,P0,未计划,需求复核及依赖确认,

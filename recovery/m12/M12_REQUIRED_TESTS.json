@@ -89,8 +89,8 @@
   },
   "test_api.MarketAPI.test_confirmed_import_persists_new_version_and_replays_idempotently": {
     "source": "backend/tests/market/test_api.py",
-    "definition_sha256": "98772fa62b24f722c7157e5d9a0c1aca0d381b5bff19e1932c9a2af35de02f5b",
-    "min_assertions": 79,
+    "definition_sha256": "563ddf8e0e8cb620b77d9c0052c8171bf6913bb19fabe6059e39408577818e88",
+    "min_assertions": 86,
     "assertions": [
       "self.assertEqual(status,200)",
       "self.assertEqual(original[0]['revision'],1)"
@@ -116,8 +116,8 @@
   },
   "test_api.MarketAPI.test_historical_api_rejects_non_authorized_snapshot": {
     "source": "backend/tests/market/test_api.py",
-    "definition_sha256": "39a42844beed4b7f0f324c12e37e3a5b878a78f8fa62c308f4c2427fa8e31f83",
-    "min_assertions": 11,
+    "definition_sha256": "682056a6575e0f2c2492ef3d13b44c75276748c05e45f0e9ce4d8827a9d65797",
+    "min_assertions": 16,
     "assertions": [
       "self.assertNotIn(unauthorized,[row['version'] for row in versions['versions']])",
       "self.assertEqual(body['code'],'VERSION_DATA_SCOPE')"

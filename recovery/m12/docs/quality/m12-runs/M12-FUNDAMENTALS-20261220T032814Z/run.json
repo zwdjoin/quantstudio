@@ -1,0 +1,28 @@
+{
+  "run_id": "M12-FUNDAMENTALS-20261220T032814Z",
+  "scope": "TASK-FUND-0010 synthetic subset: PIT facts query, historical version authorization, read-only Web table",
+  "environment": {
+    "python": "3.12 with M1.2 dependencies in /tmp/quantstudio-mvp-venv",
+    "node": "24.22.3",
+    "data": "synthetic M1.2 schema v2, source synthetic-m11, project-test-only"
+  },
+  "results": {
+    "m12_market": {"status": "PASS", "tests": 29, "required_bindings": true},
+    "financial_data_regression": {"status": "PASS", "tests": 51},
+    "web_review_build": "PASS",
+    "mock_api_browser": "PASS",
+    "real_http_web_browser": "PASS",
+    "restart_persistence": "PASS"
+  },
+  "verified": [
+    "POST /api/v1/query returns Center-selected visible facts for an explicitly selected immutable version and as-of time.",
+    "Historical authorized version remains queryable after a new bars version is published; unauthorized source/license/quality is rejected.",
+    "Web table displays period, statement, scope, value, currency/unit, published time, available time and revision for synthetic facts.",
+    "Read-only query does not publish or mutate data versions."
+  ],
+  "limits": [
+    "Only project-test-only synthetic facts; no real issuer disclosures or provider authorization.",
+    "This validates a query/display subset, not full requirement REQ-FUND-0010 acceptance or financial analysis/valuation.",
+    "Historical version file verification remains Center-owned; version list alone does not rehash every file."
+  ]
+}

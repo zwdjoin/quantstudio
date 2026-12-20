@@ -115,6 +115,8 @@ class MarketAPI(unittest.IsolatedAsyncioTestCase):
   self.assertEqual(status,200);self.assertEqual(versions['versions'][0]['version'],receipt['version']);self.assertTrue(versions['versions'][0]['synthetic'])
   status,old_bars,_=await self.request('/api/v1/bars',dict(instrument_id='INS_SYN_00000',start='2024-01-02',end='2024-01-02',as_of='2025-01-01T00:00:00Z',version=self.version))
   self.assertEqual(status,200);self.assertEqual(old_bars['version'],self.version);self.assertEqual(old_bars['rows'][0]['close'],'10');self.assertEqual(old_bars['rows'][0]['revision'],1)
+  status,historical_facts,_=await self.request('/api/v1/query',dict(version=self.version,dataset='facts',as_of='2025-01-01T00:00:00Z',instruments=['INS_SYN_00000'],start='2023-12-31',end='2023-12-31',limit=100))
+  self.assertEqual(status,200);self.assertEqual(historical_facts['version'],self.version);self.assertEqual(len(historical_facts['rows']),2);self.assertTrue(all(row['value']=='1234.125' for row in historical_facts['rows']))
   original=Center(self.root/'data').fetch(Query(version=self.version,dataset='market_bar',as_of='2025-01-01T00:00:00Z',instruments=['INS_SYN_00000'],start='2024-01-02',end='2024-01-02'))
   self.assertEqual(original[0]['close'],'10');self.assertEqual(original[0]['revision'],1)
 
@@ -128,6 +130,8 @@ class MarketAPI(unittest.IsolatedAsyncioTestCase):
   self.assertEqual(status,200);self.assertNotIn(unauthorized,[row['version'] for row in versions['versions']])
   status,body,_=await self.request('/api/v1/bars',dict(instrument_id='INS_SYN_00000',start='2024-01-02',end='2024-01-02',as_of='2025-01-01T00:00:00Z',version=unauthorized))
   self.assertEqual(status,422);self.assertEqual(body['code'],'VERSION_DATA_SCOPE');self.assertEqual(self.app.state.active_version,self.version)
+  status,body,_=await self.request('/api/v1/query',dict(version=unauthorized,dataset='facts',as_of='2025-01-01T00:00:00Z'))
+  self.assertEqual(status,422);self.assertEqual(body['code'],'VERSION_DATA_SCOPE')
 
  async def test_snapshot_locked_formula_api_returns_pit_daily_values(self):
   request=dict(version=self.version,instrument_id='INS_SYN_00000',start='2024-01-02',end='2024-01-08',as_of='2025-01-01T00:00:00Z',formula='MA(C,3)')

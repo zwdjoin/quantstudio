@@ -175,6 +175,23 @@ try {
   assert.equal(oldVersionData.version, initialVersion);
   assert.equal(oldVersionData.rows.find(row => row.trade_date === '2024-01-02').close, '10');
   assert.equal(oldVersionData.rows.find(row => row.trade_date === '2024-01-02').revision, 1);
+  const historicalFacts = await fetch(`${base}/api/v1/query`, {
+    method: 'POST',
+    headers: { Origin: 'tauri://localhost', Authorization: `Bearer ${nativeToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ version: initialVersion, dataset: 'facts', as_of: '2025-01-01T00:00:00Z', instruments: ['INS_SYN_00000'], start: '2023-12-31', end: '2023-12-31', limit: 100 }),
+  }).then(async response => {
+    assert.equal(response.status, 200);
+    return response.json();
+  });
+  assert.equal(historicalFacts.version, initialVersion);
+  assert.equal(historicalFacts.rows.length, 2);
+  assert.ok(historicalFacts.rows.every(row => row.value === '1234.125'));
+  await page.getByRole('button', { name: '基本面' }).click();
+  await page.getByRole('heading', { name: '基本面事实查询' }).waitFor();
+  await page.getByRole('button', { name: '查询基本面' }).click();
+  await page.getByText('合成数据 · 2 项', { exact: false }).waitFor();
+  assert.match(await page.locator('.fundamentals-table').innerText(), /2023-12-31[\s\S]*1234\.125[\s\S]*CNY \/ CNY_1000/);
+  await page.getByRole('button', { name: '行情' }).click();
   await page.getByLabel('数据版本').selectOption(initialVersion);
   await page.waitForFunction(version => window.__PFRT?.chartVersion === version, initialVersion);
 
@@ -195,7 +212,7 @@ try {
   assert.equal(persisted.rows.find(row => row.trade_date === '2024-01-02').close, '11');
   assert.equal(persisted.rows.find(row => row.trade_date === '2024-01-02').revision, 2);
   assert.match(await page.locator('footer').innerText(), new RegExp(receipt.version.slice(0, 12)));
-  console.log('PASS: real HTTP import, immutable version history, PIT historical bars, configurable MA/EMA overlays and insufficient-window legend, raw/adjusted MA(3) overlay and MA(C,3) workbench, future-function guard, and API/Web restart persistence');
+  console.log('PASS: real HTTP import, immutable version history, PIT historical bars and fundamentals, configurable MA/EMA overlays and insufficient-window legend, raw/adjusted MA(3) overlay and MA(C,3) workbench, future-function guard, and API/Web restart persistence');
 } finally {
   if (browser) await browser.close();
   await stop(web);

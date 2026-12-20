@@ -206,9 +206,13 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   return await work(publish,timeout=request_seconds)
  @app.post('/api/v1/query',response_model=QueryResponse)
  async def query(body:MarketQuery):
-  current,_,_=snapshot()
-  if body.version!=current or body.limit>10000 or len(body.instruments)>100:raise ValueError('QUERY_SCOPE_LIMIT')
-  rows=await work(lambda:center.fetch(body));return {'version':current,'rows':rows,'returned_count':len(rows),'completeness':'COMPLETE'}
+  if body.limit>10000 or len(body.instruments)>100:raise ValueError('QUERY_SCOPE_LIMIT')
+  def load():
+   manifest=center.verify(body.version,strict=True)
+   if manifest.get('schema_version')!=2 or manifest.get('source')!='synthetic-m11' or manifest.get('license')!='project-test-only' or manifest.get('quality_status')!='VALIDATED_SYNTHETIC':raise ValueError('VERSION_DATA_SCOPE')
+   rows=center.fetch(body)
+   return {'version':body.version,'rows':rows,'returned_count':len(rows),'completeness':'COMPLETE'}
+  result=await work(load);return result
  @app.get('/api/v1/master',response_model=MasterResponse)
  async def instruments(on:str,search:str='',offset:int=Parameter(default=0,ge=0,le=10000),limit:int=Parameter(default=1000,ge=1,le=1000)):
   if len(search)>80:raise ValueError('SEARCH_LIMIT')
