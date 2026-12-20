@@ -132,6 +132,8 @@ try {
   await page.getByRole('button', { name: '加入自选' }).click();
   await page.getByRole('button', { name: '保存工作空间' }).click();
   await page.getByText('自选与工作空间已事务保存').waitFor();
+  await page.getByRole('button', { name: '自选', exact: true }).click();
+  assert.equal(await page.locator('.quote-row[data-instrument="INS_SYN_00000"]').count(), 1, 'saved fixed list must render after selecting watchlist view');
   const savedPreferences = await fetch(`${base}/api/v1/preferences`, {
     headers: { Origin: 'tauri://localhost', Authorization: `Bearer ${nativeToken}` },
   }).then(async response => {
@@ -258,6 +260,8 @@ try {
   });
   assert.deepEqual(restartedPreferences.workspace.groups['我的自选'], ['INS_SYN_00000']);
   assert.equal(restartedPreferences.workspace.price_view, 'adjusted');
+  await page.getByRole('button', { name: '自选', exact: true }).click();
+  assert.equal(await page.locator('.quote-row[data-instrument="INS_SYN_00000"]').count(), 1, 'saved fixed list must render after API and Web restart');
   assert.match(await page.locator('footer').innerText(), new RegExp(receipt.version.slice(0, 12)));
   console.log('PASS: real HTTP import with dropped commit response and idempotent retry, persisted search and fixed watchlist across restart, immutable version history, PIT historical bars and fundamentals, configurable MA/EMA overlays and insufficient-window legend, raw/adjusted MA(3) overlay and MA(C,3) workbench, future-function guard, and API/Web restart persistence');
 } finally {

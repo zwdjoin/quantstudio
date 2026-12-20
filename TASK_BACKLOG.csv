@@ -657,7 +657,7 @@ TASK-BACKTEST-0020,REQ-BACKTEST-0020,详细设计并实现：回测暂停、恢�
 TASK-BACKTEST-0021,REQ-BACKTEST-0021,详细设计并实现：回测执行进度显示,P0,未计划,需求复核及依赖确认,
 TASK-BACKTEST-0022,REQ-BACKTEST-0022,详细设计并实现：批量回测及任务队列,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0001,REQ-SCREEN-0001,详细设计并实现：全市场标的池,P0,未计划,需求复核及依赖确认,
-TASK-SCREEN-0002,REQ-SCREEN-0002,详细设计并实现：固定标的列表,P0,进行中（限定合成子集）,Web 证券搜索选中合成标的后加入“我的自选”并保存工作空间；真实 HTTP 验证偏好 API 和服务重启后自选成员及 adjusted 研究口径保留。全市场标的范围、历史池与正式验收仍未覆盖。,integration/mvp-research-baseline；当前 real HTTP Chromium case: saved fixed list and workspace restored after API/Web restart
+TASK-SCREEN-0002,REQ-SCREEN-0002,详细设计并实现：固定标的列表,P0,进行中（限定合成子集）,Web 证券搜索可选中合成标的并加入“我的自选”；显式保存后真实 HTTP 验证 API/Web 重启恢复成员和 adjusted 口径。修复 watchlist 切换造成列表数组每次渲染重建、表格持续重置的问题；全市场范围与正式验收仍未覆盖。,integration/mvp-research-baseline；真实 HTTP Chromium 验证搜索/保存/自选视图切换与重启后展示
 TASK-SCREEN-0003,REQ-SCREEN-0003,详细设计并实现：自选分组作为标的池,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0004,REQ-SCREEN-0004,详细设计并实现：行业及概念板块标的池,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0005,REQ-SCREEN-0005,详细设计并实现：指数成分股标的池,P0,未计划,需求复核及依赖确认,

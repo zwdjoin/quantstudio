@@ -79,7 +79,9 @@ AI用于自然语言查询、知识库检索、研究辅助、公式/脚本解�
 - **当前候选验证**：根路径可编辑 Python 安装通过；M1.2 market 29 项通过且必要测试定义/断言绑定全部通过；financial/Center 51 项通过；Web TypeScript/Vite review build、mock API Chromium preview 和真实 FastAPI/Vite/Chromium 导入、持久化版本、PIT 历史查询、指标、合成基本面及服务/Web 重启联调通过。精确命令、JSON 报告与目标 SHA 记录在 `docs/quality/mvp-integration-runs/`。
 - **历史失败保留**：迁移首轮 financial/Center 执行因根目录缺少被 `test_m12_contract.py` 明确引用的 M1.2 原始断言基线文件而报错；已从未修改的 `recovery/m12` 复制基线快照，第二轮 51/51 通过。本地 `npm ci` 受只读 `/home/agent/.npm/_cacache` 与损坏缓存影响失败；本次 Web 构建和浏览器测试使用归档目录与同一 `package-lock.json` 对应的已安装依赖。CI 仍配置为干净 runner 上 `npm ci`；GitHub CI 结果需在推送后如实核实。
 - **状态边界**：这是新根目录候选，不是主线合并或正式验收。PR #7/#8/#9、B 组远程分支及 MAEF PR #128 保持各自状态；main 未修改。Rust/Tauri、macOS 原生验收、原始 Git/治理快照、正式数据接受和真实金融数据许可仍受阻。所有行情/财务联调使用 project-test-only 合成样本。
-- **下一项研发**：复核 `TASK-IO-0009` 预览质量结果呈现与 `TASK-DATA-0074` 历史版本/质量元数据的一致性，作为不依赖授权数据或 macOS 的小步任务；后续按需求台账推进公式结果保存的最小子集。
+- **新增真实 HTTP 覆盖**：已在下一增量加入提交成功后丢弃首次 HTTP 回执、用户重新确认并重放原字节的端到端路径；重试返回原 version 且标记幂等，没有第二次发布。另验证工作台搜索、加入“我的自选”、显式保存及服务/Web 重启后的 preferences API 回读，成员与 adjusted 研究口径都保留。
+- **自选视图缺陷已修复并验证**：初次真实 Chromium 点击“自选”视图时出现 30 秒操作超时；日志显示切换后表格数据数组在每次 render 重建，引发表格模型重复重置。将视图数据按选择状态、列表成员和目录稳定 memo 化后，真实点击、列表成员展示及 API/Web 重启后恢复展示均通过。原失败及修复证据保存在当前 integration run triage。仅覆盖合成标的子集。
+- **下一项研发**：复核 `TASK-SCREEN-0001` 全市场标的池的范围和独立参考设计。其现有验收模板是占位状态，真实标的覆盖受数据授权限制；先明确可验证的合成子集，不把合成结果作为全市场接受。
 
 ### 未解决问题与最小条件
 
