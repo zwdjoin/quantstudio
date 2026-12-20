@@ -27,6 +27,10 @@ class Center(Store):
  def __init__(self,root):
   super().__init__(root);self.request=None;self.request_hash=None
   with self.db() as c:c.execute('create table if not exists requests(id text primary key,input_hash text not null,state text not null,version text)')
+ def latest_version(self):
+  with self.db() as c:row=c.execute('select id from snapshots order by rowid desc limit 1').fetchone()
+  if row is None:raise ValueError('NO_PUBLISHED_VERSION')
+  self.verify(row[0],strict=True);return row[0]
  def query(self,*args,**kwargs):raise ValueError('USE_EXPLICIT_PIT_QUERY_CONTRACT')
  def publish(self,*args,**kwargs):raise ValueError('USE_PUBLICATION_REQUEST_COORDINATOR')
  def validate_payload(self,payload):return validate(payload)

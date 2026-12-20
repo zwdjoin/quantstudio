@@ -5,22 +5,25 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createRequire } from 'node:module';
+import { existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const url = process.env.PREVIEW_WEB_URL || 'http://127.0.0.1:5184/';
-const executablePath = process.env.CHROMIUM_EXECUTABLE || '/usr/bin/chromium';
+const webPort = Number(process.env.PREVIEW_WEB_PORT || 5184);
+const url = process.env.PREVIEW_WEB_URL || `http://127.0.0.1:${webPort}/`;
+const executablePath = process.env.CHROMIUM_EXECUTABLE || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath());
 const previewPath = 'http://127.0.0.1:8785/api/v1/preview';
 const bytes = Buffer.from(JSON.stringify({ selected: true, synthetic: true }));
 const digest = createHash('sha256').update(bytes).digest('hex');
 const temp = await mkdtemp(join(tmpdir(), 'pfrt-preview-browser-'));
 const file = join(temp, 'selected-synthetic.json');
-const vite = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', '5184', '--strictPort'], {
+const vite = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', String(webPort), '--strictPort'], {
   cwd: root,
   stdio: 'ignore',
+  detached: process.platform !== 'win32',
 });
 let browser;
 
@@ -90,6 +93,9 @@ try {
   console.log('PASS: selected bytes only; returned SHA-256 verified; synthetic preview and chart rendered (mock API)');
 } finally {
   if (browser) await browser.close();
-  vite.kill('SIGTERM');
+  if (vite.pid && vite.exitCode === null) {
+    if (process.platform === 'win32') vite.kill('SIGTERM');
+    else { try { process.kill(-vite.pid, 'SIGTERM'); } catch {} }
+  }
   await rm(temp, { recursive: true, force: true });
 }

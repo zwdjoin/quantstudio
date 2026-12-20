@@ -1,0 +1,5 @@
+
+> pfrt-mvp-web@0.0.0 test:import:http
+> node tests/import_http_browser_test.mjs
+
+PASS: real HTTP preview → confirmed import → atomic version → Web bars → API and Web restart persistence

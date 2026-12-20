@@ -86,5 +86,32 @@
   "test_api.MarketAPI.test_preview_bounds_format_and_authentication": {
     "definition_sha256": "de6f6694ccb2a3b48d9cf64514ace673c6d9e07dfb97bbcfe4dd23b206b89e2b",
     "min_assertions": 12
+  },
+  "test_api.MarketAPI.test_confirmed_import_persists_new_version_and_replays_idempotently": {
+    "source": "backend/tests/market/test_api.py",
+    "definition_sha256": "8c0c6b17feb4a362363d9fdb0dd9a7fd85b06f5aaef8d9677f5dc50e90109e32",
+    "min_assertions": 50,
+    "assertions": [
+      "self.assertEqual(status,200)",
+      "self.assertEqual(original[0]['revision'],1)"
+    ]
+  },
+  "test_api.MarketAPI.test_import_rejects_duplicate_payload_conflict_and_quarantine": {
+    "source": "backend/tests/market/test_api.py",
+    "definition_sha256": "7c1f50042488e6b26c912b008a174d5d7c24b6a4819b966d7cb4a5f2830f27fd",
+    "min_assertions": 18,
+    "assertions": [
+      "self.assertEqual(body['code'],'IMPORT_DATA_CONFLICT')",
+      "self.assertEqual(Center(self.root/'data').recover(),before)"
+    ]
+  },
+  "test_api.MarketAPI.test_import_publish_failure_does_not_activate_partial_version": {
+    "source": "backend/tests/market/test_api.py",
+    "definition_sha256": "a80644009c924c7d6dc7c197df4ab5f782ee0324da11b1048af3e99eca6a0ac0",
+    "min_assertions": 9,
+    "assertions": [
+      "self.assertRaisesRegex(RuntimeError,'INJECTED_before_rename')",
+      "self.assertEqual(Center(self.root/'data').request_status(request_id)['state'],'NOT_COMMITTED')"
+    ]
   }
 }

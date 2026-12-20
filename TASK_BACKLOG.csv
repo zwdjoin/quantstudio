@@ -991,15 +991,15 @@ TASK-DATA-0117,REQ-DATA-0117,详细设计并实现：外部授权应用数据访
 TASK-DATA-0118,REQ-DATA-0118,详细设计并实现：查询任务进度及取消能力,P0,未计划,需求复核及依赖确认,
 TASK-IO-0001,REQ-IO-0001,详细设计并实现：CSV数据导入,P0,未计划,需求复核及依赖确认,
 TASK-IO-0002,REQ-IO-0002,详细设计并实现：Excel数据导入,P0,未计划,需求复核及依赖确认,
-TASK-IO-0003,REQ-IO-0003,详细设计并实现：JSON数据导入,P0,未计划,需求复核及依赖确认,
+TASK-IO-0003,REQ-IO-0003,详细设计并实现：JSON数据导入,P0,进行中（限定合成子集）,已实现 M1.2 schema v2 synthetic 日线 JSON 确认导入、Center 事务发布、不可变版本、同字节幂等回执及冲突/隔离/非法输入拒绝；完整 JSON 导入需求设计及验收未完成，CSV/Excel/Parquet、真实授权和 macOS 验收仍未覆盖。,feature/mvp-synthetic-file-preview；本地验证增量见 recovery/m12/docs/quality/m12-runs/M12-IMPORT-20261220T023259Z/（market 25 + 绑定、financial 51、Web build、mock browser、真实 HTTP 重启）。PR #9 草稿；远程提交待本轮保存。
 TASK-IO-0004,REQ-IO-0004,详细设计并实现：Parquet数据导入,P0,未计划,需求复核及依赖确认,
 TASK-IO-0005,REQ-IO-0005,详细设计并实现：第三方历史行情文件导入,P0,未计划,需求复核及依赖确认,
 TASK-IO-0006,REQ-IO-0006,详细设计并实现：第三方公式及指标数据导入,P0,未计划,需求复核及依赖确认,
 TASK-IO-0007,REQ-IO-0007,详细设计并实现：批量文件导入,P0,未计划,需求复核及依赖确认,
 TASK-IO-0008,REQ-IO-0008,详细设计并实现：导入字段映射,P0,未计划,需求复核及依赖确认,
-TASK-IO-0009,REQ-IO-0009,详细设计并实现：导入前数据预览,P0,进行中（限定子集）,仅完成 M1.2 schema v2 合成日线 JSON 的本机预览/时点质量校验/修订冲突显示；不持久化、不通用导入；全需求验收仍待设计，真实数据授权与 macOS 原生验收未解决。,feature/mvp-synthetic-file-preview，commit ea58c26 + 后续图表/计划增量；recovery/m12/docs/quality/m12-runs/M12-PREVIEW-20261219T154100Z；M12-PREVIEW-WEB-20261219T154423Z（合成样本、mock API）。
-TASK-IO-0010,REQ-IO-0010,详细设计并实现：导入数据格式及质量验证,P0,进行中（限定子集）,仅完成 M1.2 schema v2 合成日线 JSON 的本机预览/时点质量校验/修订冲突显示；不持久化、不通用导入；全需求验收仍待设计，真实数据授权与 macOS 原生验收未解决。,feature/mvp-synthetic-file-preview，commit ea58c26 + 后续图表/计划增量；recovery/m12/docs/quality/m12-runs/M12-PREVIEW-20261219T154100Z；M12-PREVIEW-WEB-20261219T154423Z（合成样本、mock API）。
-TASK-IO-0011,REQ-IO-0011,详细设计并实现：重复及冲突数据处理,P0,进行中（限定子集）,仅完成 M1.2 schema v2 合成日线 JSON 的本机预览/时点质量校验/修订冲突显示；不持久化、不通用导入；全需求验收仍待设计，真实数据授权与 macOS 原生验收未解决。,feature/mvp-synthetic-file-preview，commit ea58c26 + 后续图表/计划增量；recovery/m12/docs/quality/m12-runs/M12-PREVIEW-20261219T154100Z；M12-PREVIEW-WEB-20261219T154423Z（合成样本、mock API）。
+TASK-IO-0009,REQ-IO-0009,详细设计并实现：导入前数据预览,P0,进行中（限定子集）,预览仍为只读；完成合成 schema v2 的本机文件选取、as-of/质量摘要和图表/表格渲染。另有真实 HTTP 端到端路径验证确认导入后发布及重启；全格式与整体验收未完成。,feature/mvp-synthetic-file-preview；recovery/m12/docs/quality/m12-runs/M12-IMPORT-20261220T023259Z/（mock preview 与真实 HTTP 浏览器）
+TASK-IO-0010,REQ-IO-0010,详细设计并实现：导入数据格式及质量验证,P0,进行中（限定子集）,完成 schema v2、许可/来源、重复键、文件大小、as-of 修订可见性及隔离校验；拒绝空记录、含隔离行批次及非法输入。仅合成日线子集，未覆盖所有导入格式与真实授权。,feature/mvp-synthetic-file-preview；market 25 项绑定及真实 HTTP 证据见 recovery/m12/docs/quality/m12-runs/M12-IMPORT-20261220T023259Z/
+TASK-IO-0011,REQ-IO-0011,详细设计并实现：重复及冲突数据处理,P0,进行中（限定子集）,同原始文件字节重试返回已提交回执；同一业务修订但内容不同则冲突拒绝；旧不可变版本保留，查询按 as-of/revision 规则选择。进程内锁适用于当前单 worker 本机服务；语义等价但字节不同的 JSON 不按重试合并。完整历史接受仍未完成。,feature/mvp-synthetic-file-preview；recovery/m12/docs/quality/m12-runs/M12-IMPORT-20261220T023259Z/
 TASK-IO-0012,REQ-IO-0012,详细设计并实现：CSV数据导出,P0,未计划,需求复核及依赖确认,
 TASK-IO-0013,REQ-IO-0013,详细设计并实现：Excel数据导出,P0,未计划,需求复核及依赖确认,
 TASK-IO-0014,REQ-IO-0014,详细设计并实现：JSON数据导出,P0,未计划,需求复核及依赖确认,

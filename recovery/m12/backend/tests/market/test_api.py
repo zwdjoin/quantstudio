@@ -20,6 +20,24 @@ class MarketAPI(unittest.IsolatedAsyncioTestCase):
   async def send(event):sent.append(event)
   await self.app(dict(type='http',asgi={'version':'3.0'},http_version='1.1',scheme='http',method=method or ('POST' if body is not None else 'GET'),path=url.path,raw_path=url.path.encode(),query_string=url.query.encode(),headers=headers,client=('127.0.0.1',1234),server=('127.0.0.1',8785)),receive,send)
   start=next(e for e in sent if e['type']=='http.response.start');raw=b''.join(e.get('body',b'') for e in sent if e['type']=='http.response.body');return start['status'],json.loads(raw) if raw else None,dict(start['headers'])
+ async def test_import_publish_failure_does_not_activate_partial_version(self):
+  from unittest.mock import patch
+  from pfrt.datasets.center import Center
+  data=fixture();data['facts']=[];data['actions']=[];data['factors']=[]
+  data['market_bar']=[dict(data['market_bar'][0],close='11',high='12',revision=2,available_at='2024-01-04T08:00:00Z')]
+  raw=json.dumps(data,separators=(',',':')).encode();before=Center(self.root/'data').recover()
+  original=Center.publish_request
+  def fail_before_commit(center,payload,request_id,failpoint=None):
+   if request_id.startswith('web_'):return original(center,payload,request_id,failpoint='before_rename')
+   return original(center,payload,request_id,failpoint=failpoint)
+  with patch.object(Center,'publish_request',fail_before_commit):
+   with self.assertRaisesRegex(RuntimeError,'INJECTED_before_rename'):
+    await self.request('/api/v1/imports',raw,extra_headers={'X-As-Of':'2025-01-01T00:00:00Z'})
+  after=Center(self.root/'data').recover()
+  self.assertEqual(set(after['committed']),set(before['committed']));self.assertEqual(self.app.state.active_version,self.version)
+  request_id='web_'+__import__('hashlib').sha256(raw).hexdigest()
+  self.assertEqual(Center(self.root/'data').request_status(request_id)['state'],'NOT_COMMITTED')
+
  async def test_native_web_authentication_boundaries(self):
   for kwargs,status in [({'auth':''},401),({'origin':WEB},401),({'origin':'http://evil.invalid'},403),({'host':'evil.invalid:8785'},403),({'origin':'null'},403)]:
    self.assertEqual((await self.request('/api/v1/preferences',**kwargs))[0],status)
@@ -69,6 +87,51 @@ class MarketAPI(unittest.IsolatedAsyncioTestCase):
   status,body,_=await self.request('/api/v1/preview',quarantined,extra_headers={'X-As-Of':'2024-01-05T00:00:00Z'})
   self.assertEqual(status,200);self.assertNotIn(('INS_SYN_00000','2024-01-02'),[(x['instrument_id'],x['trade_date']) for x in body['rows']]);self.assertEqual(body['quarantined'],[{'instrument_id':'INS_SYN_00000','trade_date':'2024-01-02','revision':2}])
   self.assertEqual(Center(self.root/'data').recover(),before);self.assertEqual(Preferences(self.root/'prefs.sqlite',data['instruments']).load()['revision'],0)
+
+ async def test_confirmed_import_persists_new_version_and_replays_idempotently(self):
+  from pfrt.datasets.center import Query
+  from pfrt.datasets.center import Center
+  data=fixture();data['facts']=[];data['actions']=[];data['factors']=[]
+  revised=dict(data['market_bar'][0],close='11',high='12',revision=2,available_at='2024-01-04T08:00:00Z')
+  data['market_bar']=[revised];raw=json.dumps(data,separators=(',',':')).encode()
+  before=Center(self.root/'data').recover()
+  status,preview,_=await self.request('/api/v1/preview',raw,extra_headers={'X-As-Of':'2025-01-01T00:00:00Z'})
+  self.assertEqual(status,200);self.assertEqual(preview['rows'][0]['close'],'11')
+  self.assertEqual(Center(self.root/'data').recover(),before)
+  status,receipt,_=await self.request('/api/v1/imports',raw,extra_headers={'X-As-Of':'2025-01-01T00:00:00Z'})
+  self.assertEqual(status,200);self.assertNotEqual(receipt['version'],self.version)
+  self.assertEqual(receipt['active_version'],receipt['version']);self.assertEqual(receipt['source'],'synthetic-m11')
+  self.assertEqual(receipt['license'],'project-test-only');self.assertEqual(receipt['quality_status'],'VALIDATED_SYNTHETIC')
+  self.assertEqual(receipt['imported_rows'],1);self.assertFalse(receipt['idempotent_replay']);self.assertTrue(receipt['synthetic'])
+  status,again,_=await self.request('/api/v1/imports',raw,extra_headers={'X-As-Of':'2025-01-01T00:00:00Z'})
+  self.assertEqual(status,200);self.assertEqual(again['version'],receipt['version']);self.assertTrue(again['idempotent_replay'])
+  self.assertEqual(set(Center(self.root/'data').recover()['committed']),set(before['committed']+[receipt['version']]));self.assertEqual(len(Center(self.root/'data').recover()['committed']),len(before['committed'])+1)
+  status,bootstrap,_=await self.request('/api/v1/bootstrap?as_of=2025-01-01T00:00:00Z')
+  self.assertEqual(status,200);self.assertEqual(bootstrap['version'],receipt['version'])
+  self.assertEqual(next(x for x in bootstrap['instruments'] if x['instrument_id']=='INS_SYN_00000')['close'],'14')
+  status,bars,_=await self.request('/api/v1/bars',dict(instrument_id='INS_SYN_00000',start='2024-01-02',end='2024-01-02',as_of='2025-01-01T00:00:00Z'))
+  self.assertEqual(status,200);self.assertEqual(bars['version'],receipt['version']);self.assertEqual(bars['rows'][0]['close'],'11');self.assertEqual(bars['rows'][0]['revision'],2)
+  original=Center(self.root/'data').fetch(Query(version=self.version,dataset='market_bar',as_of='2025-01-01T00:00:00Z',instruments=['INS_SYN_00000'],start='2024-01-02',end='2024-01-02'))
+  self.assertEqual(original[0]['close'],'10');self.assertEqual(original[0]['revision'],1)
+
+ async def test_import_rejects_duplicate_payload_conflict_and_quarantine(self):
+  from pfrt.datasets.center import Center
+  data=fixture();data['facts']=[];data['actions']=[];data['factors']=[]
+  row=dict(data['market_bar'][0],close='11',high='12',revision=2,available_at='2024-01-04T08:00:00Z')
+  data['market_bar']=[row];raw=json.dumps(data,separators=(',',':')).encode()
+  self.assertEqual((await self.request('/api/v1/imports',raw,auth=''))[0],401)
+  conflict=json.loads(raw);conflict['market_bar'][0]['close']='10.5';conflict['market_bar'][0]['high']='12.5'
+  status,body,_=await self.request('/api/v1/imports',json.dumps(conflict,separators=(',',':')).encode(),extra_headers={'X-As-Of':'2025-01-01T00:00:00Z'})
+  self.assertEqual(status,200)
+  first_version=body['version']
+  status,body,_=await self.request('/api/v1/imports',raw,extra_headers={'X-As-Of':'2025-01-01T00:00:00Z'})
+  self.assertEqual(status,409);self.assertEqual(body['code'],'IMPORT_DATA_CONFLICT');self.assertEqual(self.app.state.active_version,first_version)
+  quarantined=json.loads(raw);quarantined['market_bar'][0]['quality']='QUARANTINED'
+  before=Center(self.root/'data').recover()
+  status,body,_=await self.request('/api/v1/imports',json.dumps(quarantined,separators=(',',':')).encode(),extra_headers={'X-As-Of':'2025-01-01T00:00:00Z'})
+  self.assertEqual(status,422);self.assertEqual(body['code'],'QUARANTINED_IMPORT');self.assertEqual(Center(self.root/'data').recover(),before)
+  self.assertEqual((await self.request('/api/v1/imports',b'{"source":"synthetic-m11","source":"x"}',extra_headers={'X-As-Of':'2025-01-01T00:00:00Z'}))[0],422)
+  self.assertEqual((await self.request('/api/v1/imports',b'x'*65537))[0],413)
 
  async def test_preview_bounds_format_and_authentication(self):
   data=fixture();data['facts']=[];data['actions']=[];data['factors']=[];raw=json.dumps(data).encode()

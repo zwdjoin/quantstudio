@@ -1,0 +1,84 @@
+{
+  "run_id": "M12-IMPORT-20261220T023259Z",
+  "scope": "synthetic M1.2 schema v2 only",
+  "formal_acceptance": "NOT_RUN",
+  "real_provider_data": "NOT_USED",
+  "results": [
+    {
+      "name": "market",
+      "command": [
+        "/tmp/quantstudio-m12-venv/bin/python",
+        "recovery/m12/scripts/m12_tests.py",
+        "/workspace/quantstudio-mvp/recovery/m12/docs/quality/m12-runs/M12-IMPORT-20261220T023259Z/market-tests.json"
+      ],
+      "exit_code": 0,
+      "log": "market.log"
+    },
+    {
+      "name": "financial_data",
+      "command": [
+        "/tmp/quantstudio-m12-venv/bin/python",
+        "recovery/m12/scripts/financial_test_driver.py",
+        "/workspace/quantstudio-mvp/recovery/m12/docs/quality/m12-runs/M12-IMPORT-20261220T023259Z/financial-tests.json"
+      ],
+      "exit_code": 0,
+      "log": "financial_data.log"
+    },
+    {
+      "name": "web_build",
+      "command": [
+        "npm",
+        "run",
+        "build",
+        "--prefix",
+        "recovery/m12/apps/web",
+        "--",
+        "--mode",
+        "review"
+      ],
+      "exit_code": 0,
+      "log": "web_build.log"
+    },
+    {
+      "name": "mock_api_browser",
+      "command": [
+        "npm",
+        "run",
+        "test:preview:browser",
+        "--prefix",
+        "recovery/m12/apps/web"
+      ],
+      "exit_code": 0,
+      "log": "mock_api_browser.log"
+    },
+    {
+      "name": "real_http_import_restart",
+      "command": [
+        "npm",
+        "run",
+        "test:import:http",
+        "--prefix",
+        "recovery/m12/apps/web"
+      ],
+      "exit_code": 0,
+      "log": "real_http_import_restart.log"
+    }
+  ],
+  "setup_triage": [
+    {
+      "step": "initial npm ci without cache override",
+      "result": "FAILED_ENVIRONMENT",
+      "detail": "npm could not create /home/agent/.npm/_cacache; rerun with npm_config_cache=/tmp/quantstudio-npm-cache installed 27 packages."
+    },
+    {
+      "step": "initial market runner before editable backend install",
+      "result": "FAILED_SETUP",
+      "detail": "pfrt was not installed in the local venv; formal runner surfaced a StopIteration while processing unittest._FailedTest instead of the import traceback. Then pip install -e recovery/m12 completed and the full bound suite passed."
+    },
+    {
+      "step": "independent read-only code review",
+      "result": "NO_BLOCKERS",
+      "detail": "Exact-byte retries are idempotent; semantically equivalent JSON with different bytes can conflict. Publication lock is process-local and intended for one-worker local service. A before-rename failure is tested; after-rename/no-response recovery is not independently covered."
+    }
+  ]
+}

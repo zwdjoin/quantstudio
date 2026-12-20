@@ -23,10 +23,10 @@ def unique_object(pairs):
     return result
 
 
-def preview(raw: bytes, as_of: str):
+def parse_selected(raw: bytes):
+    """Parse one explicitly selected schema-v2 synthetic daily-bar payload."""
     if not isinstance(raw, bytes) or len(raw) > MAX_BYTES:
         raise ValueError("INPUT_TOO_LARGE")
-    cutoff = utc(as_of)
     try:
         data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object)
     except UnicodeDecodeError:
@@ -42,7 +42,13 @@ def preview(raw: bytes, as_of: str):
     except (ValueError, TypeError, KeyError, AttributeError, OverflowError, RecursionError):
         # Do not echo source text or nested input values through API errors.
         raise ValueError("INVALID_DATASET") from None
+    if snapshot["source"] != "synthetic-m11" or snapshot["license"] != "project-test-only":
+        raise ValueError("UNAUTHORIZED_SOURCE")
+    return snapshot
 
+
+def preview_snapshot(snapshot, raw: bytes, as_of: str):
+    cutoff = utc(as_of)
     visible = {}
     for row in snapshot["market_bar"]:
         if row["available_at"] > cutoff:
@@ -72,3 +78,8 @@ def preview(raw: bytes, as_of: str):
             for row in quarantined
         ],
     }
+
+
+def preview(raw: bytes, as_of: str):
+    snapshot = parse_selected(raw)
+    return preview_snapshot(snapshot, raw, as_of)
