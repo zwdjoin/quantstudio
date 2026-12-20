@@ -1,0 +1,56 @@
+test_CROSS_batch_incremental_revision (test_data.Data.test_CROSS_batch_incremental_revision) ... ok
+test_DAT01_cached_strict_restart (test_data.Data.test_DAT01_cached_strict_restart) ... ok
+test_DAT01_corruption_same_size_mtime_and_replacement (test_data.Data.test_DAT01_corruption_same_size_mtime_and_replacement) ... ok
+test_DAT01_mutation_during_hash (test_data.Data.test_DAT01_mutation_during_hash) ... ok
+test_DAT01_path_symlink_missing (test_data.Data.test_DAT01_path_symlink_missing) ... ok
+test_DAT02_calendar (test_data.Data.test_DAT02_calendar) ... ok
+test_DAT03_duplicate_revision_timezone (test_data.Data.test_DAT03_duplicate_revision_timezone) ... ok
+test_DAT03_multikey_pit_golden (test_data.Data.test_DAT03_multikey_pit_golden) ... ok
+test_DAT03_sources_fields_units_missing (test_data.Data.test_DAT03_sources_fields_units_missing) ... ok
+test_DAT04_action_validation (test_data.Data.test_DAT04_action_validation) ... ok
+test_DAT04_golden_available_action (test_data.Data.test_DAT04_golden_available_action) ... ok
+test_DAT05_history_references_and_orphans (test_data.Data.test_DAT05_history_references_and_orphans) ... ok
+test_DAT05_publish_failure_matrix (test_data.Data.test_DAT05_publish_failure_matrix) ... ok
+test_DAT05_real_process_death (test_data.Data.test_DAT05_real_process_death) ... ok
+test_DAT05_restore_independent (test_data.Data.test_DAT05_restore_independent) ... ok
+test_actions_complex_revision_times (test_center.CenterTests.test_actions_complex_revision_times) ... ok
+test_adjustment_rounding_is_explicit_and_context_independent (test_center.CenterTests.test_adjustment_rounding_is_explicit_and_context_independent) ... ok
+test_alias_history_and_delisting (test_center.CenterTests.test_alias_history_and_delisting) ... ok
+test_backup_restore_preserves_new_assets (test_center.CenterTests.test_backup_restore_preserves_new_assets) ... ok
+test_bar_listing_bounds (test_center.CenterTests.test_bar_listing_bounds) ... ok
+test_bars_schema_ohlc_duplicates_unknown_calendar (test_center.CenterTests.test_bars_schema_ohlc_duplicates_unknown_calendar) ... ok
+test_factors_adjusted_view_not_execution_price (test_center.CenterTests.test_factors_adjusted_view_not_execution_price) ... ok
+test_financial_dimensions_timezone_null (test_center.CenterTests.test_financial_dimensions_timezone_null) ... ok
+test_financial_periods_revision_and_unknown_availability (test_center.CenterTests.test_financial_periods_revision_and_unknown_availability) ... ok
+test_legacy_default_latest_is_not_a_research_entrypoint (test_center.CenterTests.test_legacy_default_latest_is_not_a_research_entrypoint) ... ok
+test_legacy_local_period_boundary (test_center.CenterTests.test_legacy_local_period_boundary) ... ok
+test_master_alias_listing_sessions_calendar (test_center.CenterTests.test_master_alias_listing_sessions_calendar) ... ok
+test_master_invalid_overlap_issuer_session (test_center.CenterTests.test_master_invalid_overlap_issuer_session) ... ok
+test_missing_and_unknown_dataset_fields_rejected (test_center.CenterTests.test_missing_and_unknown_dataset_fields_rejected) ... ok
+test_online_backup_is_frozen_and_restored_request_conflict (test_center.CenterTests.test_online_backup_is_frozen_and_restored_request_conflict) ... ok
+test_providers_blocked (test_center.CenterTests.test_providers_blocked) ... ok
+test_quality_query_rejection (test_center.CenterTests.test_quality_query_rejection) ... ok
+test_query_multi_range_and_resource (test_center.CenterTests.test_query_multi_range_and_resource) ... ok
+test_request_idempotency_crash_confirmation (test_center.CenterTests.test_request_idempotency_crash_confirmation) ... ok
+test_restore_interrupted_then_idempotent (test_center.CenterTests.test_restore_interrupted_then_idempotent) ... ok
+test_stable_id_and_coordinator_only (test_center.CenterTests.test_stable_id_and_coordinator_only) ... ok
+test_staging_grace_and_recovery (test_center.CenterTests.test_staging_grace_and_recovery) ... ok
+test_suspension_distinct_from_missing (test_center.CenterTests.test_suspension_distinct_from_missing) ... ok
+test_time_boundary_and_pit_revision_raw_unchanged (test_center.CenterTests.test_time_boundary_and_pit_revision_raw_unchanged) ... ok
+test_action_query_limit_applies_after_pit_corrections (test_m12_contract.FactorContractV2.test_action_query_limit_applies_after_pit_corrections) ... ok
+test_factor_pre_on_and_after_delisting_rejected (test_m12_contract.FactorContractV2.test_factor_pre_on_and_after_delisting_rejected) ... ok
+test_migrated_original_financial_assertions_unchanged (test_m12_contract.FactorContractV2.test_migrated_original_financial_assertions_unchanged) ... ok
+test_old_immutable_version_not_changed_by_new_listing_contract (test_m12_contract.FactorContractV2.test_old_immutable_version_not_changed_by_new_listing_contract) ... ok
+test_action_identity_and_explicit_new_id (test_data_completion.DataCompletion.test_action_identity_and_explicit_new_id) ... ok
+test_action_identity_cross_snapshot (test_data_completion.DataCompletion.test_action_identity_cross_snapshot) ... ok
+test_alias_delisting_under_strict_factor_contract (test_data_completion.DataCompletion.test_alias_delisting_under_strict_factor_contract) ... ok
+test_correction_cycle_and_fork_rejected (test_data_completion.DataCompletion.test_correction_cycle_and_fork_rejected) ... ok
+test_explicit_correction_preserves_pit (test_data_completion.DataCompletion.test_explicit_correction_preserves_pit) ... ok
+test_factor_listing_and_delisting (test_data_completion.DataCompletion.test_factor_listing_and_delisting) ... ok
+test_financial_raw_units_and_missing_unchanged (test_data_completion.DataCompletion.test_financial_raw_units_and_missing_unchanged) ... ok
+test_volume_and_type_errors (test_data_completion.DataCompletion.test_volume_and_type_errors) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 3.854s
+
+OK

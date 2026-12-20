@@ -166,7 +166,7 @@ TASK-TOOLS-0007,REQ-TOOLS-0007,详细设计并实现：指数与成分,P1,未计
 TASK-TOOLS-0008,REQ-TOOLS-0008,详细设计并实现：跨市场,P1,未计划,需求复核及依赖确认,
 TASK-TOOLS-0009,REQ-TOOLS-0009,详细设计并实现：回放,P1,未计划,需求复核及依赖确认,
 TASK-TOOLS-0010,REQ-TOOLS-0010,详细设计并实现：相关性,P1,未计划,需求复核及依赖确认,
-TASK-IND-0001,REQ-IND-0001,详细设计并实现：趋势,P0,未计划,需求复核及依赖确认,
+TASK-IND-0001,REQ-IND-0001,详细设计并实现：趋势,P0,进行中（限定合成子集）,行情 K 线可配置 MA/EMA 周期（2–200）；图例显示公式及有效窗口状态，缺少完整窗口时不画值并明确标示。raw/adjusted、版本和 as-of 查询保持锁定；完整趋势需求未验收。,"feature/mvp-synthetic-file-preview；recovery/m12/docs/quality/m12-runs/M12-INDICATORS-20261220T031517Z/真实 HTTP Chromium 检查 MA(2)、EMA(3)、窗口不足与价格口径"
 TASK-IND-0002,REQ-IND-0002,详细设计并实现：震荡,P0,未计划,需求复核及依赖确认,
 TASK-IND-0003,REQ-IND-0003,详细设计并实现：波动率,P0,未计划,需求复核及依赖确认,
 TASK-IND-0004,REQ-IND-0004,详细设计并实现：成交量,P0,未计划,需求复核及依赖确认,
@@ -212,7 +212,7 @@ TASK-UI-0039,REQ-UI-0039,详细设计并实现：编辑,P0,未计划,需求复�
 TASK-UI-0040,REQ-UI-0040,详细设计并实现：锁定,P0,未计划,需求复核及依赖确认,
 TASK-UI-0041,REQ-UI-0041,详细设计并实现：历史,P0,未计划,需求复核及依赖确认,
 TASK-UI-0042,REQ-UI-0042,详细设计并实现：跨周期,P0,未计划,需求复核及依赖确认,
-TASK-IND-0015,REQ-IND-0015,详细设计并实现：自定义技术,P0,未计划,需求复核及依赖确认,
+TASK-IND-0015,REQ-IND-0015,详细设计并实现：自定义技术,P0,进行中（限定合成子集）,复用 PR #7 的 m04.2 受限 AST/因果指标核心，在 M1.2 本机 API 上按不可变版本和 as-of 日线计算；Web 提供公式输入和日期值表。仅支持 MA/EMA/REF/SUM/HHV/LLV 与四则向量运算；未来函数拒绝名单为已知子集，完整公式语言/指标需求未验收。,feature/mvp-synthetic-file-preview；origin PR #7 candidate 3ab2c1b；market + financial/Web/mock/real HTTP 证据 recovery/m12/docs/quality/m12-runs/M12-INDICATORS-20261220T030154Z/
 TASK-IND-0016,REQ-IND-0016,详细设计并实现：基本面,P0,未计划,需求复核及依赖确认,
 TASK-IND-0017,REQ-IND-0017,详细设计并实现：债券期货期权,P0,未计划,需求复核及依赖确认,
 TASK-IND-0018,REQ-IND-0018,详细设计并实现：跨资产,P0,未计划,需求复核及依赖确认,
@@ -307,7 +307,7 @@ TASK-IND-0077,REQ-IND-0077,详细设计并实现：AI辅助,P0,未计划,需求�
 TASK-IND-0078,REQ-IND-0078,详细设计并实现：公开授权公式,P0,未计划,需求复核及依赖确认,
 TASK-FUND-0008,REQ-FUND-0008,详细设计并实现：发布事件自动更新并定期补漏,P0,未计划,需求复核及依赖确认,
 TASK-FUND-0009,REQ-FUND-0009,详细设计并实现：所有可获得历史和版本,P0,未计划,需求复核及依赖确认,
-TASK-FUND-0010,REQ-FUND-0010,详细设计并实现：最新修订及PIT,P0,未计划,需求复核及依赖确认,
+TASK-FUND-0010,REQ-FUND-0010,详细设计并实现：最新修订及PIT,P0,进行中（限定合成子集）,基本面工作台按标的、不可变数据版本及 as-of 查询合成 facts，并显示报告期/报表口径/数值与单位/披露可用时间/修订。Center 负责 PIT 可见修订；受限来源版本拒绝。真实数据与完整需求未验收。,feature/mvp-synthetic-file-preview；recovery/m12/docs/quality/m12-runs/M12-FUNDAMENTALS-20261220T032814Z/
 TASK-FUND-0011,REQ-FUND-0011,详细设计并实现：结构化及授权原始资料,P0,未计划,需求复核及依赖确认,
 TASK-FUND-0012,REQ-FUND-0012,详细设计并实现：全市场基础深度按需,P0,未计划,需求复核及依赖确认,
 TASK-FUND-0013,REQ-FUND-0013,详细设计并实现：国内优先,P0,未计划,需求复核及依赖确认,
@@ -944,7 +944,7 @@ TASK-DATA-0070,REQ-DATA-0070,详细设计并实现：标准化数据保存,MVP�
 TASK-DATA-0071,REQ-DATA-0071,详细设计并实现：衍生指标及因子数据保存,P0,未计划,需求复核及依赖确认,
 TASK-DATA-0072,REQ-DATA-0072,详细设计并实现：公告及原始资料保存,P0,未计划,需求复核及依赖确认,
 TASK-DATA-0073,REQ-DATA-0073,详细设计并实现：个人研究成果保存,P0,未计划,需求复核及依赖确认,
-TASK-DATA-0074,REQ-DATA-0074,详细设计并实现：数据历史版本保存,MVP候选,未计划,需求复核及依赖确认,
+TASK-DATA-0074,REQ-DATA-0074,详细设计并实现：数据历史版本保存,MVP候选,进行中（限定合成子集）,已增加 M1.2 schema v2 合成版本列表、显式旧版本行情查询和工作台版本选择；新旧不可变版本隔离，选取历史版本不改变活动版本。全量版本保管、所有数据集查询、损坏恢复与正式需求验收仍未完成。,feature/mvp-synthetic-file-preview；recovery/m12/docs/quality/m12-runs/M12-VERSIONS-20261220T024513Z/（market 25 绑定、financial 51、Web build、mock + real HTTP browser）
 TASK-DATA-0075,REQ-DATA-0075,详细设计并实现：数据修订记录,MVP候选,未计划,需求复核及依赖确认,
 TASK-DATA-0076,REQ-DATA-0076,详细设计并实现：数据快照管理,P0,未计划,需求复核及依赖确认,
 TASK-DATA-0077,REQ-DATA-0077,详细设计并实现：历史时点数据查询,MVP候选,未计划,需求复核及依赖确认,
@@ -991,15 +991,15 @@ TASK-DATA-0117,REQ-DATA-0117,详细设计并实现：外部授权应用数据访
 TASK-DATA-0118,REQ-DATA-0118,详细设计并实现：查询任务进度及取消能力,P0,未计划,需求复核及依赖确认,
 TASK-IO-0001,REQ-IO-0001,详细设计并实现：CSV数据导入,P0,未计划,需求复核及依赖确认,
 TASK-IO-0002,REQ-IO-0002,详细设计并实现：Excel数据导入,P0,未计划,需求复核及依赖确认,
-TASK-IO-0003,REQ-IO-0003,详细设计并实现：JSON数据导入,P0,未计划,需求复核及依赖确认,
+TASK-IO-0003,REQ-IO-0003,详细设计并实现：JSON数据导入,P0,进行中（限定合成子集）,已实现 M1.2 schema v2 synthetic 日线 JSON 确认导入、Center 事务发布、不可变版本、同字节幂等回执及冲突/隔离/非法输入拒绝；完整 JSON 导入需求设计及验收未完成，CSV/Excel/Parquet、真实授权和 macOS 验收仍未覆盖。,feature/mvp-synthetic-file-preview；本地验证增量见 recovery/m12/docs/quality/m12-runs/M12-IMPORT-20261220T023259Z/（market 25 + 绑定、financial 51、Web build、mock browser、真实 HTTP 重启）。PR #9 草稿；远程提交待本轮保存。
 TASK-IO-0004,REQ-IO-0004,详细设计并实现：Parquet数据导入,P0,未计划,需求复核及依赖确认,
 TASK-IO-0005,REQ-IO-0005,详细设计并实现：第三方历史行情文件导入,P0,未计划,需求复核及依赖确认,
 TASK-IO-0006,REQ-IO-0006,详细设计并实现：第三方公式及指标数据导入,P0,未计划,需求复核及依赖确认,
 TASK-IO-0007,REQ-IO-0007,详细设计并实现：批量文件导入,P0,未计划,需求复核及依赖确认,
 TASK-IO-0008,REQ-IO-0008,详细设计并实现：导入字段映射,P0,未计划,需求复核及依赖确认,
-TASK-IO-0009,REQ-IO-0009,详细设计并实现：导入前数据预览,P0,未计划,需求复核及依赖确认,
-TASK-IO-0010,REQ-IO-0010,详细设计并实现：导入数据格式及质量验证,P0,未计划,需求复核及依赖确认,
-TASK-IO-0011,REQ-IO-0011,详细设计并实现：重复及冲突数据处理,P0,未计划,需求复核及依赖确认,
+TASK-IO-0009,REQ-IO-0009,详细设计并实现：导入前数据预览,P0,进行中（限定子集）,预览仍为只读；完成合成 schema v2 的本机文件选取、as-of/质量摘要和图表/表格渲染。另有真实 HTTP 端到端路径验证确认导入后发布及重启；全格式与整体验收未完成。,feature/mvp-synthetic-file-preview；recovery/m12/docs/quality/m12-runs/M12-IMPORT-20261220T023259Z/（mock preview 与真实 HTTP 浏览器）
+TASK-IO-0010,REQ-IO-0010,详细设计并实现：导入数据格式及质量验证,P0,进行中（限定子集）,完成 schema v2、许可/来源、重复键、文件大小、as-of 修订可见性及隔离校验；拒绝空记录、含隔离行批次及非法输入。仅合成日线子集，未覆盖所有导入格式与真实授权。,feature/mvp-synthetic-file-preview；market 25 项绑定及真实 HTTP 证据见 recovery/m12/docs/quality/m12-runs/M12-IMPORT-20261220T023259Z/
+TASK-IO-0011,REQ-IO-0011,详细设计并实现：重复及冲突数据处理,P0,进行中（限定子集）,同原始文件字节重试返回已提交回执；同一业务修订但内容不同则冲突拒绝；旧不可变版本保留，查询按 as-of/revision 规则选择。进程内锁适用于当前单 worker 本机服务；语义等价但字节不同的 JSON 不按重试合并。完整历史接受仍未完成。,feature/mvp-synthetic-file-preview；recovery/m12/docs/quality/m12-runs/M12-IMPORT-20261220T023259Z/
 TASK-IO-0012,REQ-IO-0012,详细设计并实现：CSV数据导出,P0,未计划,需求复核及依赖确认,
 TASK-IO-0013,REQ-IO-0013,详细设计并实现：Excel数据导出,P0,未计划,需求复核及依赖确认,
 TASK-IO-0014,REQ-IO-0014,详细设计并实现：JSON数据导出,P0,未计划,需求复核及依赖确认,

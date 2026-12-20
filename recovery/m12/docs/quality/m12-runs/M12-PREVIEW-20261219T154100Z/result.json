@@ -1,0 +1,35 @@
+{
+  "scope": "synthetic JSON daily-bar preview only; no persistence, provider use, or formal acceptance",
+  "run_id": "M12-PREVIEW-20261219T154100Z",
+  "results": [
+    {
+      "id": "market-regression",
+      "command": "/tmp/quantstudio-m12-venv/bin/python scripts/m12_tests.py /workspace/quantstudio-mvp/recovery/m12/docs/quality/m12-runs/M12-PREVIEW-20261219T154100Z/market-tests.json",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "market-regression.log"
+    },
+    {
+      "id": "financial-regression",
+      "command": "/tmp/quantstudio-m12-venv/bin/python scripts/financial_test_driver.py /workspace/quantstudio-mvp/recovery/m12/docs/quality/m12-runs/M12-PREVIEW-20261219T154100Z/financial-tests.json",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "financial-regression.log"
+    },
+    {
+      "id": "web-build",
+      "command": "npm run build --prefix apps/web -- --mode review",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "web-build.log"
+    },
+    {
+      "id": "web-browser-e2e",
+      "command": "npm run test:preview:browser --prefix apps/web",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "web-browser-e2e.log"
+    }
+  ],
+  "status": "PASS"
+}

@@ -1,0 +1,2 @@
+Preserved intermediate browser-test failure:
+- First UI E2E run successfully queried and rendered facts, then timed out looking for the market-only data-version selector while the UI remained on the fundamentals tab. The test now navigates back to the market tab before selecting a historical version; final serial run passes. No product or expected financial result was weakened.

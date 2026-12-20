@@ -1,0 +1,68 @@
+{
+  "run_id": "M12-VERSIONS-20261220T025027Z",
+  "scope": "synthetic M1.2 schema v2 only",
+  "formal_acceptance": "NOT_RUN",
+  "real_provider_data": "NOT_USED",
+  "results": [
+    {
+      "name": "market",
+      "command": [
+        "/tmp/quantstudio-m12-venv/bin/python",
+        "recovery/m12/scripts/m12_tests.py",
+        "/workspace/quantstudio-mvp/recovery/m12/docs/quality/m12-runs/M12-VERSIONS-20261220T025027Z/market-tests.json"
+      ],
+      "exit_code": 0,
+      "log": "market.log"
+    },
+    {
+      "name": "financial_data",
+      "command": [
+        "/tmp/quantstudio-m12-venv/bin/python",
+        "recovery/m12/scripts/financial_test_driver.py",
+        "/workspace/quantstudio-mvp/recovery/m12/docs/quality/m12-runs/M12-VERSIONS-20261220T025027Z/financial-tests.json"
+      ],
+      "exit_code": 0,
+      "log": "financial_data.log"
+    },
+    {
+      "name": "web_build",
+      "command": [
+        "npm",
+        "run",
+        "build",
+        "--prefix",
+        "recovery/m12/apps/web",
+        "--",
+        "--mode",
+        "review"
+      ],
+      "exit_code": 0,
+      "log": "web_build.log"
+    },
+    {
+      "name": "mock_api_browser",
+      "command": [
+        "npm",
+        "run",
+        "test:preview:browser",
+        "--prefix",
+        "recovery/m12/apps/web"
+      ],
+      "exit_code": 0,
+      "log": "mock_api_browser.log"
+    },
+    {
+      "name": "real_http_versions_import_restart",
+      "command": [
+        "npm",
+        "run",
+        "test:import:http",
+        "--prefix",
+        "recovery/m12/apps/web"
+      ],
+      "exit_code": 0,
+      "log": "real_http_versions_import_restart.log"
+    }
+  ],
+  "triage": "Independent review found that a syntactically valid historical version ID could address a snapshot whose source or license was outside the synthetic allowlist. Added manifest scope/quality checks, filtered versions in SQL before applying the limit, and bound a test that hides and rejects a restricted snapshot. Earlier E2E harness attempts also exposed a missing work/ parent directory, a post-import version-selection race, and Playwright response-body cleanup; the harness now creates its scratch parent, selects the committed version before refresh, and validates old data through direct authenticated HTTP plus the Web chart version probe."
+}

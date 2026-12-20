@@ -78,5 +78,75 @@
   "test_closeout.CloseoutAPI.test_request_total_and_worker_deadlines": {
     "definition_sha256": "ceafebb64c4293126c29ef9c452839cb837ac1a678e77b1eee5bfd89d044a80f",
     "min_assertions": 6
+  },
+  "test_api.MarketAPI.test_authenticated_synthetic_preview_pit_quarantine_and_no_write": {
+    "definition_sha256": "65b1bdd68d97caa1d39693411a345fa4bea97d4f207b7dcfbd1f37df5ae5183f",
+    "min_assertions": 38
+  },
+  "test_api.MarketAPI.test_preview_bounds_format_and_authentication": {
+    "definition_sha256": "de6f6694ccb2a3b48d9cf64514ace673c6d9e07dfb97bbcfe4dd23b206b89e2b",
+    "min_assertions": 12
+  },
+  "test_api.MarketAPI.test_confirmed_import_persists_new_version_and_replays_idempotently": {
+    "source": "backend/tests/market/test_api.py",
+    "definition_sha256": "563ddf8e0e8cb620b77d9c0052c8171bf6913bb19fabe6059e39408577818e88",
+    "min_assertions": 86,
+    "assertions": [
+      "self.assertEqual(status,200)",
+      "self.assertEqual(original[0]['revision'],1)"
+    ]
+  },
+  "test_api.MarketAPI.test_import_rejects_duplicate_payload_conflict_and_quarantine": {
+    "source": "backend/tests/market/test_api.py",
+    "definition_sha256": "7c1f50042488e6b26c912b008a174d5d7c24b6a4819b966d7cb4a5f2830f27fd",
+    "min_assertions": 18,
+    "assertions": [
+      "self.assertEqual(body['code'],'IMPORT_DATA_CONFLICT')",
+      "self.assertEqual(Center(self.root/'data').recover(),before)"
+    ]
+  },
+  "test_api.MarketAPI.test_import_publish_failure_does_not_activate_partial_version": {
+    "source": "backend/tests/market/test_api.py",
+    "definition_sha256": "a80644009c924c7d6dc7c197df4ab5f782ee0324da11b1048af3e99eca6a0ac0",
+    "min_assertions": 9,
+    "assertions": [
+      "self.assertRaisesRegex(RuntimeError,'INJECTED_before_rename')",
+      "self.assertEqual(Center(self.root/'data').request_status(request_id)['state'],'NOT_COMMITTED')"
+    ]
+  },
+  "test_api.MarketAPI.test_historical_api_rejects_non_authorized_snapshot": {
+    "source": "backend/tests/market/test_api.py",
+    "definition_sha256": "682056a6575e0f2c2492ef3d13b44c75276748c05e45f0e9ce4d8827a9d65797",
+    "min_assertions": 16,
+    "assertions": [
+      "self.assertNotIn(unauthorized,[row['version'] for row in versions['versions']])",
+      "self.assertEqual(body['code'],'VERSION_DATA_SCOPE')"
+    ]
+  },
+  "test_api.MarketAPI.test_snapshot_locked_formula_api_returns_pit_daily_values": {
+    "source": "backend/tests/market/test_api.py",
+    "definition_sha256": "6366b76cf0ec5d1db9540785bc5169abde2dfdcd86150acb7823b8c85570fbb3",
+    "min_assertions": 41,
+    "assertions": [
+      "self.assertEqual(body['values'],[None,None,11.0,12.0,13.0])",
+      "self.assertEqual(error['code'],'FUTURE_FUNCTION_DETECTED:REFX')"
+    ]
+  },
+  "test_indicators.IndicatorSemantics.test_moving_average_uses_causal_full_windows": {
+    "source": "backend/tests/market/test_indicators.py",
+    "definition_sha256": "e519620097fb70f8fab09c4843353efcfc9af4ba11315a8fdde68fc2460c8d67",
+    "min_assertions": 9,
+    "assertions": [
+      "self.assertEqual(calc('MA',[10,11,12,13,14],3),[None,None,11.0,12.0,13.0])"
+    ]
+  },
+  "test_indicators.IndicatorSemantics.test_known_future_functions_and_invalid_numeric_values_are_rejected": {
+    "source": "backend/tests/market/test_indicators.py",
+    "definition_sha256": "a2ce59028ff9f6f1373ad4501e061418f2d5b2203c35e017921089a50ac0f5b1",
+    "min_assertions": 3,
+    "assertions": [
+      "self.assertRaisesRegex(ValueError,'FUTURE_FUNCTION_DETECTED:REFX')",
+      "self.assertRaisesRegex(ValueError,'NONFINITE_OR_INVALID_INPUT')"
+    ]
   }
 }

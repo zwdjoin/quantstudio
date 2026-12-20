@@ -1,0 +1,23 @@
+{
+  "scope": "Synthetic M1.2 JSON daily-bar preview UI and chart only; browser API is mocked. This is not live backend, provider, real-data, macOS, Tauri, full M1.2 gate, or formal acceptance evidence.",
+  "commit_under_test": "uncommitted changes on feature/mvp-synthetic-file-preview, based on fd5c384; implementation parent ea58c26",
+  "commands": [
+    {
+      "name": "web_build",
+      "command": "npm run build --prefix recovery/m12/apps/web -- --mode review",
+      "exit_code": 0,
+      "duration_seconds": 5.185,
+      "result": "PASS",
+      "log": "web_build.log"
+    },
+    {
+      "name": "browser_preview",
+      "command": "npm run test:preview:browser --prefix recovery/m12/apps/web",
+      "exit_code": 0,
+      "duration_seconds": 2.547,
+      "result": "PASS",
+      "log": "browser_preview.log"
+    }
+  ],
+  "formal_acceptance": "NOT_RUN"
+}

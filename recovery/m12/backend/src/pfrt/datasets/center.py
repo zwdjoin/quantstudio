@@ -27,6 +27,18 @@ class Center(Store):
  def __init__(self,root):
   super().__init__(root);self.request=None;self.request_hash=None
   with self.db() as c:c.execute('create table if not exists requests(id text primary key,input_hash text not null,state text not null,version text)')
+ def latest_version(self):
+  with self.db() as c:row=c.execute('select id from snapshots order by rowid desc limit 1').fetchone()
+  if row is None:raise ValueError('NO_PUBLISHED_VERSION')
+  self.verify(row[0],strict=True);return row[0]
+ def list_versions(self,limit=50):
+  if not isinstance(limit,int) or not 1<=limit<=100:raise ValueError('VERSION_LIST_LIMIT')
+  with self.db() as c:rows=c.execute("select id,manifest from snapshots where json_extract(manifest,'$.schema_version')=2 and json_extract(manifest,'$.source')='synthetic-m11' and json_extract(manifest,'$.license')='project-test-only' and json_extract(manifest,'$.quality_status')='VALIDATED_SYNTHETIC' order by rowid desc limit ?",(limit,)).fetchall()
+  result=[]
+  for version,text in rows:
+   manifest=json.loads(text)
+   result.append({'version':version,'source':manifest['source'],'license':manifest['license'],'quality_status':manifest['quality_status'],'synthetic':True})
+  return result
  def query(self,*args,**kwargs):raise ValueError('USE_EXPLICIT_PIT_QUERY_CONTRACT')
  def publish(self,*args,**kwargs):raise ValueError('USE_PUBLICATION_REQUEST_COORDINATOR')
  def validate_payload(self,payload):return validate(payload)

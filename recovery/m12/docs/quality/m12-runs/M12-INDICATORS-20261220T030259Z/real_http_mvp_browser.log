@@ -1,0 +1,5 @@
+
+> pfrt-mvp-web@0.0.0 test:import:http
+> node tests/import_http_browser_test.mjs
+
+PASS: real HTTP import, immutable version history, PIT historical bars, MA(C,3) workbench, future-function guard, and API/Web restart persistence

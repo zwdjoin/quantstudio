@@ -1,0 +1,26 @@
+{
+  "run_id": "M12-INDICATORS-20261220T031517Z",
+  "scope": "TASK-IND-0001 synthetic subset: chart MA/EMA period controls and legend/window state",
+  "environment": {
+    "python": "3.12 project dependencies installed in /tmp/quantstudio-mvp-venv",
+    "node": "24.22.3",
+    "dataset": "synthetic M1.2 schema v2 only",
+    "authorization": "project-test-only"
+  },
+  "results": {
+    "m12_market": {"status": "PASS", "tests": 29, "required_bindings": true},
+    "financial_data_regression": {"status": "PASS", "tests": 51},
+    "web_review_build": "PASS",
+    "mock_api_browser": "PASS",
+    "real_http_web_browser": "PASS",
+    "api_web_restart_persistence": "PASS"
+  },
+  "scope_limits": [
+    "Synthetic data only; no real provider data authorization or acceptance.",
+    "MA/EMA only in chart controls; configurable integer period 2 through 200.",
+    "Indicator numeric semantics remain binary64 approximate.",
+    "Existing full M1.2 historical gates and formal requirement acceptance remain outstanding.",
+    "Rust/Tauri build and macOS native manual acceptance remain NOT_RUN."
+  ],
+  "notes": "Initial environment dependency failures and a parallel build/browser static-file race are retained in triage.log; final serial CI-order run passed."
+}
