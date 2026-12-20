@@ -21,6 +21,6 @@ M0：PoC验证数据源、跨平台、数据库、公式、资源及权限。M1�
 
 ### 2026-12-20 滚动计划更新
 
-当前实现分支为 `feature/mvp-pool-formula-screening`，基于 `integration/mvp-research-baseline` 已验证候选。`TASK-SCREEN-0001` 现按数据集版本、证券有效日期、有效别名和授权覆盖范围执行；只对 synthetic schema v2/project-test-only 子集负责。公式定义、指标结果、筛选条件分别管理；结果不缓存，条件显式绑定数据版本/PIT/价格口径。筛选仅覆盖 close 与 consolidated income revenue 数值条件及单层 AND/OR，缺失不匹配。当前 31 项 market/API、51 项 financial/Center、Web build 和真实 HTTP 浏览器联调均有记录；PR 和远程 CI 状态待提交后检查。
+当前实现分支为 `feature/mvp-pool-formula-screening`，基于 `integration/mvp-research-baseline` 已验证候选。`TASK-SCREEN-0001` 现按数据集版本、证券有效日期、有效别名和授权覆盖范围执行；只对 synthetic schema v2/project-test-only 子集负责。公式定义、指标结果、筛选条件分别管理；结果不缓存，条件显式绑定数据版本/PIT/价格口径。筛选有限覆盖 close、MA(3) 和归一到 CNY 的 consolidated income revenue 数值条件及单层 AND/OR，缺失/窗口不足不匹配。原 M1.2 锁定 market 29 项与定义绑定、独立研究 API 2 项、financial/Center 51 项、Web build 和真实 HTTP 浏览器联调均有本地记录；PR #11 的首次远程 Run 13 因新研究测试被错误放入精确数量绑定套件而失败，测试现拆至独立目录并添加独立 CI 步骤。下一次推送后需重新确认远程 CI。
 
-下一增量先补图表公式资产复用、筛选结果与自选联动及技术条件有限子集，再按依赖决定研究结果复现工作区和 Python 日线研究接口。回测账本、绩效分析继续作为路线图目标。未恢复的数据许可、正式接受、原始治理历史、Rust/Tauri 和 macOS 人工验收保持阻塞；这些不停止其他合成数据研发。
+上述公式资产已在图表中按需复用，筛选结果可加入自选；close、固定 MA(3) 与 CNY 归一收入的有限筛选已有合成验证。下一增量优先实现研究运行快照与复现，再按依赖决定 Python 日线研究接口。回测账本、绩效分析继续作为路线图目标。未恢复的数据许可、正式接受、原始治理历史、Rust/Tauri 和 macOS 人工验收保持阻塞；这些不停止其他合成数据研发。

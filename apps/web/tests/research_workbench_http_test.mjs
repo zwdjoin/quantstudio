@@ -56,6 +56,11 @@ try {
   await page.getByRole('button',{name:'保存工作空间'}).click();
   await page.getByRole('button',{name:'保存条件'}).click();
   await page.getByLabel('已保存筛选条件').selectOption({label:'HTTP 合成筛选 · r1'});
+  await page.getByLabel('条件 1').selectOption({label:'MA(3)收盘价'});
+  await page.getByLabel('阈值').first().fill('14');
+  await page.getByRole('button',{name:'运行筛选'}).click();
+  await page.waitForFunction(()=>document.querySelector('.indicator-panel')?.innerText.includes('1 项'));
+  assert.match(await page.locator('.indicator-panel').innerText(),/INS_SYN_00002/);
   await page.getByRole('button',{name:'指标'}).click();
   await page.getByLabel('公式名称').fill('HTTP MA 三'); await page.getByRole('button',{name:'保存公式'}).click();
   await page.getByRole('button',{name:'应用到行情图表'}).click();

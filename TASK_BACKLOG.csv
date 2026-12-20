@@ -1648,8 +1648,8 @@ TASK-SCREEN-0021,REQ-SCREEN-0021,详细设计并实现：期权筛选,P0,未计�
 TASK-SCREEN-0022,REQ-SCREEN-0022,详细设计并实现：基金及ETF筛选,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0023,REQ-SCREEN-0023,详细设计并实现：跨资产混合筛选,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0024,REQ-SCREEN-0024,详细设计并实现：行情字段筛选,P0,进行中（限定筛选子集）,screen API 支持当前授权合成标的池最新可用 close 数值条件、显式版本/PIT、排序；停牌/缺失不匹配；不是完整行情筛选。,feature/mvp-pool-formula-screening
-TASK-SCREEN-0025,REQ-SCREEN-0025,详细设计并实现：财务及基本面指标筛选,P0,进行中（限定筛选子集）,screen API 支持 PIT 可见 consolidated/income/revenue 数值条件；最新可见报告期为空时按缺失处理，不回退更早非空期；数据版本/授权边界严格。,feature/mvp-pool-formula-screening
-TASK-SCREEN-0026,REQ-SCREEN-0026,详细设计并实现：技术指标筛选,P0,未计划,需求复核及依赖确认,
+TASK-SCREEN-0025,REQ-SCREEN-0025,详细设计并实现：财务及基本面指标筛选,P0,进行中（限定筛选子集）,screen API 支持 PIT 可见 consolidated/income/revenue，比较前统一换算为 CNY；最新可见报告期为空时按缺失处理，不回退更早非空期；数据版本/授权边界严格。,feature/mvp-pool-formula-screening
+TASK-SCREEN-0026,REQ-SCREEN-0026,详细设计并实现：技术指标筛选,P0,进行中（限定筛选子集）,"screen API 复用 m04.2 指标核心支持固定 MA(C,3) 数值条件；窗口不足/停牌缺价为 UNKNOWN 不匹配。其他指标组合及完整指标筛选需求未实现。",feature/mvp-pool-formula-screening
 TASK-SCREEN-0027,REQ-SCREEN-0027,详细设计并实现：用户自定义公式筛选,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0028,REQ-SCREEN-0028,详细设计并实现：量化因子筛选,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0029,REQ-SCREEN-0029,详细设计并实现：多条件AND、OR及NOT组合,P0,进行中（限定筛选子集）,支持 1-8 个有限数值条件和单层 AND/OR；缺失值为 UNKNOWN 且不匹配；NOT、嵌套表达式和完整条件编辑器未实现。,feature/mvp-pool-formula-screening

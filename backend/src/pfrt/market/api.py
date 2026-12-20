@@ -1,5 +1,6 @@
 """Authenticated read-only financial API. Only separate user preferences are writable."""
 import secrets,hmac,time,threading,asyncio,re,hashlib
+from decimal import Decimal
 from concurrent.futures import ThreadPoolExecutor
 from fastapi import FastAPI,Request,HTTPException,Query as Parameter
 from fastapi.responses import JSONResponse
@@ -56,7 +57,7 @@ class ScreenCondition(BaseModel):
  model_config=ConfigDict(extra='forbid')
  field:str
  operator:str
- value:float=Field(allow_inf_nan=False)
+ value:Decimal=Field(allow_inf_nan=False)
 class ScreenRequest(BaseModel):
  model_config=ConfigDict(extra='forbid')
  version:str=Field(min_length=32,max_length=32,pattern=r'^[a-f0-9]{32}$')
@@ -67,7 +68,7 @@ class ScreenRequest(BaseModel):
  instrument_ids:list[str]=Field(default_factory=list,max_length=100)
  combine:str=Field(default='AND',pattern='^(AND|OR)$')
  conditions:list[ScreenCondition]=Field(min_length=1,max_length=8)
- sort_by:str=Field(default='instrument_id',pattern='^(instrument_id|code|close|revenue)$')
+ sort_by:str=Field(default='instrument_id',pattern='^(instrument_id|code|close|sma3|revenue)$')
  descending:bool=False
 class ScreenSave(BaseModel):
  model_config=ConfigDict(extra='forbid')
@@ -288,7 +289,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  async def screen(body:ScreenRequest):
   utc(body.as_of);day(body.effective_on)
   if body.price_view=='adjusted':day(body.anchor)
-  if any(c.field not in ['close','revenue'] or c.operator not in ['eq','gt','gte','lt','lte'] for c in body.conditions):raise ValueError('SCREEN_CONDITION')
+  if any(c.field not in ['close','revenue','sma3'] or c.operator not in ['eq','gt','gte','lt','lte'] for c in body.conditions):raise ValueError('SCREEN_CONDITION')
   def load():
    manifest=center.verify(body.version,strict=True)
    if manifest.get('schema_version')!=2 or manifest.get('source')!='synthetic-m11' or manifest.get('license')!='project-test-only' or manifest.get('quality_status')!='VALIDATED_SYNTHETIC':raise ValueError('VERSION_DATA_SCOPE')
@@ -302,6 +303,12 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
    bars=center.fetch(q) if body.price_view=='raw' else center.adjusted_bars(q,body.anchor);latest={}
    for row in bars:
     if row['instrument_id'] not in latest or row['trade_date']>latest[row['instrument_id']]['trade_date']:latest[row['instrument_id']]=row
+   close_series={}
+   for row in bars:close_series.setdefault(row['instrument_id'],[]).append(None if row['status']!='TRADING' or row.get('close') is None else float(row['close']))
+   sma3={}
+   for instrument in ids:
+    values=evaluate_formula('MA(C,3)',{'C':close_series.get(instrument,[])})
+    sma3[instrument]=values[-1] if values else None
    factrows=center.fetch(Query(version=body.version,dataset='facts',as_of=body.as_of,instruments=ids,limit=10000));revenue={}
    for row in factrows:
     if row.get('field')=='revenue' and row.get('scope')=='consolidated' and row.get('statement')=='income':
@@ -311,8 +318,14 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
    for (instrument,period),row in revenue.items():
     if instrument not in latest_rev or period>latest_rev[instrument]['period_end']:latest_rev[instrument]=dict(row,period_end=period)
    def value_for(i,field):
+    if field=='sma3':return None if sma3.get(i) is None else Decimal(str(sma3[i]))
     row=latest.get(i) if field=='close' else latest_rev.get(i)
-    return float(row['close']) if field=='close' and row and row['status']=='TRADING' and row.get('close') is not None else float(row['value']) if field=='revenue' and row and row.get('value') is not None else None
+    if field=='close' and row and row['status']=='TRADING' and row.get('close') is not None:return Decimal(str(row['close']))
+    if field=='revenue' and row and row.get('value') is not None:
+     if row.get('currency')!='CNY' or row.get('unit') not in ['CNY','CNY_1000']:raise ValueError('SCREEN_REVENUE_UNIT')
+     amount=Decimal(str(row['value']))
+     return amount*Decimal(1000) if row['unit']=='CNY_1000' else amount
+    return None
    def passes(v,c):
     if v is None:return False
     return {'eq':v==c.value,'gt':v>c.value,'gte':v>=c.value,'lt':v<c.value,'lte':v<=c.value}[c.operator]
@@ -322,9 +335,12 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
     ok=all(matches) if body.combine=='AND' else any(matches)
     if ok:
      a=next((a for a in r['aliases'] if a['valid_from']<=body.effective_on and (a['valid_to'] is None or body.effective_on<a['valid_to'])),None)
-     result.append({'instrument_id':i,'issuer_id':r['issuer_id'],'exchange':r['exchange'],'asset_type':r['asset_type'],'code':a['code'] if a else None,'name':a['name'] if a else None,'close':vals.get('close'),'revenue':vals.get('revenue'),'history_date':latest.get(i,{}).get('trade_date'),'revenue_period':latest_rev.get(i,{}).get('period_end')})
+     result.append({'instrument_id':i,'issuer_id':r['issuer_id'],'exchange':r['exchange'],'asset_type':r['asset_type'],'code':a['code'] if a else None,'name':a['name'] if a else None,'close':value_for(i,'close'),'sma3':value_for(i,'sma3'),'revenue':value_for(i,'revenue'),'revenue_unit':'CNY','history_date':latest.get(i,{}).get('trade_date'),'revenue_period':latest_rev.get(i,{}).get('period_end')})
    result.sort(key=lambda r:(r.get(body.sort_by) is None,r.get(body.sort_by) if r.get(body.sort_by) is not None else '',r['instrument_id']),reverse=body.descending)
-   return {'version':body.version,'source':manifest['source'],'license':manifest['license'],'quality_status':manifest['quality_status'],'synthetic':True,'coverage':'VERSIONED_SYNTHETIC_DATASET_ONLY','as_of':body.as_of,'effective_on':body.effective_on,'price_view':body.price_view,'anchor':body.anchor if body.price_view=='adjusted' else None,'combine':body.combine,'conditions':[c.model_dump() for c in body.conditions],'returned_count':len(result),'completeness':'COMPLETE','missing_policy':'UNKNOWN_DOES_NOT_MATCH','rows':result}
+   for row in result:
+    for key in ['close','sma3','revenue']:
+     if row[key] is not None:row[key]=format(row[key].normalize(),'f')
+   return {'version':body.version,'source':manifest['source'],'license':manifest['license'],'quality_status':manifest['quality_status'],'synthetic':True,'coverage':'VERSIONED_SYNTHETIC_DATASET_ONLY','as_of':body.as_of,'effective_on':body.effective_on,'price_view':body.price_view,'anchor':body.anchor if body.price_view=='adjusted' else None,'combine':body.combine,'conditions':[c.model_dump(mode='json') for c in body.conditions],'financial_unit_policy':'revenue normalized to CNY','returned_count':len(result),'completeness':'COMPLETE','missing_policy':'UNKNOWN_DOES_NOT_MATCH','rows':result}
   return await work(load)
  @app.get('/api/v1/formulas')
  async def formula_list():
@@ -348,11 +364,11 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  @app.post('/api/v1/screens')
  async def screen_create(body:ScreenSave):
   if body.expected_revision is not None:raise ValueError('SCREEN_CREATE_REVISION')
-  return await work(lambda:screens.save(None,body.name,body.definition.model_dump()))
+  return await work(lambda:screens.save(None,body.name,body.definition.model_dump(mode='json')))
  @app.put('/api/v1/screens/{screen_id}')
  async def screen_update(screen_id:str,body:ScreenSave):
   if body.expected_revision is None:raise ValueError('SCREEN_EXPECTED_REVISION')
-  return await work(lambda:screens.save(screen_id,body.name,body.definition.model_dump(),body.expected_revision))
+  return await work(lambda:screens.save(screen_id,body.name,body.definition.model_dump(mode='json'),body.expected_revision))
  @app.delete('/api/v1/screens/{screen_id}')
  async def screen_delete(screen_id:str,body:FormulaDelete):
   await work(lambda:screens.delete(screen_id,body.expected_revision));return {'deleted':True,'id':screen_id}

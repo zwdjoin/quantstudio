@@ -1,5 +1,5 @@
 {
-  "status": "FAIL",
+  "status": "PASS",
   "required_binding": true,
   "tests": [
     {
@@ -14,13 +14,6 @@
       "status": "PASS",
       "assertions": 86,
       "definition_sha256": "563ddf8e0e8cb620b77d9c0052c8171bf6913bb19fabe6059e39408577818e88",
-      "error": null
-    },
-    {
-      "test_id": "test_api.MarketAPI.test_formula_assets_validate_persist_revision_and_reuse_after_restart",
-      "status": "PASS",
-      "assertions": 79,
-      "definition_sha256": "730507b28eda242477f22f4e311a68ff502d4cb960235a61dff5fd0413fa520c",
       "error": null
     },
     {
@@ -105,13 +98,6 @@
       "status": "PASS",
       "assertions": 16,
       "definition_sha256": "d2b1a54f28f2a1c5286937fd68bd6067b51c0cb5c8da554f9d6eaee3bad94192",
-      "error": null
-    },
-    {
-      "test_id": "test_api.MarketAPI.test_versioned_pool_lifecycle_alias_and_independent_screen_reference",
-      "status": "PASS",
-      "assertions": 32,
-      "definition_sha256": "a848e8cc0127733510379fd48468f45ec87512ac187d17e82fe2714be2bf88bd",
       "error": null
     },
     {

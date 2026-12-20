@@ -1,6 +1,5 @@
 test_authenticated_synthetic_preview_pit_quarantine_and_no_write (test_api.MarketAPI.test_authenticated_synthetic_preview_pit_quarantine_and_no_write) ... ok
 test_confirmed_import_persists_new_version_and_replays_idempotently (test_api.MarketAPI.test_confirmed_import_persists_new_version_and_replays_idempotently) ... ok
-test_formula_assets_validate_persist_revision_and_reuse_after_restart (test_api.MarketAPI.test_formula_assets_validate_persist_revision_and_reuse_after_restart) ... ok
 test_historical_api_rejects_non_authorized_snapshot (test_api.MarketAPI.test_historical_api_rejects_non_authorized_snapshot) ... ok
 test_import_publish_failure_does_not_activate_partial_version (test_api.MarketAPI.test_import_publish_failure_does_not_activate_partial_version) ... ok
 test_import_rejects_duplicate_payload_conflict_and_quarantine (test_api.MarketAPI.test_import_rejects_duplicate_payload_conflict_and_quarantine) ... ok
@@ -13,7 +12,6 @@ test_schema_limits_and_explicit_historical_time (test_api.MarketAPI.test_schema_
 test_search_status_calendar_and_financial_queries (test_api.MarketAPI.test_search_status_calendar_and_financial_queries) ... ok
 test_snapshot_locked_formula_api_returns_pit_daily_values (test_api.MarketAPI.test_snapshot_locked_formula_api_returns_pit_daily_values) ... ok
 test_transactional_workspace_restore_and_conflict (test_api.MarketAPI.test_transactional_workspace_restore_and_conflict) ... ok
-test_versioned_pool_lifecycle_alias_and_independent_screen_reference (test_api.MarketAPI.test_versioned_pool_lifecycle_alias_and_independent_screen_reference) ... ok
 test_master_pagination_explicit_completeness (test_closeout.CloseoutAPI.test_master_pagination_explicit_completeness) ... ok
 test_query_complete_at_exact_limit_and_refuses_overflow (test_closeout.CloseoutAPI.test_query_complete_at_exact_limit_and_refuses_overflow) ... ok
 test_request_total_and_worker_deadlines (test_closeout.CloseoutAPI.test_request_total_and_worker_deadlines) ... ok
@@ -31,6 +29,6 @@ test_known_future_functions_and_invalid_numeric_values_are_rejected (test_indica
 test_moving_average_uses_causal_full_windows (test_indicators.IndicatorSemantics.test_moving_average_uses_causal_full_windows) ... ok
 
 ----------------------------------------------------------------------
-Ran 31 tests in 3.060s
+Ran 29 tests in 2.282s
 
 OK
