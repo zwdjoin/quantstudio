@@ -112,6 +112,13 @@
     "Missing or suspended values are UNKNOWN and do not match numeric predicates; no missing-to-zero conversion or fallback to an earlier suspended bar is performed.",
     "Formula support remains the existing bounded m04.2 subset; future-function denial coverage is a known list, not complete language proof. Values use binary64 approximation.",
     "Original Git/governance snapshots, complete historical quality gate, formal data acceptance, real-data authorization, Rust/Tauri build and macOS native acceptance remain unresolved.",
-    "PR #11 Run 13 failed because the original M1.2 driver requires an exact locked test set; two research tests were split into a separate directory and CI step to preserve that binding. Local gates pass on this follow-up; fresh remote CI status is pending."
-  ]
+    "PR #11 Run 13 failed because two new research tests were initially placed in the exact-count locked M1.2 suite; the tests were split into an independent suite and CI step. Run 14 passed on the follow-up commit while retaining all 29 original M1.2 test bindings."
+  ],
+  "github_actions": {
+    "run_number": 14,
+    "run_id": 50584404974,
+    "commit": "b628c5fb7f5dee6a108ff0d1f802bc7476c4afcb",
+    "status": "PASS",
+    "job": "Synthetic data import and research checks"
+  }
 }

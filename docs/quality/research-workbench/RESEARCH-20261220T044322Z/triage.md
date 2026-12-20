@@ -14,3 +14,4 @@ This file keeps the first observed failures and their disposition. Passed runs a
 
 No failures above were hidden by changing financial expected values or weakening acceptance gates.
 - Follow-up verification on the current changes used the repository `.venv` (Python 3.12). The default environment Python lacks the editable project install and produced import errors; this was an environment invocation issue. With `.venv`, the locked M1.2 suite passed 29/29 with required bindings, the separate research suite passed 2/2, the financial suite passed 51/51, and both HTTP/Chromium suites passed. No test was removed from the required binding set: only the two new research tests moved to their own suite.
+- GitHub Actions Run 14 for commit `b628c5fb7f5dee6a108ff0d1f802bc7476c4afcb` completed successfully, including the locked M1.2 suite, separate research API suite, financial regression, Web build, mock preview browser, and both real HTTP/Chromium checks.

@@ -95,7 +95,7 @@ AI用于自然语言查询、知识库检索、研究辅助、公式/脚本解�
 
 ### 后续研发检查点（2026-12-20）
 
-- 独立研发分支：`feature/mvp-pool-formula-screening`，从 `integration/mvp-research-baseline` 的已验证候选 `fa9498b8b5a5000cd4789dd664288893ca166ea2` 建立；未合并 main。PR #11 为 draft，base 指向 `integration/mvp-research-baseline`；follow-up 提交和最新 CI 状态需推送后核实。
+- 独立研发分支：`feature/mvp-pool-formula-screening`，从 `integration/mvp-research-baseline` 的已验证候选 `fa9498b8b5a5000cd4789dd664288893ca166ea2` 建立；未合并 main。PR #11 为 draft，base 指向 `integration/mvp-research-baseline`，head 为 `b628c5fb7f5dee6a108ff0d1f802bc7476c4afcb`；GitHub Actions Run 14 已通过。
 - `TASK-SCREEN-0001` 的可执行子集已限于版本化合成数据集：按 security-master effective date 返回 LISTED 标的、stable instrument/issuer ID、有效代码及名称、交易所、资产类型和数据版本/来源/许可/质量/覆盖元数据。security-master 资格日期与 Center 记录 available_at PIT 分开计算；搜索仅匹配当日有效 alias。标的池和自选保持分开。受授权 synthetic 样本不等同真实全市场。
 - `TASK-IND-0045` 子集新增公式资产 SQLite 表和 REST CRUD，保存名称/表达式/引擎版本/修订，不保存指标结果；支持乐观修订、重启加载、跨标的按需重算。响应绑定公式 id/revision、instrument、version、日期范围、as-of、price view、anchor 和指标版本。沿用 m04.2 有限表达式/已知未来函数拒绝边界。
 - `TASK-SCREEN-0024/0025/0026/0029` 子集新增收盘价、复用 m04.2 核心的 MA(3) 收盘值、合并收入（CNY 统一单位）单层 AND/OR 筛选、原始/调整研究口径、排序和 SQLite 条件持久化。筛选锁定版本、PIT、证券主数据日期；停牌、缺失或窗口不足为 UNKNOWN 且不匹配；未执行 NOT 和嵌套筛选。合成独立手算参考：2024-01-08 close 为 14/15/16，SMA(3) 为 13/14/15，收入归一为 1234125/NULL/1234125 CNY；`close>15 AND revenue>0` 命中 `INS_SYN_00002`，OR 命中 `INS_SYN_00000` 与 `INS_SYN_00002`；`sma3>14` 只命中 `INS_SYN_00002`。
