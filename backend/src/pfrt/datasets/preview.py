@@ -41,6 +41,9 @@ def parse_selected(raw: bytes, context=None, as_of=None):
         if context and data.get("format") == "synthetic-day-v1":
             from .tdx import decode_day
             data = decode_day(data, context[1], context[2], as_of)
+        if context and data.get("format") == "synthetic-csv-v1":
+            from .csv_daily import decode_csv
+            data = decode_csv(data, context[1], context[2], as_of)
         snapshot = validate(data)
     except (ValueError, TypeError, KeyError, AttributeError, OverflowError, RecursionError):
         # Do not echo source text or nested input values through API errors.
