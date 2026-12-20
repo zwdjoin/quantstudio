@@ -21,11 +21,17 @@ M0：PoC验证数据源、跨平台、数据库、公式、资源及权限。M1�
 
 ### 2026-12-20 滚动计划更新
 
-当前实现分支为 `feature/mvp-pool-formula-screening`，基于 `integration/mvp-research-baseline` 已验证候选。`TASK-SCREEN-0001` 现按数据集版本、证券有效日期、有效别名和授权覆盖范围执行；只对 synthetic schema v2/project-test-only 子集负责。公式定义、指标结果、筛选条件分别管理；结果不缓存，条件显式绑定数据版本/PIT/价格口径。筛选有限覆盖 close、MA(3) 和归一到 CNY 的 consolidated income revenue 数值条件及单层 AND/OR，缺失/窗口不足不匹配。原 M1.2 锁定 market 29 项与定义绑定、独立研究 API 2 项、financial/Center 51 项、Web build 和真实 HTTP 浏览器联调均有本地记录；PR #11 的首次远程 Run 13 因新研究测试被错误放入精确数量绑定套件而失败，测试现拆至独立目录并添加独立 CI 步骤。PR #11 head `b628c5f` 已推送，GitHub Actions Run 14 全部成功。
+当前实现分支为 `feature/mvp-pool-formula-screening`，基于 `integration/mvp-research-baseline` 已验证候选。`TASK-SCREEN-0001` 现按数据集版本、证券有效日期、有效别名和授权覆盖范围执行；只对 synthetic schema v2/project-test-only 子集负责。公式定义、指标结果、筛选条件分别管理；结果不缓存，条件显式绑定数据版本/PIT/价格口径。筛选有限覆盖 close、MA(3) 和归一到 CNY 的 consolidated income revenue 数值条件及单层 AND/OR，缺失/窗口不足不匹配。原 M1.2 锁定 market 29 项与定义绑定、独立研究 API 2 项、financial/Center 51 项、Web build 和真实 HTTP 浏览器联调均有本地记录；PR #11 的首次远程 Run 13 因新研究测试被错误放入精确数量绑定套件而失败，测试现拆至独立目录并添加独立 CI 步骤。PR #11 当前远程 head `fb00b0e` 已推送，GitHub Actions Run 15 全部成功。
 
 上述公式资产已在图表中按需复用，筛选结果可加入自选；close、固定 MA(3) 与 CNY 归一收入的有限筛选已有合成验证。下一增量优先实现研究运行快照与复现，再按依赖决定 Python 日线研究接口。回测账本、绩效分析继续作为路线图目标。未恢复的数据许可、正式接受、原始治理历史、Rust/Tauri 和 macOS 人工验收保持阻塞；这些不停止其他合成数据研发。
 
 
-### 下一研发分支
+### 已完成阶段：研究运行快照
 
-`feature/research-run-snapshots` 正在实现 screening 结果的受限研究快照与历史复现，基于现有不可变数据版本、PIT 和筛选 API。当前只保存成功的 synthetic schema v2 筛选，不执行用户脚本。完成远程验证后，再推进 Python 日线研究接口的最小授权子集；不跳过完整数据授权、隔离和正式验收边界。
+`feature/research-run-snapshots` 已实现 synthetic screening 快照和历史复现，固定不可变数据版本、PIT、价格口径、研究条件及结果；复现追加新记录，不覆盖历史。PR #12 head `d99f569a34663b54bb7df57674985e7e8c7c2c65` 的 GitHub Actions Run 18 已成功。PR 仍是依赖 PR #11 的草稿，未合并。
+
+### 2026-12-20 滚动进展：Python 数据接口与回测前置
+
+`TASK-RESEARCH-0004` 已有严格 loopback、本机认证、只读、固定版本/PIT 的 Python 查询客户端限定子集。它不执行用户脚本，也未建立 Python 隔离执行环境；结果仅在合成 schema v2/project-test-only 上验证。8 项研究/API 测试、M1.2 29 项、financial/Center 51 项、Web 构建与真实 HTTP/Chromium 联调均通过，证据保存在 `docs/quality/python-client/PYCLIENT-20261220T054429Z/`。正式 REQ 验收仍未完成。
+
+下一项按现有 `TASK-BACKTEST-0010` 评估单标的日线回测的最小可执行子集，先明确事件时间、信号可用时点、成交价、停牌和缺失处理、费用/滑点及净值独立参考值；只有限定边界可证实时继续实现。当前 Python 客户端不提供执行脚本权限；未验证 OS 隔离前不运行不可信代码。真实行情授权、完整历史门禁、正式数据接受及 macOS/Tauri 验收保持阻塞。

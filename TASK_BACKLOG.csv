@@ -798,7 +798,7 @@ TASK-RISK-0018,REQ-RISK-0018,详细设计并实现：风险分析报告导出,P1
 TASK-RESEARCH-0001,REQ-RESEARCH-0001,详细设计并实现：Python研究工作区,P0,未计划,需求复核及依赖确认,
 TASK-RESEARCH-0002,REQ-RESEARCH-0002,详细设计并实现：交互式Notebook研究能力,P0,未计划,需求复核及依赖确认,
 TASK-RESEARCH-0003,REQ-RESEARCH-0003,详细设计并实现：研究脚本管理,P0,未计划,需求复核及依赖确认,
-TASK-RESEARCH-0004,REQ-RESEARCH-0004,详细设计并实现：内置金融数据查询接口,P0,未计划,需求复核及依赖确认,
+TASK-RESEARCH-0004,REQ-RESEARCH-0004,详细设计并实现：内置金融数据查询接口,P0,进行中（只读本机Python查询子集）,仅 authenticated loopback GET/POST 查询；固定版本/PIT；synthetic schema v2/project-test-only；不执行用户脚本、不写数据。8项客户端/API测试、真实HTTP验证和重启回归见 docs/quality/python-client/PYCLIENT-20261220T054429Z/。完整Python研究项目/隔离环境未实现。,feature/python-research-client
 TASK-IND-0079,REQ-IND-0079,详细设计并实现：统一指标及公式调用接口,P0,未计划,需求复核及依赖确认,
 TASK-RESEARCH-0005,REQ-RESEARCH-0005,详细设计并实现：历史数据批量查询,P0,未计划,需求复核及依赖确认,
 TASK-RESEARCH-0006,REQ-RESEARCH-0006,详细设计并实现：研究结果表格展示,P0,未计划,需求复核及依赖确认,

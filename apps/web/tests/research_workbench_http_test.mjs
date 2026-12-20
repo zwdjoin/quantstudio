@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createRequire } from 'node:module';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
@@ -40,6 +40,9 @@ async function startApi() {
 try {
   await new Promise((done,reject)=>{const seed=spawn(python,[resolve(projectRoot,'backend/tests/market/prepare_import_http_fixture.py'),root,join(root,'selected.json')],{cwd:projectRoot,env:{...process.env,PYTHONPATH:resolve(projectRoot,'backend/src')},stdio:'inherit'});seed.once('error',reject);seed.once('close',code=>code===0?done():reject(Error(`seed exit ${code}`)));});
   await startApi();
+  const clientCode="import os; from pfrt.research import ResearchClient; c=ResearchClient(os.environ['PFRT_NATIVE_TOKEN']); v=c.versions()[0]['version']; q=c.query(v,'market_bar','2025-01-01T00:00:00Z',['INS_SYN_00000'],'2024-01-08','2024-01-08',10); assert q['rows'][0]['close']=='14'; s=c.screen({'version':v,'as_of':'2025-01-01T00:00:00Z','effective_on':'2024-01-08','combine':'AND','conditions':[{'field':'close','operator':'gt','value':'15'}]}); assert [r['instrument_id'] for r in s['rows']]==['INS_SYN_00002']; print('PASS: Python read-only client over real authenticated HTTP and PIT screen reference')";
+  const clientResult=spawnSync(python,['-c',clientCode],{cwd:projectRoot,env:{...process.env,PYTHONPATH:resolve(projectRoot,'backend/src'),PFRT_NATIVE_TOKEN:token},encoding:'utf8'});
+  assert.equal(clientResult.status,0,clientResult.stderr||clientResult.stdout); assert.match(clientResult.stdout,/PASS: Python read-only client/);
   web=start('npm',['run','dev','--','--host','127.0.0.1','--port','5184','--strictPort'],webRoot,process.env);
   await wait(webOrigin,200,web);
   browser=await chromium.launch({headless:true,executablePath:browserPath,args:['--no-sandbox']});
@@ -89,5 +92,5 @@ try {
   runs=await fetch('http://127.0.0.1:8785/api/v1/research-runs',{headers}).then(r=>r.json());
   assert.equal(screens.screens[0].name,'HTTP 合成筛选'); assert.equal(formulas.formulas[0].name,'HTTP MA 三'); assert.equal(runs.count,2);
   const original=runs.runs.find(x=>!x.replay_of); const originalDetail=await fetch(`http://127.0.0.1:8785/api/v1/research-runs/${original.id}`,{headers}).then(r=>r.json()); assert.equal(originalDetail.result.rows[0].instrument_id,'INS_SYN_00002');
-  console.log('PASS: real HTTP pool query, screening, result-to-watchlist linkage, saved criteria/formula CRUD, research snapshot/replay, chart formula reuse and API restart persistence (synthetic test data)');
+  console.log('PASS: real HTTP pool query, Python read-only client, screening, result-to-watchlist linkage, saved criteria/formula CRUD, research snapshot/replay, chart formula reuse and API restart persistence (synthetic test data)');
 } finally { if(browser) await browser.close(); await stop(web); await stop(api); await rm(root,{recursive:true,force:true}); }
