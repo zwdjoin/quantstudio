@@ -11,7 +11,7 @@ from pfrt.datasets.model import utc,day
 from pfrt.datasets.preview import MAX_BYTES as PREVIEW_MAX_BYTES,parse_selected,preview_snapshot
 from pfrt.indicators import evaluate as evaluate_formula,VERSION as INDICATOR_VERSION
 from .quotes import aggregate_quotes
-from .configuration import Preferences,Workspace,FormulaAssets,ScreeningAssets
+from .configuration import Preferences,Workspace,FormulaAssets,ScreeningAssets,ResearchRuns
 from .contracts import BootstrapResponse,BarsResponse,QueryResponse,MasterResponse,CalendarResponse,PreferenceResponse
 WEB='http://127.0.0.1:5184';NATIVE='tauri://localhost'
 class Login(BaseModel):
@@ -75,6 +75,10 @@ class ScreenSave(BaseModel):
  name:str=Field(min_length=1,max_length=80)
  definition:ScreenRequest
  expected_revision:int|None=Field(default=None,ge=1,strict=True)
+class ResearchRunCreate(BaseModel):
+ model_config=ConfigDict(extra='forbid')
+ name:str=Field(min_length=1,max_length=80)
+ definition:ScreenRequest
 class APIBoundary:
  def __init__(self,app,native_token,web_code,port,request_seconds=15):self.request_seconds=request_seconds;self.app=app;self.native_token=native_token;self.web_code=web_code;self.port=port;self.sessions={};self.login_used=False
  async def __call__(self,scope,receive,send):
@@ -127,6 +131,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  prefs=Preferences(preferences,manifest['instruments'])
  formulas=FormulaAssets(preferences)
  screens=ScreeningAssets(preferences)
+ research_runs=ResearchRuns(preferences)
  app=FastAPI(title='PFRT local market',docs_url=None,redoc_url=None,openapi_url=None)
  pool=ThreadPoolExecutor(max_workers=2)
  semaphore=asyncio.Semaphore(2)
@@ -372,6 +377,23 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  @app.delete('/api/v1/screens/{screen_id}')
  async def screen_delete(screen_id:str,body:FormulaDelete):
   await work(lambda:screens.delete(screen_id,body.expected_revision));return {'deleted':True,'id':screen_id}
+ @app.get('/api/v1/research-runs')
+ async def research_run_list():
+  rows=await work(research_runs.list);return {'runs':rows,'count':len(rows)}
+ @app.get('/api/v1/research-runs/{run_id}')
+ async def research_run_get(run_id:str):return await work(lambda:research_runs.get(run_id))
+ @app.post('/api/v1/research-runs')
+ async def research_run_create(body:ResearchRunCreate):
+  import datetime
+  started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z')
+  result=await screen(body.definition)
+  return await work(lambda:research_runs.create(body.name,body.definition.model_dump(mode='json'),result,started_at=started_at))
+ @app.post('/api/v1/research-runs/{run_id}/replay')
+ async def research_run_replay(run_id:str):
+  import datetime
+  original=await work(lambda:research_runs.get(run_id));definition=ScreenRequest.model_validate(original['definition']);started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z');result=await screen(definition)
+  name=original['name'][:70]+'（复现）';replay=await work(lambda:research_runs.create(name,original['definition'],result,run_id,started_at))
+  return {'original_run_id':run_id,'replay':replay,'matches_original':result==original['result']}
  @app.get('/api/v1/calendar',response_model=CalendarResponse)
  async def calendar(on:str):
   current,manifest,master=snapshot()

@@ -1,0 +1,72 @@
+{
+  "scope": "synthetic schema v2 / synthetic-m11 / project-test-only / VALIDATED_SYNTHETIC only",
+  "branch": "feature/research-run-snapshots",
+  "base": "fb00b0e0092a0544b9bd705bb58a088cb54e0d7a",
+  "formal_acceptance": false,
+  "results": [
+    {
+      "command": ".venv/bin/python scripts/m12_tests.py work/research-runs-m12.json",
+      "status": "PASS",
+      "passed": 29,
+      "failed": 0,
+      "required_binding": true
+    },
+    {
+      "command": ".venv/bin/python -m unittest discover -s backend/tests/research -p 'test*.py'",
+      "status": "PASS",
+      "passed": 4,
+      "failed": 0,
+      "includes": [
+        "version/PIT/condition snapshot fields",
+        "independent close>15 result reference",
+        "append-only replay and restart persistence",
+        "scope and 5 MiB snapshot size guards"
+      ]
+    },
+    {
+      "command": ".venv/bin/python scripts/financial_test_driver.py work/research-runs-financial.json",
+      "status": "PASS",
+      "passed": 51,
+      "failed": 0
+    },
+    {
+      "command": "npm run build --prefix apps/web -- --mode review",
+      "status": "PASS",
+      "details": "TypeScript and Vite; 44 modules"
+    },
+    {
+      "command": "npm run test:preview:browser --prefix apps/web",
+      "status": "PASS",
+      "scope": "mock API preview only"
+    },
+    {
+      "command": "PFRT_PYTHON=.venv/bin/python npm run test:import:http --prefix apps/web",
+      "status": "PASS",
+      "scope": "real HTTP and Chromium import/watchlist/PIT/fundamental/formula and restart regression"
+    },
+    {
+      "command": "PFRT_PYTHON=.venv/bin/python npm run test:research:http --prefix apps/web",
+      "status": "PASS",
+      "scope": "real HTTP and Chromium pool/screen/formula/chart, research snapshot/replay, API restart persistence"
+    }
+  ],
+  "independent_reference": {
+    "fixture_date": "2024-01-08",
+    "condition": "close > 15",
+    "expected_ids": [
+      "INS_SYN_00002"
+    ],
+    "expected_close": {
+      "INS_SYN_00002": "16"
+    },
+    "replay_result": "deep-equal to original result"
+  },
+  "limitations": [
+    "Only successful screening runs are snapshotted. General Python experiments, failure logs, progress, environment/package locking, projects, and notebooks are not implemented.",
+    "Runs are append-only and cannot be renamed or deleted; each result payload is limited to 5 MiB.",
+    "Replay requires the immutable referenced data version to remain available and creates a new run linked to the original.",
+    "Synthetic test data only; the three-security fixture is not real market coverage and is not formal acceptance.",
+    "Original Git/governance snapshots, complete historical quality gate, formal data acceptance, real-data authorization, Rust/Tauri build and macOS native acceptance remain unresolved.",
+    "The new branch still requires remote GitHub Actions verification."
+  ]
+}
