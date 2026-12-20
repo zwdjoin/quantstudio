@@ -118,5 +118,6 @@ AI用于自然语言查询、知识库检索、研究辅助、公式/脚本解�
 - 新增 `pfrt.research.ResearchClient`：通过 Bearer token 访问严格限定的 `127.0.0.1` FastAPI，支持合成版本目录、显式版本/PIT/证券范围查询以及受限筛选请求。阻断重定向，设置调用超时、请求/响应字节上限、数据集与版本格式边界，并检查返回数据仍是 synthetic/project-test-only/VALIDATED_SYNTHETIC。此模块本身不执行用户 Python、不写数据集、不宣称提供脚本隔离。
 - 真实 HTTP Python 调用和 Chromium 工作台联调通过：授权客户端查询 `INS_SYN_00000` 于 2024-01-08 的合成收盘价 14；独立手算 close>15 预期只返回 `INS_SYN_00002`。API 重启后已有研究快照、公式、自选和筛选仍可恢复。
 - 本地验证：研究 API/客户端 8 项通过，锁定 M1.2 市场 29/29（保留必要定义绑定），financial/Center 51/51，Web review build、mock preview browser、真实 HTTP 导入/重启和研究工作台/客户端/重启检查通过。FastAPI 既有 `on_event` 弃用提示出现但未影响测试结果。细节与输出：`docs/quality/python-client/PYCLIENT-20261220T054429Z/`。
+- 独立评审在首个客户端提交上发现 urllib 代理环境可能转发 loopback Bearer token；已禁用代理处理，并以显式 HTTP/HTTPS proxy 环境模拟增加回归。修复后的客户端 8 项研究/API测试、研究工作台真实 HTTP 和导入/重启 Chromium 回归均通过，Run 19 仅对应修复前提交；修复提交需要新的 CI 验证。初次真实导入浏览器进程有一次超过两分钟的挂起，停止测试自身服务后单独重跑成功，详情保存在 triage log。
 - `TASK-RESEARCH-0004` / `TC-RESEARCH-0004` 当前仅标记限定合成只读客户端子集通过；REQ 父项仍未正式验收。任意 Python 脚本执行、研究环境隔离、第三方依赖、Notebook 和真实数据仍未实现/授权。合成夹具不代表真实全市场。
 - 下一滚动任务建议：按 `TASK-BACKTEST-0010` 和架构中受限 SDK / 因果访问原则先形成日线回测的单资产限定设计及独立参考案例，再实施 synthetic 子集；任何脚本运行仍需先解决受信任策略表达式或经过验证的操作系统隔离边界。真实数据授权及完整历史门禁继续独立阻塞。

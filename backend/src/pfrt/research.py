@@ -11,7 +11,7 @@ from itertools import islice
 from typing import Any, Callable, Dict, Iterable, Mapping, Optional, Tuple
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from pfrt.market.api import NATIVE
 
@@ -63,7 +63,9 @@ class ResearchClient:
         self._base_url = "http://127.0.0.1:%d" % parsed.port
         self._timeout = float(timeout)
         self._transport = _transport or self._open
-        self._opener = build_opener(_NoRedirect())
+        # The client is restricted to loopback. Ignore HTTP(S)_PROXY entirely
+        # so a proxy cannot receive the bearer token for a localhost request.
+        self._opener = build_opener(ProxyHandler({}), _NoRedirect())
 
     def _open(self, request: Request, timeout: float) -> Tuple[int, bytes]:
         try:

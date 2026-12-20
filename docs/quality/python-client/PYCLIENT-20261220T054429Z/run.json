@@ -61,6 +61,14 @@
     "research-http.log",
     "web-build.log",
     "preview-browser.log",
-    "import-http.log"
-  ]
+    "import-http.log",
+    "triage.log"
+  ],
+  "review_finding": "A bearer-token proxy leak through urllib HTTP_PROXY was found in independent review and fixed with an explicit empty ProxyHandler; deterministic environment-proxy regression passed.",
+  "github_actions": {
+    "run_number": 19,
+    "commit": "a16346f9183a573929cb37051c6a1131eb4df9a1",
+    "status": "PASS",
+    "scope": "before explicit proxy disabling follow-up; fresh CI required for fix"
+  }
 }

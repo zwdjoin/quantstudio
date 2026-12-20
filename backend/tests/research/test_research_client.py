@@ -1,5 +1,7 @@
 import json
 import unittest
+from unittest.mock import patch
+from urllib.request import ProxyHandler
 from pfrt.research import ResearchAPIError, ResearchClient, ResearchProtocolError
 
 TOKEN='python-client-token-'+'t'*32
@@ -33,7 +35,9 @@ class ResearchClientTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'TOKEN_LENGTH'):ResearchClient('short')
   for url in ['http://example.com:8785','https://127.0.0.1:8785','http://127.0.0.1:8785/api']:
    with self.assertRaisesRegex(ValueError,'LOOPBACK_URL_REQUIRED'):ResearchClient(TOKEN,base_url=url)
-  client=self.client(lambda request,timeout:(200,b'{}'))
+  with patch('urllib.request.getproxies',return_value={'http':'http://127.0.0.1:9999','https':'http://127.0.0.1:9999'}):
+   client=self.client(lambda request,timeout:(200,b'{}'))
+   self.assertFalse(any(isinstance(handler,ProxyHandler) for handler in client._opener.handlers))
   with self.assertRaisesRegex(ValueError,'VERSION_ID'):client.query('1','market_bar','2025-01-01T00:00:00Z')
   with self.assertRaisesRegex(ValueError,'DATASET'):client.query(VERSION,'legacy','2025-01-01T00:00:00Z')
   with self.assertRaisesRegex(ValueError,'DUPLICATE_INSTRUMENT'):client.query(VERSION,'market_bar','2025-01-01T00:00:00Z',['X','X'])

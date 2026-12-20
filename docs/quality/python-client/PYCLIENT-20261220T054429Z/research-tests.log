@@ -84,6 +84,6 @@
   return self.router.on_event(event_type)
 .....
 ----------------------------------------------------------------------
-Ran 8 tests in 0.859s
+Ran 8 tests in 0.861s
 
 OK
