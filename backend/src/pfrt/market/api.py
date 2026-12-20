@@ -138,7 +138,7 @@ class APIBoundary:
   except asyncio.TimeoutError:
    if not started:await reject('REQUEST_DEADLINE',504)
    else:raise
-def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5):
+def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None):
  if len(native_token)<32 or len(web_code)<32:raise ValueError('EPHEMERAL_SECRET_LENGTH')
  center=Center(root)
  version=version or center.latest_version()
@@ -174,6 +174,25 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   code=str(exc)
   if code=='DUPLICATE_BUSINESS_REVISION':code='IMPORT_DATA_CONFLICT'
   return JSONResponse({'code':code},409 if code in ['PREFERENCE_CONFLICT','IDEMPOTENCY_CONFLICT','IMPORT_DATA_CONFLICT','FORMULA_CONFLICT','SCREEN_CONFLICT'] else 422)
+ async def local_day_read(*args):
+  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  def read():
+   from pfrt.datasets import day_store
+   try:
+    if args:return {'rows':day_store.sample(local_day_root,*args)}
+    return day_store.summary(local_day_root)
+   except Exception:
+    # Filesystem, SQLite and DuckDB exceptions can contain private paths.
+    raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
+  return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/local-day')
+ async def local_day_summary():
+  return await local_day_read()
+ @app.get('/api/v1/local-day/sample')
+ async def local_day_sample(symbol:str,version:str):
+  if not re.fullmatch(r'(sh|sz|bj)[0-9]{6}',symbol) or not re.fullmatch(r'[a-f0-9]{64}',version):
+   raise HTTPException(422,'LOCAL_DAY_QUERY_INVALID')
+  return await local_day_read(version,symbol)
  @app.get('/api/v1/bootstrap',response_model=BootstrapResponse)
  async def bootstrap(as_of:str):
   utc(as_of)

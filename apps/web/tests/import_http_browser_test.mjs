@@ -24,6 +24,8 @@ const enrollmentCode = randomBytes(32).toString('hex');
 await mkdir(join(projectRoot, 'work'), { recursive: true });
 const temp = await mkdtemp(join(projectRoot, 'work', 'import-http-'));
 const fixture = join(temp, 'selected.json');
+const localRoot = process.env.PFRT_TEST_LOCAL_DAY_ROOT;
+delete process.env.PFRT_TEST_LOCAL_DAY_ROOT;
 let browser;
 let web;
 let server;
@@ -58,7 +60,7 @@ async function waitFor(url, expectedStatus, proc, label) {
 }
 
 async function startServer() {
-  const child = spawnGroup(python, ['-m', 'pfrt.market.serve', '--root', temp, '--port', '8785'], {
+  const child = spawnGroup(python, ['-m', 'pfrt.market.serve', '--root', temp, '--port', '8785', ...(localRoot ? ['--local-day-root',localRoot] : [])], {
     cwd: projectRoot,
     env: { ...process.env, PYTHONPATH: resolve(projectRoot, 'backend/src'),
       PFRT_NATIVE_TOKEN: nativeToken, PFRT_WEB_ENROLLMENT: enrollmentCode },
@@ -149,6 +151,20 @@ try {
   await page.getByText('基准 2024-01-04 复权研究口径', { exact: false }).waitFor();
   assert.match(await page.locator('.indicator-table').innerText(), /2024-01-04[\s\S]*7\.5/);
   await page.getByRole('button', { name: '数据中心' }).click();
+  if (localRoot) {
+    const raw = page.getByLabel('本机原始日线');
+    await raw.getByRole('button',{name:'读取原始目录'}).click();
+    await raw.locator('code').waitFor();
+    for (const symbol of ['sh600000','sz000001','bj920001']) {
+      await raw.getByRole('textbox').fill(symbol);
+      await raw.getByRole('button',{name:'查询当前版本样本'}).click();
+      await raw.locator('tbody tr').first().waitFor();
+      assert.equal(await raw.locator('tbody tr').count(),20);
+    }
+    await raw.getByRole('button',{name:'清除显示'}).click();
+    assert.equal(await raw.locator('tbody').count(),0);
+    console.log('PASS: local raw archive over authenticated HTTP across three markets');
+  }
   const catalog = page.getByLabel('资产目录');
   await catalog.getByText(initialVersion, {exact:true}).waitFor();
   assert.match(await catalog.innerText(), /project-test-only/);

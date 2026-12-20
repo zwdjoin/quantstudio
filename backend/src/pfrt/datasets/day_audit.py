@@ -51,13 +51,14 @@ def inspect_file(path):
     return counts
 
 
-def audit(directory):
+def discover(directory, totals):
     root = external_root(directory)
     if not root.is_dir():
         raise ValueError("DIRECTORY_REQUIRED")
-    totals = Counter()
     files = {}
-    for folder, dirs, names in os.walk(root, followlinks=False):
+    def fail(error):
+        raise error
+    for folder, dirs, names in os.walk(root, followlinks=False, onerror=fail):
         parent = Path(folder)
         dirs[:] = [d for d in dirs if not (parent/d).is_symlink() and
                    ((parent == root and d in MARKETS) or
@@ -73,13 +74,19 @@ def audit(directory):
                 totals["rejected_files"] += 1
                 continue
             files.setdefault((match[2], match[3]), []).append(path)
-    for (market, _), candidates in files.items():
+    for (market, code), candidates in sorted(files.items()):
         if len(candidates) != 1:
             totals["duplicate_files"] += len(candidates)
             continue
-        totals[market+"_files"] += 1
+        yield market + code, candidates[0]
+
+
+def audit(directory):
+    totals = Counter()
+    for symbol, path in discover(directory, totals):
+        totals[symbol[:2]+"_files"] += 1
         try:
-            totals.update(inspect_file(candidates[0]))
+            totals.update(inspect_file(path))
         except OSError:
             totals["unreadable_files"] += 1
     return dict(totals)
