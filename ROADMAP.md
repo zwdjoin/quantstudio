@@ -46,7 +46,7 @@ M0：PoC验证数据源、跨平台、数据库、公式、资源及权限。M1�
 
 `main` 作为持续稳定集成主线使用。当前统一候选 `feature/daily-backtest-synthetic-slice` 覆盖 PR #10–#14 的累计根目录运行树，PR #14 已是目标 `main` 的 ready-for-review 整合 PR；PR #10–#13 作为可追溯的依赖历史保留到统一候选实际合入后，再收敛为 superseded。PR #7 的旧 `round4/` 分支实现与根运行时的 m04.2 指标/未来函数测试存在功能重叠；不把两套运行实现拼接。
 
-当前 PR #14 head `6e8126d1fe21403a884a096d4ab896c699053596` 已在目标 main 的 PR 上由 GitHub Actions Run 25 通过完整 CI（19 个步骤全部成功）。受保护 main 的公开规则摘要未列必需 status contexts，完整保护配置因 GitHub 集成读取权限返回 403 而未知。任何规则不改动、不绕过。成功合并后继续在 main 建立滚动计划：
+当前 PR #14 head `2ff18d540c3a6bea20e5215963064d137115a19b` 已在目标 main 的 PR 上由 GitHub Actions Run 26 通过完整 CI（19 个步骤全部成功）。受保护 main 的公开规则摘要未列必需 status contexts，完整保护配置因 GitHub 集成读取权限返回 403 而未知。任何规则不改动、不绕过。成功合并后继续在 main 建立滚动计划：
 
 1. 完成 `TASK-BACKTEST-0010` 的限定日线规则/账本扩展，定义并验证成本、初始持仓、停牌和缺失值口径。
 2. 增加从已持久化净值序列出发的基础绩效统计，先明确无风险利率、日历年化、空值和未知持仓规则。
