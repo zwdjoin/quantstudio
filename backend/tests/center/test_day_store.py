@@ -2,6 +2,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+import threading
 from unittest.mock import patch
 
 from pfrt.datasets.day_store import DAY, ingest, sample, summary
@@ -42,6 +43,15 @@ class RawDayStore(unittest.TestCase):
         self.file.unlink()
         with self.assertRaisesRegex(ValueError, 'REMOVAL'):
             ingest(self.src, self.dest)
+
+    def test_second_writer_is_rejected_while_lock_held(self):
+        import fcntl
+        from pfrt.datasets.day_store import ingest
+        path=self.dest/'tdx-raw/writer.lock'
+        with path.open('a+b') as stream:
+            fcntl.flock(stream,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            with self.assertRaisesRegex(RuntimeError,'BUSY'):
+                ingest(self.src,self.dest)
 
     def test_copied_partition_tampering_is_rejected(self):
         catalog = self.dest/'tdx-raw/catalog.sqlite'

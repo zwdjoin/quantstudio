@@ -1,5 +1,6 @@
 """Authenticated read-only financial API. Only separate user preferences are writable."""
 import secrets,hmac,time,threading,asyncio,re,hashlib
+from pathlib import Path
 from decimal import Decimal
 from concurrent.futures import ThreadPoolExecutor
 from fastapi import FastAPI,Request,HTTPException,Query as Parameter
@@ -179,7 +180,10 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   def read():
    from pfrt.datasets import day_store
    try:
-    if args:return {'rows':day_store.sample(local_day_root,*args)}
+    if len(args)==2:return {'rows':day_store.sample(local_day_root,*args)}
+    if len(args)==1:
+     from pfrt.datasets.day_quality import report
+     return report(local_day_root,args[0])
     return day_store.summary(local_day_root)
    except Exception:
     # Filesystem, SQLite and DuckDB exceptions can contain private paths.
@@ -188,11 +192,38 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  @app.get('/api/v1/local-day')
  async def local_day_summary():
   return await local_day_read()
+ @app.get('/api/v1/local-day/quality')
+ async def local_day_quality(version:str|None=None):
+  if version is not None and not re.fullmatch(r'[a-f0-9]{64}',version):
+   raise HTTPException(422,'LOCAL_DAY_QUERY_INVALID')
+  return await local_day_read(version)
  @app.get('/api/v1/local-day/sample')
  async def local_day_sample(symbol:str,version:str):
   if not re.fullmatch(r'(sh|sz|bj)[0-9]{6}',symbol) or not re.fullmatch(r'[a-f0-9]{64}',version):
    raise HTTPException(422,'LOCAL_DAY_QUERY_INVALID')
   return await local_day_read(version,symbol)
+ if local_day_root is not None:
+  from pfrt.market.task_queue import TaskQueue
+  task_queue=TaskQueue(Path(local_day_root)/'tdx-raw'/'tasks.sqlite')
+ else: task_queue=None
+ @app.get('/api/v1/local-day/tasks')
+ async def local_day_tasks(limit:int=Parameter(default=50,ge=1,le=200)):
+  if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  return {'tasks':await work(lambda:task_queue.list(limit))}
+ @app.post('/api/v1/local-day/tasks')
+ async def local_day_enqueue(request:Request):
+  if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  try:payload=await request.json()
+  except Exception:raise HTTPException(422,'TASK_REQUEST_INVALID') from None
+  if not isinstance(payload,dict) or set(payload)!={'kind','payload','idempotency_key'}:
+   raise HTTPException(422,'TASK_REQUEST_INVALID')
+  try:task,created=await work(lambda:task_queue.enqueue(payload['kind'],payload['payload'],payload['idempotency_key']))
+  except (ValueError,OverflowError):raise HTTPException(422,'TASK_REQUEST_INVALID') from None
+  return {'task':task,'created':created}
+ @app.post('/api/v1/local-day/tasks/{task_id}/cancel')
+ async def local_day_cancel(task_id:str):
+  if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  return {'cancelled':await work(lambda:task_queue.cancel(task_id))}
  @app.get('/api/v1/bootstrap',response_model=BootstrapResponse)
  async def bootstrap(as_of:str):
   utc(as_of)

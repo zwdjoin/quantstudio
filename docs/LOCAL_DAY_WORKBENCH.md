@@ -22,3 +22,15 @@ npm --prefix apps/web run build
 - tdx-raw 子目录中 SQLite 保存版本和文件摘要，Parquet 保存原始字段、源行号及质量分类。按市场和代码余数分区，变更时重写受影响分区。单写者事务提交前重新校验源文件，失败后可以重跑，旧版未清理。源文件移除会中止新版本。
 - 无法识别、重复及长度异常文件排除并计数。有效文件内按日期、OHLC、金额、零成交依次分类，每行只记一个主因。日期需超过此前有效日历日期的最大值。零成交不推断停牌。其余行仍未核验价格和成交量单位。原始末字段保留，不用文件日期推断可用时点。
 - 尚未完成终端数值对照、交易日历与证券身份标准化、授权范围细化、备份恢复及 Tauri 验收。禁止原始层直接参与复权、回测或 PIT 分析。
+
+## M1.3 质量与备份增量
+
+授权启用本地服务时，界面可以查询本地版本的质量汇总，显示“单位未核验”和“禁止 PIT”；查询会校验全部分区摘要。任务列表是持久 SQLite 队列，提供幂等入队、排队任务取消和状态查看。当前没有启动 worker，不会自动扫描源文件。仅 `LOCAL_SCAN` 任务可经界面入队。
+
+备份先预览容量和全部分区完整性，再备份到一个新目录，恢复也必须写入另一个不存在的目录。命令会回显汇总信息，不会自动清理旧数据。
+
+`python3.11 -m pfrt.datasets.day_backup preview LOCAL_CENTER LOCAL_BACKUP`
+
+`python3.11 -m pfrt.datasets.day_backup backup LOCAL_CENTER LOCAL_BACKUP`
+
+`python3.11 -m pfrt.datasets.day_backup restore LOCAL_BACKUP RESTORE_CENTER`
