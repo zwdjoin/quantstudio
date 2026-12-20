@@ -127,6 +127,19 @@ try {
   await page.getByLabel('价格口径').selectOption('adjusted');
   await page.getByRole('button', { name: '加载历史' }).click();
   await page.waitForFunction(() => window.__PFRT?.maSamples.some(point => point.time === '2024-01-04' && point.value === 7.5));
+  await page.getByLabel('证券搜索').fill('SYN00000');
+  await page.locator('.quote-row[data-instrument="INS_SYN_00000"]').click();
+  await page.getByRole('button', { name: '加入自选' }).click();
+  await page.getByRole('button', { name: '保存工作空间' }).click();
+  await page.getByText('自选与工作空间已事务保存').waitFor();
+  const savedPreferences = await fetch(`${base}/api/v1/preferences`, {
+    headers: { Origin: 'tauri://localhost', Authorization: `Bearer ${nativeToken}` },
+  }).then(async response => {
+    assert.equal(response.status, 200);
+    return response.json();
+  });
+  assert.deepEqual(savedPreferences.workspace.groups['我的自选'], ['INS_SYN_00000']);
+  assert.equal(savedPreferences.workspace.price_view, 'adjusted');
   await page.getByRole('button', { name: '指标' }).click();
   await page.getByRole('heading', { name: '技术指标 · m04.2' }).waitFor();
   await page.getByRole('button', { name: '计算指标' }).click();
@@ -146,6 +159,30 @@ try {
   }).then(async response => (await response.json()).version);
   assert.equal(previewVersion, initialVersion, 'preflight must not publish a dataset');
 
+  let dropFirstImportResponse = true;
+  let committedWithoutAck;
+  await page.route(`${base}/api/v1/imports`, async route => {
+    const response = await route.fetch();
+    const body = await response.json();
+    if (dropFirstImportResponse) {
+      dropFirstImportResponse = false;
+      committedWithoutAck = body;
+      assert.equal(response.status(), 200);
+      assert.equal(body.idempotent_replay, false, 'the first request must publish a new version');
+      await route.abort('connectionreset');
+      return;
+    }
+    await route.fulfill({
+      status: response.status(),
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  });
+  await page.getByRole('button', { name: '确认并发布导入' }).click();
+  await page.getByRole('alert').waitFor();
+  assert.equal(committedWithoutAck.input_sha256, selectedHash);
+  assert.equal(await page.getByText(/导入已提交/).count(), 0, 'a dropped receipt must not be shown as a confirmed client result');
+
   const importResponsePromise = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/imports');
   const nextBarsPromise = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/bars');
   await page.getByRole('button', { name: '确认并发布导入' }).click();
@@ -154,6 +191,8 @@ try {
   assert.deepEqual(importResponse.request().postDataBuffer(), selectedBytes);
   assert.equal(importResponse.request().postData().includes(fixture), false, 'local path leaked in HTTP body');
   const receipt = await importResponse.json();
+  assert.equal(receipt.idempotent_replay, true, 'retry after a lost response must replay the committed receipt');
+  assert.equal(receipt.version, committedWithoutAck.version, 'lost-response retry must not publish a second version');
   assert.equal(receipt.input_sha256, selectedHash);
   assert.equal(receipt.quality_status, 'VALIDATED_SYNTHETIC');
   assert.equal(receipt.license, 'project-test-only');
@@ -209,10 +248,18 @@ try {
   assert.equal(restartedBars.status(), 200);
   const persisted = await restartedBars.json();
   assert.equal(persisted.version, receipt.version, 'restart must open latest committed data version');
-  assert.equal(persisted.rows.find(row => row.trade_date === '2024-01-02').close, '11');
+  assert.equal(persisted.rows.find(row => row.trade_date === '2024-01-02').close, '5.50000000', 'restart must retain the saved adjusted research view');
   assert.equal(persisted.rows.find(row => row.trade_date === '2024-01-02').revision, 2);
+  const restartedPreferences = await fetch(`${base}/api/v1/preferences`, {
+    headers: { Origin: 'tauri://localhost', Authorization: `Bearer ${nativeToken}` },
+  }).then(async response => {
+    assert.equal(response.status, 200);
+    return response.json();
+  });
+  assert.deepEqual(restartedPreferences.workspace.groups['我的自选'], ['INS_SYN_00000']);
+  assert.equal(restartedPreferences.workspace.price_view, 'adjusted');
   assert.match(await page.locator('footer').innerText(), new RegExp(receipt.version.slice(0, 12)));
-  console.log('PASS: real HTTP import, immutable version history, PIT historical bars and fundamentals, configurable MA/EMA overlays and insufficient-window legend, raw/adjusted MA(3) overlay and MA(C,3) workbench, future-function guard, and API/Web restart persistence');
+  console.log('PASS: real HTTP import with dropped commit response and idempotent retry, persisted search and fixed watchlist across restart, immutable version history, PIT historical bars and fundamentals, configurable MA/EMA overlays and insufficient-window legend, raw/adjusted MA(3) overlay and MA(C,3) workbench, future-function guard, and API/Web restart persistence');
 } finally {
   if (browser) await browser.close();
   await stop(web);
