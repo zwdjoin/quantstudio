@@ -45,6 +45,9 @@ jobs:
       - name: Run M1.2 market suite and required test bindings
         run: python scripts/m12_tests.py "$RUNNER_TEMP/market-tests.json"
 
+      - name: Run synthetic research API tests
+        run: python -m unittest discover -s backend/tests/research -p 'test*.py'
+
       - name: Run financial and data regression suite
         run: python scripts/financial_test_driver.py "$RUNNER_TEMP/financial-tests.json"
 
@@ -56,3 +59,6 @@ jobs:
 
       - name: Run real HTTP import and restart check
         run: npm run test:import:http --prefix apps/web
+
+      - name: Run real HTTP research workbench check
+        run: npm run test:research:http --prefix apps/web

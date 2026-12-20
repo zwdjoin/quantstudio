@@ -92,3 +92,13 @@ AI用于自然语言查询、知识库检索、研究辅助、公式/脚本解�
 - 真实数据授权：需要数据提供方书面许可或授权凭据，明确研究/存储/展示范围和期限。
 
 以上阻塞不妨碍继续做限定合成数据研发，但不允许将合成验证升级为真实数据接受或产品正式验收。`TASK-IO-0003`、`TASK-DATA-0074`、`TASK-IND-0015`、`TASK-IND-0001`、`TASK-FUND-0010` 均有已实现并验证的合成子集，但记录和正式 REQ 状态仍未验收。下一项沿现有 TASK-IND-0015 评估公式保存与复用结果的最小范围及依赖；PR #7 保持独立，不自动合并。
+
+### 后续研发检查点（2026-12-20）
+
+- 独立研发分支：`feature/mvp-pool-formula-screening`，从 `integration/mvp-research-baseline` 的已验证候选 `fa9498b8b5a5000cd4789dd664288893ca166ea2` 建立；未合并 main。PR #11 为 draft，base 指向 `integration/mvp-research-baseline`，head 为 `b628c5fb7f5dee6a108ff0d1f802bc7476c4afcb`；GitHub Actions Run 14 已通过。
+- `TASK-SCREEN-0001` 的可执行子集已限于版本化合成数据集：按 security-master effective date 返回 LISTED 标的、stable instrument/issuer ID、有效代码及名称、交易所、资产类型和数据版本/来源/许可/质量/覆盖元数据。security-master 资格日期与 Center 记录 available_at PIT 分开计算；搜索仅匹配当日有效 alias。标的池和自选保持分开。受授权 synthetic 样本不等同真实全市场。
+- `TASK-IND-0045` 子集新增公式资产 SQLite 表和 REST CRUD，保存名称/表达式/引擎版本/修订，不保存指标结果；支持乐观修订、重启加载、跨标的按需重算。响应绑定公式 id/revision、instrument、version、日期范围、as-of、price view、anchor 和指标版本。沿用 m04.2 有限表达式/已知未来函数拒绝边界。
+- `TASK-SCREEN-0024/0025/0026/0029` 子集新增收盘价、复用 m04.2 核心的 MA(3) 收盘值、合并收入（CNY 统一单位）单层 AND/OR 筛选、原始/调整研究口径、排序和 SQLite 条件持久化。筛选锁定版本、PIT、证券主数据日期；停牌、缺失或窗口不足为 UNKNOWN 且不匹配；未执行 NOT 和嵌套筛选。合成独立手算参考：2024-01-08 close 为 14/15/16，SMA(3) 为 13/14/15，收入归一为 1234125/NULL/1234125 CNY；`close>15 AND revenue>0` 命中 `INS_SYN_00002`，OR 命中 `INS_SYN_00000` 与 `INS_SYN_00002`；`sma3>14` 只命中 `INS_SYN_00002`。
+- 当前验证：原 M1.2 锁定市场/API 29 项及定义绑定通过；独立研究 API 2 项覆盖生命周期池、公式资产、筛选 AND/OR、混合货币单位归一和 MA(3)；财务/Center 51 项通过；真实 HTTP Chromium 工作台检查验证池加载、筛选、条件保存/恢复、结果加入自选、公式保存及图表复用、API 进程重启恢复；TypeScript/Vite review build、mock preview browser、既有真实 HTTP 导入/自选/PIT/基本面/公式回归均通过。完整历史门禁、真实全市场/授权、正式接受、Rust/Tauri、macOS 原生验收仍未完成。
+- 证据目录：`docs/quality/research-workbench/RESEARCH-20261220T044322Z/`。PR #10 保持未合并；此分支的新 PR 目标为集成候选，不合并 main。
+- 下一项：保存研究运行快照并支持按版本/PIT/公式/筛选定义复现，随后评估研究工作区和 Python 日线研究接口。标的池全市场覆盖、完整公式筛选、回测账本和绩效分析仍按现有路线图，不在本次限量子集中声称完成。

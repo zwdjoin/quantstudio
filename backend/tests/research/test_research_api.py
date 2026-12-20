@@ -1,0 +1,82 @@
+"""Synthetic-only research API behavior, isolated from the locked M1.2 test bindings."""
+import unittest,tempfile,sys,json
+from pathlib import Path
+from pfrt.market.api import create_market_app,NATIVE
+from pfrt.datasets.center import Center
+R=Path(__file__).resolve().parents[3];sys.path.insert(0,str(R/'fixtures/financial_golden'));from center_fixture import fixture
+TOKEN='test-native-session-'+('n'*32);CODE='test-web-enrollment-'+('w'*32)
+class ResearchAPI(unittest.IsolatedAsyncioTestCase):
+ async def asyncSetUp(self):
+  self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);self.version=Center(self.root/'data').publish_request(fixture(),'fixture');self.app=create_market_app(self.root/'data',self.version,self.root/'prefs.sqlite',TOKEN,CODE)
+ async def asyncTearDown(self):await self.app.router.shutdown();self.tmp.cleanup()
+ async def request(self,path,body=None,method=None,origin=NATIVE,auth=TOKEN,host='127.0.0.1:8785',cookie='',extra_headers=None):
+  from urllib.parse import urlsplit
+  url=urlsplit(path);headers=[(b'host',host.encode()),(b'origin',origin.encode()),(b'content-type',next((v for k,v in (extra_headers or {}).items() if k.lower()=='content-type'),'application/json').encode())]
+  if auth:headers.append((b'authorization',('Bearer '+auth).encode()))
+  if cookie:headers.append((b'cookie',cookie.encode()))
+  headers.extend((key.lower().encode(),value.encode()) for key,value in (extra_headers or {}).items() if key.lower()!='content-type')
+  raw=body if isinstance(body,bytes) else json.dumps(body).encode() if body is not None else b'';events=[dict(type='http.request',body=raw,more_body=False)];sent=[]
+  async def receive():return events.pop(0) if events else dict(type='http.disconnect')
+  async def send(event):sent.append(event)
+  await self.app(dict(type='http',asgi={'version':'3.0'},http_version='1.1',scheme='http',method=method or ('POST' if body is not None else 'GET'),path=url.path,raw_path=url.path.encode(),query_string=url.query.encode(),headers=headers,client=('127.0.0.1',1234),server=('127.0.0.1',8785)),receive,send)
+  start=next(e for e in sent if e['type']=='http.response.start');raw=b''.join(e.get('body',b'') for e in sent if e['type']=='http.response.body');return start['status'],json.loads(raw) if raw else None,dict(start['headers'])
+ async def test_versioned_pool_lifecycle_alias_and_independent_screen_reference(self):
+  # Hand-authored expected rows are intentionally separate from the production Master API.
+  from pfrt.datasets.center import Center
+  data=fixture();data['master'][1]['listed_on']='2024-01-03';data['master'][2]['delisted_on']='2024-01-05'
+  data['market_bar']=[r for r in data['market_bar'] if not (r['instrument_id']=='INS_SYN_00001' and r['trade_date']<'2024-01-03') and not (r['instrument_id']=='INS_SYN_00002' and r['trade_date']>='2024-01-05')]
+  data['factors']=[r for r in data['factors'] if not (r['instrument_id']=='INS_SYN_00001' and r['trade_date']<'2024-01-03') and not (r['instrument_id']=='INS_SYN_00002' and r['trade_date']>='2024-01-05')]
+  data['master'][0]['aliases']=[dict(code='OLD00000',name='合成证券0旧名',valid_from='2024-01-02',valid_to='2024-01-05'),dict(code='SYN00000',name='合成证券0',valid_from='2024-01-05',valid_to=None)]
+  version=Center(self.root/'data').publish_request(data,'pool-lifecycle')
+  status,j2,_=await self.request('/api/v1/pool?on=2024-01-02&version_id='+version)
+  self.assertEqual(status,200);self.assertEqual([x['instrument_id'] for x in j2['rows']],['INS_SYN_00000','INS_SYN_00002']);self.assertEqual(j2['coverage'],'VERSIONED_SYNTHETIC_DATASET_ONLY')
+  self.assertEqual((await self.request('/api/v1/pool?on=2024-01-03&version_id='+version))[1]['rows'][1]['instrument_id'],'INS_SYN_00001')
+  _,j5,_=await self.request('/api/v1/pool?on=2024-01-05&version_id='+version)
+  self.assertEqual([x['instrument_id'] for x in j5['rows']],['INS_SYN_00000','INS_SYN_00001'])
+  old=await self.request('/api/v1/pool?on=2024-01-04&version_id='+version+'&search=OLD00000')
+  new=await self.request('/api/v1/pool?on=2024-01-05&version_id='+version+'&search=SYN00000')
+  self.assertEqual(old[1]['total_count'],1);self.assertEqual(new[1]['total_count'],1)
+  body={'version':self.version,'as_of':'2025-01-01T00:00:00Z','effective_on':'2024-01-08','combine':'AND','conditions':[{'field':'close','operator':'gt','value':15},{'field':'revenue','operator':'gt','value':0}], 'sort_by':'instrument_id'}
+  status,screen,_=await self.request('/api/v1/screen',body)
+  # Fixture arithmetic oracle: closes are 10+i+4; revenue is 1234.125 for i=0,2 and null for i=1.
+  self.assertEqual(status,200);self.assertEqual([x['instrument_id'] for x in screen['rows']],['INS_SYN_00002']);self.assertEqual(screen['rows'][0]['close'],'16');self.assertEqual(screen['rows'][0]['revenue'],'1234125');self.assertEqual(screen['financial_unit_policy'],'revenue normalized to CNY')
+  status,screen,_=await self.request('/api/v1/screen',dict(body,combine='OR'))
+  self.assertEqual(status,200);self.assertEqual([x['instrument_id'] for x in screen['rows']],['INS_SYN_00000','INS_SYN_00002']);self.assertEqual(screen['missing_policy'],'UNKNOWN_DOES_NOT_MATCH')
+  technical=dict(body,conditions=[{'field':'sma3','operator':'gt','value':14}],sort_by='sma3')
+  status,screen,_=await self.request('/api/v1/screen',technical)
+  # Independent arithmetic over the last three closes gives SMA(3)=13,14,15.
+  self.assertEqual(status,200);self.assertEqual([x['instrument_id'] for x in screen['rows']],['INS_SYN_00002']);self.assertEqual(screen['rows'][0]['sma3'],'15')
+  self.assertEqual((await self.request('/api/v1/screen',dict(body,version='0'*32)))[0],422)
+  mixed=fixture()
+  for row in mixed['facts']:
+   if row['instrument_id']=='INS_SYN_00000' and row['scope']=='consolidated' and row['field']=='revenue':row['value']='1234125';row['unit']='CNY'
+  mixed_version=Center(self.root/'data').publish_request(mixed,'mixed-revenue-units')
+  unit_screen={'version':mixed_version,'as_of':'2025-01-01T00:00:00Z','effective_on':'2024-01-08','conditions':[{'field':'revenue','operator':'gt','value':1000000}]}
+  status,screen,_=await self.request('/api/v1/screen',unit_screen)
+  self.assertEqual(status,200);self.assertEqual([x['instrument_id'] for x in screen['rows']],['INS_SYN_00000','INS_SYN_00002']);self.assertTrue(all(x['revenue']=='1234125' for x in screen['rows']))
+
+ async def test_formula_assets_validate_persist_revision_and_reuse_after_restart(self):
+  status,created,_=await self.request('/api/v1/formulas',{'name':'三日均线','expression':'MA(C,3)'})
+  self.assertEqual(status,200);self.assertEqual(created['revision'],1)
+  self.assertEqual((await self.request('/api/v1/formulas',{'name':'三日均线','expression':'MA(C,2)'}))[0],422)
+  self.assertEqual((await self.request('/api/v1/formulas',{'name':'未来泄漏','expression':'BACKSET(C,3)'}))[0],422)
+  status,updated,_=await self.request('/api/v1/formulas/'+created['id'],{'name':'三日均线研究','expression':'EMA(C,3)','expected_revision':1},method='PUT')
+  self.assertEqual(status,200);self.assertEqual(updated['revision'],2)
+  self.assertEqual((await self.request('/api/v1/formulas/'+created['id'],{'name':'冲突改写','expression':'MA(C,5)','expected_revision':1},method='PUT'))[0],409)
+  rows=(await self.request('/api/v1/formulas'))[1]['formulas'];self.assertEqual(rows[0]['expression'],'EMA(C,3)')
+  request={'version':self.version,'instrument_id':'INS_SYN_00000','start':'2024-01-02','end':'2024-01-08','as_of':'2025-01-01T00:00:00Z','formula':rows[0]['expression'],'formula_id':created['id'],'formula_revision':2}
+  result=(await self.request('/api/v1/indicators/evaluate',request))[1]
+  self.assertEqual(result['version'],self.version);self.assertEqual(result['instrument_id'],'INS_SYN_00000');self.assertEqual(result['formula_id'],created['id']);self.assertEqual(result['formula_revision'],2);self.assertEqual(result['as_of'],request['as_of']);self.assertEqual(result['start'],request['start']);self.assertEqual(result['end'],request['end']);self.assertEqual(result['price_view'],'raw');self.assertEqual(result['values'],[10.0,10.5,11.25,12.125,13.0625])
+  reused=(await self.request('/api/v1/indicators/evaluate',dict(request,instrument_id='INS_SYN_00001')))[1]
+  self.assertEqual(reused['instrument_id'],'INS_SYN_00001');self.assertEqual(reused['formula_id'],created['id']);self.assertEqual(reused['values'],[11.0,11.5,12.25,13.125,14.0625])
+  adjusted=(await self.request('/api/v1/indicators/evaluate',dict(request,price_view='adjusted',anchor='2024-01-04')))[1]
+  self.assertEqual(adjusted['price_view'],'adjusted');self.assertEqual(adjusted['anchor'],'2024-01-04');self.assertEqual(adjusted['formula_id'],created['id'])
+  definition={'version':self.version,'as_of':'2025-01-01T00:00:00Z','effective_on':'2024-01-08','combine':'AND','conditions':[{'field':'close','operator':'gt','value':15},{'field':'revenue','operator':'gt','value':0}]}
+  status,screen,_=await self.request('/api/v1/screens',{'name':'合成高收盘与收入','definition':definition})
+  self.assertEqual(status,200);self.assertEqual(screen['definition']['conditions'],[dict(definition['conditions'][0],value='15'),dict(definition['conditions'][1],value='0')])
+  self.assertEqual((await self.request('/api/v1/screens',{'name':'合成高收盘与收入','definition':definition}))[0],422)
+  await self.app.router.shutdown();self.app=create_market_app(self.root/'data',self.version,self.root/'prefs.sqlite',TOKEN,CODE)
+  restored=(await self.request('/api/v1/formulas'))[1]['formulas'];self.assertEqual(restored,[updated])
+  self.assertEqual((await self.request('/api/v1/screens'))[1]['screens'],[screen])
+  self.assertEqual((await self.request('/api/v1/screens/'+screen['id'],{'name':'编辑条件','definition':definition,'expected_revision':1},method='PUT'))[1]['revision'],2)
+  self.assertEqual((await self.request('/api/v1/formulas/'+created['id'],{'expected_revision':2},method='DELETE'))[0],200)

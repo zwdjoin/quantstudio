@@ -8,7 +8,8 @@
     "dev": "vite --host 127.0.0.1",
     "preview": "vite preview",
     "test:preview:browser": "node tests/preview_browser_test.mjs",
-    "test:import:http": "node tests/import_http_browser_test.mjs"
+    "test:import:http": "node tests/import_http_browser_test.mjs",
+    "test:research:http": "node tests/research_workbench_http_test.mjs"
   },
   "dependencies": {
     "@tanstack/react-table": "^8.21.3",
