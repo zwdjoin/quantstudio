@@ -657,7 +657,7 @@ TASK-BACKTEST-0020,REQ-BACKTEST-0020,详细设计并实现：回测暂停、恢�
 TASK-BACKTEST-0021,REQ-BACKTEST-0021,详细设计并实现：回测执行进度显示,P0,未计划,需求复核及依赖确认,
 TASK-BACKTEST-0022,REQ-BACKTEST-0022,详细设计并实现：批量回测及任务队列,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0001,REQ-SCREEN-0001,详细设计并实现：全市场标的池,P0,未计划,需求复核及依赖确认,
-TASK-SCREEN-0002,REQ-SCREEN-0002,详细设计并实现：固定标的列表,P0,进行中（限定合成子集）,Web 证券搜索可选中合成标的并加入“我的自选”；显式保存后真实 HTTP 验证 API/Web 重启恢复成员和 adjusted 口径。修复 watchlist 切换造成列表数组每次渲染重建、表格持续重置的问题；全市场范围与正式验收仍未覆盖。,integration/mvp-research-baseline；真实 HTTP Chromium 验证搜索/保存/自选视图切换与重启后展示
+TASK-SCREEN-0002,REQ-SCREEN-0002,详细设计并实现：固定标的列表,P0,进行中（限定合成子集）,Web 证券搜索可选中合成标的并加入“我的自选”；显式保存后真实 HTTP 验证 API/Web 重启恢复成员和 adjusted 口径。修复 watchlist 切换造成列表数组每次渲染重建、表格持续重置的问题；全市场范围与正式验收仍未覆盖。,integration/mvp-research-baseline;docs/quality/mvp-integration-runs/MVP-INTEGRATION-20261220T041818Z/
 TASK-SCREEN-0003,REQ-SCREEN-0003,详细设计并实现：自选分组作为标的池,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0004,REQ-SCREEN-0004,详细设计并实现：行业及概念板块标的池,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0005,REQ-SCREEN-0005,详细设计并实现：指数成分股标的池,P0,未计划,需求复核及依赖确认,
@@ -999,7 +999,7 @@ TASK-IO-0007,REQ-IO-0007,详细设计并实现：批量文件导入,P0,未计划
 TASK-IO-0008,REQ-IO-0008,详细设计并实现：导入字段映射,P0,未计划,需求复核及依赖确认,
 TASK-IO-0009,REQ-IO-0009,详细设计并实现：导入前数据预览,P0,进行中（限定子集）,预览仍为只读；完成合成 schema v2 的本机文件选取、as-of/质量摘要和图表/表格渲染。另有真实 HTTP 端到端路径验证确认导入后发布及重启；全格式与整体验收未完成。,feature/mvp-synthetic-file-preview；recovery/m12/docs/quality/m12-runs/M12-IMPORT-20261220T023259Z/（mock preview 与真实 HTTP 浏览器）
 TASK-IO-0010,REQ-IO-0010,详细设计并实现：导入数据格式及质量验证,P0,进行中（限定子集）,完成 schema v2、许可/来源、重复键、文件大小、as-of 修订可见性及隔离校验；拒绝空记录、含隔离行批次及非法输入。仅合成日线子集，未覆盖所有导入格式与真实授权。,feature/mvp-synthetic-file-preview；market 25 项绑定及真实 HTTP 证据见 recovery/m12/docs/quality/m12-runs/M12-IMPORT-20261220T023259Z/
-TASK-IO-0011,REQ-IO-0011,详细设计并实现：重复及冲突数据处理,P0,进行中（限定合成子集）,同原始文件字节重试返回已提交回执；真实 HTTP Chromium 新增提交成功但响应连接被丢弃后的重试，确认幂等回放原版本且不二次发布；同一业务修订内容冲突仍拒绝。进程内锁适用于单 worker 本机服务；语义等价但字节不同不合并；完整历史接受未完成。,integration/mvp-research-baseline；当前 real HTTP Chromium case: dropped commit response + exact-byte retry；旧版详细证据 recovery/m12/docs/quality/m12-runs/M12-IMPORT-20261220T023259Z/
+TASK-IO-0011,REQ-IO-0011,详细设计并实现：重复及冲突数据处理,P0,进行中（限定合成子集）,同原始文件字节重试返回已提交回执；真实 HTTP Chromium 新增提交成功但响应连接被丢弃后的重试，确认幂等回放原版本且不二次发布；同一业务修订内容冲突仍拒绝。进程内锁适用于单 worker 本机服务；语义等价但字节不同不合并；完整历史接受未完成。,integration/mvp-research-baseline;docs/quality/mvp-integration-runs/MVP-INTEGRATION-20261220T041818Z/
 TASK-IO-0012,REQ-IO-0012,详细设计并实现：CSV数据导出,P0,未计划,需求复核及依赖确认,
 TASK-IO-0013,REQ-IO-0013,详细设计并实现：Excel数据导出,P0,未计划,需求复核及依赖确认,
 TASK-IO-0014,REQ-IO-0014,详细设计并实现：JSON数据导出,P0,未计划,需求复核及依赖确认,

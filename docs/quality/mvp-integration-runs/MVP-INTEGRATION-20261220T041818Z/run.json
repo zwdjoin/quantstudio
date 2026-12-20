@@ -1,0 +1,64 @@
+{
+  "run_id": "MVP-INTEGRATION-20261220T041818Z",
+  "branch": "integration/mvp-research-baseline",
+  "candidate_code_head": "608aa4f1a1ba9796f2aeec25f2c558d9bf31f7d0",
+  "captured_at_utc": "2026-12-20T04:18:18Z",
+  "scope": "root-level M1.2 schema v2 candidate; synthetic project-test-only data only",
+  "results": [
+    {
+      "check": "market unit/integration + locked definition/assertion bindings",
+      "status": "PASS",
+      "tests": 29,
+      "required_binding": true,
+      "assertions": 510
+    },
+    {
+      "check": "financial and Center regression",
+      "status": "PASS",
+      "tests": 51,
+      "assertions": 387
+    },
+    {
+      "check": "TypeScript/Vite review build",
+      "status": "PASS",
+      "modules_transformed": 44
+    },
+    {
+      "check": "mock API Chromium preview",
+      "status": "PASS",
+      "scope": "selected bytes/hash preview and rendering"
+    },
+    {
+      "check": "real FastAPI + Vite + Chromium end-to-end",
+      "status": "PASS",
+      "coverage": [
+        "confirmed synthetic import",
+        "first committed response dropped then exact-byte retry returns same version without second publication",
+        "PIT historical bars and fundamentals",
+        "MA/EMA and adjusted view",
+        "search/select/save fixed watchlist",
+        "watchlist view switch and visible member before and after API/Web restart",
+        "saved adjusted research view restored after restart"
+      ]
+    }
+  ],
+  "preserved_failed_attempts_and_fixes": [
+    {
+      "check": "watchlist UI switch, initial run",
+      "status": "FAIL",
+      "evidence": "After saving a fixed synthetic member, Chromium click on the visible “自选” view button timed out after 30s; subsequent diagnosis observed repeated App renders with watchlist=true and one row. The data array was recreated on each render and the table model continually reset. Root cause fixed by memoizing view data; real click and post-restart rendering now pass."
+    },
+    {
+      "check": "restart price expectation, initial watchlist E2E",
+      "status": "FAIL",
+      "evidence": "After explicitly saving adjusted research price view, restart returned the independently expected adjusted close 5.50000000 while the earlier assertion incorrectly expected raw 11. The assertion was corrected to the stored adjusted view and now passes; no product data/price calculation was changed."
+    },
+    {
+      "check": "local npm ci",
+      "status": "FAIL",
+      "exit_code": 254,
+      "evidence": "Environment npm cache path /home/agent/.npm/_cacache is unavailable/read-only and extraction reported ENOENT/TAR_ENTRY errors. Local build/browser checks used the already installed node_modules from recovery/m12 with the same package-lock. Clean-runner GitHub workflow uses npm ci."
+    }
+  ],
+  "acceptance_boundary": "All passed test data are synthetic. The results do not change formal REQ acceptance, full historical M1.2 gate, real-data authorization, Rust/Tauri build, or native macOS review states. Remote CI for this new code head is pending."
+}
