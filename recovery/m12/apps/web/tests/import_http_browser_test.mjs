@@ -114,6 +114,16 @@ try {
   await page.waitForFunction(version => window.__PFRT?.maVersion === version, initialVersion);
   const plottedAverage = await page.evaluate(() => window.__PFRT.maSamples.find(point => point.time === '2024-01-04')?.value);
   assert.equal(plottedAverage, 11, 'MA(3) overlay must align with its final visible close');
+  await page.getByLabel('指标周期').fill('2');
+  await page.waitForFunction(() => window.__PFRT?.maFormula === 'MA(C,2)' && window.__PFRT.maSamples.some(point => point.time === '2024-01-04' && point.value === 11.5));
+  await page.getByLabel('指标周期').fill('4');
+  await page.waitForFunction(() => window.__PFRT?.maFormula === 'MA(C,4)' && window.__PFRT.maState === 'insufficient-window');
+  assert.match(await page.getByLabel('指标图例').innerText(), /窗口不足/);
+  await page.getByLabel('图表指标').selectOption('EMA');
+  await page.getByLabel('指标周期').fill('3');
+  await page.waitForFunction(() => window.__PFRT?.maFormula === 'EMA(C,3)' && window.__PFRT.maSamples.some(point => point.time === '2024-01-04' && point.value === 11.25));
+  await page.getByLabel('图表指标').selectOption('MA');
+  await page.waitForFunction(() => window.__PFRT?.maFormula === 'MA(C,3)' && window.__PFRT.maSamples.some(point => point.time === '2024-01-04' && point.value === 11));
   await page.getByLabel('价格口径').selectOption('adjusted');
   await page.getByRole('button', { name: '加载历史' }).click();
   await page.waitForFunction(() => window.__PFRT?.maSamples.some(point => point.time === '2024-01-04' && point.value === 7.5));
@@ -185,7 +195,7 @@ try {
   assert.equal(persisted.rows.find(row => row.trade_date === '2024-01-02').close, '11');
   assert.equal(persisted.rows.find(row => row.trade_date === '2024-01-02').revision, 2);
   assert.match(await page.locator('footer').innerText(), new RegExp(receipt.version.slice(0, 12)));
-  console.log('PASS: real HTTP import, immutable version history, PIT historical bars, raw and adjusted MA(3) overlay/MA(C,3) workbench, future-function guard, and API/Web restart persistence');
+  console.log('PASS: real HTTP import, immutable version history, PIT historical bars, configurable MA/EMA overlays and insufficient-window legend, raw/adjusted MA(3) overlay and MA(C,3) workbench, future-function guard, and API/Web restart persistence');
 } finally {
   if (browser) await browser.close();
   await stop(web);

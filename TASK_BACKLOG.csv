@@ -166,7 +166,7 @@ TASK-TOOLS-0007,REQ-TOOLS-0007,详细设计并实现：指数与成分,P1,未计
 TASK-TOOLS-0008,REQ-TOOLS-0008,详细设计并实现：跨市场,P1,未计划,需求复核及依赖确认,
 TASK-TOOLS-0009,REQ-TOOLS-0009,详细设计并实现：回放,P1,未计划,需求复核及依赖确认,
 TASK-TOOLS-0010,REQ-TOOLS-0010,详细设计并实现：相关性,P1,未计划,需求复核及依赖确认,
-TASK-IND-0001,REQ-IND-0001,详细设计并实现：趋势,P0,进行中（限定合成子集）,已将版本锁定的 MA(3) 计算结果叠加到行情 K 线；随选定版本和时点查询刷新。仅固定周期/公式，用户自定义参数、其他趋势指标及完整需求验收未完成。,"feature/mvp-synthetic-file-preview；recovery/m12/docs/quality/m12-runs/M12-INDICATORS-20261220T030154Z/真实 HTTP Chromium 检查 MA(3) overlay 与 MA(C,3) 结果表"
+TASK-IND-0001,REQ-IND-0001,详细设计并实现：趋势,P0,进行中（限定合成子集）,行情 K 线可配置 MA/EMA 周期（2–200）；图例显示公式及有效窗口状态，缺少完整窗口时不画值并明确标示。raw/adjusted、版本和 as-of 查询保持锁定；完整趋势需求未验收。,"feature/mvp-synthetic-file-preview；recovery/m12/docs/quality/m12-runs/M12-INDICATORS-20261220T031517Z/真实 HTTP Chromium 检查 MA(2)、EMA(3)、窗口不足与价格口径"
 TASK-IND-0002,REQ-IND-0002,详细设计并实现：震荡,P0,未计划,需求复核及依赖确认,
 TASK-IND-0003,REQ-IND-0003,详细设计并实现：波动率,P0,未计划,需求复核及依赖确认,
 TASK-IND-0004,REQ-IND-0004,详细设计并实现：成交量,P0,未计划,需求复核及依赖确认,
