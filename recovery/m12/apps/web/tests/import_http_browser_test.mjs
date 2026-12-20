@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -21,6 +21,7 @@ const python = process.env.PFRT_PYTHON || 'python3';
 const chromiumPath = process.env.CHROMIUM_EXECUTABLE || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath());
 const nativeToken = randomBytes(32).toString('hex');
 const enrollmentCode = randomBytes(32).toString('hex');
+await mkdir(join(projectRoot, 'work'), { recursive: true });
 const temp = await mkdtemp(join(projectRoot, 'work', 'import-http-'));
 const fixture = join(temp, 'selected.json');
 let browser;
@@ -71,7 +72,7 @@ async function startServer() {
 }
 
 async function startWeb() {
-  const child = spawnGroup('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', String(webPort), '--strictPort'], {
+  const child = spawnGroup('npm', ['run', 'dev', '--', '--mode', 'review', '--host', '127.0.0.1', '--port', String(webPort), '--strictPort'], {
     cwd: webRoot,
     env: process.env,
   });
@@ -110,6 +111,18 @@ try {
   const initialBarsResponse = await initialBars;
   assert.equal(initialBarsResponse.status(), 200);
   const initialVersion = (await initialBarsResponse.json()).version;
+  await page.waitForFunction(version => window.__PFRT?.maVersion === version, initialVersion);
+  const plottedAverage = await page.evaluate(() => window.__PFRT.maSamples.find(point => point.time === '2024-01-04')?.value);
+  assert.equal(plottedAverage, 11, 'MA(3) overlay must align with its final visible close');
+  await page.getByLabel('价格口径').selectOption('adjusted');
+  await page.getByRole('button', { name: '加载历史' }).click();
+  await page.waitForFunction(() => window.__PFRT?.maSamples.some(point => point.time === '2024-01-04' && point.value === 7.5));
+  await page.getByRole('button', { name: '指标' }).click();
+  await page.getByRole('heading', { name: '技术指标 · m04.2' }).waitFor();
+  await page.getByRole('button', { name: '计算指标' }).click();
+  await page.getByText('数据版本 ' + initialVersion, { exact: false }).waitFor();
+  await page.getByText('基准 2024-01-04 复权研究口径', { exact: false }).waitFor();
+  assert.match(await page.locator('.indicator-table').innerText(), /2024-01-04[\s\S]*7\.5/);
   await page.getByRole('button', { name: '数据中心' }).click();
   await page.getByLabel('选择 JSON 文件').setInputFiles(fixture);
   await page.getByRole('button', { name: '校验并预览' }).click();
@@ -140,6 +153,20 @@ try {
   assert.equal(plottedData.version, receipt.version);
   assert.equal(plottedData.rows.find(row => row.trade_date === '2024-01-02').close, '11');
   assert.equal(plottedData.rows.find(row => row.trade_date === '2024-01-02').revision, 2);
+  const history = await fetch(`${base}/api/v1/versions?limit=10`, {
+    headers: { Origin: 'tauri://localhost', Authorization: `Bearer ${nativeToken}` },
+  }).then(async response => (await response.json()).versions);
+  assert.deepEqual(history.map(item => item.version), [receipt.version, initialVersion]);
+  const oldVersionData = await fetch(`${base}/api/v1/bars`, {
+    method: 'POST',
+    headers: { Origin: 'tauri://localhost', Authorization: `Bearer ${nativeToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ instrument_id: 'INS_SYN_00000', start: '2024-01-02', end: '2024-01-02', as_of: '2025-01-01T00:00:00Z', price_view: 'raw', anchor: '2024-01-02', version: initialVersion }),
+  }).then(async response => (await response.json()));
+  assert.equal(oldVersionData.version, initialVersion);
+  assert.equal(oldVersionData.rows.find(row => row.trade_date === '2024-01-02').close, '10');
+  assert.equal(oldVersionData.rows.find(row => row.trade_date === '2024-01-02').revision, 1);
+  await page.getByLabel('数据版本').selectOption(initialVersion);
+  await page.waitForFunction(version => window.__PFRT?.chartVersion === version, initialVersion);
 
   await stop(web); web = null;
   await stop(server); server = null;
@@ -158,7 +185,7 @@ try {
   assert.equal(persisted.rows.find(row => row.trade_date === '2024-01-02').close, '11');
   assert.equal(persisted.rows.find(row => row.trade_date === '2024-01-02').revision, 2);
   assert.match(await page.locator('footer').innerText(), new RegExp(receipt.version.slice(0, 12)));
-  console.log('PASS: real HTTP preview → confirmed import → atomic version → Web bars → API and Web restart persistence');
+  console.log('PASS: real HTTP import, immutable version history, PIT historical bars, raw and adjusted MA(3) overlay/MA(C,3) workbench, future-function guard, and API/Web restart persistence');
 } finally {
   if (browser) await browser.close();
   await stop(web);

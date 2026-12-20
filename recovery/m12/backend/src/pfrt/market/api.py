@@ -8,6 +8,7 @@ from pydantic import BaseModel,ConfigDict,Field
 from pfrt.datasets.center import Center,Query
 from pfrt.datasets.model import utc,day
 from pfrt.datasets.preview import MAX_BYTES as PREVIEW_MAX_BYTES,parse_selected,preview_snapshot
+from pfrt.indicators import evaluate as evaluate_formula,VERSION as INDICATOR_VERSION
 from .quotes import aggregate_quotes
 from .configuration import Preferences,Workspace
 from .contracts import BootstrapResponse,BarsResponse,QueryResponse,MasterResponse,CalendarResponse,PreferenceResponse
@@ -21,8 +22,19 @@ class Bars(BaseModel):
  start:str=Field(min_length=10,max_length=10)
  end:str=Field(min_length=10,max_length=10)
  as_of:str=Field(min_length=20,max_length=40)
- price_view:str='raw'
+ price_view:str=Field(default='raw',max_length=16)
  anchor:str=''
+ version:str=Field(default='',max_length=32)
+class IndicatorRequest(BaseModel):
+ model_config=ConfigDict(extra='forbid')
+ version:str=Field(min_length=32,max_length=32,pattern=r'^[a-f0-9]{32}$')
+ instrument_id:str=Field(min_length=1,max_length=80)
+ start:str=Field(min_length=10,max_length=10)
+ end:str=Field(min_length=10,max_length=10)
+ as_of:str=Field(min_length=20,max_length=40)
+ formula:str=Field(min_length=1,max_length=4096)
+ price_view:str=Field(default='raw',max_length=16)
+ anchor:str=Field(default='',max_length=10)
 class MarketQuery(Query):
  limit:int=Field(default=10000,ge=1,le=10000,strict=True)
  instruments:list[str]=Field(default_factory=list,max_length=100)
@@ -117,14 +129,37 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
     q=quotes.get(x['instrument_id']);on=__import__('datetime').datetime.fromisoformat(utc(as_of)).astimezone(__import__('zoneinfo').ZoneInfo(x['timezone'])).date().isoformat();a=next((a for a in x['aliases'] if a['valid_from']<=on and (a['valid_to'] is None or on<a['valid_to'])),{'code':'未上市/无历史代码','name':x['instrument_id']});directory.append(dict(instrument_id=x['instrument_id'],code=a['code'],name=a['name'],exchange=x['exchange'],issuer_id=x['issuer_id'],history_available=q is not None,history_count=counts.get(x['instrument_id'],0),close=q['close'] if q else None,volume=q['volume'] if q else None,turnover=q['turnover'] if q else None,trade_date=q['trade_date'] if q else None,status=q['status'] if q else 'MISSING'))
    return {'version':current,'source':manifest['source'],'quality':manifest['quality_status'],'synthetic':True,'calendar':manifest['calendar'],'instruments':directory,'preferences':prefs.load(),'history_rows':sum(counts.values()),'completeness':'COMPLETE'}
   return await work(load)
+ @app.get('/api/v1/versions')
+ async def versions(limit:int=Parameter(default=50,ge=1,le=100)):
+  rows=await work(lambda:center.list_versions(limit))
+  return {'versions':rows,'returned_count':len(rows),'completeness':'PARTIAL' if len(rows)==limit else 'COMPLETE'}
  @app.post('/api/v1/bars',response_model=BarsResponse)
  async def bars(body:Bars):
   utc(body.as_of);day(body.start);day(body.end)
   if body.price_view not in ['raw','adjusted']:raise ValueError('PRICE_VIEW')
-  current,manifest,_=snapshot()
+  active_version,active_manifest,_=snapshot()
+  current=body.version or active_version
+  if not re.fullmatch(r'[a-f0-9]{32}',current):raise ValueError('VERSION_ID')
+  manifest=active_manifest if current==active_version else center.verify(current)
+  if manifest.get('schema_version')!=2 or manifest.get('source')!='synthetic-m11' or manifest.get('license')!='project-test-only' or manifest.get('quality_status')!='VALIDATED_SYNTHETIC':raise ValueError('VERSION_DATA_SCOPE')
   q=Query(version=current,dataset='market_bar',as_of=body.as_of,instruments=[body.instrument_id],start=body.start,end=body.end,limit=10001)
   rows=await work(lambda:center.fetch(q) if body.price_view=='raw' else center.adjusted_bars(q,body.anchor))
   return {'version':current,'source':manifest['source'],'quality':manifest['quality_status'],'synthetic':True,'as_of':body.as_of,'price_view':body.price_view,'rows':rows,'returned_count':len(rows),'completeness':'COMPLETE'}
+ @app.post('/api/v1/indicators/evaluate')
+ async def indicator(body:IndicatorRequest):
+  utc(body.as_of);day(body.start);day(body.end)
+  if body.start>body.end:raise ValueError('DATE_RANGE')
+  if body.price_view not in ['raw','adjusted']:raise ValueError('PRICE_VIEW')
+  def calculate():
+   manifest=center.verify(body.version)
+   if manifest.get('schema_version')!=2 or manifest.get('source')!='synthetic-m11' or manifest.get('license')!='project-test-only' or manifest.get('quality_status')!='VALIDATED_SYNTHETIC':raise ValueError('VERSION_DATA_SCOPE')
+   query=Query(version=body.version,dataset='market_bar',as_of=body.as_of,instruments=[body.instrument_id],start=body.start,end=body.end,limit=100000)
+   rows=center.fetch(query) if body.price_view=='raw' else center.adjusted_bars(query,body.anchor)
+   if not rows:raise ValueError('NO_HISTORY')
+   fields={key:[None if row[column] is None else float(row[column]) for row in rows] for key,column in {'O':'open','H':'high','L':'low','C':'close','V':'volume'}.items()}
+   values=evaluate_formula(body.formula,fields)
+   return {'version':body.version,'indicator_version':INDICATOR_VERSION,'numeric_mode':'binary64-approximate','instrument_id':body.instrument_id,'formula':body.formula,'price_view':body.price_view,'anchor':body.anchor if body.price_view=='adjusted' else None,'dates':[row['trade_date'] for row in rows],'values':values,'returned_count':len(rows),'completeness':'COMPLETE','synthetic':True}
+  return await work(calculate)
  def json_upload_headers(request):
   content_type=request.headers.get('content-type','')
   if not re.fullmatch(r'application/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?',content_type,re.I):

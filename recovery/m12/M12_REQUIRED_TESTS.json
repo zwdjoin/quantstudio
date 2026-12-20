@@ -89,8 +89,8 @@
   },
   "test_api.MarketAPI.test_confirmed_import_persists_new_version_and_replays_idempotently": {
     "source": "backend/tests/market/test_api.py",
-    "definition_sha256": "8c0c6b17feb4a362363d9fdb0dd9a7fd85b06f5aaef8d9677f5dc50e90109e32",
-    "min_assertions": 50,
+    "definition_sha256": "98772fa62b24f722c7157e5d9a0c1aca0d381b5bff19e1932c9a2af35de02f5b",
+    "min_assertions": 79,
     "assertions": [
       "self.assertEqual(status,200)",
       "self.assertEqual(original[0]['revision'],1)"
@@ -112,6 +112,41 @@
     "assertions": [
       "self.assertRaisesRegex(RuntimeError,'INJECTED_before_rename')",
       "self.assertEqual(Center(self.root/'data').request_status(request_id)['state'],'NOT_COMMITTED')"
+    ]
+  },
+  "test_api.MarketAPI.test_historical_api_rejects_non_authorized_snapshot": {
+    "source": "backend/tests/market/test_api.py",
+    "definition_sha256": "39a42844beed4b7f0f324c12e37e3a5b878a78f8fa62c308f4c2427fa8e31f83",
+    "min_assertions": 11,
+    "assertions": [
+      "self.assertNotIn(unauthorized,[row['version'] for row in versions['versions']])",
+      "self.assertEqual(body['code'],'VERSION_DATA_SCOPE')"
+    ]
+  },
+  "test_api.MarketAPI.test_snapshot_locked_formula_api_returns_pit_daily_values": {
+    "source": "backend/tests/market/test_api.py",
+    "definition_sha256": "6366b76cf0ec5d1db9540785bc5169abde2dfdcd86150acb7823b8c85570fbb3",
+    "min_assertions": 41,
+    "assertions": [
+      "self.assertEqual(body['values'],[None,None,11.0,12.0,13.0])",
+      "self.assertEqual(error['code'],'FUTURE_FUNCTION_DETECTED:REFX')"
+    ]
+  },
+  "test_indicators.IndicatorSemantics.test_moving_average_uses_causal_full_windows": {
+    "source": "backend/tests/market/test_indicators.py",
+    "definition_sha256": "e519620097fb70f8fab09c4843353efcfc9af4ba11315a8fdde68fc2460c8d67",
+    "min_assertions": 9,
+    "assertions": [
+      "self.assertEqual(calc('MA',[10,11,12,13,14],3),[None,None,11.0,12.0,13.0])"
+    ]
+  },
+  "test_indicators.IndicatorSemantics.test_known_future_functions_and_invalid_numeric_values_are_rejected": {
+    "source": "backend/tests/market/test_indicators.py",
+    "definition_sha256": "a2ce59028ff9f6f1373ad4501e061418f2d5b2203c35e017921089a50ac0f5b1",
+    "min_assertions": 3,
+    "assertions": [
+      "self.assertRaisesRegex(ValueError,'FUTURE_FUNCTION_DETECTED:REFX')",
+      "self.assertRaisesRegex(ValueError,'NONFINITE_OR_INVALID_INPUT')"
     ]
   }
 }

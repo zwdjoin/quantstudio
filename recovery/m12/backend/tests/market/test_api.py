@@ -111,8 +111,36 @@ class MarketAPI(unittest.IsolatedAsyncioTestCase):
   self.assertEqual(next(x for x in bootstrap['instruments'] if x['instrument_id']=='INS_SYN_00000')['close'],'14')
   status,bars,_=await self.request('/api/v1/bars',dict(instrument_id='INS_SYN_00000',start='2024-01-02',end='2024-01-02',as_of='2025-01-01T00:00:00Z'))
   self.assertEqual(status,200);self.assertEqual(bars['version'],receipt['version']);self.assertEqual(bars['rows'][0]['close'],'11');self.assertEqual(bars['rows'][0]['revision'],2)
+  status,versions,_=await self.request('/api/v1/versions?limit=10')
+  self.assertEqual(status,200);self.assertEqual(versions['versions'][0]['version'],receipt['version']);self.assertTrue(versions['versions'][0]['synthetic'])
+  status,old_bars,_=await self.request('/api/v1/bars',dict(instrument_id='INS_SYN_00000',start='2024-01-02',end='2024-01-02',as_of='2025-01-01T00:00:00Z',version=self.version))
+  self.assertEqual(status,200);self.assertEqual(old_bars['version'],self.version);self.assertEqual(old_bars['rows'][0]['close'],'10');self.assertEqual(old_bars['rows'][0]['revision'],1)
   original=Center(self.root/'data').fetch(Query(version=self.version,dataset='market_bar',as_of='2025-01-01T00:00:00Z',instruments=['INS_SYN_00000'],start='2024-01-02',end='2024-01-02'))
   self.assertEqual(original[0]['close'],'10');self.assertEqual(original[0]['revision'],1)
+
+ async def test_historical_api_rejects_non_authorized_snapshot(self):
+  import sqlite3
+  center=Center(self.root/'data');payload=fixture();payload['market_bar'].append(dict(payload['market_bar'][0],close='11',high='12',revision=2,available_at='2024-01-04T08:00:00+00:00'))
+  unauthorized=center.publish_request(payload,'non-authorized-fixture')
+  with sqlite3.connect(self.root/'data'/'catalog.sqlite') as catalog:
+   manifest=json.loads(catalog.execute('select manifest from snapshots where id=?',(unauthorized,)).fetchone()[0]);manifest['source']='licensed-provider';manifest['license']='restricted';catalog.execute('update snapshots set manifest=? where id=?',(json.dumps(manifest,sort_keys=True),unauthorized))
+  status,versions,_=await self.request('/api/v1/versions?limit=10')
+  self.assertEqual(status,200);self.assertNotIn(unauthorized,[row['version'] for row in versions['versions']])
+  status,body,_=await self.request('/api/v1/bars',dict(instrument_id='INS_SYN_00000',start='2024-01-02',end='2024-01-02',as_of='2025-01-01T00:00:00Z',version=unauthorized))
+  self.assertEqual(status,422);self.assertEqual(body['code'],'VERSION_DATA_SCOPE');self.assertEqual(self.app.state.active_version,self.version)
+
+ async def test_snapshot_locked_formula_api_returns_pit_daily_values(self):
+  request=dict(version=self.version,instrument_id='INS_SYN_00000',start='2024-01-02',end='2024-01-08',as_of='2025-01-01T00:00:00Z',formula='MA(C,3)')
+  status,body,_=await self.request('/api/v1/indicators/evaluate',request)
+  self.assertEqual(status,200);self.assertEqual(body['version'],self.version);self.assertEqual(body['indicator_version'],'m04.2');self.assertEqual(body['numeric_mode'],'binary64-approximate')
+  self.assertEqual(body['dates'],['2024-01-02','2024-01-03','2024-01-04','2024-01-05','2024-01-08'])
+  self.assertEqual(body['values'],[None,None,11.0,12.0,13.0]);self.assertEqual(body['returned_count'],5);self.assertTrue(body['synthetic'])
+  status,adjusted,_=await self.request('/api/v1/indicators/evaluate',dict(request,price_view='adjusted',anchor='2024-01-04'))
+  self.assertEqual(status,200);self.assertEqual(adjusted['price_view'],'adjusted');self.assertEqual(adjusted['anchor'],'2024-01-04');self.assertEqual(adjusted['values'][2],7.5)
+  status,error,_=await self.request('/api/v1/indicators/evaluate',dict(request,formula='REFX(C,1)'))
+  self.assertEqual(status,422);self.assertEqual(error['code'],'FUTURE_FUNCTION_DETECTED:REFX')
+  status,error,_=await self.request('/api/v1/indicators/evaluate',dict(request,version='0'*32))
+  self.assertEqual(status,422);self.assertEqual(error['code'],'UNKNOWN_VERSION')
 
  async def test_import_rejects_duplicate_payload_conflict_and_quarantine(self):
   from pfrt.datasets.center import Center

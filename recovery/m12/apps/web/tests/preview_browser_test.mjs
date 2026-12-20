@@ -56,11 +56,17 @@ try {
         preferences: { revision: 0, workspace: null }, history_rows: 0, completeness: 'COMPLETE',
       } });
     }
+    if (path === '/api/v1/versions') {
+      return route.fulfill({ json: { versions: [{ version: 'a'.repeat(32), source: 'synthetic-m11', license: 'project-test-only', quality_status: 'VALIDATED_SYNTHETIC', synthetic: true }], returned_count: 1, completeness: 'COMPLETE' } });
+    }
     if (path === '/api/v1/bars') {
       return route.fulfill({ json: {
         version: 'a'.repeat(32), source: 'synthetic-m11', quality: 'VALIDATED_SYNTHETIC',
         synthetic: true, rows: [], returned_count: 0, completeness: 'COMPLETE',
       } });
+    }
+    if (path === '/api/v1/indicators/evaluate') {
+      return route.fulfill({ json: { version: 'a'.repeat(32), indicator_version: 'm04.2', dates: [], values: [], returned_count: 0, synthetic: true } });
     }
     if (path === '/api/v1/preview') {
       assert.equal(request.method(), 'POST');

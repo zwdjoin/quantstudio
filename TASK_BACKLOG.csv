@@ -166,7 +166,7 @@ TASK-TOOLS-0007,REQ-TOOLS-0007,详细设计并实现：指数与成分,P1,未计
 TASK-TOOLS-0008,REQ-TOOLS-0008,详细设计并实现：跨市场,P1,未计划,需求复核及依赖确认,
 TASK-TOOLS-0009,REQ-TOOLS-0009,详细设计并实现：回放,P1,未计划,需求复核及依赖确认,
 TASK-TOOLS-0010,REQ-TOOLS-0010,详细设计并实现：相关性,P1,未计划,需求复核及依赖确认,
-TASK-IND-0001,REQ-IND-0001,详细设计并实现：趋势,P0,未计划,需求复核及依赖确认,
+TASK-IND-0001,REQ-IND-0001,详细设计并实现：趋势,P0,进行中（限定合成子集）,已将版本锁定的 MA(3) 计算结果叠加到行情 K 线；随选定版本和时点查询刷新。仅固定周期/公式，用户自定义参数、其他趋势指标及完整需求验收未完成。,"feature/mvp-synthetic-file-preview；recovery/m12/docs/quality/m12-runs/M12-INDICATORS-20261220T030154Z/真实 HTTP Chromium 检查 MA(3) overlay 与 MA(C,3) 结果表"
 TASK-IND-0002,REQ-IND-0002,详细设计并实现：震荡,P0,未计划,需求复核及依赖确认,
 TASK-IND-0003,REQ-IND-0003,详细设计并实现：波动率,P0,未计划,需求复核及依赖确认,
 TASK-IND-0004,REQ-IND-0004,详细设计并实现：成交量,P0,未计划,需求复核及依赖确认,
@@ -212,7 +212,7 @@ TASK-UI-0039,REQ-UI-0039,详细设计并实现：编辑,P0,未计划,需求复�
 TASK-UI-0040,REQ-UI-0040,详细设计并实现：锁定,P0,未计划,需求复核及依赖确认,
 TASK-UI-0041,REQ-UI-0041,详细设计并实现：历史,P0,未计划,需求复核及依赖确认,
 TASK-UI-0042,REQ-UI-0042,详细设计并实现：跨周期,P0,未计划,需求复核及依赖确认,
-TASK-IND-0015,REQ-IND-0015,详细设计并实现：自定义技术,P0,未计划,需求复核及依赖确认,
+TASK-IND-0015,REQ-IND-0015,详细设计并实现：自定义技术,P0,进行中（限定合成子集）,复用 PR #7 的 m04.2 受限 AST/因果指标核心，在 M1.2 本机 API 上按不可变版本和 as-of 日线计算；Web 提供公式输入和日期值表。仅支持 MA/EMA/REF/SUM/HHV/LLV 与四则向量运算；未来函数拒绝名单为已知子集，完整公式语言/指标需求未验收。,feature/mvp-synthetic-file-preview；origin PR #7 candidate 3ab2c1b；market + financial/Web/mock/real HTTP 证据 recovery/m12/docs/quality/m12-runs/M12-INDICATORS-20261220T030154Z/
 TASK-IND-0016,REQ-IND-0016,详细设计并实现：基本面,P0,未计划,需求复核及依赖确认,
 TASK-IND-0017,REQ-IND-0017,详细设计并实现：债券期货期权,P0,未计划,需求复核及依赖确认,
 TASK-IND-0018,REQ-IND-0018,详细设计并实现：跨资产,P0,未计划,需求复核及依赖确认,
@@ -944,7 +944,7 @@ TASK-DATA-0070,REQ-DATA-0070,详细设计并实现：标准化数据保存,MVP�
 TASK-DATA-0071,REQ-DATA-0071,详细设计并实现：衍生指标及因子数据保存,P0,未计划,需求复核及依赖确认,
 TASK-DATA-0072,REQ-DATA-0072,详细设计并实现：公告及原始资料保存,P0,未计划,需求复核及依赖确认,
 TASK-DATA-0073,REQ-DATA-0073,详细设计并实现：个人研究成果保存,P0,未计划,需求复核及依赖确认,
-TASK-DATA-0074,REQ-DATA-0074,详细设计并实现：数据历史版本保存,MVP候选,未计划,需求复核及依赖确认,
+TASK-DATA-0074,REQ-DATA-0074,详细设计并实现：数据历史版本保存,MVP候选,进行中（限定合成子集）,已增加 M1.2 schema v2 合成版本列表、显式旧版本行情查询和工作台版本选择；新旧不可变版本隔离，选取历史版本不改变活动版本。全量版本保管、所有数据集查询、损坏恢复与正式需求验收仍未完成。,feature/mvp-synthetic-file-preview；recovery/m12/docs/quality/m12-runs/M12-VERSIONS-20261220T024513Z/（market 25 绑定、financial 51、Web build、mock + real HTTP browser）
 TASK-DATA-0075,REQ-DATA-0075,详细设计并实现：数据修订记录,MVP候选,未计划,需求复核及依赖确认,
 TASK-DATA-0076,REQ-DATA-0076,详细设计并实现：数据快照管理,P0,未计划,需求复核及依赖确认,
 TASK-DATA-0077,REQ-DATA-0077,详细设计并实现：历史时点数据查询,MVP候选,未计划,需求复核及依赖确认,

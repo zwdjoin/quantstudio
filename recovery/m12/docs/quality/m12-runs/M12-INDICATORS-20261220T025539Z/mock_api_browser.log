@@ -1,0 +1,5 @@
+
+> pfrt-mvp-web@0.0.0 test:preview:browser
+> node tests/preview_browser_test.mjs
+
+PASS: selected bytes only; returned SHA-256 verified; synthetic preview and chart rendered (mock API)
