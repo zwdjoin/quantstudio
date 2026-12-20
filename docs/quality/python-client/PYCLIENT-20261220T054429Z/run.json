@@ -1,0 +1,81 @@
+{
+  "task": "TASK-RESEARCH-0004",
+  "scope": "loopback-only authenticated read-only Python client over synthetic schema v2",
+  "branch": "feature/python-research-client",
+  "base_commit": "d99f569a34663b54bb7df57674985e7e8c7c2c65",
+  "formal_acceptance": false,
+  "results": [
+    {
+      "command": "./.venv/bin/python -m unittest discover -s backend/tests/research -p 'test*.py'",
+      "result": "PASS: 8 tests",
+      "covers": [
+        "explicit version and PIT",
+        "Bearer auth and Tauri origin",
+        "synthetic-only scope",
+        "loopback host restriction",
+        "duplicate and bounded iterable IDs",
+        "dataset and version validation",
+        "API errors",
+        "response size cap"
+      ]
+    },
+    {
+      "command": "npm run build --prefix apps/web -- --mode review",
+      "result": "PASS: TypeScript and Vite review bundle"
+    },
+    {
+      "command": "npm run test:preview:browser --prefix apps/web",
+      "result": "PASS: mock API preview only"
+    },
+    {
+      "command": "PFRT_PYTHON=$PWD/.venv/bin/python npm run test:import:http --prefix apps/web",
+      "result": "PASS: real HTTP import, PIT, formula, and restart regression"
+    },
+    {
+      "command": "PFRT_PYTHON=$PWD/.venv/bin/python npm run test:research:http --prefix apps/web",
+      "result": "PASS: authenticated local Python client plus real HTTP/Chromium pool, screen, snapshot/replay, formula/chart, and restart persistence"
+    },
+    {
+      "command": "./.venv/bin/python scripts/m12_tests.py work/python-client-m12.json",
+      "result": "PASS: 29/29, required definition bindings retained"
+    },
+    {
+      "command": "./.venv/bin/python scripts/financial_test_driver.py work/python-client-financial.json",
+      "result": "PASS: 51/51"
+    }
+  ],
+  "independent_reference": "At 2024-01-08, INS_SYN_00000 close is 14; close > 15 selects INS_SYN_00002. Python client HTTP assertions matched the hand-calculated reference.",
+  "limits": [
+    "Only synthetic-m11 / project-test-only / VALIDATED_SYNTHETIC records are accepted by client scope checks.",
+    "The client only reads local authenticated APIs and does not run user Python or write datasets.",
+    "Not a notebook, execution sandbox, general experiment system, or data entitlement.",
+    "Synthetic fixture is not full-market or real-provider validation; formal requirement acceptance remains incomplete."
+  ],
+  "warnings": [
+    "Existing FastAPI on_event deprecation warnings appeared in the unit suite; tests passed."
+  ],
+  "evidence_files": [
+    "m12-results.json",
+    "financial-results.json",
+    "research-tests.log",
+    "research-http.log",
+    "web-build.log",
+    "preview-browser.log",
+    "import-http.log",
+    "triage.log"
+  ],
+  "review_finding": "A bearer-token proxy leak through urllib HTTP_PROXY was found in independent review and fixed with an explicit empty ProxyHandler; deterministic environment-proxy regression passed.",
+  "github_actions": {
+    "previous_run": {
+      "run_number": 19,
+      "commit": "a16346f9183a573929cb37051c6a1131eb4df9a1",
+      "status": "PASS",
+      "scope": "pre-proxy-hardening"
+    },
+    "run_number": 20,
+    "commit": "04283dc4e1e207d12ad64788244e4e29ec579a22",
+    "status": "PASS",
+    "scope": "full workflow including proxy regression and real HTTP browser checks"
+  },
+  "validated_commit": "04283dc4e1e207d12ad64788244e4e29ec579a22"
+}

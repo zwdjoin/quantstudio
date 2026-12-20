@@ -95,7 +95,7 @@ AI用于自然语言查询、知识库检索、研究辅助、公式/脚本解�
 
 ### 后续研发检查点（2026-12-20）
 
-- 独立研发分支：`feature/mvp-pool-formula-screening`，从 `integration/mvp-research-baseline` 的已验证候选 `fa9498b8b5a5000cd4789dd664288893ca166ea2` 建立；未合并 main。PR #11 为 draft，base 指向 `integration/mvp-research-baseline`，head 为 `b628c5fb7f5dee6a108ff0d1f802bc7476c4afcb`；GitHub Actions Run 14 已通过。
+- 独立研发分支：`feature/mvp-pool-formula-screening`，从 `integration/mvp-research-baseline` 的已验证候选 `fa9498b8b5a5000cd4789dd664288893ca166ea2` 建立；未合并 main。PR #11 为 draft，base 指向 `integration/mvp-research-baseline`，远程 head 为 `fb00b0e0092a0544b9bd705bb58a088cb54e0d7a`；该 head 的 GitHub Actions Run 15 已通过。
 - `TASK-SCREEN-0001` 的可执行子集已限于版本化合成数据集：按 security-master effective date 返回 LISTED 标的、stable instrument/issuer ID、有效代码及名称、交易所、资产类型和数据版本/来源/许可/质量/覆盖元数据。security-master 资格日期与 Center 记录 available_at PIT 分开计算；搜索仅匹配当日有效 alias。标的池和自选保持分开。受授权 synthetic 样本不等同真实全市场。
 - `TASK-IND-0045` 子集新增公式资产 SQLite 表和 REST CRUD，保存名称/表达式/引擎版本/修订，不保存指标结果；支持乐观修订、重启加载、跨标的按需重算。响应绑定公式 id/revision、instrument、version、日期范围、as-of、price view、anchor 和指标版本。沿用 m04.2 有限表达式/已知未来函数拒绝边界。
 - `TASK-SCREEN-0024/0025/0026/0029` 子集新增收盘价、复用 m04.2 核心的 MA(3) 收盘值、合并收入（CNY 统一单位）单层 AND/OR 筛选、原始/调整研究口径、排序和 SQLite 条件持久化。筛选锁定版本、PIT、证券主数据日期；停牌、缺失或窗口不足为 UNKNOWN 且不匹配；未执行 NOT 和嵌套筛选。合成独立手算参考：2024-01-08 close 为 14/15/16，SMA(3) 为 13/14/15，收入归一为 1234125/NULL/1234125 CNY；`close>15 AND revenue>0` 命中 `INS_SYN_00002`，OR 命中 `INS_SYN_00000` 与 `INS_SYN_00002`；`sma3>14` 只命中 `INS_SYN_00002`。
@@ -111,3 +111,13 @@ AI用于自然语言查询、知识库检索、研究辅助、公式/脚本解�
 - 复现会使用原快照中的不可变版本及筛选参数重新运行，新增关联记录并对比完整结果；不覆盖历史运行。真实 HTTP/Chromium 已验证保存、复现、API 重启后的读取。
 - 关联 TASK/TC `TASK-RESEARCH-0020/0021/0024/0026/0029` 仅将本限定筛选子集验收为 PASS；通用研究项目、Python/notebook、失败任务日志/进度、环境及包锁定和完整历史复现仍未实现。正式 REQ 验收仍未通过。
 - 证据目录：`docs/quality/research-runs/RESEARCH-RUNS-20261220T051546Z/`。GitHub CI 及 PR #12 需推送后确认。
+
+### 2026-12-20 TASK-RESEARCH-0004：只读 Python 研究客户端子集
+
+- 独立分支 `feature/python-research-client` 基于 PR #12 的远程 head `d99f569a34663b54bb7df57674985e7e8c7c2c65`。PR #12 Run 18 已成功，仍为草稿且依赖 PR #11；两个 PR 都没有合入 main。
+- 新增 `pfrt.research.ResearchClient`：通过 Bearer token 访问严格限定的 `127.0.0.1` FastAPI，支持合成版本目录、显式版本/PIT/证券范围查询以及受限筛选请求。阻断重定向，设置调用超时、请求/响应字节上限、数据集与版本格式边界，并检查返回数据仍是 synthetic/project-test-only/VALIDATED_SYNTHETIC。此模块本身不执行用户 Python、不写数据集、不宣称提供脚本隔离。
+- 真实 HTTP Python 调用和 Chromium 工作台联调通过：授权客户端查询 `INS_SYN_00000` 于 2024-01-08 的合成收盘价 14；独立手算 close>15 预期只返回 `INS_SYN_00002`。API 重启后已有研究快照、公式、自选和筛选仍可恢复。
+- 本地验证：研究 API/客户端 8 项通过，锁定 M1.2 市场 29/29（保留必要定义绑定），financial/Center 51/51，Web review build、mock preview browser、真实 HTTP 导入/重启和研究工作台/客户端/重启检查通过。FastAPI 既有 `on_event` 弃用提示出现但未影响测试结果。细节与输出：`docs/quality/python-client/PYCLIENT-20261220T054429Z/`。
+- 独立评审在首个客户端提交上发现 urllib 代理环境可能转发 loopback Bearer token；已禁用代理处理，并以显式 HTTP/HTTPS proxy 环境模拟增加回归。修复后的客户端 8 项研究/API测试、研究工作台真实 HTTP 和导入/重启 Chromium 回归均通过，PR #13 修复 head `04283dc4e1e207d12ad64788244e4e29ec579a22` 的 GitHub Actions Run 20 全部成功。初次真实导入浏览器进程有一次超过两分钟的挂起，停止测试自身服务后单独重跑成功，详情保存在 triage log。
+- `TASK-RESEARCH-0004` / `TC-RESEARCH-0004` 当前仅标记限定合成只读客户端子集通过；REQ 父项仍未正式验收。任意 Python 脚本执行、研究环境隔离、第三方依赖、Notebook 和真实数据仍未实现/授权。合成夹具不代表真实全市场。
+- 下一滚动任务建议：按 `TASK-BACKTEST-0010` 和架构中受限 SDK / 因果访问原则先形成日线回测的单资产限定设计及独立参考案例，再实施 synthetic 子集；任何脚本运行仍需先解决受信任策略表达式或经过验证的操作系统隔离边界。真实数据授权及完整历史门禁继续独立阻塞。

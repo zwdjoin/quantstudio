@@ -1,0 +1,6 @@
+# Triage and fixes
+
+- Independent review of the initial Python client commit found urllib proxy-environment handling could route a loopback request through HTTP_PROXY and expose the bearer token. The client now installs an explicit empty ProxyHandler before the no-redirect handler.
+- Regression test patches urllib.request.getproxies to return HTTP and HTTPS proxies, instantiates the client, and asserts no ProxyHandler is installed. The test passed in the local 8-test research suite.
+- One local import browser attempt stalled after starting its Chromium/API/Web processes for more than two minutes. The owned test processes were stopped; an immediate single-run retry completed successfully, and the separate research HTTP test completed successfully. This was an execution hang, not a test assertion failure.
+- GitHub Actions Run 19 passed on the pre-proxy-fix commit. The proxy fix is in a follow-up commit and requires its own fresh remote run.
