@@ -29,19 +29,19 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
                                      TOKEN, "w" * 32, **kwargs)
         self.addAsyncCleanup(self.app.router.shutdown)
 
-    async def get(self, query="", token=TOKEN):
+    async def get(self, query="", token=TOKEN, path=None, method="GET", body=None):
         events = []
 
         async def receive():
-            return dict(type="http.request", body=b"", more_body=False)
+            return dict(type="http.request", body=json.dumps(body).encode() if body is not None else b"", more_body=False)
 
         async def send(event):
             events.append(event)
 
-        await self.app(dict(type="http", method="GET", path=BASE + ("/sample" if query else ""),
+        await self.app(dict(type="http", method=method, path=BASE + (path or ("/sample" if "symbol=" in query else "/quality" if "version=" in query else "")),
                             query_string=query.encode(), headers=[
                                 (b"host", b"127.0.0.1:8785"), (b"origin", NATIVE.encode()),
-                                (b"authorization", ("Bearer " + token).encode())]), receive, send)
+                                (b"authorization", ("Bearer " + token).encode()), (b"content-type",b"application/json")]), receive, send)
         return events[0]["status"], json.loads(events[1]["body"])
 
     async def test_default_disabled(self):
@@ -57,6 +57,28 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
             summary.assert_called_once_with(self.root)
             summary.side_effect = ValueError("/private/example")
             self.assertEqual(await self.get(), (503, {"detail": "LOCAL_DAY_UNAVAILABLE"}))
+
+    async def test_quality_is_authenticated_and_redacted(self):
+        self.launch(local_day_root=self.root)
+        with patch("pfrt.datasets.day_quality.report", return_value={"pit_eligible": False}) as report:
+            self.assertEqual(await self.get("version="+VERSION), (200,{"pit_eligible":False}))
+            report.assert_called_once_with(self.root, VERSION)
+
+    async def test_task_api_is_bounded_idempotent_and_authenticated(self):
+        self.launch(local_day_root=self.root)
+        status,result=await self.get(path='/tasks',token='wrong')
+        self.assertEqual(status,401)
+        status,result=await self.get(path='/tasks',token=TOKEN)
+        self.assertEqual((status,result), (200,{'tasks':[]}))
+        payload={'kind':'LOCAL_SCAN','payload':{'scope':'authorized-source-directory'},'idempotency_key':'test-refresh-0001'}
+        status,first=await self.get(path='/tasks',method='POST',body=payload)
+        status2,second=await self.get(path='/tasks',method='POST',body=payload)
+        self.assertEqual(status,200);self.assertTrue(first['created'])
+        self.assertEqual(status2,200);self.assertFalse(second['created'])
+        task=first['task']
+        cancelled=await self.get(path='/tasks/'+task['task_id']+'/cancel',method='POST',body={})
+        self.assertEqual(cancelled,(200,{'cancelled':True}))
+        self.assertEqual((await self.get(path='/tasks'))[1]['tasks'][0]['state'],'cancelled')
 
     async def test_sample(self):
         self.launch(local_day_root=self.root)

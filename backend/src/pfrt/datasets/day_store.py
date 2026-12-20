@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import math
+import fcntl
 import os
 from pathlib import Path
 import re
@@ -99,6 +100,16 @@ def ingest(directory, destination):
     if source == root or source in root.parents or root in source.parents:
         raise ValueError('OVERLAPPING_ROOTS')
     store = Store(root/'tdx-raw')
+    lock_fd = os.open(store.root/'writer.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(lock_fd, 'a+b') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError('DATASET_WRITER_BUSY') from None
+        return _ingest_locked(source, store, root)
+
+
+def _ingest_locked(source, store, root):
     with closing(store.db()) as db, duckdb.connect() as reader:
         reader.execute("set threads=2")
         reader.execute("set memory_limit='512MB'")
@@ -166,7 +177,10 @@ def manifest_at(directory, version=None):
     catalog = root/'catalog.sqlite'
     if root.is_symlink() or catalog.is_symlink() or not catalog.is_file():
         raise ValueError('NO_CATALOG')
-    with closing(sqlite3.connect(catalog.as_uri()+'?mode=ro', uri=True)) as db:
+    lock_path=root/'writer.lock'
+    lock = open(lock_path,'rb') if lock_path.exists() else open(catalog,'rb')
+    with lock, closing(sqlite3.connect(catalog.as_uri()+'?mode=ro', uri=True)) as db:
+        fcntl.flock(lock, fcntl.LOCK_SH)
         row = db.execute('SELECT manifest FROM day_versions WHERE ? IS NULL OR version=? '
                          'ORDER BY rowid DESC LIMIT 1', (version, version)).fetchone()
         if not row:
