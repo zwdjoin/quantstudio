@@ -42,10 +42,22 @@ try {
   assert.equal(ready, true, 'Vite did not become ready');
   browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox'] });
   const page = await browser.newPage();
+  let directoryRequests = 0;
+  let sampleRequests = 0;
+  const version = 'c'.repeat(64);
   let exactUploadVerified = false;
   await page.route('http://127.0.0.1:8785/**', async route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
+    if (path === '/api/v1/local-day') {
+      if (++directoryRequests === 1) return route.fulfill({status:404});
+      return route.fulfill({json:{version,files:1,partitions:1,records:1,quarantined:0}});
+    }
+    if (path === '/api/v1/local-day/sample') {
+      sampleRequests++;
+      assert.equal(new URL(request.url()).search, '?symbol=sh000000&version='+version);
+      return route.fulfill({json:{rows:[{trade_date:20240102,open_raw:100,high_raw:110,low_raw:90,close_raw:105,volume_raw:12345}]}});
+    }
     if (path === '/api/v1/preferences') {
       return route.fulfill({ json: { revision: 0, workspace: null } });
     }
@@ -89,6 +101,26 @@ try {
 
   await page.goto(url);
   await page.getByRole('button', { name: '数据中心' }).click();
+  const raw = page.getByLabel('本机原始日线');
+  await raw.waitFor();
+  assert.equal(directoryRequests,0);
+  await raw.getByText('读取原始目录').click();
+  await raw.getByText(/服务未开启/).waitFor();
+  await raw.getByText('读取原始目录').click();
+  await raw.getByText(version).waitFor();
+  const query = raw.getByText('查询当前版本样本');
+  const input = raw.getByLabel('市场与代码');
+  await input.fill('../invalid');
+  assert.equal(await query.isEnabled(),false);
+  await input.fill('sh000000');
+  assert.equal(sampleRequests,0);
+  await query.click();
+  await raw.getByText('12345').waitFor();
+  assert.equal(sampleRequests,1);
+  await input.fill('sz000000');
+  assert.equal(await raw.locator('table').count(),0);
+  await raw.getByText('清除显示').click();
+  assert.equal(await raw.getByText(version).count(),0);
   await page.getByLabel('选择 JSON 文件').setInputFiles(file);
   await page.getByRole('button', { name: '校验并预览' }).click();
   await page.getByText('合成数据 · synthetic-m11 · project-test-only · 原始价格', { exact: false }).waitFor();
