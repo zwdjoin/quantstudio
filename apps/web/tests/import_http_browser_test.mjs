@@ -1,0 +1,221 @@
+import assert from 'node:assert/strict';
+import { createHash, randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { setTimeout as delay } from 'node:timers/promises';
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright-core');
+const webRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const projectRoot = resolve(webRoot, '../..');
+const base = 'http://127.0.0.1:8785';
+const webPort = Number(process.env.IMPORT_WEB_PORT || 5184);
+const webUrl = `http://127.0.0.1:${webPort}/`;
+const webOrigin = new URL(webUrl).origin;
+const python = process.env.PFRT_PYTHON || 'python3';
+const chromiumPath = process.env.CHROMIUM_EXECUTABLE || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath());
+const nativeToken = randomBytes(32).toString('hex');
+const enrollmentCode = randomBytes(32).toString('hex');
+await mkdir(join(projectRoot, 'work'), { recursive: true });
+const temp = await mkdtemp(join(projectRoot, 'work', 'import-http-'));
+const fixture = join(temp, 'selected.json');
+let browser;
+let web;
+let server;
+
+function spawnGroup(command, args, options) {
+  return spawn(command, args, { ...options, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
+}
+
+async function stop(proc) {
+  if (!proc || proc.exitCode !== null) return;
+  if (process.platform === 'win32') proc.kill('SIGTERM');
+  else { try { process.kill(-proc.pid, 'SIGTERM'); } catch {} }
+  await Promise.race([new Promise(resolve => proc.once('close', resolve)), delay(3000)]);
+  if (proc.exitCode === null) {
+    if (process.platform === 'win32') proc.kill('SIGKILL');
+    else { try { process.kill(-proc.pid, 'SIGKILL'); } catch {} }
+  }
+}
+
+async function waitFor(url, expectedStatus, proc, label) {
+  let lastStatus = 'no response';
+  for (let i = 0; i < 160; i += 1) {
+    if (proc?.exitCode !== null && proc?.exitCode !== undefined) throw new Error(`${label} exited: ${proc.exitCode}`);
+    try {
+      const response = await fetch(url, { headers: { Origin: webOrigin } });
+      lastStatus = response.status;
+      if (response.status === expectedStatus) return;
+    } catch (error) { lastStatus = String(error); }
+    await delay(75);
+  }
+  throw new Error(`${label} did not become ready; last=${lastStatus}; output=${proc?.startupOutput || ''}`);
+}
+
+async function startServer() {
+  const child = spawnGroup(python, ['-m', 'pfrt.market.serve', '--root', temp, '--port', '8785'], {
+    cwd: projectRoot,
+    env: { ...process.env, PYTHONPATH: resolve(projectRoot, 'backend/src'),
+      PFRT_NATIVE_TOKEN: nativeToken, PFRT_WEB_ENROLLMENT: enrollmentCode },
+  });
+  child.startupOutput = '';
+  child.stdout.on('data', data => { child.startupOutput += data.toString(); });
+  child.stderr.on('data', data => { child.startupOutput += data.toString(); });
+  server = child;
+  await waitFor(`${base}/api/v1/preferences`, 401, child, 'M1.2 API');
+  return child;
+}
+
+async function startWeb() {
+  const child = spawnGroup('npm', ['run', 'dev', '--', '--mode', 'review', '--host', '127.0.0.1', '--port', String(webPort), '--strictPort'], {
+    cwd: webRoot,
+    env: process.env,
+  });
+  web = child;
+  await waitFor(webUrl, 200, child, 'Vite Web');
+  return child;
+}
+
+async function pair(page) {
+  await page.getByLabel('本地配对码').fill(enrollmentCode);
+  await page.getByRole('button', { name: '本地授权' }).click();
+  await page.getByText('● 已连接', { exact: false }).waitFor();
+}
+
+try {
+  const free = await fetch(`${base}/api/v1/preferences`).then(() => true).catch(() => false);
+  assert.equal(free, false, 'port 8785 must be free for the isolated HTTP backend');
+  const seed = spawn(python, [resolve(projectRoot, 'backend/tests/market/prepare_import_http_fixture.py'), temp, fixture], {
+    cwd: projectRoot,
+    env: { ...process.env, PYTHONPATH: resolve(projectRoot, 'backend/src') },
+    stdio: 'inherit',
+  });
+  const seedCode = await new Promise((resolve, reject) => {
+    seed.once('error', reject);
+    seed.once('close', resolve);
+  });
+  assert.equal(seedCode, 0, 'synthetic seed setup failed');
+  await startServer();
+  await startWeb();
+  browser = await chromium.launch({ headless: true, executablePath: chromiumPath, args: ['--no-sandbox'] });
+  let context = await browser.newContext();
+  let page = await context.newPage();
+  const initialBars = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/bars');
+  await page.goto(webUrl);
+  await pair(page);
+  const initialBarsResponse = await initialBars;
+  assert.equal(initialBarsResponse.status(), 200);
+  const initialVersion = (await initialBarsResponse.json()).version;
+  await page.waitForFunction(version => window.__PFRT?.maVersion === version, initialVersion);
+  const plottedAverage = await page.evaluate(() => window.__PFRT.maSamples.find(point => point.time === '2024-01-04')?.value);
+  assert.equal(plottedAverage, 11, 'MA(3) overlay must align with its final visible close');
+  await page.getByLabel('指标周期').fill('2');
+  await page.waitForFunction(() => window.__PFRT?.maFormula === 'MA(C,2)' && window.__PFRT.maSamples.some(point => point.time === '2024-01-04' && point.value === 11.5));
+  await page.getByLabel('指标周期').fill('4');
+  await page.waitForFunction(() => window.__PFRT?.maFormula === 'MA(C,4)' && window.__PFRT.maState === 'insufficient-window');
+  assert.match(await page.getByLabel('指标图例').innerText(), /窗口不足/);
+  await page.getByLabel('图表指标').selectOption('EMA');
+  await page.getByLabel('指标周期').fill('3');
+  await page.waitForFunction(() => window.__PFRT?.maFormula === 'EMA(C,3)' && window.__PFRT.maSamples.some(point => point.time === '2024-01-04' && point.value === 11.25));
+  await page.getByLabel('图表指标').selectOption('MA');
+  await page.waitForFunction(() => window.__PFRT?.maFormula === 'MA(C,3)' && window.__PFRT.maSamples.some(point => point.time === '2024-01-04' && point.value === 11));
+  await page.getByLabel('价格口径').selectOption('adjusted');
+  await page.getByRole('button', { name: '加载历史' }).click();
+  await page.waitForFunction(() => window.__PFRT?.maSamples.some(point => point.time === '2024-01-04' && point.value === 7.5));
+  await page.getByRole('button', { name: '指标' }).click();
+  await page.getByRole('heading', { name: '技术指标 · m04.2' }).waitFor();
+  await page.getByRole('button', { name: '计算指标' }).click();
+  await page.getByText('数据版本 ' + initialVersion, { exact: false }).waitFor();
+  await page.getByText('基准 2024-01-04 复权研究口径', { exact: false }).waitFor();
+  assert.match(await page.locator('.indicator-table').innerText(), /2024-01-04[\s\S]*7\.5/);
+  await page.getByRole('button', { name: '数据中心' }).click();
+  await page.getByLabel('选择 JSON 文件').setInputFiles(fixture);
+  await page.getByRole('button', { name: '校验并预览' }).click();
+  await page.getByText('合成数据 · synthetic-m11 · project-test-only · 原始价格', { exact: false }).waitFor();
+  const selectedBytes = await readFile(fixture);
+  const selectedHash = createHash('sha256').update(selectedBytes).digest('hex');
+  assert.match(await page.locator('.preview-table').innerText(), /11/);
+  assert.equal(await page.getByRole('button', { name: '确认并发布导入' }).isEnabled(), true);
+  const previewVersion = await fetch(`${base}/api/v1/bootstrap?as_of=2025-01-01T00%3A00%3A00Z`, {
+    headers: { Origin: 'tauri://localhost', Authorization: `Bearer ${nativeToken}` },
+  }).then(async response => (await response.json()).version);
+  assert.equal(previewVersion, initialVersion, 'preflight must not publish a dataset');
+
+  const importResponsePromise = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/imports');
+  const nextBarsPromise = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/bars');
+  await page.getByRole('button', { name: '确认并发布导入' }).click();
+  const importResponse = await importResponsePromise;
+  assert.equal(importResponse.status(), 200);
+  assert.deepEqual(importResponse.request().postDataBuffer(), selectedBytes);
+  assert.equal(importResponse.request().postData().includes(fixture), false, 'local path leaked in HTTP body');
+  const receipt = await importResponse.json();
+  assert.equal(receipt.input_sha256, selectedHash);
+  assert.equal(receipt.quality_status, 'VALIDATED_SYNTHETIC');
+  assert.equal(receipt.license, 'project-test-only');
+  assert.notEqual(receipt.version, initialVersion);
+  const plotted = await nextBarsPromise;
+  const plottedData = await plotted.json();
+  assert.equal(plottedData.version, receipt.version);
+  assert.equal(plottedData.rows.find(row => row.trade_date === '2024-01-02').close, '11');
+  assert.equal(plottedData.rows.find(row => row.trade_date === '2024-01-02').revision, 2);
+  const history = await fetch(`${base}/api/v1/versions?limit=10`, {
+    headers: { Origin: 'tauri://localhost', Authorization: `Bearer ${nativeToken}` },
+  }).then(async response => (await response.json()).versions);
+  assert.deepEqual(history.map(item => item.version), [receipt.version, initialVersion]);
+  const oldVersionData = await fetch(`${base}/api/v1/bars`, {
+    method: 'POST',
+    headers: { Origin: 'tauri://localhost', Authorization: `Bearer ${nativeToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ instrument_id: 'INS_SYN_00000', start: '2024-01-02', end: '2024-01-02', as_of: '2025-01-01T00:00:00Z', price_view: 'raw', anchor: '2024-01-02', version: initialVersion }),
+  }).then(async response => (await response.json()));
+  assert.equal(oldVersionData.version, initialVersion);
+  assert.equal(oldVersionData.rows.find(row => row.trade_date === '2024-01-02').close, '10');
+  assert.equal(oldVersionData.rows.find(row => row.trade_date === '2024-01-02').revision, 1);
+  const historicalFacts = await fetch(`${base}/api/v1/query`, {
+    method: 'POST',
+    headers: { Origin: 'tauri://localhost', Authorization: `Bearer ${nativeToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ version: initialVersion, dataset: 'facts', as_of: '2025-01-01T00:00:00Z', instruments: ['INS_SYN_00000'], start: '2023-12-31', end: '2023-12-31', limit: 100 }),
+  }).then(async response => {
+    assert.equal(response.status, 200);
+    return response.json();
+  });
+  assert.equal(historicalFacts.version, initialVersion);
+  assert.equal(historicalFacts.rows.length, 2);
+  assert.ok(historicalFacts.rows.every(row => row.value === '1234.125'));
+  await page.getByRole('button', { name: '基本面' }).click();
+  await page.getByRole('heading', { name: '基本面事实查询' }).waitFor();
+  await page.getByRole('button', { name: '查询基本面' }).click();
+  await page.getByText('合成数据 · 2 项', { exact: false }).waitFor();
+  assert.match(await page.locator('.fundamentals-table').innerText(), /2023-12-31[\s\S]*1234\.125[\s\S]*CNY \/ CNY_1000/);
+  await page.getByRole('button', { name: '行情' }).click();
+  await page.getByLabel('数据版本').selectOption(initialVersion);
+  await page.waitForFunction(version => window.__PFRT?.chartVersion === version, initialVersion);
+
+  await stop(web); web = null;
+  await stop(server); server = null;
+  await startServer();
+  await startWeb();
+  await context.close();
+  context = await browser.newContext();
+  page = await context.newPage();
+  const restartedBarsPromise = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/bars');
+  await page.goto(webUrl);
+  await pair(page);
+  const restartedBars = await restartedBarsPromise;
+  assert.equal(restartedBars.status(), 200);
+  const persisted = await restartedBars.json();
+  assert.equal(persisted.version, receipt.version, 'restart must open latest committed data version');
+  assert.equal(persisted.rows.find(row => row.trade_date === '2024-01-02').close, '11');
+  assert.equal(persisted.rows.find(row => row.trade_date === '2024-01-02').revision, 2);
+  assert.match(await page.locator('footer').innerText(), new RegExp(receipt.version.slice(0, 12)));
+  console.log('PASS: real HTTP import, immutable version history, PIT historical bars and fundamentals, configurable MA/EMA overlays and insufficient-window legend, raw/adjusted MA(3) overlay and MA(C,3) workbench, future-function guard, and API/Web restart persistence');
+} finally {
+  if (browser) await browser.close();
+  await stop(web);
+  await stop(server);
+  await rm(temp, { recursive: true, force: true });
+}

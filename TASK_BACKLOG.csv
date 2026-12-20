@@ -991,7 +991,7 @@ TASK-DATA-0117,REQ-DATA-0117,详细设计并实现：外部授权应用数据访
 TASK-DATA-0118,REQ-DATA-0118,详细设计并实现：查询任务进度及取消能力,P0,未计划,需求复核及依赖确认,
 TASK-IO-0001,REQ-IO-0001,详细设计并实现：CSV数据导入,P0,未计划,需求复核及依赖确认,
 TASK-IO-0002,REQ-IO-0002,详细设计并实现：Excel数据导入,P0,未计划,需求复核及依赖确认,
-TASK-IO-0003,REQ-IO-0003,详细设计并实现：JSON数据导入,P0,进行中（限定合成子集）,已实现 M1.2 schema v2 synthetic 日线 JSON 确认导入、Center 事务发布、不可变版本、同字节幂等回执及冲突/隔离/非法输入拒绝；完整 JSON 导入需求设计及验收未完成，CSV/Excel/Parquet、真实授权和 macOS 验收仍未覆盖。,feature/mvp-synthetic-file-preview；本地验证增量见 recovery/m12/docs/quality/m12-runs/M12-IMPORT-20261220T023259Z/（market 25 + 绑定、financial 51、Web build、mock browser、真实 HTTP 重启）。PR #9 草稿；远程提交待本轮保存。
+TASK-IO-0003,REQ-IO-0003,详细设计并实现：JSON数据导入,P0,进行中（限定合成子集）,已实现 M1.2 schema v2 synthetic 日线 JSON 确认导入、Center 事务发布、不可变版本、同字节幂等回执及冲突/隔离/非法输入拒绝；完整 JSON 导入需求设计及验收未完成，CSV/Excel/Parquet、真实授权和 macOS 验收仍未覆盖。,integration/mvp-research-baseline 根目录候选；当前验证 docs/quality/mvp-integration-runs/（market 29 项绑定、financial/Center 51、Web build、mock + real HTTP Chromium restart）；PR #9 独立保持草稿。
 TASK-IO-0004,REQ-IO-0004,详细设计并实现：Parquet数据导入,P0,未计划,需求复核及依赖确认,
 TASK-IO-0005,REQ-IO-0005,详细设计并实现：第三方历史行情文件导入,P0,未计划,需求复核及依赖确认,
 TASK-IO-0006,REQ-IO-0006,详细设计并实现：第三方公式及指标数据导入,P0,未计划,需求复核及依赖确认,

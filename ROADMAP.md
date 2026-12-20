@@ -8,7 +8,7 @@ M0：PoC验证数据源、跨平台、数据库、公式、资源及权限。M1�
 
 - **已实现且通过限定验证**：合成 schema v2 日线 JSON 本机预览及确认导入；不可变版本发布；同文件幂等重放；业务修订冲突、隔离批次、重复 JSON 字段、认证和大小边界拒绝；真实 HTTP 浏览器完成选择→预览→确认→发布→行情图表/表格→API 与 Web 重启后查询。M1.2 market 25 项（含已绑定测试定义）、financial/data 51 项、Web review build、mock API 浏览器检查均通过。证据：`recovery/m12/docs/quality/m12-runs/M12-IMPORT-20261220T023259Z/`。范围仅是已授权合成样本与 M1.2 schema v2。
 - **已恢复、待正式集成**：`feature/m12-engineering-recovery`（`fd5c384`）已在远程；原始 Git 历史及治理快照未恢复，恢复包不是正式接受。
-- **独立集成候选**：`feature/mvp-synthetic-file-preview` 基于恢复分支；此增量继续在 `recovery/m12/` 内实现，不代表已迁入正式根工程。只支持 M1.2 schema v2 的合成日线 JSON，不支持通用导入格式。PR #9 保持草稿待审查；完整历史门禁及正式验收未通过。
+- **独立集成候选**：`integration/mvp-research-baseline` 从 `main` 独立建立并合入 M1.2 合成研究候选；根目录现在有 `apps/web`、`backend`、`packages/contracts`、`fixtures/financial_golden` 及根级 CI。`recovery/m12/` 保持原恢复快照。根目录候选在当前工作树通过 29 项 market（必要定义/断言绑定通过）、51 项 financial/Center、Web review build、mock preview browser 与真实 HTTP Chromium 导入/版本/PIT/指标/基本面/重启联调。待本次提交和远程 CI 状态核实；PR #9 仍独立开放草稿。只支持 M1.2 schema v2 的授权合成子集；完整历史门禁、正式数据接受及正式需求验收未通过。
 - **独立产品成果**：B 组 `5111676` 仍在远程 continuation 分支；其 M11 legacy CLI schema 与 M1.2 schema v2 不兼容，本增量复用了安全预览行为，没有复制 M11 schema。
 - **环境阻塞**：Rust/Tauri 构建及 macOS 原生人工验收尚未完成；需要具备 Rust/Tauri 依赖的目标构建环境，以及 macOS 设备和人工操作记录。
 - **数据授权阻塞**：真实行情/财务供应商授权及数据集接受状态未恢复。需提供可留档的授权依据、允许用途/范围和确认的数据样本；合成测试不能替代。
@@ -17,4 +17,4 @@ M0：PoC验证数据源、跨平台、数据库、公式、资源及权限。M1�
 - **已实现且通过限定验证的后续增量**：`TASK-DATA-0074` 已增加合成 schema v2 版本目录与明确版本行情查询；工作台可切换版本，旧版本保留旧修订且不会改变活动版本。目录只返回授权合成版本，API 拒绝任意 ID 指向的受限来源版本。真实 HTTP 浏览器也验证切回旧版本、查询新版本并在重启后回到最新活动版本。证据：`recovery/m12/docs/quality/m12-runs/M12-VERSIONS-20261220T025027Z/`。
 - **已实现且通过限定验证的指标增量**：`TASK-IND-0015` 复用了 PR #7 `3ab2c1b` 的 m04.2 受限 AST/因果计算核心，在 M1.2 API 按选定不可变版本及 PIT as-of bars 计算；工作台公式表及图表叠加共用该 API。当前图表可配置 MA/EMA，整数周期限于 2–200；图例展示公式和有效点数，未形成完整窗口时明确显示状态。raw/adjusted 与锚点随图表请求保持一致。证据：`recovery/m12/docs/quality/m12-runs/M12-INDICATORS-20261220T031517Z/`。结果仍为 binary64 近似；未来函数名单不完整。
 - **已实现且通过限定验证的基本面增量**：`TASK-FUND-0010` 复用 Center facts PIT 查询，在工作台按标的、明确不可变版本和 as-of 返回合成事实，并显示报告期、报表/合并范围、值及单位、披露/可用时间和修订；历史版本可查，未授权版本拒绝。证据：`recovery/m12/docs/quality/m12-runs/M12-FUNDAMENTALS-20261220T032814Z/`。样本只有合成内容，完整财报来源覆盖及正式接受未完成。
-- **当前可继续推进**：TASK-IO-0003、TASK-DATA-0074、TASK-IND-0015、TASK-IND-0001、TASK-FUND-0010 的合成子用例有实现/验证但完整需求仍未验收。下一阶段可沿 `TASK-IND-0015` 评估研究公式保存与可复用结果的最小需求，依赖现有 version-locked PIT API；不引入真实数据。原生签名验收、真实数据授权和正式接受仍另行阻塞。
+- **当前可继续推进**：TASK-IO-0003 的合成 schema v2 数据流已在根目录候选中完成集成验证；完整 JSON 需求、其他文件格式、授权及正式验收未完成。下一项优先以现有需求核对 `TASK-IO-0009` 的预览后质量明细呈现与 `TASK-DATA-0074` 版本/质量信息一致性；随后沿 `TASK-IND-0015` 做公式结果保存的需求/依赖切片。不引入真实数据；每项仍须使用当前版本锁定的 PIT API。原生签名验收、真实数据授权和正式接受另行阻塞。

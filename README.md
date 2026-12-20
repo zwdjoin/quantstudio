@@ -35,7 +35,7 @@ QuantStudio 面向专业个人投资者、量化软件开发者和策略研究�
 | UI历史源码与截图 | [prototypes/ui/README_ARCHIVE.md](prototypes/ui/README_ARCHIVE.md) |
 | M1.2 收尾报告 | [报告](development_snapshots/local-m1/pfrt_v0.30/b08be4babeb8/M12_CLOSEOUT_REPORT.md) |
 
-最新已归档正式工程阶段为 M1.2 收尾：历史结论为整体部分通过；原生人工验收未执行，独立终端验收及真实数据授权阻塞，未进入 M1.3。用户提供的 closeout review 包已恢复至 `recovery/m12/`，该工作区的 Web 构建及市场/财务回归测试通过；恢复说明记录了仍缺失的历史 Git 和治理证据，完整门禁仍未通过。详见 [M1.2 恢复记录](recovery/m12/M12_RECOVERY_REPORT.md)。此次恢复不改变历史验收状态，也不代表产品发布。
+最新已归档正式工程阶段为 M1.2 收尾：历史结论为整体部分通过；原生人工验收未执行，独立终端验收及真实数据授权阻塞，完整历史门禁仍未通过。`recovery/m12/` 保留恢复快照与既有证据；`integration/mvp-research-baseline` 是独立根目录运行候选，已将 M1.2 schema v2 Web、FastAPI/Center、契约、合成样本和必要回归脚本迁入 `apps/`、`backend/`、`packages/`、`fixtures/`。该集成分支不改变历史验收状态，也不代表产品发布。
 
 ## 已有工程资产
 
@@ -71,7 +71,7 @@ QuantStudio 面向专业个人投资者、量化软件开发者和策略研究�
 
 ## 本地开发
 
-具体运行方式以对应阶段目录的说明为准。当前研究工作台的已知运行说明见 [recovery README 历史版本](https://github.com/zwdjoin/quantstudio/blob/recovery/research-workbench/README.md) 及 `round4/` 下的文档。该说明描述的是受限本机合成数据环境，不是生产部署指南。
+在 `integration/mvp-research-baseline` 上，安装 Python 依赖后运行 `pfrt-service`，或在仓库根目录用 `python -m pip install -e .` 安装；Web 工作台位于 `apps/web`，用 `npm ci --prefix apps/web` 安装依赖并用 `npm run dev --prefix apps/web` 启动。当前服务仅面向本机合成 schema v2 研究验证，真实供应商与生产部署未启用。`recovery/m12/` 保留原始恢复快照与历史运行证据。
 
 ## 分支策略
 

@@ -73,6 +73,14 @@ AI用于自然语言查询、知识库检索、研究辅助、公式/脚本解�
 - **基本面限制**：数据仅来自 project-test-only 合成 fixture；没有真实披露来源覆盖或完整财务分析/估值功能。REQ-FUND-0010 仍为限定子集验证，不是正式接受。
 - **工作区目录**：此任务仍位于 `recovery/m12/` 的隔离集成分支中，PR #9 草稿待独立审查；没有把恢复代码宣称为正式基线集成。
 
+## 11. 根目录集成候选（2026-12-20）
+
+- **集成范围**：在独立分支 `integration/mvp-research-baseline` 合入 PR #9 当前代码并将 M1.2 schema v2 运行树增量迁至根目录 `apps/web`、`apps/desktop`、`backend`、`packages/contracts` 与 `fixtures/financial_golden`。根 `pyproject.toml`、导入测试路径及 `.github/workflows/quantstudio-mvp.yml` 指向候选运行树；必要 M1.2 测试绑定和历史对照文件一并保留。`recovery/m12/` 原始恢复快照和原分支未改写。
+- **当前候选验证**：根路径可编辑 Python 安装通过；M1.2 market 29 项通过且必要测试定义/断言绑定全部通过；financial/Center 51 项通过；Web TypeScript/Vite review build、mock API Chromium preview 和真实 FastAPI/Vite/Chromium 导入、持久化版本、PIT 历史查询、指标、合成基本面及服务/Web 重启联调通过。精确命令、JSON 报告与目标 SHA 记录在 `docs/quality/mvp-integration-runs/`。
+- **历史失败保留**：迁移首轮 financial/Center 执行因根目录缺少被 `test_m12_contract.py` 明确引用的 M1.2 原始断言基线文件而报错；已从未修改的 `recovery/m12` 复制基线快照，第二轮 51/51 通过。本地 `npm ci` 受只读 `/home/agent/.npm/_cacache` 与损坏缓存影响失败；本次 Web 构建和浏览器测试使用归档目录与同一 `package-lock.json` 对应的已安装依赖。CI 仍配置为干净 runner 上 `npm ci`；GitHub CI 结果需在推送后如实核实。
+- **状态边界**：这是新根目录候选，不是主线合并或正式验收。PR #7/#8/#9、B 组远程分支及 MAEF PR #128 保持各自状态；main 未修改。Rust/Tauri、macOS 原生验收、原始 Git/治理快照、正式数据接受和真实金融数据许可仍受阻。所有行情/财务联调使用 project-test-only 合成样本。
+- **下一项研发**：复核 `TASK-IO-0009` 预览质量结果呈现与 `TASK-DATA-0074` 历史版本/质量元数据的一致性，作为不依赖授权数据或 macOS 的小步任务；后续按需求台账推进公式结果保存的最小子集。
+
 ### 未解决问题与最小条件
 
 - 原始 Git 历史、治理/保护快照和历史门禁：需要上游仓库或可校验归档及完整 refs/规则导出。
