@@ -1,0 +1,4 @@
+# Integration run triage
+
+- The first root-path financial run returned exit 1 only at `FactorContractV2.test_migrated_original_financial_assertions_unchanged`: its historical comparison fixture was absent at the new root path. The test and its expectation were unchanged. The original `test_center.py` comparison snapshot was copied from `recovery/m12/docs/quality/contracts/m12-v1/`; the current-head rerun passed all 51 tests.
+- Local `npm ci` returned exit 254 because this environment's npm cache path `/home/agent/.npm/_cacache` is unavailable/read-only and npm then reported package extraction errors. No lockfile or package version was changed. The root workspace browser/build checks used the already installed modules under `recovery/m12/apps/web/node_modules`, corresponding to the same committed lockfile. The workflow uses clean-runner `npm ci`; its result remains pending remote CI.
