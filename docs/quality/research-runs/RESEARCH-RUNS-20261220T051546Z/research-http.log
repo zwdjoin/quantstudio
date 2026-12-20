@@ -1,0 +1,10 @@
+
+> pfrt-mvp-web@0.0.0 test:research:http
+> node tests/research_workbench_http_test.mjs
+
+PASS: real HTTP pool query, screening, result-to-watchlist linkage, saved criteria/formula CRUD, research snapshot/replay, chart formula reuse and API restart persistence (synthetic test data)
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

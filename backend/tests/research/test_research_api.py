@@ -80,3 +80,26 @@ class ResearchAPI(unittest.IsolatedAsyncioTestCase):
   self.assertEqual((await self.request('/api/v1/screens'))[1]['screens'],[screen])
   self.assertEqual((await self.request('/api/v1/screens/'+screen['id'],{'name':'编辑条件','definition':definition,'expected_revision':1},method='PUT'))[1]['revision'],2)
   self.assertEqual((await self.request('/api/v1/formulas/'+created['id'],{'expected_revision':2},method='DELETE'))[0],200)
+
+ async def test_research_run_snapshot_replay_and_restart(self):
+  definition={'version':self.version,'as_of':'2025-01-01T00:00:00Z','effective_on':'2024-01-08','combine':'AND','conditions':[{'field':'close','operator':'gt','value':'15'}],'sort_by':'instrument_id'}
+  status,run,_=await self.request('/api/v1/research-runs',{'name':'合成研究快照','definition':definition})
+  self.assertEqual(status,200);self.assertEqual(run['status'],'COMPLETED');self.assertLessEqual(run['started_at'],run['completed_at']);self.assertEqual(run['definition']['version'],self.version);self.assertEqual(run['result']['rows'][0]['instrument_id'],'INS_SYN_00002');self.assertEqual(run['result']['synthetic'],True)
+  listing=(await self.request('/api/v1/research-runs'))[1]['runs'];self.assertEqual(len(listing),1);self.assertEqual(listing[0]['as_of'],definition['as_of']);self.assertEqual(listing[0]['license'],'project-test-only');self.assertTrue(listing[0]['synthetic'])
+  self.assertEqual((await self.request('/api/v1/research-runs/'+run['id']))[1],run)
+  status,replayed,_=await self.request('/api/v1/research-runs/'+run['id']+'/replay',method='POST')
+  self.assertEqual(status,200);self.assertTrue(replayed['matches_original']);self.assertEqual(replayed['replay']['replay_of'],run['id']);self.assertEqual(replayed['replay']['result'],run['result'])
+  first=(await self.request('/api/v1/research-runs?limit=1&offset=0'))[1];second=(await self.request('/api/v1/research-runs?limit=1&offset=1'))[1]
+  self.assertEqual(first['count'],1);self.assertTrue(first['has_more']);self.assertEqual(second['count'],1);self.assertFalse(second['has_more']);self.assertNotEqual(first['runs'][0]['id'],second['runs'][0]['id'])
+  await self.app.router.shutdown();self.app=create_market_app(self.root/'data',self.version,self.root/'prefs.sqlite',TOKEN,CODE)
+  self.assertEqual((await self.request('/api/v1/research-runs/'+run['id']))[1],run)
+  restored=(await self.request('/api/v1/research-runs'))[1]['runs'];self.assertEqual(len(restored),2);self.assertEqual({r['id'] for r in restored},{run['id'],replayed['replay']['id']})
+
+ async def test_research_run_storage_fails_closed_on_scope_and_size(self):
+  from pfrt.market.configuration import ResearchRuns
+  runs=ResearchRuns(self.root/'guard.sqlite');definition={'version':self.version,'as_of':'2025-01-01T00:00:00Z','effective_on':'2024-01-08'}
+  unlicensed={'synthetic':False,'coverage':'VERSIONED_SYNTHETIC_DATASET_ONLY','license':'project-test-only','quality_status':'VALIDATED_SYNTHETIC'}
+  with self.assertRaisesRegex(ValueError,'RESEARCH_RUN_DATA_SCOPE'):runs.create('bad',definition,unlicensed)
+  oversized={'synthetic':True,'coverage':'VERSIONED_SYNTHETIC_DATASET_ONLY','license':'project-test-only','quality_status':'VALIDATED_SYNTHETIC','payload':'x'*(5*1024*1024+1)}
+  with self.assertRaisesRegex(ValueError,'RESEARCH_RUN_SIZE'):runs.create('too large',definition,oversized)
+  self.assertEqual(runs.list()['runs'],[])

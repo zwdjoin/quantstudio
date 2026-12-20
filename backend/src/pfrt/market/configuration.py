@@ -108,3 +108,36 @@ class ScreeningAssets:
    if row is None:raise ValueError('SCREEN_NOT_FOUND')
    if row[0]!=expected_revision:raise ValueError('SCREEN_CONFLICT')
    c.execute('delete from saved_screens where id=?',(screen_id,))
+
+class ResearchRuns:
+ """Append-only synthetic research snapshots with explicit screen lineage."""
+ def __init__(self,path):
+  self.path=Path(path)
+  with sqlite3.connect(self.path) as c:c.execute('create table if not exists research_runs(id text primary key,name text not null,definition text not null,result text not null,status text not null,started_at text not null,completed_at text not null,replay_of text)')
+ def _row(self,row):
+  if row is None:raise ValueError('RESEARCH_RUN_NOT_FOUND')
+  result=dict(row);result['definition']=json.loads(result.pop('definition_json'));result['result']=json.loads(result.pop('result_json'));return result
+ def list(self,limit=50,offset=0):
+  if not isinstance(limit,int) or not 1<=limit<=100 or not isinstance(offset,int) or not 0<=offset<=10000:raise ValueError('RESEARCH_RUN_LIST_LIMIT')
+  with sqlite3.connect(self.path) as c:
+   c.row_factory=sqlite3.Row
+   rows=c.execute("select id,name,status,started_at,completed_at,replay_of,json_extract(definition,'$.version') as version,json_extract(definition,'$.as_of') as as_of,json_extract(definition,'$.effective_on') as effective_on,json_extract(definition,'$.price_view') as price_view,json_extract(result,'$.source') as source,json_extract(result,'$.license') as license,json_extract(result,'$.coverage') as coverage,json_extract(result,'$.synthetic') as synthetic from research_runs order by started_at desc,id desc limit ? offset ?",(limit+1,offset)).fetchall()
+   return {'runs':[dict(r) for r in rows[:limit]],'has_more':len(rows)>limit,'limit':limit,'offset':offset}
+ def get(self,run_id):
+  with sqlite3.connect(self.path) as c:
+   c.row_factory=sqlite3.Row
+   row=c.execute('select id,name,definition as definition_json,result as result_json,status,started_at,completed_at,replay_of from research_runs where id=?',(run_id,)).fetchone()
+   return self._row(row)
+ def create(self,name,definition,result,replay_of=None,started_at=None):
+  import datetime,uuid
+  cleaned=name.strip()
+  if not cleaned or len(cleaned)>80:raise ValueError('RESEARCH_RUN_NAME')
+  if result.get('synthetic') is not True or result.get('coverage')!='VERSIONED_SYNTHETIC_DATASET_ONLY' or result.get('license')!='project-test-only' or result.get('quality_status')!='VALIDATED_SYNTHETIC':raise ValueError('RESEARCH_RUN_DATA_SCOPE')
+  now=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z');started_at=started_at or now;run_id=uuid.uuid4().hex
+  encoded_definition=json.dumps(definition,sort_keys=True,separators=(',',':'));encoded_result=json.dumps(result,sort_keys=True,separators=(',',':'))
+  if len(encoded_definition.encode())>65536 or len(encoded_result.encode())>5*1024*1024:raise ValueError('RESEARCH_RUN_SIZE')
+  with sqlite3.connect(self.path) as c:
+   c.execute('begin immediate')
+   if replay_of is not None and c.execute('select 1 from research_runs where id=?',(replay_of,)).fetchone() is None:raise ValueError('RESEARCH_RUN_NOT_FOUND')
+   c.execute('insert into research_runs values(?,?,?,?,?,?,?,?)',(run_id,cleaned,encoded_definition,encoded_result,'COMPLETED',started_at,now,replay_of))
+  return self.get(run_id)

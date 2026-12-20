@@ -61,6 +61,16 @@ try {
   await page.getByRole('button',{name:'运行筛选'}).click();
   await page.waitForFunction(()=>document.querySelector('.indicator-panel')?.innerText.includes('1 项'));
   assert.match(await page.locator('.indicator-panel').innerText(),/INS_SYN_00002/);
+  await page.getByLabel('阈值').first().fill('15');
+  assert.equal(await page.getByRole('button',{name:'加入自选'}).isDisabled(),true);
+  assert.match(await page.locator('.indicator-panel').innerText(),/条件已变更/);
+  await page.getByLabel('阈值').first().fill('14'); await page.getByRole('button',{name:'运行筛选'}).click();
+  await page.waitForFunction(()=>document.querySelector('.indicator-panel')?.innerText.includes('1 项'));
+  await page.getByRole('button',{name:'保存研究快照'}).click();
+  await page.getByText('研究快照已保存',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'复现研究运行'}).click();
+  await page.getByText('历史研究已复现，结果一致',{exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'加入自选'}).first().isDisabled(),false);
   await page.getByRole('button',{name:'指标'}).click();
   await page.getByLabel('公式名称').fill('HTTP MA 三'); await page.getByRole('button',{name:'保存公式'}).click();
   await page.getByRole('button',{name:'应用到行情图表'}).click();
@@ -69,12 +79,15 @@ try {
   const headers={Origin:'tauri://localhost',Authorization:`Bearer ${token}`};
   let screens=await fetch('http://127.0.0.1:8785/api/v1/screens',{headers}).then(r=>r.json());
   let formulas=await fetch('http://127.0.0.1:8785/api/v1/formulas',{headers}).then(r=>r.json());
-  assert.equal(screens.screens[0].name,'HTTP 合成筛选'); assert.equal(formulas.formulas[0].name,'HTTP MA 三');
+  let runs=await fetch('http://127.0.0.1:8785/api/v1/research-runs',{headers}).then(r=>r.json());
+  assert.equal(screens.screens[0].name,'HTTP 合成筛选'); assert.equal(formulas.formulas[0].name,'HTTP MA 三'); assert.equal(runs.count,2); assert.ok(runs.runs.some(x=>x.replay_of));
   const prefs=await fetch('http://127.0.0.1:8785/api/v1/preferences',{headers}).then(r=>r.json());
   assert.deepEqual(prefs.workspace.groups['我的自选'],['INS_SYN_00002']);
   await browser.close(); browser=null; await stop(api); api=null; await startApi();
   screens=await fetch('http://127.0.0.1:8785/api/v1/screens',{headers}).then(r=>r.json());
   formulas=await fetch('http://127.0.0.1:8785/api/v1/formulas',{headers}).then(r=>r.json());
-  assert.equal(screens.screens[0].name,'HTTP 合成筛选'); assert.equal(formulas.formulas[0].name,'HTTP MA 三');
-  console.log('PASS: real HTTP pool query, screening, result-to-watchlist linkage, saved criteria/formula CRUD, chart formula reuse and API restart persistence (synthetic test data)');
+  runs=await fetch('http://127.0.0.1:8785/api/v1/research-runs',{headers}).then(r=>r.json());
+  assert.equal(screens.screens[0].name,'HTTP 合成筛选'); assert.equal(formulas.formulas[0].name,'HTTP MA 三'); assert.equal(runs.count,2);
+  const original=runs.runs.find(x=>!x.replay_of); const originalDetail=await fetch(`http://127.0.0.1:8785/api/v1/research-runs/${original.id}`,{headers}).then(r=>r.json()); assert.equal(originalDetail.result.rows[0].instrument_id,'INS_SYN_00002');
+  console.log('PASS: real HTTP pool query, screening, result-to-watchlist linkage, saved criteria/formula CRUD, research snapshot/replay, chart formula reuse and API restart persistence (synthetic test data)');
 } finally { if(browser) await browser.close(); await stop(web); await stop(api); await rm(root,{recursive:true,force:true}); }

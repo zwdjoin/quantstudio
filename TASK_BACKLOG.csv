@@ -815,16 +815,16 @@ TASK-RESEARCH-0016,REQ-RESEARCH-0016,详细设计并实现：独立量化研究�
 TASK-RESEARCH-0017,REQ-RESEARCH-0017,详细设计并实现：研究项目多级目录,P0,未计划,需求复核及依赖确认,
 TASK-RESEARCH-0018,REQ-RESEARCH-0018,详细设计并实现：研究目标及假设记录,P0,未计划,需求复核及依赖确认,
 TASK-RESEARCH-0019,REQ-RESEARCH-0019,详细设计并实现：实验计划管理,P0,未计划,需求复核及依赖确认,
-TASK-RESEARCH-0020,REQ-RESEARCH-0020,详细设计并实现：实验参数自动记录,MVP候选,未计划,需求复核及依赖确认,
-TASK-RESEARCH-0021,REQ-RESEARCH-0021,详细设计并实现：数据版本及数据范围记录,MVP候选,未计划,需求复核及依赖确认,
+TASK-RESEARCH-0020,REQ-RESEARCH-0020,详细设计并实现：实验参数自动记录,MVP候选,进行中（筛选运行快照子集）,记录成功筛选运行的条件参数和查询口径；不记录任意 Python 环境或用户脚本。,feature/research-run-snapshots
+TASK-RESEARCH-0021,REQ-RESEARCH-0021,详细设计并实现：数据版本及数据范围记录,MVP候选,进行中（筛选运行快照子集）,快照固定 synthetic 数据版本、授权范围、证券 effective_on、PIT、价格口径和结果；不能扩大真实数据覆盖。,feature/research-run-snapshots
 TASK-RESEARCH-0022,REQ-RESEARCH-0022,详细设计并实现：指标、因子及策略版本记录,P0,未计划,需求复核及依赖确认,
 TASK-RESEARCH-0023,REQ-RESEARCH-0023,详细设计并实现：研究环境版本记录,MVP候选,未计划,需求复核及依赖确认,
-TASK-RESEARCH-0024,REQ-RESEARCH-0024,详细设计并实现：实验运行时间及状态记录,P0,未计划,需求复核及依赖确认,
+TASK-RESEARCH-0024,REQ-RESEARCH-0024,详细设计并实现：实验运行时间及状态记录,P0,进行中（成功筛选运行子集）,成功筛选运行保存 COMPLETED 状态和开始/结束时间；失败作业、进度和日志仍未实现。,feature/research-run-snapshots
 TASK-RESEARCH-0025,REQ-RESEARCH-0025,详细设计并实现：实验日志保存,P0,未计划,需求复核及依赖确认,
-TASK-RESEARCH-0026,REQ-RESEARCH-0026,详细设计并实现：实验结果持久保存,MVP候选,未计划,需求复核及依赖确认,
+TASK-RESEARCH-0026,REQ-RESEARCH-0026,详细设计并实现：实验结果持久保存,MVP候选,进行中（筛选结果快照子集）,SQLite append-only 保存合成筛选定义、结果行、单位与版本/PIT元数据；历史列表分页（默认50、最多100），不支持修改或删除运行记录，单结果最大5 MiB。,feature/research-run-snapshots
 TASK-RESEARCH-0027,REQ-RESEARCH-0027,详细设计并实现：多个实验结果对比,P0,未计划,需求复核及依赖确认,
 TASK-RESEARCH-0028,REQ-RESEARCH-0028,详细设计并实现：实验结果排序及筛选,P0,未计划,需求复核及依赖确认,
-TASK-RESEARCH-0029,REQ-RESEARCH-0029,详细设计并实现：历史实验复现,P0,未计划,需求复核及依赖确认,
+TASK-RESEARCH-0029,REQ-RESEARCH-0029,详细设计并实现：历史实验复现,P0,进行中（筛选运行复现子集）,按快照中的不可变数据版本重跑有限筛选；生成新复现记录并比较完整结果；数据版本不可用时明确失败。,feature/research-run-snapshots
 TASK-RESEARCH-0030,REQ-RESEARCH-0030,详细设计并实现：实验失败原因记录,P0,未计划,需求复核及依赖确认,
 TASK-RESEARCH-0031,REQ-RESEARCH-0031,详细设计并实现：研究结论及个人备注,P0,未计划,需求复核及依赖确认,
 TASK-RESEARCH-0032,REQ-RESEARCH-0032,详细设计并实现：研究报告保存及导出,P0,未计划,需求复核及依赖确认,
