@@ -186,6 +186,18 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
     q=quotes.get(x['instrument_id']);on=__import__('datetime').datetime.fromisoformat(utc(as_of)).astimezone(__import__('zoneinfo').ZoneInfo(x['timezone'])).date().isoformat();a=next((a for a in x['aliases'] if a['valid_from']<=on and (a['valid_to'] is None or on<a['valid_to'])),{'code':'未上市/无历史代码','name':x['instrument_id']});directory.append(dict(instrument_id=x['instrument_id'],code=a['code'],name=a['name'],exchange=x['exchange'],issuer_id=x['issuer_id'],history_available=q is not None,history_count=counts.get(x['instrument_id'],0),close=q['close'] if q else None,volume=q['volume'] if q else None,turnover=q['turnover'] if q else None,trade_date=q['trade_date'] if q else None,status=q['status'] if q else 'MISSING'))
    return {'version':current,'source':manifest['source'],'quality':manifest['quality_status'],'synthetic':True,'calendar':manifest['calendar'],'instruments':directory,'preferences':prefs.load(),'history_rows':sum(counts.values()),'completeness':'COMPLETE'}
   return await work(load)
+ @app.get('/api/v1/catalog')
+ async def catalog():
+  summary=await work(center.catalog_summary)
+  versions=[]
+  sources=set()
+  for item in summary['versions']:
+   if (item['source'],item['license'])!=('synthetic-m11','project-test-only'):continue
+   sources.add((item['source'],item['license']))
+   rows=next((asset['rows'] for asset in item['assets'] if asset['dataset']=='market_bar'),0)
+   versions.append(dict(version=item['version'],quality=item['quality_status'],rows=rows))
+  return dict(free_bytes=summary['free_bytes'],versions=versions,
+              sources=[dict(source=s,license=l) for s,l in sorted(sources)])
  @app.get('/api/v1/versions')
  async def versions(limit:int=Parameter(default=50,ge=1,le=100)):
   rows=await work(lambda:center.list_versions(limit))
@@ -235,14 +247,14 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   as_of=json_upload_headers(request)
   raw=await request.body()
   if len(raw)>PREVIEW_MAX_BYTES:raise HTTPException(413,'REQUEST_TOO_LARGE')
-  return await work(lambda:preview_snapshot(parse_selected(raw),raw,as_of))
+  return await work(lambda:preview_snapshot(parse_selected(raw,snapshot(),as_of),raw,as_of))
  @app.post('/api/v1/imports')
  async def import_file(request:Request):
   as_of=json_upload_headers(request)
   raw=await request.body()
   if len(raw)>PREVIEW_MAX_BYTES:raise HTTPException(413,'REQUEST_TOO_LARGE')
   def publish():
-   payload=parse_selected(raw)
+   payload=parse_selected(raw,snapshot(),as_of)
    bars=payload['market_bar']
    if not bars:raise ValueError('EMPTY_DAILY_BARS')
    if any(row['quality']!='VALID' for row in bars):raise ValueError('QUARANTINED_IMPORT')
