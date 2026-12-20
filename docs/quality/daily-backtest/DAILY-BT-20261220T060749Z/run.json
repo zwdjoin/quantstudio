@@ -85,14 +85,14 @@
     "research-backtest-http.log",
     "triage.log"
   ],
-  "revalidated_at": "2026-12-20T06:29:24Z",
+  "revalidated_at": "2026-12-20T06:31:58Z",
   "github_actions": {
-    "run_number": 22,
-    "run_id": 50590849853,
-    "head_commit": "7d66f966c5124ae007de588297d23a257f94548f",
+    "run_number": 23,
+    "run_id": 50591434055,
+    "head_commit": "072dc336d4ff99155e0d1d84269d9f846efa7dc0",
     "conclusion": "success",
-    "applies_to_current_evidence": false,
-    "note": "Run 22 passed before review fixes; updated local evidence needs a new remote run."
+    "applies_to_current_evidence": true,
+    "all_steps_passed": true
   },
   "base_commit": "25935055a8585edbb0457fba35fc845f37fccee8"
 }
