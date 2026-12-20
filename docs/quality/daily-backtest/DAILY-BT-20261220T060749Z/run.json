@@ -87,12 +87,23 @@
   ],
   "revalidated_at": "2026-12-20T06:31:58Z",
   "github_actions": {
-    "run_number": 23,
-    "run_id": 50591434055,
-    "head_commit": "072dc336d4ff99155e0d1d84269d9f846efa7dc0",
-    "conclusion": "success",
-    "applies_to_current_evidence": true,
-    "all_steps_passed": true
+    "passed_runs": [
+      {
+        "run_number": 23,
+        "run_id": 50591434055,
+        "head_commit": "072dc336d4ff99155e0d1d84269d9f846efa7dc0",
+        "conclusion": "success",
+        "all_steps_passed": true
+      },
+      {
+        "run_number": 24,
+        "run_id": 50591633601,
+        "head_commit": "be2e32650726bf0ff46f198ddc05f0a7415c6d8a",
+        "conclusion": "success",
+        "all_steps_passed": true,
+        "base_branch_at_run": "feature/python-research-client"
+      }
+    ]
   },
   "base_commit": "25935055a8585edbb0457fba35fc845f37fccee8"
 }

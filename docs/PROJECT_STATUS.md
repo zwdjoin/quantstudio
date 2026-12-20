@@ -130,3 +130,12 @@ AI用于自然语言查询、知识库检索、研究辅助、公式/脚本解�
 - 独立手算输入 `9,10,11,10,10`、初始现金 1000 CNY、固定 10 股、单次费用 1 CNY、`MA(C,2)`：Jan 3 close 10>9.5 买入信号；Jan 4 open 11 买入后现金 889；Jan 5 close 10<10.5 卖出信号；Jan 8 open 10 卖出后现金/权益 988。真实 HTTP 工作台夹具独立预期期末权益 1019，且保存、复现和 API 重启后运行仍可读取。
 - 验证：M1.2 29/29（定义绑定保留）、研究/回测 API 15/15、回测单元 7/7、financial/Center 51/51、Web 构建、mock preview、真实 HTTP 导入回归及真实 HTTP/Chromium 回测保存/复现重启联调均通过。独立 PR 审查指出超大 Decimal 指数内存膨胀和 PIT 字符串比较两项问题，均已修复并加入回归测试；审查复核无相关阻塞，GitHub Actions Run 23 对应修复提交全部通过。证据：`docs/quality/daily-backtest/DAILY-BT-20261220T060749Z/`。
 - 限制：仅授权 synthetic schema v2/project-test-only。单资产、long-only、固定数量/固定手续费模型；不模拟滑点、税、最小佣金规则、部分成交、涨跌停、流动性、公司行动、股息/拆并或复杂交易规则；遇到有行动的区间拒绝运行，持仓遇停牌时权益为 UNKNOWN，不假设成交。它不是正式回测/执行模型，REQ 父项仍未正式验收；`TASK-BACKTEST-0010` 日线完整能力仍未完成。
+
+### 2026-12-20 主线集成候选
+
+- 用户已授权将满足门禁的阶段性产品成果持续集成至 `main`，不将主线视作只有完整产品正式验收后才合入的发布分支。主线集成不改变需求正式验收、真实数据接受或发布状态。
+- GitHub 实际 `main` 为 `5ddc02fb1225e14ddf550b88044f89c97d0e1122`。当前统一候选为 `feature/daily-backtest-synthetic-slice`，head `be2e32650726bf0ff46f198ddc05f0a7415c6d8a`，是 `main` 的 25 个提交后代；GitHub PR #14 已改为目标 `main` 的整合草稿。它包含 PR #10 的根目录整合及 #11 标的池/公式/筛选、#12 研究快照、#13 Python 查询客户端、#14 基础合成日线回测。根目录 `apps/web`、`backend`、`packages/contracts` 与 CI 为实际产品运行树，`recovery/m12/` 归档和原验证证据保留。
+- GitHub Actions Run 24 在精确候选 head `be2e326...` 成功（运行时 PR base 仍是 `feature/python-research-client`）；Run 23 在回测安全修复 head 成功。PR #14 随后改为目标 `main`，产品树没有改动，但 main-base PR CI 尚待新 head 触发。独立集成评审对 `be2e326...` 与当前 main 的全量差异未发现源代码阻塞；PR #14 的回测审查已验证 Decimal 范围及 PIT 规范化修复。测试和范围限制见对应证据目录。
+- PR #10–#14 均仍 open/draft；#10–#14 形成包含关系链，PR #14 作为统一候选。PR #7 为独立历史分支，根运行时包含经测试的 m04.2 因果指标与已知未来函数拒绝能力，但没有把 #7 的旧 `round4/` 改动复制到运行树。待统一候选集成后，再将已由运行树替代的 PR 合理关闭并保留历史分支/评论。
+- main 分支公开端点显示 `protected=true` 且 required status contexts 为空；GitHub rulesets 列表为空。完整分支保护 API 返回 403（Resource not accessible by integration），因此必需账户审批及其它规则仍未知。PR #14 保持 draft；未修改保护规则、未启用自动合并、未尝试绕过门禁。需要具备仓库管理权限的 GitHub 集成读取完整保护配置，或由维护者提供当前 main 保护设置导出/截图，才能核实最后的正式合并条件。
+- 下一滚动研发：先在稳定 main 上完成 `TASK-BACKTEST-0010` 可执行日线范围（规则和成本更完整但依然限定数据授权）；再推进初始持仓/账本、绩效指标、个人资产与知识库、运行/备份恢复和 MVP 全流程联调。未授权真实数据、正式接受、历史质量门禁、Rust/Tauri 及 macOS 人工验收继续保持原状态。
