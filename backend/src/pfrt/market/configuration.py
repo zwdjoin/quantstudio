@@ -35,3 +35,76 @@ class Preferences:
    if revision!=expected:raise ValueError('PREFERENCE_CONFLICT')
    c.execute('insert or replace into preferences values(1,?,?)',(revision+1,workspace.model_dump_json()))
   return self.load()
+
+class FormulaAssets:
+ """Persist reusable formula definitions; evaluated series are never stored here."""
+ def __init__(self,path):
+  self.path=Path(path)
+  with sqlite3.connect(self.path) as c:
+   c.execute('create table if not exists saved_formulas(id text primary key,name text not null collate nocase unique,expression text not null,engine_version text not null,revision integer not null,created_at text not null,updated_at text not null)')
+ def list(self):
+  with sqlite3.connect(self.path) as c:
+   c.row_factory=sqlite3.Row
+   return [dict(r) for r in c.execute('select id,name,expression,engine_version,revision,created_at,updated_at from saved_formulas order by name collate nocase,id')]
+ def get(self,formula_id):
+  with sqlite3.connect(self.path) as c:
+   c.row_factory=sqlite3.Row
+   row=c.execute('select id,name,expression,engine_version,revision,created_at,updated_at from saved_formulas where id=?',(formula_id,)).fetchone()
+   if row is None:raise ValueError('FORMULA_NOT_FOUND')
+   return dict(row)
+ def save(self,formula_id,name,expression,engine_version,expected_revision=None):
+  import datetime,uuid
+  if not name.strip() or len(name)>80:raise ValueError('FORMULA_NAME')
+  if not expression.strip() or len(expression)>4096:raise ValueError('FORMULA_EXPRESSION')
+  now=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds').replace('+00:00','Z')
+  with sqlite3.connect(self.path) as c:
+   c.execute('begin immediate')
+   if formula_id is None:
+    if c.execute('select 1 from saved_formulas where name=?',(name.strip(),)).fetchone():raise ValueError('FORMULA_NAME_CONFLICT')
+    formula_id=uuid.uuid4().hex
+    c.execute('insert into saved_formulas values(?,?,?,?,?,?,?)',(formula_id,name.strip(),expression.strip(),engine_version,1,now,now))
+   else:
+    row=c.execute('select revision from saved_formulas where id=?',(formula_id,)).fetchone()
+    if row is None:raise ValueError('FORMULA_NOT_FOUND')
+    if expected_revision is None or row[0]!=expected_revision:raise ValueError('FORMULA_CONFLICT')
+    if c.execute('select 1 from saved_formulas where name=? and id<>?',(name.strip(),formula_id)).fetchone():raise ValueError('FORMULA_NAME_CONFLICT')
+    c.execute('update saved_formulas set name=?,expression=?,engine_version=?,revision=revision+1,updated_at=? where id=?',(name.strip(),expression.strip(),engine_version,now,formula_id))
+  return self.get(formula_id)
+ def delete(self,formula_id,expected_revision):
+  with sqlite3.connect(self.path) as c:
+   c.execute('begin immediate');row=c.execute('select revision from saved_formulas where id=?',(formula_id,)).fetchone()
+   if row is None:raise ValueError('FORMULA_NOT_FOUND')
+   if row[0]!=expected_revision:raise ValueError('FORMULA_CONFLICT')
+   c.execute('delete from saved_formulas where id=?',(formula_id,))
+
+class ScreeningAssets:
+ """Persist reusable criteria and their declared data context, never result rows."""
+ def __init__(self,path):
+  self.path=Path(path)
+  with sqlite3.connect(self.path) as c:c.execute('create table if not exists saved_screens(id text primary key,name text not null collate nocase unique,definition text not null,revision integer not null,created_at text not null,updated_at text not null)')
+ def list(self):
+  with sqlite3.connect(self.path) as c:
+   c.row_factory=sqlite3.Row
+   return [dict(r,definition=json.loads(r['definition'])) for r in c.execute('select id,name,definition,revision,created_at,updated_at from saved_screens order by name collate nocase,id')]
+ def save(self,screen_id,name,definition,expected_revision=None):
+  import datetime,uuid
+  if not name.strip() or len(name)>80:raise ValueError('SCREEN_NAME')
+  now=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds').replace('+00:00','Z');encoded=json.dumps(definition,sort_keys=True,separators=(',',':'))
+  with sqlite3.connect(self.path) as c:
+   c.execute('begin immediate')
+   if screen_id is None:
+    if c.execute('select 1 from saved_screens where name=?',(name.strip(),)).fetchone():raise ValueError('SCREEN_NAME_CONFLICT')
+    screen_id=uuid.uuid4().hex;c.execute('insert into saved_screens values(?,?,?,?,?,?)',(screen_id,name.strip(),encoded,1,now,now))
+   else:
+    row=c.execute('select revision from saved_screens where id=?',(screen_id,)).fetchone()
+    if row is None:raise ValueError('SCREEN_NOT_FOUND')
+    if expected_revision is None or row[0]!=expected_revision:raise ValueError('SCREEN_CONFLICT')
+    if c.execute('select 1 from saved_screens where name=? and id<>?',(name.strip(),screen_id)).fetchone():raise ValueError('SCREEN_NAME_CONFLICT')
+    c.execute('update saved_screens set name=?,definition=?,revision=revision+1,updated_at=? where id=?',(name.strip(),encoded,now,screen_id))
+  return next(r for r in self.list() if r['id']==screen_id)
+ def delete(self,screen_id,expected_revision):
+  with sqlite3.connect(self.path) as c:
+   c.execute('begin immediate');row=c.execute('select revision from saved_screens where id=?',(screen_id,)).fetchone()
+   if row is None:raise ValueError('SCREEN_NOT_FOUND')
+   if row[0]!=expected_revision:raise ValueError('SCREEN_CONFLICT')
+   c.execute('delete from saved_screens where id=?',(screen_id,))

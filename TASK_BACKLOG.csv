@@ -242,7 +242,7 @@ TASK-IND-0041,REQ-IND-0041,详细设计并实现：性能,P0,未计划,需求复
 TASK-IND-0042,REQ-IND-0042,详细设计并实现：可视化编辑,P0,未计划,需求复核及依赖确认,
 TASK-IND-0043,REQ-IND-0043,详细设计并实现：无代码条件,P0,未计划,需求复核及依赖确认,
 TASK-IND-0044,REQ-IND-0044,详细设计并实现：教程,P0,未计划,需求复核及依赖确认,
-TASK-IND-0045,REQ-IND-0045,详细设计并实现：公式资产,P0,未计划,需求复核及依赖确认,
+TASK-IND-0045,REQ-IND-0045,详细设计并实现：公式资产,P0,进行中（限定公式资产）,SQLite 持久保存公式定义（名称/表达式/引擎版本/修订）；支持列表、加载、编辑、删除、冲突检测、重启恢复；计算结果不保存，按当前标的、数据版本、PIT、价格口径按需计算；保留 m04.2 语言及未来函数范围限制。,feature/mvp-pool-formula-screening
 TASK-IND-0046,REQ-IND-0046,详细设计并实现：系统及用户分类,P0,未计划,需求复核及依赖确认,
 TASK-IND-0047,REQ-IND-0047,详细设计并实现：目录,P0,未计划,需求复核及依赖确认,
 TASK-IND-0048,REQ-IND-0048,详细设计并实现：标签,P0,未计划,需求复核及依赖确认,
@@ -656,7 +656,7 @@ TASK-BACKTEST-0019,REQ-BACKTEST-0019,详细设计并实现：分批建仓及减�
 TASK-BACKTEST-0020,REQ-BACKTEST-0020,详细设计并实现：回测暂停、恢复及取消,P0,未计划,需求复核及依赖确认,
 TASK-BACKTEST-0021,REQ-BACKTEST-0021,详细设计并实现：回测执行进度显示,P0,未计划,需求复核及依赖确认,
 TASK-BACKTEST-0022,REQ-BACKTEST-0022,详细设计并实现：批量回测及任务队列,P0,未计划,需求复核及依赖确认,
-TASK-SCREEN-0001,REQ-SCREEN-0001,详细设计并实现：全市场标的池,P0,未计划,需求复核及依赖确认,
+TASK-SCREEN-0001,REQ-SCREEN-0001,详细设计并实现：全市场标的池,P0,进行中（限定合成子集）,版本选择的 synthetic schema v2 标的池：按证券主数据 effective_on 计算 LISTED/历史状态，返回 stable instrument/issuer ID、有效代码名称、交易所、资产类别；默认只纳入 LISTED，分页完整性明确；数据版本严格限制为 synthetic-m11/project-test-only/VALIDATED_SYNTHETIC；与自选列表隔离。完整真实全市场覆盖依赖授权数据。,feature/mvp-pool-formula-screening
 TASK-SCREEN-0002,REQ-SCREEN-0002,详细设计并实现：固定标的列表,P0,进行中（限定合成子集）,Web 证券搜索可选中合成标的并加入“我的自选”；显式保存后真实 HTTP 验证 API/Web 重启恢复成员和 adjusted 口径。修复 watchlist 切换造成列表数组每次渲染重建、表格持续重置的问题；全市场范围与正式验收仍未覆盖。,integration/mvp-research-baseline;docs/quality/mvp-integration-runs/MVP-INTEGRATION-20261220T041818Z/
 TASK-SCREEN-0003,REQ-SCREEN-0003,详细设计并实现：自选分组作为标的池,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0004,REQ-SCREEN-0004,详细设计并实现：行业及概念板块标的池,P0,未计划,需求复核及依赖确认,
@@ -1647,12 +1647,12 @@ TASK-SCREEN-0020,REQ-SCREEN-0020,详细设计并实现：期货筛选,P0,未计�
 TASK-SCREEN-0021,REQ-SCREEN-0021,详细设计并实现：期权筛选,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0022,REQ-SCREEN-0022,详细设计并实现：基金及ETF筛选,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0023,REQ-SCREEN-0023,详细设计并实现：跨资产混合筛选,P0,未计划,需求复核及依赖确认,
-TASK-SCREEN-0024,REQ-SCREEN-0024,详细设计并实现：行情字段筛选,P0,未计划,需求复核及依赖确认,
-TASK-SCREEN-0025,REQ-SCREEN-0025,详细设计并实现：财务及基本面指标筛选,P0,未计划,需求复核及依赖确认,
+TASK-SCREEN-0024,REQ-SCREEN-0024,详细设计并实现：行情字段筛选,P0,进行中（限定筛选子集）,screen API 支持当前授权合成标的池最新可用 close 数值条件、显式版本/PIT、排序；停牌/缺失不匹配；不是完整行情筛选。,feature/mvp-pool-formula-screening
+TASK-SCREEN-0025,REQ-SCREEN-0025,详细设计并实现：财务及基本面指标筛选,P0,进行中（限定筛选子集）,screen API 支持 PIT 可见 consolidated/income/revenue 数值条件；最新可见报告期为空时按缺失处理，不回退更早非空期；数据版本/授权边界严格。,feature/mvp-pool-formula-screening
 TASK-SCREEN-0026,REQ-SCREEN-0026,详细设计并实现：技术指标筛选,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0027,REQ-SCREEN-0027,详细设计并实现：用户自定义公式筛选,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0028,REQ-SCREEN-0028,详细设计并实现：量化因子筛选,P0,未计划,需求复核及依赖确认,
-TASK-SCREEN-0029,REQ-SCREEN-0029,详细设计并实现：多条件AND、OR及NOT组合,P0,未计划,需求复核及依赖确认,
+TASK-SCREEN-0029,REQ-SCREEN-0029,详细设计并实现：多条件AND、OR及NOT组合,P0,进行中（限定筛选子集）,支持 1-8 个有限数值条件和单层 AND/OR；缺失值为 UNKNOWN 且不匹配；NOT、嵌套表达式和完整条件编辑器未实现。,feature/mvp-pool-formula-screening
 TASK-SCREEN-0030,REQ-SCREEN-0030,详细设计并实现：多级嵌套筛选条件,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0031,REQ-SCREEN-0031,详细设计并实现：筛选条件可视化编辑,P0,未计划,需求复核及依赖确认,
 TASK-SCREEN-0032,REQ-SCREEN-0032,详细设计并实现：指标排名及Top N筛选,P0,未计划,需求复核及依赖确认,

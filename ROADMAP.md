@@ -18,3 +18,9 @@ M0：PoC验证数据源、跨平台、数据库、公式、资源及权限。M1�
 - **已实现且通过限定验证的指标增量**：`TASK-IND-0015` 复用了 PR #7 `3ab2c1b` 的 m04.2 受限 AST/因果计算核心，在 M1.2 API 按选定不可变版本及 PIT as-of bars 计算；工作台公式表及图表叠加共用该 API。当前图表可配置 MA/EMA，整数周期限于 2–200；图例展示公式和有效点数，未形成完整窗口时明确显示状态。raw/adjusted 与锚点随图表请求保持一致。证据：`recovery/m12/docs/quality/m12-runs/M12-INDICATORS-20261220T031517Z/`。结果仍为 binary64 近似；未来函数名单不完整。
 - **已实现且通过限定验证的基本面增量**：`TASK-FUND-0010` 复用 Center facts PIT 查询，在工作台按标的、明确不可变版本和 as-of 返回合成事实，并显示报告期、报表/合并范围、值及单位、披露/可用时间和修订；历史版本可查，未授权版本拒绝。证据：`recovery/m12/docs/quality/m12-runs/M12-FUNDAMENTALS-20261220T032814Z/`。样本只有合成内容，完整财报来源覆盖及正式接受未完成。
 - **当前可继续推进**：TASK-IO-0003 的合成 schema v2 数据流已在根目录候选中完成集成验证；完整 JSON 需求、其他文件格式、授权及正式验收未完成。本轮继续补强 `TASK-IO-0011` 的提交后丢响应重试证据，并验证 `TASK-SCREEN-0002` 的合成固定自选列表及研究口径经重启恢复。`TASK-SCREEN-0002` 自选视图切换曾导致表格重复重置并在 Chromium 超时；通过稳定 memo 化视图数据后，真实点击、固定列表展示和 API/Web 重启恢复均已通过限定合成验证。下一项评估 `TASK-SCREEN-0001` 全市场标的池；其验收模板仍为占位且真实标的覆盖受授权限制，先补复核后的范围/可复现参考设计。不引入真实数据。原生签名验收、真实数据授权和正式接受另行阻塞。
+
+### 2026-12-20 滚动计划更新
+
+当前实现分支为 `feature/mvp-pool-formula-screening`，基于 `integration/mvp-research-baseline` 已验证候选。`TASK-SCREEN-0001` 现按数据集版本、证券有效日期、有效别名和授权覆盖范围执行；只对 synthetic schema v2/project-test-only 子集负责。公式定义、指标结果、筛选条件分别管理；结果不缓存，条件显式绑定数据版本/PIT/价格口径。筛选仅覆盖 close 与 consolidated income revenue 数值条件及单层 AND/OR，缺失不匹配。当前 31 项 market/API、51 项 financial/Center、Web build 和真实 HTTP 浏览器联调均有记录；PR 和远程 CI 状态待提交后检查。
+
+下一增量先补图表公式资产复用、筛选结果与自选联动及技术条件有限子集，再按依赖决定研究结果复现工作区和 Python 日线研究接口。回测账本、绩效分析继续作为路线图目标。未恢复的数据许可、正式接受、原始治理历史、Rust/Tauri 和 macOS 人工验收保持阻塞；这些不停止其他合成数据研发。

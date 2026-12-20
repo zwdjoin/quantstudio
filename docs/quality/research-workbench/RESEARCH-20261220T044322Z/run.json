@@ -1,0 +1,34 @@
+{
+  "scope": "synthetic schema v2 / synthetic-m11 / project-test-only / VALIDATED_SYNTHETIC only",
+  "base": "fa9498b8b5a5000cd4789dd664288893ca166ea2",
+  "branch": "feature/mvp-pool-formula-screening",
+  "formal_acceptance": false,
+  "results": [
+    {"command": "python scripts/m12_tests.py work/m12-test-results.json", "status": "PASS", "passed": 31, "failed": 0},
+    {"command": "python scripts/financial_test_driver.py work/financial-test-results.json", "status": "PASS", "passed": 51, "failed": 0},
+    {"command": "npm run build --prefix apps/web -- --mode review", "status": "PASS"},
+    {"command": "npm run test:preview:browser --prefix apps/web", "status": "PASS", "scope": "mock API preview only"},
+    {"command": "PFRT_PYTHON=.venv/bin/python npm run test:import:http --prefix apps/web", "status": "PASS", "scope": "real FastAPI HTTP and Chromium; existing import/watchlist/PIT/fundamental/formula regressions"},
+    {"command": "PFRT_PYTHON=.venv/bin/python npm run test:research:http --prefix apps/web", "status": "PASS", "scope": "real FastAPI HTTP and Chromium; pool, screening, saved criteria/formulas, result-to-watchlist, chart reuse, API restart"},
+    {"command": "python -m pytest -q backend/tests/market/test_api.py", "status": "PASS", "passed": 16, "failed": 0}
+  ],
+  "independent_reference": {
+    "fixture_close_2024_01_08": {"INS_SYN_00000": 14, "INS_SYN_00001": 15, "INS_SYN_00002": 16},
+    "fixture_consolidated_revenue": {"INS_SYN_00000": 1234.125, "INS_SYN_00001": null, "INS_SYN_00002": 1234.125},
+    "close_gt_15_and_revenue_gt_0": ["INS_SYN_00002"],
+    "close_gt_15_or_revenue_gt_0": ["INS_SYN_00000", "INS_SYN_00002"],
+    "lifecycle_expected_listed_ids": {
+      "2024-01-02": ["INS_SYN_00000", "INS_SYN_00002"],
+      "2024-01-03": ["INS_SYN_00000", "INS_SYN_00001", "INS_SYN_00002"],
+      "2024-01-05": ["INS_SYN_00000", "INS_SYN_00001"]
+    }
+  },
+  "limitations": [
+    "The available test universe contains three synthetic securities and is not real full-market coverage.",
+    "Screening supports close and consolidated income revenue only; at most eight single-level numeric predicates with AND/OR. NOT, nesting, technical indicator conditions and the full screening requirement remain unimplemented.",
+    "Missing or suspended values are UNKNOWN and do not match numeric predicates; no missing-to-zero conversion or fallback to an earlier suspended bar is performed.",
+    "Formula support remains the existing bounded m04.2 subset; future-function denial coverage is a known list, not complete language proof. Values use binary64 approximation.",
+    "Original Git/governance snapshots, complete historical quality gate, formal data acceptance, real-data authorization, Rust/Tauri build and macOS native acceptance remain unresolved.",
+    "GitHub push, PR, remote SHA and remote CI have not yet been verified at the time this report was assembled."
+  ]
+}

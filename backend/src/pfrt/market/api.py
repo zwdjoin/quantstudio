@@ -10,7 +10,7 @@ from pfrt.datasets.model import utc,day
 from pfrt.datasets.preview import MAX_BYTES as PREVIEW_MAX_BYTES,parse_selected,preview_snapshot
 from pfrt.indicators import evaluate as evaluate_formula,VERSION as INDICATOR_VERSION
 from .quotes import aggregate_quotes
-from .configuration import Preferences,Workspace
+from .configuration import Preferences,Workspace,FormulaAssets,ScreeningAssets
 from .contracts import BootstrapResponse,BarsResponse,QueryResponse,MasterResponse,CalendarResponse,PreferenceResponse
 WEB='http://127.0.0.1:5184';NATIVE='tauri://localhost'
 class Login(BaseModel):
@@ -35,6 +35,8 @@ class IndicatorRequest(BaseModel):
  formula:str=Field(min_length=1,max_length=4096)
  price_view:str=Field(default='raw',max_length=16)
  anchor:str=Field(default='',max_length=10)
+ formula_id:str|None=Field(default=None,max_length=32,pattern=r'^[a-f0-9]{32}$')
+ formula_revision:int|None=Field(default=None,ge=1,strict=True)
 class MarketQuery(Query):
  limit:int=Field(default=10000,ge=1,le=10000,strict=True)
  instruments:list[str]=Field(default_factory=list,max_length=100)
@@ -42,6 +44,36 @@ class Save(BaseModel):
  model_config=ConfigDict(extra='forbid')
  expected_revision:int=Field(ge=0,strict=True)
  workspace:Workspace
+class FormulaSave(BaseModel):
+ model_config=ConfigDict(extra='forbid')
+ name:str=Field(min_length=1,max_length=80)
+ expression:str=Field(min_length=1,max_length=4096)
+ expected_revision:int|None=Field(default=None,ge=1,strict=True)
+class FormulaDelete(BaseModel):
+ model_config=ConfigDict(extra='forbid')
+ expected_revision:int=Field(ge=1,strict=True)
+class ScreenCondition(BaseModel):
+ model_config=ConfigDict(extra='forbid')
+ field:str
+ operator:str
+ value:float=Field(allow_inf_nan=False)
+class ScreenRequest(BaseModel):
+ model_config=ConfigDict(extra='forbid')
+ version:str=Field(min_length=32,max_length=32,pattern=r'^[a-f0-9]{32}$')
+ as_of:str=Field(min_length=20,max_length=40)
+ effective_on:str=Field(min_length=10,max_length=10)
+ price_view:str=Field(default='raw',pattern='^(raw|adjusted)$')
+ anchor:str=Field(default='',max_length=10)
+ instrument_ids:list[str]=Field(default_factory=list,max_length=100)
+ combine:str=Field(default='AND',pattern='^(AND|OR)$')
+ conditions:list[ScreenCondition]=Field(min_length=1,max_length=8)
+ sort_by:str=Field(default='instrument_id',pattern='^(instrument_id|code|close|revenue)$')
+ descending:bool=False
+class ScreenSave(BaseModel):
+ model_config=ConfigDict(extra='forbid')
+ name:str=Field(min_length=1,max_length=80)
+ definition:ScreenRequest
+ expected_revision:int|None=Field(default=None,ge=1,strict=True)
 class APIBoundary:
  def __init__(self,app,native_token,web_code,port,request_seconds=15):self.request_seconds=request_seconds;self.app=app;self.native_token=native_token;self.web_code=web_code;self.port=port;self.sessions={};self.login_used=False
  async def __call__(self,scope,receive,send):
@@ -92,6 +124,8 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  manifest=center.verify(version,strict=True)
  master=center.master(version)
  prefs=Preferences(preferences,manifest['instruments'])
+ formulas=FormulaAssets(preferences)
+ screens=ScreeningAssets(preferences)
  app=FastAPI(title='PFRT local market',docs_url=None,redoc_url=None,openapi_url=None)
  pool=ThreadPoolExecutor(max_workers=2)
  semaphore=asyncio.Semaphore(2)
@@ -101,7 +135,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  app.state.center=center
  app.state.active_version=version
  app.add_middleware(APIBoundary,native_token=native_token,web_code=web_code,port=port,request_seconds=request_seconds)
- app.add_middleware(CORSMiddleware,allow_origins=[WEB,NATIVE],allow_credentials=True,allow_methods=['GET','POST','PUT'],allow_headers=['Authorization','Content-Type','X-As-Of'])
+ app.add_middleware(CORSMiddleware,allow_origins=[WEB,NATIVE],allow_credentials=True,allow_methods=['GET','POST','PUT','DELETE'],allow_headers=['Authorization','Content-Type','X-As-Of'])
  def snapshot():
   with state_lock:return active['version'],active['manifest'],active['master']
  async def work(fn,timeout=None):
@@ -116,7 +150,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  async def bad(req,exc):
   code=str(exc)
   if code=='DUPLICATE_BUSINESS_REVISION':code='IMPORT_DATA_CONFLICT'
-  return JSONResponse({'code':code},409 if code in ['PREFERENCE_CONFLICT','IDEMPOTENCY_CONFLICT','IMPORT_DATA_CONFLICT'] else 422)
+  return JSONResponse({'code':code},409 if code in ['PREFERENCE_CONFLICT','IDEMPOTENCY_CONFLICT','IMPORT_DATA_CONFLICT','FORMULA_CONFLICT','SCREEN_CONFLICT'] else 422)
  @app.get('/api/v1/bootstrap',response_model=BootstrapResponse)
  async def bootstrap(as_of:str):
   utc(as_of)
@@ -150,15 +184,19 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   utc(body.as_of);day(body.start);day(body.end)
   if body.start>body.end:raise ValueError('DATE_RANGE')
   if body.price_view not in ['raw','adjusted']:raise ValueError('PRICE_VIEW')
+  if (body.formula_id is None)!=(body.formula_revision is None):raise ValueError('FORMULA_CONTEXT')
   def calculate():
    manifest=center.verify(body.version)
    if manifest.get('schema_version')!=2 or manifest.get('source')!='synthetic-m11' or manifest.get('license')!='project-test-only' or manifest.get('quality_status')!='VALIDATED_SYNTHETIC':raise ValueError('VERSION_DATA_SCOPE')
+   if body.formula_id is not None:
+    formula_asset=formulas.get(body.formula_id)
+    if formula_asset['revision']!=body.formula_revision or formula_asset['expression']!=body.formula:raise ValueError('FORMULA_CONTEXT')
    query=Query(version=body.version,dataset='market_bar',as_of=body.as_of,instruments=[body.instrument_id],start=body.start,end=body.end,limit=100000)
    rows=center.fetch(query) if body.price_view=='raw' else center.adjusted_bars(query,body.anchor)
    if not rows:raise ValueError('NO_HISTORY')
    fields={key:[None if row[column] is None else float(row[column]) for row in rows] for key,column in {'O':'open','H':'high','L':'low','C':'close','V':'volume'}.items()}
    values=evaluate_formula(body.formula,fields)
-   return {'version':body.version,'indicator_version':INDICATOR_VERSION,'numeric_mode':'binary64-approximate','instrument_id':body.instrument_id,'formula':body.formula,'price_view':body.price_view,'anchor':body.anchor if body.price_view=='adjusted' else None,'dates':[row['trade_date'] for row in rows],'values':values,'returned_count':len(rows),'completeness':'COMPLETE','synthetic':True}
+   return {'version':body.version,'indicator_version':INDICATOR_VERSION,'numeric_mode':'binary64-approximate','instrument_id':body.instrument_id,'formula':body.formula,'formula_id':body.formula_id,'formula_revision':body.formula_revision,'start':body.start,'end':body.end,'as_of':body.as_of,'price_view':body.price_view,'anchor':body.anchor if body.price_view=='adjusted' else None,'dates':[row['trade_date'] for row in rows],'values':values,'returned_count':len(rows),'completeness':'COMPLETE','synthetic':True}
   return await work(calculate)
  def json_upload_headers(request):
   content_type=request.headers.get('content-type','')
@@ -214,13 +252,110 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
    return {'version':body.version,'rows':rows,'returned_count':len(rows),'completeness':'COMPLETE'}
   result=await work(load);return result
  @app.get('/api/v1/master',response_model=MasterResponse)
- async def instruments(on:str,search:str='',offset:int=Parameter(default=0,ge=0,le=10000),limit:int=Parameter(default=1000,ge=1,le=1000)):
+ async def instruments(on:str,search:str='',version_id:str='',offset:int=Parameter(default=0,ge=0,le=10000),limit:int=Parameter(default=1000,ge=1,le=1000)):
   if len(search)>80:raise ValueError('SEARCH_LIMIT')
-  current,_,master=snapshot()
+  current,active_manifest,_=snapshot();current=version_id or current
+  if not re.fullmatch(r'[a-f0-9]{32}',current):raise ValueError('VERSION_ID')
   def load():
+   manifest=active_manifest if current==active_manifest.get('version') else center.verify(current,strict=True)
+   if manifest.get('schema_version')!=2 or manifest.get('source')!='synthetic-m11' or manifest.get('license')!='project-test-only' or manifest.get('quality_status')!='VALIDATED_SYNTHETIC':raise ValueError('VERSION_DATA_SCOPE')
+   master=center.master(current)
    rows=[r for r in master.instruments(on) if not search or any(search.lower() in (a['name']+' '+a['code']).lower() for a in r['aliases'])];selected=rows[offset:offset+limit];more=offset+len(selected)<len(rows)
    return {'version':current,'rows':selected,'offset':offset,'limit':limit,'total_count':len(rows),'returned_count':len(selected),'has_more':more,'completeness':'PARTIAL' if more or offset>0 else 'COMPLETE'}
   return await work(load)
+ @app.get('/api/v1/pool')
+ async def instrument_pool(on:str,version_id:str='',search:str='',exchange:str='',asset_type:str='',status:str='LISTED',offset:int=Parameter(default=0,ge=0,le=10000),limit:int=Parameter(default=100,ge=1,le=1000)):
+  day(on)
+  if status not in ['LISTED','NOT_LISTED','DELISTED','ALL']:raise ValueError('POOL_STATUS')
+  if len(search)>80:raise ValueError('SEARCH_LIMIT')
+  current,active_manifest,_=snapshot();current=version_id or current
+  def load():
+   manifest=center.verify(current,strict=True)
+   if manifest.get('schema_version')!=2 or manifest.get('source')!='synthetic-m11' or manifest.get('license')!='project-test-only' or manifest.get('quality_status')!='VALIDATED_SYNTHETIC':raise ValueError('VERSION_DATA_SCOPE')
+   master=center.master(current);rows=[]
+   for r in master.instruments(on):
+    if status!='ALL' and r['status']!=status:continue
+    if exchange and r['exchange']!=exchange:continue
+    if asset_type and r['asset_type']!=asset_type:continue
+    alias=next((a for a in r['aliases'] if a['valid_from']<=on and (a['valid_to'] is None or on<a['valid_to'])),None)
+    # Search only an alias effective on the requested security-master date.
+    if search and (alias is None or search.casefold() not in (alias['code']+' '+alias['name']).casefold()):continue
+    rows.append({'instrument_id':r['instrument_id'],'issuer_id':r['issuer_id'],'exchange':r['exchange'],'market':r['market'],'asset_type':r['asset_type'],'status':r['status'],'listed_on':r['listed_on'],'delisted_on':r['delisted_on'],'code':alias['code'] if alias else None,'name':alias['name'] if alias else None,'alias_available':alias is not None})
+   page=rows[offset:offset+limit]
+   return {'version':current,'source':manifest['source'],'license':manifest['license'],'quality_status':manifest['quality_status'],'synthetic':True,'coverage':'VERSIONED_SYNTHETIC_DATASET_ONLY','effective_on':on,'total_count':len(rows),'returned_count':len(page),'offset':offset,'limit':limit,'has_more':offset+len(page)<len(rows),'completeness':'PARTIAL' if offset or offset+len(page)<len(rows) else 'COMPLETE','rows':page}
+  return await work(load)
+ @app.post('/api/v1/screen')
+ async def screen(body:ScreenRequest):
+  utc(body.as_of);day(body.effective_on)
+  if body.price_view=='adjusted':day(body.anchor)
+  if any(c.field not in ['close','revenue'] or c.operator not in ['eq','gt','gte','lt','lte'] for c in body.conditions):raise ValueError('SCREEN_CONDITION')
+  def load():
+   manifest=center.verify(body.version,strict=True)
+   if manifest.get('schema_version')!=2 or manifest.get('source')!='synthetic-m11' or manifest.get('license')!='project-test-only' or manifest.get('quality_status')!='VALIDATED_SYNTHETIC':raise ValueError('VERSION_DATA_SCOPE')
+   master=center.master(body.version)
+   candidates=[r for r in master.instruments(body.effective_on) if r['status']=='LISTED']
+   if body.instrument_ids:
+    requested=set(body.instrument_ids);candidates=[r for r in candidates if r['instrument_id'] in requested]
+    if len(candidates)!=len(requested):raise ValueError('SCREEN_POOL_INSTRUMENT')
+   ids=[r['instrument_id'] for r in candidates]
+   q=Query(version=body.version,dataset='market_bar',as_of=body.as_of,instruments=ids,end=body.effective_on,limit=10000)
+   bars=center.fetch(q) if body.price_view=='raw' else center.adjusted_bars(q,body.anchor);latest={}
+   for row in bars:
+    if row['instrument_id'] not in latest or row['trade_date']>latest[row['instrument_id']]['trade_date']:latest[row['instrument_id']]=row
+   factrows=center.fetch(Query(version=body.version,dataset='facts',as_of=body.as_of,instruments=ids,limit=10000));revenue={}
+   for row in factrows:
+    if row.get('field')=='revenue' and row.get('scope')=='consolidated' and row.get('statement')=='income':
+     key=(row['instrument_id'],row['period_end'])
+     if key not in revenue or (row['revision'],row['available_at'])>(revenue[key]['revision'],revenue[key]['available_at']):revenue[key]=row
+   latest_rev={}
+   for (instrument,period),row in revenue.items():
+    if instrument not in latest_rev or period>latest_rev[instrument]['period_end']:latest_rev[instrument]=dict(row,period_end=period)
+   def value_for(i,field):
+    row=latest.get(i) if field=='close' else latest_rev.get(i)
+    return float(row['close']) if field=='close' and row and row['status']=='TRADING' and row.get('close') is not None else float(row['value']) if field=='revenue' and row and row.get('value') is not None else None
+   def passes(v,c):
+    if v is None:return False
+    return {'eq':v==c.value,'gt':v>c.value,'gte':v>=c.value,'lt':v<c.value,'lte':v<=c.value}[c.operator]
+   result=[]
+   for r in candidates:
+    i=r['instrument_id'];vals={c.field:value_for(i,c.field) for c in body.conditions};matches=[passes(vals[c.field],c) for c in body.conditions]
+    ok=all(matches) if body.combine=='AND' else any(matches)
+    if ok:
+     a=next((a for a in r['aliases'] if a['valid_from']<=body.effective_on and (a['valid_to'] is None or body.effective_on<a['valid_to'])),None)
+     result.append({'instrument_id':i,'issuer_id':r['issuer_id'],'exchange':r['exchange'],'asset_type':r['asset_type'],'code':a['code'] if a else None,'name':a['name'] if a else None,'close':vals.get('close'),'revenue':vals.get('revenue'),'history_date':latest.get(i,{}).get('trade_date'),'revenue_period':latest_rev.get(i,{}).get('period_end')})
+   result.sort(key=lambda r:(r.get(body.sort_by) is None,r.get(body.sort_by) if r.get(body.sort_by) is not None else '',r['instrument_id']),reverse=body.descending)
+   return {'version':body.version,'source':manifest['source'],'license':manifest['license'],'quality_status':manifest['quality_status'],'synthetic':True,'coverage':'VERSIONED_SYNTHETIC_DATASET_ONLY','as_of':body.as_of,'effective_on':body.effective_on,'price_view':body.price_view,'anchor':body.anchor if body.price_view=='adjusted' else None,'combine':body.combine,'conditions':[c.model_dump() for c in body.conditions],'returned_count':len(result),'completeness':'COMPLETE','missing_policy':'UNKNOWN_DOES_NOT_MATCH','rows':result}
+  return await work(load)
+ @app.get('/api/v1/formulas')
+ async def formula_list():
+  rows=await work(formulas.list);return {'formulas':rows,'count':len(rows)}
+ @app.post('/api/v1/formulas')
+ async def formula_create(body:FormulaSave):
+  if body.expected_revision is not None:raise ValueError('FORMULA_CREATE_REVISION')
+  evaluate_formula(body.expression,{'C':[1.0,2.0,3.0]})
+  return await work(lambda:formulas.save(None,body.name,body.expression,INDICATOR_VERSION))
+ @app.put('/api/v1/formulas/{formula_id}')
+ async def formula_update(formula_id:str,body:FormulaSave):
+  if body.expected_revision is None:raise ValueError('FORMULA_EXPECTED_REVISION')
+  evaluate_formula(body.expression,{'C':[1.0,2.0,3.0]})
+  return await work(lambda:formulas.save(formula_id,body.name,body.expression,INDICATOR_VERSION,body.expected_revision))
+ @app.delete('/api/v1/formulas/{formula_id}')
+ async def formula_delete(formula_id:str,body:FormulaDelete):
+  await work(lambda:formulas.delete(formula_id,body.expected_revision));return {'deleted':True,'id':formula_id}
+ @app.get('/api/v1/screens')
+ async def screen_list():
+  rows=await work(screens.list);return {'screens':rows,'count':len(rows)}
+ @app.post('/api/v1/screens')
+ async def screen_create(body:ScreenSave):
+  if body.expected_revision is not None:raise ValueError('SCREEN_CREATE_REVISION')
+  return await work(lambda:screens.save(None,body.name,body.definition.model_dump()))
+ @app.put('/api/v1/screens/{screen_id}')
+ async def screen_update(screen_id:str,body:ScreenSave):
+  if body.expected_revision is None:raise ValueError('SCREEN_EXPECTED_REVISION')
+  return await work(lambda:screens.save(screen_id,body.name,body.definition.model_dump(),body.expected_revision))
+ @app.delete('/api/v1/screens/{screen_id}')
+ async def screen_delete(screen_id:str,body:FormulaDelete):
+  await work(lambda:screens.delete(screen_id,body.expected_revision));return {'deleted':True,'id':screen_id}
  @app.get('/api/v1/calendar',response_model=CalendarResponse)
  async def calendar(on:str):
   current,manifest,master=snapshot()

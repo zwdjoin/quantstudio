@@ -56,3 +56,6 @@ jobs:
 
       - name: Run real HTTP import and restart check
         run: npm run test:import:http --prefix apps/web
+
+      - name: Run real HTTP research workbench check
+        run: npm run test:research:http --prefix apps/web
