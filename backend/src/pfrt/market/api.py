@@ -378,8 +378,8 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  async def screen_delete(screen_id:str,body:FormulaDelete):
   await work(lambda:screens.delete(screen_id,body.expected_revision));return {'deleted':True,'id':screen_id}
  @app.get('/api/v1/research-runs')
- async def research_run_list():
-  rows=await work(research_runs.list);return {'runs':rows,'count':len(rows)}
+ async def research_run_list(limit:int=Parameter(default=50,ge=1,le=100),offset:int=Parameter(default=0,ge=0,le=10000)):
+  result=await work(lambda:research_runs.list(limit,offset));return {**result,'count':len(result['runs'])}
  @app.get('/api/v1/research-runs/{run_id}')
  async def research_run_get(run_id:str):return await work(lambda:research_runs.get(run_id))
  @app.post('/api/v1/research-runs')

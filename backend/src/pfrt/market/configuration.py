@@ -117,11 +117,12 @@ class ResearchRuns:
  def _row(self,row):
   if row is None:raise ValueError('RESEARCH_RUN_NOT_FOUND')
   result=dict(row);result['definition']=json.loads(result.pop('definition_json'));result['result']=json.loads(result.pop('result_json'));return result
- def list(self):
+ def list(self,limit=50,offset=0):
+  if not isinstance(limit,int) or not 1<=limit<=100 or not isinstance(offset,int) or not 0<=offset<=10000:raise ValueError('RESEARCH_RUN_LIST_LIMIT')
   with sqlite3.connect(self.path) as c:
    c.row_factory=sqlite3.Row
-   rows=c.execute('select id,name,status,started_at,completed_at,replay_of,definition,result from research_runs order by started_at desc,id desc').fetchall()
-   return [dict(id=r['id'],name=r['name'],status=r['status'],started_at=r['started_at'],completed_at=r['completed_at'],replay_of=r['replay_of'],version=json.loads(r['definition'])['version'],as_of=json.loads(r['definition'])['as_of'],effective_on=json.loads(r['definition'])['effective_on'],price_view=json.loads(r['definition'])['price_view'],source=json.loads(r['result'])['source'],license=json.loads(r['result'])['license'],coverage=json.loads(r['result'])['coverage'],synthetic=json.loads(r['result'])['synthetic']) for r in rows]
+   rows=c.execute("select id,name,status,started_at,completed_at,replay_of,json_extract(definition,'$.version') as version,json_extract(definition,'$.as_of') as as_of,json_extract(definition,'$.effective_on') as effective_on,json_extract(definition,'$.price_view') as price_view,json_extract(result,'$.source') as source,json_extract(result,'$.license') as license,json_extract(result,'$.coverage') as coverage,json_extract(result,'$.synthetic') as synthetic from research_runs order by started_at desc,id desc limit ? offset ?",(limit+1,offset)).fetchall()
+   return {'runs':[dict(r) for r in rows[:limit]],'has_more':len(rows)>limit,'limit':limit,'offset':offset}
  def get(self,run_id):
   with sqlite3.connect(self.path) as c:
    c.row_factory=sqlite3.Row

@@ -821,7 +821,7 @@ TASK-RESEARCH-0022,REQ-RESEARCH-0022,详细设计并实现：指标、因子及�
 TASK-RESEARCH-0023,REQ-RESEARCH-0023,详细设计并实现：研究环境版本记录,MVP候选,未计划,需求复核及依赖确认,
 TASK-RESEARCH-0024,REQ-RESEARCH-0024,详细设计并实现：实验运行时间及状态记录,P0,进行中（成功筛选运行子集）,成功筛选运行保存 COMPLETED 状态和开始/结束时间；失败作业、进度和日志仍未实现。,feature/research-run-snapshots
 TASK-RESEARCH-0025,REQ-RESEARCH-0025,详细设计并实现：实验日志保存,P0,未计划,需求复核及依赖确认,
-TASK-RESEARCH-0026,REQ-RESEARCH-0026,详细设计并实现：实验结果持久保存,MVP候选,进行中（筛选结果快照子集）,SQLite append-only 保存合成筛选定义、结果行、单位与版本/PIT元数据；不支持修改或删除运行记录，结果大小受限。,feature/research-run-snapshots
+TASK-RESEARCH-0026,REQ-RESEARCH-0026,详细设计并实现：实验结果持久保存,MVP候选,进行中（筛选结果快照子集）,SQLite append-only 保存合成筛选定义、结果行、单位与版本/PIT元数据；历史列表分页（默认50、最多100），不支持修改或删除运行记录，单结果最大5 MiB。,feature/research-run-snapshots
 TASK-RESEARCH-0027,REQ-RESEARCH-0027,详细设计并实现：多个实验结果对比,P0,未计划,需求复核及依赖确认,
 TASK-RESEARCH-0028,REQ-RESEARCH-0028,详细设计并实现：实验结果排序及筛选,P0,未计划,需求复核及依赖确认,
 TASK-RESEARCH-0029,REQ-RESEARCH-0029,详细设计并实现：历史实验复现,P0,进行中（筛选运行复现子集）,按快照中的不可变数据版本重跑有限筛选；生成新复现记录并比较完整结果；数据版本不可用时明确失败。,feature/research-run-snapshots

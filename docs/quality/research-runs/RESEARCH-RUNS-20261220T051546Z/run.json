@@ -20,7 +20,9 @@
         "version/PIT/condition snapshot fields",
         "independent close>15 result reference",
         "append-only replay and restart persistence",
-        "scope and 5 MiB snapshot size guards"
+        "scope and 5 MiB snapshot size guards",
+        "offset-paginated bounded run history",
+        "stale screen results cannot be added to watchlist"
       ]
     },
     {
@@ -63,10 +65,17 @@
   },
   "limitations": [
     "Only successful screening runs are snapshotted. General Python experiments, failure logs, progress, environment/package locking, projects, and notebooks are not implemented.",
-    "Runs are append-only and cannot be renamed or deleted; each result payload is limited to 5 MiB.",
+    "Runs are append-only and cannot be renamed or deleted; each result payload is limited to 5 MiB. History listing is offset-paginated with a default page of 50 and a maximum page size of 100.",
     "Replay requires the immutable referenced data version to remain available and creates a new run linked to the original.",
     "Synthetic test data only; the three-security fixture is not real market coverage and is not formal acceptance.",
     "Original Git/governance snapshots, complete historical quality gate, formal data acceptance, real-data authorization, Rust/Tauri build and macOS native acceptance remain unresolved.",
-    "The new branch still requires remote GitHub Actions verification."
-  ]
+    "GitHub Actions Run 16 passed on the initial PR #12 commit. Offset pagination and stale-result safeguards are now locally verified and await a fresh remote run."
+  ],
+  "github_actions": {
+    "run_number": 16,
+    "run_id": 50585781434,
+    "commit": "2bc3552df428b6464f4b3ff34d00153fab92fab6",
+    "status": "PASS",
+    "scope": "before the pagination and stale-result follow-up"
+  }
 }

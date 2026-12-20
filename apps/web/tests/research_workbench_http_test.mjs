@@ -61,6 +61,11 @@ try {
   await page.getByRole('button',{name:'运行筛选'}).click();
   await page.waitForFunction(()=>document.querySelector('.indicator-panel')?.innerText.includes('1 项'));
   assert.match(await page.locator('.indicator-panel').innerText(),/INS_SYN_00002/);
+  await page.getByLabel('阈值').first().fill('15');
+  assert.equal(await page.getByRole('button',{name:'加入自选'}).isDisabled(),true);
+  assert.match(await page.locator('.indicator-panel').innerText(),/条件已变更/);
+  await page.getByLabel('阈值').first().fill('14'); await page.getByRole('button',{name:'运行筛选'}).click();
+  await page.waitForFunction(()=>document.querySelector('.indicator-panel')?.innerText.includes('1 项'));
   await page.getByRole('button',{name:'保存研究快照'}).click();
   await page.getByText('研究快照已保存',{exact:true}).waitFor();
   await page.getByRole('button',{name:'复现研究运行'}).click();

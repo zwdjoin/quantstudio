@@ -89,6 +89,8 @@ class ResearchAPI(unittest.IsolatedAsyncioTestCase):
   self.assertEqual((await self.request('/api/v1/research-runs/'+run['id']))[1],run)
   status,replayed,_=await self.request('/api/v1/research-runs/'+run['id']+'/replay',method='POST')
   self.assertEqual(status,200);self.assertTrue(replayed['matches_original']);self.assertEqual(replayed['replay']['replay_of'],run['id']);self.assertEqual(replayed['replay']['result'],run['result'])
+  first=(await self.request('/api/v1/research-runs?limit=1&offset=0'))[1];second=(await self.request('/api/v1/research-runs?limit=1&offset=1'))[1]
+  self.assertEqual(first['count'],1);self.assertTrue(first['has_more']);self.assertEqual(second['count'],1);self.assertFalse(second['has_more']);self.assertNotEqual(first['runs'][0]['id'],second['runs'][0]['id'])
   await self.app.router.shutdown();self.app=create_market_app(self.root/'data',self.version,self.root/'prefs.sqlite',TOKEN,CODE)
   self.assertEqual((await self.request('/api/v1/research-runs/'+run['id']))[1],run)
   restored=(await self.request('/api/v1/research-runs'))[1]['runs'];self.assertEqual(len(restored),2);self.assertEqual({r['id'] for r in restored},{run['id'],replayed['replay']['id']})
@@ -100,4 +102,4 @@ class ResearchAPI(unittest.IsolatedAsyncioTestCase):
   with self.assertRaisesRegex(ValueError,'RESEARCH_RUN_DATA_SCOPE'):runs.create('bad',definition,unlicensed)
   oversized={'synthetic':True,'coverage':'VERSIONED_SYNTHETIC_DATASET_ONLY','license':'project-test-only','quality_status':'VALIDATED_SYNTHETIC','payload':'x'*(5*1024*1024+1)}
   with self.assertRaisesRegex(ValueError,'RESEARCH_RUN_SIZE'):runs.create('too large',definition,oversized)
-  self.assertEqual(runs.list(),[])
+  self.assertEqual(runs.list()['runs'],[])
