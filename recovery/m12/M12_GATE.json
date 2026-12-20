@@ -1,0 +1,55 @@
+{
+  "stage": "M1.2_CLOSEOUT",
+  "status": "PARTIAL_PASS",
+  "exit_code": 4,
+  "automated_closeout": "PASS",
+  "source_fingerprint": "9d87ea39c99289f15a06dcafcb6b0cc1bb5169c2ab2fbce9be759f040e2f89cc",
+  "gates": {
+    "data_center_current_acceptance": "PASS",
+    "financial_data_v2": "PASS",
+    "formal_api_and_market_tests": "PASS",
+    "production_browser_interactions": "PASS",
+    "review_browser_interactions": "PASS",
+    "native_webview_interactions": "PASS",
+    "native_manual_acceptance": "NOT_RUN",
+    "performance_comparison": "PASS",
+    "resource_observation": "PARTIAL_PASS",
+    "synthetic_terminal_independent_acceptance": "BLOCKED",
+    "real_data_authorization": "BLOCKED",
+    "full_financial_correctness": "NOT_RUN",
+    "product_release": "NOT_RUN"
+  },
+  "financial_gates": {
+    "FIN-DATA": "PASS",
+    "FIN-PIT": "PASS",
+    "FIN-CALENDAR": "PASS",
+    "FIN-ACTION": "PASS",
+    "FIN-DATA-CROSS": "PASS"
+  },
+  "data_acceptance": {
+    "status": "PASS",
+    "scope": "DATA",
+    "run_id": "CENTER-20261128T070501Z-40fed102",
+    "fingerprint": "f27259a7f1f8ec389457b7e2f6bc3aa4bfcc9b8c430d3d76cb6df893608d6d6d",
+    "evidence": "docs/quality/m11-center-runs/CENTER-20261128T070501Z-40fed102/result.json",
+    "evidence_sha256": "0f80931865ed1112b9e18936db8383e0dfca33e62cfbe31aa9aacb1cd0f070b0",
+    "accepted_at": "2026-11-28T07:06:03.506321+00:00",
+    "scope_limit": "synthetic-data-center; real provider and product release excluded"
+  },
+  "evidence": {
+    "local_check": "docs/quality/m12-runs/M12-CHECK-20261128T070459Z-71c31c5d/result.json",
+    "production_browser": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/production-1795849627326/production.json",
+    "review_browser": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/browser-2026-11-28T07-08-06-427Z/browser.json",
+    "native": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/native-20261128T070932Z-1c8f0f/native.json",
+    "build": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/build-19be98a2/build.json",
+    "aggregate_benchmark": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/bench-final-f897c82f/aggregation-benchmark.json",
+    "sort_benchmark": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/bench-final-f897c82f/sort-benchmark.json",
+    "data_regression": "docs/quality/m11-center-runs/CENTER-20261128T070501Z-40fed102/result.json",
+    "trace": "docs/quality/m12-runs/M12-TRACE-3d2c7c33ac3a40c68d777e9475374e2e/result.json",
+    "native_snapshot": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/native-20261128T070932Z-1c8f0f/native.png",
+    "production_snapshot": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/production-1795849627326/production.png",
+    "browser_snapshot": "docs/quality/m12-runs/M12-CLOSEOUT-20261128T064349Z-6aa6b3a3/browser-2026-11-28T07-08-06-427Z/browser.png"
+  },
+  "stop_reason": "manual native acceptance NOT_RUN; independent synthetic-terminal review pending; no M1.3 implementation authorized",
+  "product_release": false
+}

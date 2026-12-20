@@ -1,0 +1,10 @@
+{
+  "run_id": "CENTER-error-ced651ebc37f437ea91c54b2e943adf6",
+  "module": "DATA",
+  "status": "ERROR",
+  "regression_status": "ERROR",
+  "fingerprint": "37328555a95e31154236cfc9ec348506b50043325db57e23cd290827af90afcb",
+  "report_path": "docs/quality/m11-center-runs/CENTER-error-ced651ebc37f437ea91c54b2e943adf6/result.json",
+  "error": "argument --module: invalid choice: 'INVALID' (choose from 'DATA', 'IND', 'BACKTEST', 'ALL')",
+  "exit_code": 5
+}

@@ -1,0 +1,10 @@
+
+> pfrt-mvp-web@0.0.0 test:import:http
+> node tests/import_http_browser_test.mjs
+
+PASS: real HTTP import, immutable version history, PIT historical bars, configurable MA/EMA overlays and insufficient-window legend, raw/adjusted MA(3) overlay and MA(C,3) workbench, future-function guard, and API/Web restart persistence
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

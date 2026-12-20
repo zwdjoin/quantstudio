@@ -1,0 +1,8 @@
+# Local build/runtime artifacts for the recovered M1.2 workspace.
+.m101/
+.m12/
+.m12*/
+apps/web/node_modules/
+apps/web/dist/
+**/__pycache__/
+*.py[cod]

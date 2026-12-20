@@ -1,0 +1,17 @@
+# Run triage
+
+This file keeps the first observed failures and their disposition. Passed runs are recorded separately in `run.json` and the preserved test logs.
+
+- Initial `test_api.py` run failed because the new `/api/v1/pool` handler function used the module-level name `pool`, shadowing the shared `ThreadPoolExecutor`. Renaming the handler to `instrument_pool` restored all pre-existing API cases. Final API suite: 16 passed.
+- The first lifecycle oracle fixture changed listing and delisting dates but left bars/factors outside those dates. Center correctly rejected it (`BAR_LISTING_CALENDAR`, then `FACTOR_LISTING_PERIOD`). The fixture was constrained to valid lifecycle rows; product validation stayed unchanged.
+- The first EMA oracle expected the input series unchanged. Independent recurrence arithmetic showed the correct values for 10,11,12,13,14 under EMA(3) are 10,10.5,11.25,12.125,13.0625. The test expectation was corrected, not the implementation.
+- First research-browser draft expected two screen rows while the UI was still using its default effective date 2024-01-04; the actual one-row result was correct for that date. The browser test now explicitly sets 2024-01-08 before comparing against the hand-calculated fixture.
+- A real HTTP server readiness probe initially omitted an allowed Origin, so the service returned its intended origin-denial status rather than the expected auth status. The probe now sends the native local Origin.
+- The existing import-browser check initially timed out on the old indicator-panel heading after the panel gained formula-asset controls. The selector was updated. The check then passed and continued to verify adjusted MA values and restart behavior.
+- A chart navigation assertion initially matched both “行情” and “应用到行情图表”; exact nav-button matching fixed the test selector. No product behavior changed for this harness-only issue.
+- The first remote GitHub Actions Run 13 executed all 31 market tests successfully but the locked M1.2 driver failed its exact expected-test-count binding. The two new research API tests were moved to `backend/tests/research` and gained a separate CI step; the original M1.2 suite returned to 29 tests and its binding remained enabled.
+- Independent review of the first PR head found revenue filtering compared raw values across `CNY` and `CNY_1000`. The API now normalizes supported synthetic CNY facts to CNY and returns the unit; an equivalent mixed-unit fixture verifies the same threshold outcome. The review also motivated the explicit MA(3) screening subset, whose values are checked against direct three-close arithmetic.
+
+No failures above were hidden by changing financial expected values or weakening acceptance gates.
+- Follow-up verification on the current changes used the repository `.venv` (Python 3.12). The default environment Python lacks the editable project install and produced import errors; this was an environment invocation issue. With `.venv`, the locked M1.2 suite passed 29/29 with required bindings, the separate research suite passed 2/2, the financial suite passed 51/51, and both HTTP/Chromium suites passed. No test was removed from the required binding set: only the two new research tests moved to their own suite.
+- GitHub Actions Run 14 for commit `b628c5fb7f5dee6a108ff0d1f802bc7476c4afcb` completed successfully, including the locked M1.2 suite, separate research API suite, financial regression, Web build, mock preview browser, and both real HTTP/Chromium checks.

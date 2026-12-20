@@ -1,0 +1,124 @@
+{
+  "scope": "synthetic schema v2 / synthetic-m11 / project-test-only / VALIDATED_SYNTHETIC only",
+  "base": "fa9498b8b5a5000cd4789dd664288893ca166ea2",
+  "branch": "feature/mvp-pool-formula-screening",
+  "formal_acceptance": false,
+  "results": [
+    {
+      "command": ".venv/bin/python scripts/m12_tests.py work/m12-final.json",
+      "status": "PASS",
+      "passed": 29,
+      "failed": 0,
+      "required_binding": true
+    },
+    {
+      "command": ".venv/bin/python -m unittest discover -s backend/tests/research -p 'test*.py'",
+      "status": "PASS",
+      "passed": 2,
+      "failed": 0,
+      "includes": [
+        "lifecycle/alias pool reference",
+        "formula CRUD/cross-instrument/PIT/restart",
+        "screening AND/OR/unit normalization/MA(3)"
+      ]
+    },
+    {
+      "command": ".venv/bin/python scripts/financial_test_driver.py work/financial-final.json",
+      "status": "PASS",
+      "passed": 51,
+      "failed": 0
+    },
+    {
+      "command": "npm run build --prefix apps/web -- --mode review",
+      "status": "PASS",
+      "details": "TypeScript and Vite; 44 modules"
+    },
+    {
+      "command": "npm run test:preview:browser --prefix apps/web",
+      "status": "PASS",
+      "scope": "mock API preview only"
+    },
+    {
+      "command": "PFRT_PYTHON=.venv/bin/python npm run test:import:http --prefix apps/web",
+      "status": "PASS",
+      "scope": "real FastAPI HTTP and Chromium; import/watchlist/PIT/fundamental/formula regressions and restart persistence"
+    },
+    {
+      "command": "PFRT_PYTHON=.venv/bin/python npm run test:research:http --prefix apps/web",
+      "status": "PASS",
+      "scope": "real FastAPI HTTP and Chromium; pool, close/revenue/MA(3) screening, saved criteria/formulas, result-to-watchlist, chart reuse, API restart"
+    }
+  ],
+  "independent_reference": {
+    "fixture_close_2024_01_08": {
+      "INS_SYN_00000": 14,
+      "INS_SYN_00001": 15,
+      "INS_SYN_00002": 16
+    },
+    "fixture_consolidated_revenue_raw": {
+      "INS_SYN_00000": {
+        "value": 1234.125,
+        "unit": "CNY_1000"
+      },
+      "INS_SYN_00001": null,
+      "INS_SYN_00002": {
+        "value": 1234.125,
+        "unit": "CNY_1000"
+      }
+    },
+    "fixture_consolidated_revenue_cny": {
+      "INS_SYN_00000": 1234125,
+      "INS_SYN_00001": null,
+      "INS_SYN_00002": 1234125
+    },
+    "fixture_sma3_2024_01_08": {
+      "INS_SYN_00000": 13,
+      "INS_SYN_00001": 14,
+      "INS_SYN_00002": 15
+    },
+    "close_gt_15_and_revenue_gt_0": [
+      "INS_SYN_00002"
+    ],
+    "close_gt_15_or_revenue_gt_0": [
+      "INS_SYN_00000",
+      "INS_SYN_00002"
+    ],
+    "sma3_gt_14": [
+      "INS_SYN_00002"
+    ],
+    "equivalent_cny_and_cny_1000_revenue_threshold_outcome": [
+      "INS_SYN_00000",
+      "INS_SYN_00002"
+    ],
+    "lifecycle_expected_listed_ids": {
+      "2024-01-02": [
+        "INS_SYN_00000",
+        "INS_SYN_00002"
+      ],
+      "2024-01-03": [
+        "INS_SYN_00000",
+        "INS_SYN_00001",
+        "INS_SYN_00002"
+      ],
+      "2024-01-05": [
+        "INS_SYN_00000",
+        "INS_SYN_00001"
+      ]
+    }
+  },
+  "limitations": [
+    "The available test universe contains three synthetic securities and is not real full-market coverage.",
+    "Screening supports close, fixed MA(3) on close, and consolidated income revenue normalized to CNY; at most eight single-level numeric predicates with AND/OR. NOT, nesting, other indicator conditions and the full screening requirement remain unimplemented.",
+    "Missing or suspended values are UNKNOWN and do not match numeric predicates; no missing-to-zero conversion or fallback to an earlier suspended bar is performed.",
+    "Formula support remains the existing bounded m04.2 subset; future-function denial coverage is a known list, not complete language proof. Values use binary64 approximation.",
+    "Original Git/governance snapshots, complete historical quality gate, formal data acceptance, real-data authorization, Rust/Tauri build and macOS native acceptance remain unresolved.",
+    "PR #11 Run 13 failed because two new research tests were initially placed in the exact-count locked M1.2 suite; the tests were split into an independent suite and CI step. Run 14 passed on the follow-up commit while retaining all 29 original M1.2 test bindings."
+  ],
+  "github_actions": {
+    "run_number": 14,
+    "run_id": 50584404974,
+    "commit": "b628c5fb7f5dee6a108ff0d1f802bc7476c4afcb",
+    "status": "PASS",
+    "job": "Synthetic data import and research checks"
+  }
+}

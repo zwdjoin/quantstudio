@@ -1,0 +1,125 @@
+{
+  "task": "TASK-BACKTEST-0001",
+  "scope": "single-instrument long-only synthetic daily close-vs-formula research backtest subset",
+  "branch": "feature/daily-backtest-synthetic-slice",
+  "formal_acceptance": false,
+  "rules": {
+    "data": "immutable schema v2 synthetic-m11 / project-test-only / VALIDATED_SYNTHETIC only; explicit version and as_of PIT",
+    "signals": "restricted causal formula is evaluated at daily close; buy when flat and close is above formula; sell when holding fixed quantity and close is below formula",
+    "execution": "signal can fill only at the next returned/manifest-calendar daily bar raw open; all-or-none fixed quantity; long-only; no automatic liquidation",
+    "cost": "fixed CNY commission per fill",
+    "valuation": "close and cash are valued with Decimal; an unknown suspended close with a held position is UNKNOWN rather than zero",
+    "fail_closed": "reject incomplete manifest-calendar bar coverage, unmodeled corporate actions, invalid or non-PIT rows, future functions and unsupported data scope"
+  },
+  "independent_reference": {
+    "hand_authored_bars": [
+      9,
+      10,
+      11,
+      10,
+      10
+    ],
+    "initial_cash_cny": "1000",
+    "fixed_quantity": 10,
+    "commission_per_fill_cny": "1",
+    "formula": "MA(C,2)",
+    "expected": [
+      "2024-01-03 close 10 > MA2 9.5 signals buy",
+      "2024-01-04 open 11 buys 10; cash = 1000 - 110 - 1 = 889",
+      "2024-01-05 close 10 < MA2 10.5 signals sell",
+      "2024-01-08 open 10 sells 10; cash/equity = 889 + 100 - 1 = 988"
+    ],
+    "HTTP_fixture_reference": "INS_SYN_00001 has closes 11,12,13,14,15; close 12 > MA2 11.5 signals buy; next bar open 13 buys 10 with fee 1 (cash 869); final close 15 gives equity 1019."
+  },
+  "results": [
+    {
+      "command": "./.venv/bin/python scripts/m12_tests.py work/daily-backtest-final-m12.json",
+      "result": "PASS 29/29; required definition bindings retained"
+    },
+    {
+      "command": "./.venv/bin/python -m unittest discover -s backend/tests/research -p 'test*.py'",
+      "result": "PASS 15/15; authenticated API, normalized offset PIT, persistence, replay, action and coverage rejection"
+    },
+    {
+      "command": "./.venv/bin/python -m unittest discover -s backend/tests/backtest -p 'test*.py'",
+      "result": "PASS 7/7; independent ledger, bounded decimal input, normalized offset/fractional PIT, no same-day fill and suspension semantics"
+    },
+    {
+      "command": "./.venv/bin/python scripts/financial_test_driver.py work/daily-backtest-final-financial.json",
+      "result": "PASS 51/51"
+    },
+    {
+      "command": "npm run build --prefix apps/web -- --mode review",
+      "result": "PASS TypeScript and Vite"
+    },
+    {
+      "command": "npm run test:preview:browser --prefix apps/web",
+      "result": "PASS mock API preview only"
+    },
+    {
+      "command": "PFRT_PYTHON=$PWD/.venv/bin/python npm run test:import:http --prefix apps/web",
+      "result": "PASS real HTTP import, PIT, formula, watchlist and restart regression"
+    },
+    {
+      "command": "PFRT_PYTHON=$PWD/.venv/bin/python npm run test:research:http --prefix apps/web",
+      "result": "PASS: real HTTP/Chromium run, replay, selecting a persisted run after API restart and replaying it, then API restart persistence"
+    }
+  ],
+  "limitations": [
+    "The fixture is synthetic and three-security; no real market or full-market claim.",
+    "This is not a formal market rules or trade execution model. It has fixed shares and fixed fees only; no slippage, tax schedule, minimum commission rule beyond the explicit fixed fee, partial fills, limit up/down, liquidity, corporate actions or dividends. Runs with any in-range corporate action are rejected.",
+    "No shorting, leverage, portfolio allocation or automatic end-of-run liquidation.",
+    "A suspended held position has unknown equity for that bar; the engine does not fill during suspension.",
+    "Only this bounded rule subset is implemented; TASK-BACKTEST-0010 and formal parent requirements remain open.",
+    "Formula threshold comparisons use m04.2 binary64 indicator outputs; only cash, fee, price, fill and equity postings use Decimal.",
+    "The research UI persists and replays runs; this subset does not save a named strategy asset or an editable strategy workspace."
+  ],
+  "evidence_files": [
+    "m12-results.json",
+    "financial-results.json",
+    "research-api-tests.log",
+    "backtest-unit-tests.log",
+    "web-build.log",
+    "preview-browser.log",
+    "import-http.log",
+    "research-backtest-http.log",
+    "triage.log"
+  ],
+  "revalidated_at": "2026-12-20T06:31:58Z",
+  "github_actions": {
+    "passed_runs": [
+      {
+        "run_number": 23,
+        "run_id": 50591434055,
+        "head_commit": "072dc336d4ff99155e0d1d84269d9f846efa7dc0",
+        "conclusion": "success",
+        "all_steps_passed": true
+      },
+      {
+        "run_number": 24,
+        "run_id": 50591633601,
+        "head_commit": "be2e32650726bf0ff46f198ddc05f0a7415c6d8a",
+        "conclusion": "success",
+        "all_steps_passed": true,
+        "base_branch_at_run": "feature/python-research-client"
+      },
+      {
+        "run_number": 25,
+        "run_id": 50593879650,
+        "head_commit": "6e8126d1fe21403a884a096d4ab896c699053596",
+        "conclusion": "success",
+        "all_steps_passed": true,
+        "base_branch_at_run": "main"
+      },
+      {
+        "run_number": 26,
+        "run_id": 50594466194,
+        "head_commit": "2ff18d540c3a6bea20e5215963064d137115a19b",
+        "conclusion": "success",
+        "all_steps_passed": true,
+        "base_branch_at_run": "main"
+      }
+    ]
+  },
+  "base_commit": "25935055a8585edbb0457fba35fc845f37fccee8"
+}

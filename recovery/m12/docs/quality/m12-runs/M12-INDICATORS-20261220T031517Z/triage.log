@@ -1,0 +1,6 @@
+Preserved first-attempt failures for M12-INDICATORS-20261220T031517Z:
+
+1. Running backend suites with the system Python failed because the environment did not have the project's pfrt/duckdb dependencies. A global editable install attempt reached /home/agent/.local/lib and failed with Errno 30 (read-only filesystem). Resolved by installing the declared project dependencies into /tmp/quantstudio-mvp-venv; no repository dependency files or test expectations were changed.
+2. The first real HTTP seed attempt failed with ModuleNotFoundError: duckdb for the same missing environment dependency. It passed after using the isolated venv.
+3. A first E2E draft used a 4-point MA expectation against the existing 3-row fixture. That assertion timed out; the test was corrected to use MA(2)=11.5, and to verify a period of 4 reports an insufficient window. MA(3) remains independently checked against 11.
+4. One evidence rerun ran Vite build and real browser E2E concurrently; the browser timed out while loading the review bundle. Re-running in CI order (build then browser, with no parallel build) passed. The final result is recorded in run.json and real-http.log.

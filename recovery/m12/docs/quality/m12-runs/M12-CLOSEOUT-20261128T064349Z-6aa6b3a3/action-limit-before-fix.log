@@ -1,0 +1,24 @@
+test_action_query_limit_applies_after_pit_corrections (test_m12_contract.FactorContractV2) ... FAIL
+test_factor_pre_on_and_after_delisting_rejected (test_m12_contract.FactorContractV2) ... ok
+test_migrated_original_financial_assertions_unchanged (test_m12_contract.FactorContractV2) ... ok
+test_old_immutable_version_not_changed_by_new_listing_contract (test_m12_contract.FactorContractV2) ... ok
+
+======================================================================
+FAIL: test_action_query_limit_applies_after_pit_corrections (test_m12_contract.FactorContractV2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zwd/work/project/qc/qc技术验证/pfrt_v0.30/backend/tests/center/test_m12_contract.py", line 34, in test_action_query_limit_applies_after_pit_corrections
+    rows=c.fetch(Query(version=v,dataset='actions',as_of='2024-01-05T00:00:00Z',limit=2));self.assertEqual([r['action_id'] for r in rows],['Y_NEW','Z_NEW'])
+AssertionError: Lists differ: ['Y_NEW'] != ['Y_NEW', 'Z_NEW']
+
+Second list contains 1 additional elements.
+First extra element 1:
+'Z_NEW'
+
+- ['Y_NEW']
++ ['Y_NEW', 'Z_NEW']
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.088s
+
+FAILED (failures=1)

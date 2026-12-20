@@ -1,0 +1,16 @@
+
+> pfrt-mvp-web@0.0.0 test:import:http
+> node tests/import_http_browser_test.mjs
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+response.json: Protocol error (Network.getResponseBody): No data found for resource with given identifier
+Response body is not available for a response that was navigated away from. Read response.body() before triggering any navigation.
+    at /workspace/quantstudio-mvp/recovery/m12/apps/web/tests/import_http_browser_test.mjs:151:47 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v24.22.3

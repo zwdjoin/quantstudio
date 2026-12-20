@@ -1,0 +1,69 @@
+{
+  "run_id": "M12-INDICATORS-20261220T030604Z",
+  "scope": "synthetic M1.2 schema v2 only",
+  "formal_acceptance": "NOT_RUN",
+  "real_provider_data": "NOT_USED",
+  "indicator_candidate_source": "origin/feature/indicators-future-function-guard at 3ab2c1bb8b22fe2d37a48070eae983d55f91efb8",
+  "results": [
+    {
+      "name": "market",
+      "command": [
+        "/tmp/quantstudio-m12-venv/bin/python",
+        "recovery/m12/scripts/m12_tests.py",
+        "/workspace/quantstudio-mvp/recovery/m12/docs/quality/m12-runs/M12-INDICATORS-20261220T030604Z/market-tests.json"
+      ],
+      "exit_code": 0,
+      "log": "market.log"
+    },
+    {
+      "name": "financial_data",
+      "command": [
+        "/tmp/quantstudio-m12-venv/bin/python",
+        "recovery/m12/scripts/financial_test_driver.py",
+        "/workspace/quantstudio-mvp/recovery/m12/docs/quality/m12-runs/M12-INDICATORS-20261220T030604Z/financial-tests.json"
+      ],
+      "exit_code": 0,
+      "log": "financial_data.log"
+    },
+    {
+      "name": "web_build",
+      "command": [
+        "npm",
+        "run",
+        "build",
+        "--prefix",
+        "recovery/m12/apps/web",
+        "--",
+        "--mode",
+        "review"
+      ],
+      "exit_code": 0,
+      "log": "web_build.log"
+    },
+    {
+      "name": "mock_api_browser",
+      "command": [
+        "npm",
+        "run",
+        "test:preview:browser",
+        "--prefix",
+        "recovery/m12/apps/web"
+      ],
+      "exit_code": 0,
+      "log": "mock_api_browser.log"
+    },
+    {
+      "name": "real_http_mvp_browser",
+      "command": [
+        "npm",
+        "run",
+        "test:import:http",
+        "--prefix",
+        "recovery/m12/apps/web"
+      ],
+      "exit_code": 0,
+      "log": "real_http_mvp_browser.log"
+    }
+  ],
+  "triage": "Reused m04.2 bounded causal indicator core from remote PR #7 commit 3ab2c1b without merging round4. Formula calculation is pinned to an authorized immutable version and PIT bars; raw and adjusted views share the same price mode/anchor as the chart. UI provides formula values and fixed MA(3) overlay, with whitespace gaps preserved. Results use binary64 approximate arithmetic, not exact-decimal monetary values; future-function denylist is intentionally partial. Independent reviews found/fixed historical version authorization and raw-vs-adjusted overlay consistency. Versions list filters allowlisted metadata before limiting; actual bars/formula queries verify through Center; listing does not strict-rehash parquet until query."
+}

@@ -1,0 +1,96 @@
+/workspace/quantstudio-mvp/backend/src/pfrt/market/api.py:405: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  @app.on_event('shutdown')
+/workspace/quantstudio-mvp/.venv/lib/python3.12/site-packages/fastapi/applications.py:4579: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  return self.router.on_event(event_type)
+Executing <Task finished name='Task-1' coro=<ResearchAPI.asyncSetUp() done, defined at /workspace/quantstudio-mvp/backend/tests/research/test_research_api.py:9> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.269 seconds
+/workspace/quantstudio-mvp/backend/src/pfrt/market/api.py:405: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  @app.on_event('shutdown')
+/workspace/quantstudio-mvp/.venv/lib/python3.12/site-packages/fastapi/applications.py:4579: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  return self.router.on_event(event_type)
+./workspace/quantstudio-mvp/backend/src/pfrt/market/api.py:405: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  @app.on_event('shutdown')
+/workspace/quantstudio-mvp/.venv/lib/python3.12/site-packages/fastapi/applications.py:4579: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  return self.router.on_event(event_type)
+Executing <Task finished name='Task-6' coro=<ResearchAPI.asyncSetUp() done, defined at /workspace/quantstudio-mvp/backend/tests/research/test_research_api.py:9> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.158 seconds
+/workspace/quantstudio-mvp/backend/src/pfrt/market/api.py:405: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  @app.on_event('shutdown')
+/workspace/quantstudio-mvp/.venv/lib/python3.12/site-packages/fastapi/applications.py:4579: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  return self.router.on_event(event_type)
+./workspace/quantstudio-mvp/backend/src/pfrt/market/api.py:405: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  @app.on_event('shutdown')
+/workspace/quantstudio-mvp/.venv/lib/python3.12/site-packages/fastapi/applications.py:4579: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  return self.router.on_event(event_type)
+Executing <Task finished name='Task-11' coro=<ResearchAPI.asyncSetUp() done, defined at /workspace/quantstudio-mvp/backend/tests/research/test_research_api.py:9> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.202 seconds
+Executing <Task finished name='Task-12' coro=<ResearchAPI.test_research_run_storage_fails_closed_on_scope_and_size() done, defined at /workspace/quantstudio-mvp/backend/tests/research/test_research_api.py:98> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.179 seconds
+./workspace/quantstudio-mvp/backend/src/pfrt/market/api.py:405: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  @app.on_event('shutdown')
+/workspace/quantstudio-mvp/.venv/lib/python3.12/site-packages/fastapi/applications.py:4579: DeprecationWarning:
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+  return self.router.on_event(event_type)
+Executing <Task finished name='Task-16' coro=<ResearchAPI.asyncSetUp() done, defined at /workspace/quantstudio-mvp/backend/tests/research/test_research_api.py:9> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.302 seconds
+Executing <Task pending name='Task-17' coro=<ResearchAPI.test_versioned_pool_lifecycle_alias_and_independent_screen_reference() running at /workspace/quantstudio-mvp/backend/tests/research/test_research_api.py:31> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/tasks.py:922, Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:448> cb=[_run_until_complete_cb() at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:181] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.180 seconds
+Executing <Task pending name='Task-17' coro=<ResearchAPI.test_versioned_pool_lifecycle_alias_and_independent_screen_reference() running at /workspace/quantstudio-mvp/backend/tests/research/test_research_api.py:43> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/tasks.py:922, Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:448> cb=[_run_until_complete_cb() at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:181] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.160 seconds
+.
+----------------------------------------------------------------------
+Ran 4 tests in 2.867s
+
+OK

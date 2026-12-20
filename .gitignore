@@ -39,3 +39,4 @@ round4/ui/node_modules
 *.parquet.staging
 
 /.quantstudio-local/
+/work/

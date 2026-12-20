@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/workspace/quantstudio-mvp/recovery/m12/scripts/m12_tests.py", line 24, in <module>
+    suite=unittest.TestLoader().discover(str(R/'backend/tests/market'));result=unittest.TextTestRunner(verbosity=2,resultclass=Result).run(suite);required=json.loads((R/'M12_REQUIRED_TESTS.json').read_text());actual={x['test_id']:x for x in observed};bindings=all(k in actual and actual[k]['status']=='PASS' and actual[k]['assertions']>=v['min_assertions'] and actual[k]['definition_sha256']==v['definition_sha256'] for k,v in required.items());status='PASS' if result.wasSuccessful() and bindings and len(required)==len(actual) else 'FAIL';Path(sys.argv[1]).write_text(json.dumps(dict(status=status,required_binding=bindings,tests=observed),indent=2));raise SystemExit(0 if status=='PASS' else 1)
+                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/runner.py", line 240, in run
+    test(result)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 690, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 609, in run
+    result.startTest(self)
+  File "/workspace/quantstudio-mvp/recovery/m12/scripts/m12_tests.py", line 12, in startTest
+    test._assertions=0;tree=ast.parse(Path(inspect.getfile(test.__class__)).read_text());cls=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name==test.__class__.__name__);node=next(n for n in cls.body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name==test._testMethodName);test._definition_sha=definition_hash(node)
+                                                                                                                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration

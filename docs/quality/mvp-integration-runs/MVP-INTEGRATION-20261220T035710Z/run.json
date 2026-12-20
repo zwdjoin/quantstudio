@@ -1,0 +1,58 @@
+{
+  "run_id": "MVP-INTEGRATION-20261220T035710Z",
+  "branch": "integration/mvp-research-baseline",
+  "candidate_head": "7ba36196d2ebcdf2d9dda2e15bc3a00a89ceacd3",
+  "captured_at_utc": "2026-12-20T03:57:10Z",
+  "data_scope": "synthetic schema v2; project-test-only; no real provider data",
+  "commands": [
+    {
+      "command": "python -m pip install -e .",
+      "status": "PASS",
+      "note": "editable candidate package install"
+    },
+    {
+      "command": "python scripts/m12_tests.py <report>",
+      "status": "PASS",
+      "tests": 29,
+      "required_binding": true,
+      "assertions": 510
+    },
+    {
+      "command": "python scripts/financial_test_driver.py <report>",
+      "status": "PASS",
+      "tests": 51,
+      "assertions": 387
+    },
+    {
+      "command": "npm run build --prefix apps/web -- --mode review",
+      "status": "PASS",
+      "typescript": "PASS",
+      "vite": "PASS",
+      "modules_transformed": 44
+    },
+    {
+      "command": "npm run test:preview:browser --prefix apps/web",
+      "status": "PASS",
+      "scope": "mock API; selected bytes/hash and rendered preview"
+    },
+    {
+      "command": "npm run test:import:http --prefix apps/web",
+      "status": "PASS",
+      "scope": "real FastAPI/Vite/Chromium; import, immutable versions, PIT bars/facts, indicators, restart persistence"
+    }
+  ],
+  "preserved_initial_failures": [
+    {
+      "command": "python scripts/financial_test_driver.py <report> (first root migration run)",
+      "status": "FAIL",
+      "reason": "missing root docs/quality/contracts/m12-v1/backend/tests/center/test_center.py referenced by locked migration assertion test; copied original M1.2 baseline snapshot without changing it; rerun PASS 51/51."
+    },
+    {
+      "command": "npm ci --prefix apps/web (local environment)",
+      "status": "FAIL",
+      "exit_code": 254,
+      "reason": "npm cache attempted /home/agent/.npm/_cacache, a read-only/unavailable location, and package extraction reported ENOENT/TAR_ENTRY errors. Local build/browser checks used preinstalled modules from recovery/m12 matching the same package-lock; GitHub CI still must verify clean-runner npm ci."
+    }
+  ],
+  "acceptance_boundary": "Local candidate verification only. Historical M1.2 gate remains incomplete; formal requirement acceptance, Rust/Tauri build, native macOS review, real data authorization, and GitHub CI are not claimed as passed."
+}

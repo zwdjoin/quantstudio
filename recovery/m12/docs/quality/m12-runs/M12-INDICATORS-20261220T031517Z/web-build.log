@@ -1,0 +1,18 @@
+
+> pfrt-mvp-web@0.0.0 build
+> tsc --noEmit && vite build --mode review
+
+vite v7.3.8 building client environment for review...
+transforming...
+✓ 44 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.26 kB │ gzip:   0.22 kB
+dist/assets/index-C60Kjt-W.css    6.70 kB │ gzip:   2.07 kB
+dist/assets/index-BJiTUSsv.js   480.63 kB │ gzip: 150.07 kB
+✓ built in 3.40s
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

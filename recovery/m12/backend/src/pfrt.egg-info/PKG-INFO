@@ -1,0 +1,9 @@
+Metadata-Version: 2.2
+Name: pfrt
+Version: 0.1.0.dev0
+Summary: PFRT MVP foundation; no production financial modules enabled
+Requires-Python: >=3.9
+Requires-Dist: fastapi==0.128.8
+Requires-Dist: uvicorn==0.39.0
+Requires-Dist: pydantic==2.13.5
+Requires-Dist: duckdb==1.4.2

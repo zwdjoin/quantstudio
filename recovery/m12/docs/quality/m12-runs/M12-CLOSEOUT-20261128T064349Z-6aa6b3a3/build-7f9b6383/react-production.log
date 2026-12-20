@@ -1,0 +1,13 @@
+
+> pfrt-mvp-web@0.0.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 44 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.26 kB │ gzip:   0.22 kB
+dist/assets/index-B-gYSkPH.css    4.63 kB │ gzip:   1.59 kB
+dist/assets/index-DjoJxUHW.js   464.24 kB │ gzip: 144.48 kB
+✓ built in 1.32s
