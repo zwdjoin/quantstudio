@@ -61,6 +61,64 @@ export interface MarketQuery {
   end?: string | null;
   limit?: number;
 }
+export interface BacktestDefinition {
+  version: string;
+  instrument_id: string;
+  start: string;
+  end: string;
+  as_of: string;
+  formula: string;
+  initial_cash: string;
+  quantity: number;
+  commission_per_fill: string;
+}
+export interface BacktestFill {
+  side: "BUY" | "SELL";
+  signal_date: string;
+  signal_available_at: string;
+  fill_date: string;
+  bar_available_at: string;
+  price: string;
+  quantity: number;
+  commission: string;
+  cash_after: string;
+  position_after: number;
+}
+export interface BacktestResult {
+  version: string;
+  as_of: string;
+  instrument_id: string;
+  formula: string;
+  formula_engine: string;
+  price_view: "raw";
+  initial_cash: string;
+  quantity: number;
+  commission_per_fill: string;
+  cash: string;
+  position: number;
+  equity: string | null;
+  fills: BacktestFill[];
+  orders: (BacktestFill | Record<string, unknown>)[];
+  equity_curve: Record<string, unknown>[];
+  status: "COMPLETED" | "COMPLETED_WITH_UNKNOWN_MARKS";
+  model: string;
+  limitations: string[];
+  source: string;
+  license: string;
+  quality_status: string;
+  synthetic: true;
+  coverage: "VERSIONED_SYNTHETIC_DATASET_ONLY";
+}
+export interface BacktestRun {
+  id: string;
+  name: string;
+  definition: BacktestDefinition;
+  result: BacktestResult;
+  status: string;
+  started_at: string;
+  completed_at: string;
+  replay_of: string | null;
+}
 export interface MasterResponse {
   version: string;
   rows: (Record<string, unknown>)[];

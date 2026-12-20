@@ -634,7 +634,7 @@ TASK-QUANT-0087,REQ-QUANT-0087,详细设计并实现：策略测试及验证状�
 TASK-QUANT-0088,REQ-QUANT-0088,详细设计并实现：策略研究记录及修改原因,P0,未计划,需求复核及依赖确认,
 TASK-QUANT-0089,REQ-QUANT-0089,详细设计并实现：策略导入导出,P0,未计划,需求复核及依赖确认,
 TASK-QUANT-0090,REQ-QUANT-0090,详细设计并实现：策略归档及停用管理,P0,未计划,需求复核及依赖确认,
-TASK-BACKTEST-0001,REQ-BACKTEST-0001,详细设计并实现：单标的历史回测,P0,未计划,需求复核及依赖确认,
+TASK-BACKTEST-0001,REQ-BACKTEST-0001,详细设计并实现：单标的历史回测,P0,进行中（固定费用/下一日开盘的合成单标的子集）,"单资产长仓；只使用锁定 synthetic schema v2 原始日线；受限公式 MA(C,2)；收盘信号延至下一条日线开盘按固定股数全成，固定单次手续费；不包含滑点、公司行动、部分成交、完整市场规则或实盘。独立账本值、API持久化/复现和真实 HTTP 浏览器检查见 docs/quality/daily-backtest/。",feature/daily-backtest-synthetic-slice
 TASK-BACKTEST-0002,REQ-BACKTEST-0002,详细设计并实现：多标的组合回测,P0,未计划,需求复核及依赖确认,
 TASK-BACKTEST-0003,REQ-BACKTEST-0003,详细设计并实现：全市场标的池回测,P0,未计划,需求复核及依赖确认,
 TASK-BACKTEST-0004,REQ-BACKTEST-0004,详细设计并实现：股票回测,P0,未计划,需求复核及依赖确认,

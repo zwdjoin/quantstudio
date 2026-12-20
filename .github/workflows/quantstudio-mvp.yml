@@ -48,6 +48,9 @@ jobs:
       - name: Run synthetic research API tests
         run: python -m unittest discover -s backend/tests/research -p 'test*.py'
 
+      - name: Run bounded daily backtest tests
+        run: python -m unittest discover -s backend/tests/backtest -p 'test*.py'
+
       - name: Run financial and data regression suite
         run: python scripts/financial_test_driver.py "$RUNNER_TEMP/financial-tests.json"
 

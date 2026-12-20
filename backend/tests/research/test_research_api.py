@@ -103,3 +103,51 @@ class ResearchAPI(unittest.IsolatedAsyncioTestCase):
   oversized={'synthetic':True,'coverage':'VERSIONED_SYNTHETIC_DATASET_ONLY','license':'project-test-only','quality_status':'VALIDATED_SYNTHETIC','payload':'x'*(5*1024*1024+1)}
   with self.assertRaisesRegex(ValueError,'RESEARCH_RUN_SIZE'):runs.create('too large',definition,oversized)
   self.assertEqual(runs.list()['runs'],[])
+
+ async def test_synthetic_daily_backtest_persists_replays_and_uses_next_open(self):
+  definition={'version':self.version,'instrument_id':'INS_SYN_00001','start':'2024-01-02','end':'2024-01-08','as_of':'2025-01-01T00:00:00Z','formula':'MA(C,2)','initial_cash':'1000','quantity':10,'commission_per_fill':'1'}
+  status,run,_=await self.request('/api/v1/backtest-runs',{'name':'合成日线 MA2','definition':definition})
+  self.assertEqual(status,200);result=run['result']
+  self.assertEqual(result['fills'][0]['signal_date'],'2024-01-03');self.assertEqual(result['fills'][0]['fill_date'],'2024-01-04')
+  self.assertEqual(result['fills'][0]['price'],'13');self.assertEqual(result['fills'][0]['cash_after'],'869')
+  self.assertEqual(result['equity'],'1019');self.assertEqual(result['license'],'project-test-only')
+  status,replay,_=await self.request('/api/v1/backtest-runs/'+run['id']+'/replay',method='POST')
+  self.assertEqual(status,200);self.assertTrue(replay['matches_original']);self.assertEqual(replay['replay']['replay_of'],run['id'])
+  listing=(await self.request('/api/v1/backtest-runs'))[1];self.assertEqual(listing['count'],2)
+  await self.app.router.shutdown();self.app=create_market_app(self.root/'data',self.version,self.root/'prefs.sqlite',TOKEN,CODE)
+  restored=(await self.request('/api/v1/backtest-runs/'+run['id']))[1]
+  self.assertEqual(restored,run)
+  self.assertEqual((await self.request('/api/v1/backtest-runs'))[1]['count'],2)
+
+ async def test_synthetic_daily_backtest_endpoint_requires_local_auth(self):
+  status,body,_=await self.request('/api/v1/backtest-runs',{'name':'unauthorized','definition':{}},auth=None)
+  self.assertEqual(status,401);self.assertEqual(body['code'],'AUTH_REQUIRED')
+
+ async def test_daily_backtest_preserves_unknown_suspension_mark_state(self):
+  data=fixture()
+  row=next(r for r in data['market_bar'] if r['instrument_id']=='INS_SYN_00001' and r['trade_date']=='2024-01-05')
+  row.update(status='SUSPENDED',open=None,high=None,low=None,close=None,volume='0',turnover='0')
+  version=Center(self.root/'data').publish_request(data,'backtest-suspended')
+  definition={'version':version,'instrument_id':'INS_SYN_00001','start':'2024-01-02','end':'2024-01-08','as_of':'2025-01-01T00:00:00Z','formula':'MA(C,2)','initial_cash':'1000','quantity':10,'commission_per_fill':'1'}
+  status,run,_=await self.request('/api/v1/backtest-runs',{'name':'停牌估值状态','definition':definition})
+  self.assertEqual(status,200);self.assertEqual(run['status'],'COMPLETED_WITH_UNKNOWN_MARKS')
+  self.assertIsNone(run['result']['equity_curve'][3]['equity'])
+
+ async def test_daily_backtest_rejects_unmodeled_corporate_actions(self):
+  definition={'version':self.version,'instrument_id':'INS_SYN_00000','start':'2024-01-02','end':'2024-01-08','as_of':'2025-01-01T00:00:00Z','formula':'MA(C,2)','initial_cash':'1000','quantity':10,'commission_per_fill':'1'}
+  status,body,_=await self.request('/api/v1/backtest-runs',{'name':'未建模公司行动','definition':definition})
+  self.assertEqual(status,422);self.assertEqual(body['code'],'BACKTEST_CORPORATE_ACTION_UNSUPPORTED')
+
+ async def test_daily_backtest_rejects_missing_session_bar_coverage(self):
+  data=fixture();data['market_bar']=[r for r in data['market_bar'] if not (r['instrument_id']=='INS_SYN_00001' and r['trade_date']=='2024-01-04')]
+  version=Center(self.root/'data').publish_request(data,'backtest-gap')
+  definition={'version':version,'instrument_id':'INS_SYN_00001','start':'2024-01-02','end':'2024-01-08','as_of':'2025-01-01T00:00:00Z','formula':'MA(C,2)','initial_cash':'1000','quantity':10,'commission_per_fill':'1'}
+  status,body,_=await self.request('/api/v1/backtest-runs',{'name':'缺行情日','definition':definition})
+  self.assertEqual(status,422);self.assertEqual(body['code'],'BACKTEST_BAR_COVERAGE')
+
+ async def test_daily_backtest_rejects_instrument_not_listed_for_full_range(self):
+  data=fixture();data['master'][1]['listed_on']='2024-01-03';data['market_bar']=[r for r in data['market_bar'] if not (r['instrument_id']=='INS_SYN_00001' and r['trade_date']=='2024-01-02')];data['factors']=[r for r in data['factors'] if not (r['instrument_id']=='INS_SYN_00001' and r['trade_date']=='2024-01-02')]
+  version=Center(self.root/'data').publish_request(data,'backtest-not-listed')
+  definition={'version':version,'instrument_id':'INS_SYN_00001','start':'2024-01-02','end':'2024-01-08','as_of':'2025-01-01T00:00:00Z','formula':'MA(C,2)','initial_cash':'1000','quantity':10,'commission_per_fill':'1'}
+  status,body,_=await self.request('/api/v1/backtest-runs',{'name':'范围外标的','definition':definition})
+  self.assertEqual(status,422);self.assertEqual(body['code'],'BACKTEST_INSTRUMENT_SCOPE')

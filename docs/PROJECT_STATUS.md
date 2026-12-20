@@ -120,4 +120,13 @@ AI用于自然语言查询、知识库检索、研究辅助、公式/脚本解�
 - 本地验证：研究 API/客户端 8 项通过，锁定 M1.2 市场 29/29（保留必要定义绑定），financial/Center 51/51，Web review build、mock preview browser、真实 HTTP 导入/重启和研究工作台/客户端/重启检查通过。FastAPI 既有 `on_event` 弃用提示出现但未影响测试结果。细节与输出：`docs/quality/python-client/PYCLIENT-20261220T054429Z/`。
 - 独立评审在首个客户端提交上发现 urllib 代理环境可能转发 loopback Bearer token；已禁用代理处理，并以显式 HTTP/HTTPS proxy 环境模拟增加回归。修复后的客户端 8 项研究/API测试、研究工作台真实 HTTP 和导入/重启 Chromium 回归均通过，PR #13 修复 head `04283dc4e1e207d12ad64788244e4e29ec579a22` 的 GitHub Actions Run 20 全部成功。初次真实导入浏览器进程有一次超过两分钟的挂起，停止测试自身服务后单独重跑成功，详情保存在 triage log。
 - `TASK-RESEARCH-0004` / `TC-RESEARCH-0004` 当前仅标记限定合成只读客户端子集通过；REQ 父项仍未正式验收。任意 Python 脚本执行、研究环境隔离、第三方依赖、Notebook 和真实数据仍未实现/授权。合成夹具不代表真实全市场。
-- 下一滚动任务建议：按 `TASK-BACKTEST-0010` 和架构中受限 SDK / 因果访问原则先形成日线回测的单资产限定设计及独立参考案例，再实施 synthetic 子集；任何脚本运行仍需先解决受信任策略表达式或经过验证的操作系统隔离边界。真实数据授权及完整历史门禁继续独立阻塞。
+- 后续滚动任务已开始：`TASK-BACKTEST-0001` 单标的日线合成子集，锁定版本/PIT、受限 MA(2) 规则、下一条日线开盘成交、固定股数/手续费和不可变结果复现；完整财务规则及正式接受仍受限。
+
+
+### 2026-12-20 TASK-BACKTEST-0001：单标的合成日线回测子集
+
+- 新独立分支 `feature/daily-backtest-synthetic-slice` 基于 Python 只读客户端分支；实现受限 `MA(C,2)` close-vs-formula 长仓研究规则。信号在收盘计算，只能在下一条 manifest-calendar 交易日的原始开盘按固定股数全成；每次成交收固定手续费，Decimal 记录资金、成交金额、手续费和权益；策略阈值复用 m04.2 的 binary64 公式结果并在运行记录中声明。无自动清仓。
+- 研究 API 按显式不可变版本和 PIT 读取，要求主数据标的在范围末日有效；拒绝不完整日线 session、未建模公司行动、越权版本、异常数据与未来函数。SQLite 保存 append-only 运行及完整结果；重放使用原数据版本，创建关联的新运行。当前工作台可运行、选择已保存运行、复现并显示模型、PIT、资金、持仓、成交数及合成边界；真实 HTTP 浏览器检查覆盖 API 重启后重新授权、加载旧运行及再复现。
+- 独立手算输入 `9,10,11,10,10`、初始现金 1000 CNY、固定 10 股、单次费用 1 CNY、`MA(C,2)`：Jan 3 close 10>9.5 买入信号；Jan 4 open 11 买入后现金 889；Jan 5 close 10<10.5 卖出信号；Jan 8 open 10 卖出后现金/权益 988。真实 HTTP 工作台夹具独立预期期末权益 1019，且保存、复现和 API 重启后运行仍可读取。
+- 验证：M1.2 29/29（定义绑定保留）、研究/回测 API 14/14、回测单元 5/5、financial/Center 51/51、Web 构建、mock preview、真实 HTTP 导入回归及真实 HTTP/Chromium 回测保存/复现重启联调均通过。证据：`docs/quality/daily-backtest/DAILY-BT-20261220T060749Z/`。
+- 限制：仅授权 synthetic schema v2/project-test-only。单资产、long-only、固定数量/固定手续费模型；不模拟滑点、税、最小佣金规则、部分成交、涨跌停、流动性、公司行动、股息/拆并或复杂交易规则；遇到有行动的区间拒绝运行，持仓遇停牌时权益为 UNKNOWN，不假设成交。它不是正式回测/执行模型，REQ 父项仍未正式验收；`TASK-BACKTEST-0010` 日线完整能力仍未完成。

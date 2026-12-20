@@ -1,0 +1,7 @@
+# Triage and design corrections
+
+- The first suspension API test suspended the bar that should have filled the entry. Because the engine correctly cancelled that unfilled order, there was no held position to value and cash-only equity remained known. The fixture was corrected to suspend after a completed buy so UNKNOWN mark behavior is tested with an actual position.
+- The schema v2 fixture contains a cash-dividend action for INS_SYN_00000. This engine does not model corporate actions, so the API now rejects any in-range action for the selected security. The workbench defaults to INS_SYN_00001 for its HTTP example, and a rejection test covers unmodeled actions.
+- The service now compares all returned bars to the manifest calendar across the requested range and rejects missing session bars, preventing an order from silently skipping a missing session and filling later.
+
+- A later API test initially changed listed_on without removing the pre-listing bar, so Center correctly rejected that synthetic dataset during publication. The test fixture was corrected to remove that date's bar and factor row; the API then failed closed with BACKTEST_INSTRUMENT_SCOPE as intended.

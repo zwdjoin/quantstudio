@@ -11,7 +11,8 @@ from pfrt.datasets.model import utc,day
 from pfrt.datasets.preview import MAX_BYTES as PREVIEW_MAX_BYTES,parse_selected,preview_snapshot
 from pfrt.indicators import evaluate as evaluate_formula,VERSION as INDICATOR_VERSION
 from .quotes import aggregate_quotes
-from .configuration import Preferences,Workspace,FormulaAssets,ScreeningAssets,ResearchRuns
+from .configuration import Preferences,Workspace,FormulaAssets,ScreeningAssets,ResearchRuns,BacktestRuns
+from pfrt.backtest import simulate_single_asset
 from .contracts import BootstrapResponse,BarsResponse,QueryResponse,MasterResponse,CalendarResponse,PreferenceResponse
 WEB='http://127.0.0.1:5184';NATIVE='tauri://localhost'
 class Login(BaseModel):
@@ -79,6 +80,21 @@ class ResearchRunCreate(BaseModel):
  model_config=ConfigDict(extra='forbid')
  name:str=Field(min_length=1,max_length=80)
  definition:ScreenRequest
+class BacktestDefinition(BaseModel):
+ model_config=ConfigDict(extra='forbid')
+ version:str=Field(min_length=32,max_length=32,pattern=r'^[a-f0-9]{32}$')
+ instrument_id:str=Field(min_length=1,max_length=80)
+ start:str=Field(min_length=10,max_length=10)
+ end:str=Field(min_length=10,max_length=10)
+ as_of:str=Field(min_length=20,max_length=40)
+ formula:str=Field(min_length=1,max_length=512)
+ initial_cash:Decimal=Field(gt=0,allow_inf_nan=False)
+ quantity:int=Field(ge=1,le=1000000,strict=True)
+ commission_per_fill:Decimal=Field(ge=0,allow_inf_nan=False)
+class BacktestRunCreate(BaseModel):
+ model_config=ConfigDict(extra='forbid')
+ name:str=Field(min_length=1,max_length=80)
+ definition:BacktestDefinition
 class APIBoundary:
  def __init__(self,app,native_token,web_code,port,request_seconds=15):self.request_seconds=request_seconds;self.app=app;self.native_token=native_token;self.web_code=web_code;self.port=port;self.sessions={};self.login_used=False
  async def __call__(self,scope,receive,send):
@@ -132,6 +148,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  formulas=FormulaAssets(preferences)
  screens=ScreeningAssets(preferences)
  research_runs=ResearchRuns(preferences)
+ backtest_runs=BacktestRuns(preferences)
  app=FastAPI(title='PFRT local market',docs_url=None,redoc_url=None,openapi_url=None)
  pool=ThreadPoolExecutor(max_workers=2)
  semaphore=asyncio.Semaphore(2)
@@ -393,6 +410,43 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   import datetime
   original=await work(lambda:research_runs.get(run_id));definition=ScreenRequest.model_validate(original['definition']);started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z');result=await screen(definition)
   name=original['name'][:70]+'（复现）';replay=await work(lambda:research_runs.create(name,original['definition'],result,run_id,started_at))
+  return {'original_run_id':run_id,'replay':replay,'matches_original':result==original['result']}
+ async def execute_backtest(body:BacktestDefinition):
+  day(body.start);day(body.end);utc(body.as_of)
+  if body.start>body.end:raise ValueError('BACKTEST_DATE_RANGE')
+  def load():
+   manifest=center.verify(body.version,strict=True)
+   if manifest.get('schema_version')!=2 or manifest.get('source')!='synthetic-m11' or manifest.get('license')!='project-test-only' or manifest.get('quality_status')!='VALIDATED_SYNTHETIC':raise ValueError('VERSION_DATA_SCOPE')
+   master=center.master(body.version)
+   start_item=next((row for row in master.instruments(body.start) if row['instrument_id']==body.instrument_id),None)
+   end_item=next((row for row in master.instruments(body.end) if row['instrument_id']==body.instrument_id),None)
+   listed_start=bool(start_item and start_item['status']=='LISTED' and start_item['asset_type']=='equity')
+   listed_end=bool(end_item and end_item['status']=='LISTED' and end_item['asset_type']=='equity')
+   if not listed_start or not listed_end:raise ValueError('BACKTEST_INSTRUMENT_SCOPE')
+   actions=center.fetch(Query(version=body.version,dataset='actions',as_of=body.as_of,instruments=[body.instrument_id],start=body.start,end=body.end,limit=10000))
+   if actions:raise ValueError('BACKTEST_CORPORATE_ACTION_UNSUPPORTED')
+   bars=center.fetch(Query(version=body.version,dataset='market_bar',as_of=body.as_of,instruments=[body.instrument_id],start=body.start,end=body.end,limit=10000))
+   expected=[on for on in manifest.get('calendar',[]) if body.start<=on<=body.end]
+   if not expected or [row['trade_date'] for row in bars]!=expected:raise ValueError('BACKTEST_BAR_COVERAGE')
+   result=simulate_single_asset(instrument_id=body.instrument_id,bars=bars,formula=body.formula,initial_cash=body.initial_cash,quantity=body.quantity,commission_per_fill=body.commission_per_fill,version=body.version,as_of=body.as_of)
+   return {**result,'source':manifest['source'],'license':manifest['license'],'quality_status':manifest['quality_status'],'synthetic':True,'coverage':'VERSIONED_SYNTHETIC_DATASET_ONLY'}
+  return await work(load)
+ @app.get('/api/v1/backtest-runs')
+ async def backtest_run_list(limit:int=Parameter(default=50,ge=1,le=100),offset:int=Parameter(default=0,ge=0,le=10000)):
+  result=await work(lambda:backtest_runs.list(limit,offset));return {**result,'count':len(result['runs'])}
+ @app.get('/api/v1/backtest-runs/{run_id}')
+ async def backtest_run_get(run_id:str):return await work(lambda:backtest_runs.get(run_id))
+ @app.post('/api/v1/backtest-runs')
+ async def backtest_run_create(body:BacktestRunCreate):
+  import datetime
+  started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z')
+  result=await execute_backtest(body.definition)
+  return await work(lambda:backtest_runs.create(body.name,body.definition.model_dump(mode='json'),result,started_at=started_at))
+ @app.post('/api/v1/backtest-runs/{run_id}/replay')
+ async def backtest_run_replay(run_id:str):
+  import datetime
+  original=await work(lambda:backtest_runs.get(run_id));definition=BacktestDefinition.model_validate(original['definition']);started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z');result=await execute_backtest(definition)
+  name=original['name'][:70]+'（复现）';replay=await work(lambda:backtest_runs.create(name,original['definition'],result,run_id,started_at))
   return {'original_run_id':run_id,'replay':replay,'matches_original':result==original['result']}
  @app.get('/api/v1/calendar',response_model=CalendarResponse)
  async def calendar(on:str):

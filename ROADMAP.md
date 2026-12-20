@@ -34,4 +34,9 @@ M0：PoC验证数据源、跨平台、数据库、公式、资源及权限。M1�
 
 `TASK-RESEARCH-0004` 已有严格 loopback、本机认证、只读、固定版本/PIT 的 Python 查询客户端限定子集。它不执行用户脚本，也未建立 Python 隔离执行环境；结果仅在合成 schema v2/project-test-only 上验证。8 项研究/API 测试、M1.2 29 项、financial/Center 51 项、Web 构建与真实 HTTP/Chromium 联调均通过，证据保存在 `docs/quality/python-client/PYCLIENT-20261220T054429Z/`。正式 REQ 验收仍未完成。
 
-下一项按现有 `TASK-BACKTEST-0010` 评估单标的日线回测的最小可执行子集，先明确事件时间、信号可用时点、成交价、停牌和缺失处理、费用/滑点及净值独立参考值；只有限定边界可证实时继续实现。当前 Python 客户端不提供执行脚本权限；未验证 OS 隔离前不运行不可信代码。真实行情授权、完整历史门禁、正式数据接受及 macOS/Tauri 验收保持阻塞。
+当前继续实现 `TASK-BACKTEST-0001` 的单标的合成日线子集，先验证信号时间、下一条开盘成交、固定费用、缺失/停牌状态及独立权益参考，再滚动到 `TASK-BACKTEST-0010` 更完整的日线能力。Python 查询客户端不提供脚本执行权限；未验证 OS 隔离前不运行不可信代码。真实行情授权、完整历史门禁、正式数据接受及 macOS/Tauri 验收保持阻塞。
+
+
+### 2026-12-20 滚动进度：单标的日线回测
+
+在 Python 只读查询客户端后，新增 `TASK-BACKTEST-0001` 的受限实现：策略表达式使用既有因果公式解释器；关闭信号只允许下一条观测且由 manifest 日历覆盖的交易日 raw open 成交。账本用 Decimal、固定股数及单笔固定费用；结果 append-only 并可按原 immutable version/PIT 复现。未实现的手续费、滑点及公司行动模型明确暴露，并对数据覆盖缺口和含公司行动区间拒绝运行。使用合成合约样本的独立 reference 验证，不是正式市场规则或产品验收。详细结果及待续限制见 `docs/PROJECT_STATUS.md` 与 `docs/quality/daily-backtest/DAILY-BT-20261220T060749Z/`。

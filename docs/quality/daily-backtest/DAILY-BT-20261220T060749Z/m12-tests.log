@@ -1,0 +1,35 @@
+test_authenticated_synthetic_preview_pit_quarantine_and_no_write (test_api.MarketAPI.test_authenticated_synthetic_preview_pit_quarantine_and_no_write) ... ok
+test_confirmed_import_persists_new_version_and_replays_idempotently (test_api.MarketAPI.test_confirmed_import_persists_new_version_and_replays_idempotently) ... ok
+test_historical_api_rejects_non_authorized_snapshot (test_api.MarketAPI.test_historical_api_rejects_non_authorized_snapshot) ... ok
+test_import_publish_failure_does_not_activate_partial_version (test_api.MarketAPI.test_import_publish_failure_does_not_activate_partial_version) ... ok
+test_import_rejects_duplicate_payload_conflict_and_quarantine (test_api.MarketAPI.test_import_rejects_duplicate_payload_conflict_and_quarantine) ... ok
+test_native_web_authentication_boundaries (test_api.MarketAPI.test_native_web_authentication_boundaries) ... ok
+test_one_use_cookie_pairing_and_no_credential_echo (test_api.MarketAPI.test_one_use_cookie_pairing_and_no_credential_echo) ... Executing <Task finished name='Task-31' coro=<MarketAPI.asyncSetUp() done, defined at /workspace/quantstudio-mvp/backend/tests/market/test_api.py:9> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.102 seconds
+ok
+test_persisted_directory_and_bar_metadata (test_api.MarketAPI.test_persisted_directory_and_bar_metadata) ... ok
+test_preflight_exact_origin_no_wildcards (test_api.MarketAPI.test_preflight_exact_origin_no_wildcards) ... ok
+test_preview_bounds_format_and_authentication (test_api.MarketAPI.test_preview_bounds_format_and_authentication) ... ok
+test_schema_limits_and_explicit_historical_time (test_api.MarketAPI.test_schema_limits_and_explicit_historical_time) ... ok
+test_search_status_calendar_and_financial_queries (test_api.MarketAPI.test_search_status_calendar_and_financial_queries) ... ok
+test_snapshot_locked_formula_api_returns_pit_daily_values (test_api.MarketAPI.test_snapshot_locked_formula_api_returns_pit_daily_values) ... ok
+test_transactional_workspace_restore_and_conflict (test_api.MarketAPI.test_transactional_workspace_restore_and_conflict) ... ok
+test_master_pagination_explicit_completeness (test_closeout.CloseoutAPI.test_master_pagination_explicit_completeness) ... ok
+test_query_complete_at_exact_limit_and_refuses_overflow (test_closeout.CloseoutAPI.test_query_complete_at_exact_limit_and_refuses_overflow) ... ok
+test_request_total_and_worker_deadlines (test_closeout.CloseoutAPI.test_request_total_and_worker_deadlines) ... ok
+test_aggregate_corruption_not_hidden_by_cache (test_closeout.QuoteAggregation.test_aggregate_corruption_not_hidden_by_cache) ... ok
+test_duckdb_summary_matches_independent_pit_reference (test_closeout.QuoteAggregation.test_duckdb_summary_matches_independent_pit_reference) ... ok
+test_action_identity_and_explicit_new_id (test_data_completion.DataCompletion.test_action_identity_and_explicit_new_id) ... ok
+test_action_identity_cross_snapshot (test_data_completion.DataCompletion.test_action_identity_cross_snapshot) ... ok
+test_alias_delisting_under_strict_factor_contract (test_data_completion.DataCompletion.test_alias_delisting_under_strict_factor_contract) ... ok
+test_correction_cycle_and_fork_rejected (test_data_completion.DataCompletion.test_correction_cycle_and_fork_rejected) ... ok
+test_explicit_correction_preserves_pit (test_data_completion.DataCompletion.test_explicit_correction_preserves_pit) ... ok
+test_factor_listing_and_delisting (test_data_completion.DataCompletion.test_factor_listing_and_delisting) ... ok
+test_financial_raw_units_and_missing_unchanged (test_data_completion.DataCompletion.test_financial_raw_units_and_missing_unchanged) ... ok
+test_volume_and_type_errors (test_data_completion.DataCompletion.test_volume_and_type_errors) ... ok
+test_known_future_functions_and_invalid_numeric_values_are_rejected (test_indicators.IndicatorSemantics.test_known_future_functions_and_invalid_numeric_values_are_rejected) ... ok
+test_moving_average_uses_causal_full_windows (test_indicators.IndicatorSemantics.test_moving_average_uses_causal_full_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 2.678s
+
+OK
