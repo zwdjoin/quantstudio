@@ -92,6 +92,9 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         (source/'sh600000.day').write_bytes(DAY.pack(20240102,100,120,90,101,101.,100,0))
         self.launch(local_day_root=self.root/'database',local_day_source=source,run_local_worker=True)
         await self.app.router.startup()
+        monitor=await self.get(path='/worker')
+        self.assertEqual(monitor[0],200);self.assertTrue(monitor[1]['enabled'])
+        self.assertIn('process',monitor[1]['worker'])
         status,result=await self.get(path='/tasks',method='POST',body={
           'kind':'LOCAL_INCREMENTAL','payload':{'mode':'incremental'},'idempotency_key':'http-worker-01'})
         self.assertEqual(status,200)

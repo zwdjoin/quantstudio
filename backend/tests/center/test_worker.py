@@ -19,6 +19,17 @@ class WorkerTests(unittest.TestCase):
   def run(req,ctx): self.q.cancel(ctx.task_id);seen.append(ctx.cancellation_token.cancelled());return ExecutionResult('cancelled')
   task,_=self.q.enqueue('sync',{},'cancel');Worker(self.q,{'sync':FunctionHandler(run)}).run_once()
   self.assertTrue(seen[0]);self.assertEqual(self.q.get(task['task_id'])['state'],'cancelled')
+ def test_worker_status_and_execution_identity_are_observable(self):
+  task,_=self.q.enqueue('sync',{},'observe');observed=[]
+  def run(req,ctx):
+   observed.append((ctx.worker_id,ctx.execution_id,ctx.generation));return ExecutionResult('succeeded')
+  worker=Worker(self.q,{'sync':FunctionHandler(run)})
+  self.assertEqual(worker.status()['process']['pid'],__import__('os').getpid())
+  worker.run_once();record=self.q.get(task['task_id']);events=self.q.events(task['task_id'])
+  self.assertEqual(record['worker_id'],observed[0][0]);self.assertEqual(record['execution_id'],observed[0][1])
+  self.assertEqual(record['generation'],observed[0][2]);self.assertIn('EXECUTION_STARTED',[event['code'] for event in events])
+  started=next(event for event in events if event['code']=='EXECUTION_STARTED')
+  self.assertEqual((started['worker_id'],started['execution_id'],started['generation']),observed[0])
  def test_retry_is_bounded_and_redacted(self):
   class PrivateError(Exception):error_code='UPSTREAM_TIMEOUT'
   count=[]

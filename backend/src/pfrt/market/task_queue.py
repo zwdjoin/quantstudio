@@ -50,16 +50,21 @@ class TaskQueue:
                     created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
                     attempts INTEGER NOT NULL DEFAULT 0, next_attempt_at TEXT NOT NULL,
                     lease_until TEXT, cancel_requested INTEGER NOT NULL DEFAULT 0,
-                    error_code TEXT, result TEXT, progress TEXT, started_at TEXT, finished_at TEXT, commit_started INTEGER NOT NULL DEFAULT 0
+                    error_code TEXT, result TEXT, progress TEXT, started_at TEXT, finished_at TEXT, commit_started INTEGER NOT NULL DEFAULT 0,
+                    worker_id TEXT, execution_id TEXT
                 );
                 CREATE TABLE IF NOT EXISTS task_events(
                     event_id INTEGER PRIMARY KEY AUTOINCREMENT, task_id TEXT NOT NULL,
-                    at TEXT NOT NULL, state TEXT NOT NULL, code TEXT
+                    at TEXT NOT NULL, state TEXT NOT NULL, code TEXT,
+                    worker_id TEXT, execution_id TEXT, generation INTEGER
                 );
             """)
             columns={row[1] for row in db.execute("PRAGMA table_info(tasks)")}
-            for column, kind in (("progress","TEXT"),("started_at","TEXT"),("finished_at","TEXT"),("commit_started","INTEGER NOT NULL DEFAULT 0")):
+            for column, kind in (("progress","TEXT"),("started_at","TEXT"),("finished_at","TEXT"),("commit_started","INTEGER NOT NULL DEFAULT 0"),("worker_id","TEXT"),("execution_id","TEXT")):
                 if column not in columns: db.execute(f"ALTER TABLE tasks ADD COLUMN {column} {kind}")
+            event_columns={row[1] for row in db.execute("PRAGMA table_info(task_events)")}
+            for column,kind in (("worker_id","TEXT"),("execution_id","TEXT"),("generation","INTEGER")):
+                if column not in event_columns:db.execute(f"ALTER TABLE task_events ADD COLUMN {column} {kind}")
             now=_stamp(_now())
             recovered=db.execute("SELECT task_id FROM tasks WHERE state='running'").fetchall()
             db.execute("UPDATE tasks SET state='queued',lease_until=NULL,commit_started=0,updated_at=? WHERE state='running'",(now,))
@@ -160,7 +165,7 @@ class TaskQueue:
         if encoded is not None and len(encoded.encode())>self.max_payload_bytes: raise ValueError('RESULT_LIMIT')
         now=_now(); stamp=_stamp(now)
         with self._lock,self._db() as db:
-            row=db.execute("SELECT state,cancel_requested,attempts,lease_until,commit_started FROM tasks WHERE task_id=?",(task_id,)).fetchone()
+            row=db.execute("SELECT state,cancel_requested,attempts,lease_until,commit_started,worker_id,execution_id FROM tasks WHERE task_id=?",(task_id,)).fetchone()
             if (not row or row['state']!='running' or (attempt is not None and row['attempts']!=attempt)
                     or (not row['commit_started'] and _parse(row['lease_until']) < now)):
                 return False
@@ -170,7 +175,7 @@ class TaskQueue:
             else: state,code='succeeded',None
             next_at=_stamp(now+timedelta(seconds=retry_after_seconds or 0))
             db.execute("UPDATE tasks SET state=?,updated_at=?,lease_until=NULL,error_code=?,result=?,next_attempt_at=?,commit_started=CASE WHEN ?='queued' THEN 0 ELSE commit_started END,finished_at=CASE WHEN ? IN ('succeeded','failed','cancelled') THEN ? ELSE NULL END WHERE task_id=?",(state,stamp,code,encoded,next_at,state,state,stamp,task_id))
-            db.execute("INSERT INTO task_events(task_id,at,state,code) VALUES(?,?,?,?)",(task_id,stamp,state,code))
+            db.execute("INSERT INTO task_events(task_id,at,state,code,worker_id,execution_id,generation) VALUES(?,?,?,?,?,?,?)",(task_id,stamp,state,code,row['worker_id'],row['execution_id'],row['attempts']))
             return True
 
     def pause(self, task_id):
@@ -195,6 +200,14 @@ class TaskQueue:
         now=_now();stamp=_stamp(now)
         with self._lock,self._db() as db:
             cur=db.execute("UPDATE tasks SET commit_started=1,updated_at=? WHERE task_id=? AND state='running' AND cancel_requested=0 AND attempts=? AND lease_until>=? AND commit_started=0",(stamp,task_id,attempt,stamp))
+            return cur.rowcount==1
+
+    def set_execution(self, task_id, attempt, worker_id, execution_id):
+        stamp=_stamp(_now())
+        with self._lock,self._db() as db:
+            cur=db.execute("UPDATE tasks SET worker_id=?,execution_id=?,updated_at=? WHERE task_id=? AND state='running' AND attempts=? AND lease_until>=?",(worker_id,execution_id,stamp,task_id,attempt,stamp))
+            if cur.rowcount:
+                db.execute("INSERT INTO task_events(task_id,at,state,code,worker_id,execution_id,generation) VALUES(?,?,?,?,?,?,?)",(task_id,stamp,'running','EXECUTION_STARTED',worker_id,execution_id,attempt))
             return cur.rowcount==1
 
     def set_progress(self, task_id, value, attempt=None):
