@@ -42,6 +42,8 @@ class DayStorageManager:
                 db.execute('''CREATE TABLE IF NOT EXISTS storage_audit(
                     audit_id TEXT PRIMARY KEY, action TEXT NOT NULL, partition_id TEXT,
                     sha256 TEXT, at TEXT NOT NULL, details TEXT NOT NULL)''')
+                db.execute('''CREATE TABLE IF NOT EXISTS orphan_observations(
+                    partition_id TEXT PRIMARY KEY, sha256 TEXT NOT NULL, first_seen TEXT NOT NULL)''')
                 db.commit()
 
     def _db(self):
@@ -98,27 +100,37 @@ class DayStorageManager:
             fcntl.flock(lock, fcntl.LOCK_EX)
             with closing(self._db()) as db:
                 refs, registered = self._registered(db)
+                current = set()
                 for ident, row in sorted(registered.items()):
                     if refs.get(ident):
                         continue
                     path = self.root / 'versions' / (ident + '.parquet')
                     if path.is_symlink() or not path.is_file():
                         continue
-                    modified = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
-                    eligible_at = modified + timedelta(seconds=self.grace_seconds)
-                    if now < eligible_at:
-                        continue
                     checksum = digest(path)
                     if checksum != row.get('checksum'):
+                        db.execute('DELETE FROM orphan_observations WHERE partition_id=?', (ident,))
+                        continue
+                    current.add(ident)
+                    observation = db.execute('SELECT sha256,first_seen FROM orphan_observations WHERE partition_id=?', (ident,)).fetchone()
+                    if not observation or observation['sha256'] != checksum:
+                        db.execute('INSERT OR REPLACE INTO orphan_observations VALUES(?,?,?)', (ident, checksum, _stamp(now)))
+                        continue
+                    first_seen = datetime.fromisoformat(observation['first_seen'])
+                    eligible_at = first_seen + timedelta(seconds=self.grace_seconds)
+                    if now < eligible_at:
                         continue
                     token = secrets.token_urlsafe(32)
                     audit_id = secrets.token_hex(16)
-                    details = {'eligible_at': _stamp(eligible_at), 'size_bytes': path.stat().st_size}
+                    details = {'eligible_at': _stamp(eligible_at), 'orphan_first_seen': observation['first_seen'], 'size_bytes': path.stat().st_size}
                     db.execute('INSERT INTO storage_audit VALUES(?,?,?,?,?,?)',
                                (audit_id, 'cleanup_preview', ident, checksum, _stamp(now), json.dumps(details)))
                     plan.append({'audit_id': audit_id, 'token': token, 'partition_id': ident,
                                  'sha256': checksum, **details})
                     self._tokens[token] = (audit_id, ident, checksum, _stamp(eligible_at))
+                observed = {row[0] for row in db.execute('SELECT partition_id FROM orphan_observations')}
+                for ident in observed - current:
+                    db.execute('DELETE FROM orphan_observations WHERE partition_id=?', (ident,))
                 db.commit()
         return plan
 
@@ -138,16 +150,25 @@ class DayStorageManager:
                 refs, registered = self._registered(db)
                 if refs.get(ident) or ident not in registered:
                     raise ValueError('PARTITION_REFERENCED')
+                observation = db.execute('SELECT sha256,first_seen FROM orphan_observations WHERE partition_id=?', (ident,)).fetchone()
+                if (not observation or observation['sha256'] != checksum or
+                        now < datetime.fromisoformat(observation['first_seen']) + timedelta(seconds=self.grace_seconds)):
+                    raise ValueError('CLEANUP_GRACE')
                 path = self.root / 'versions' / (ident + '.parquet')
                 if path.is_symlink() or not path.is_file() or digest(path) != checksum:
                     raise ValueError('PARTITION_CHANGED')
                 row = db.execute('SELECT action,sha256 FROM storage_audit WHERE audit_id=?', (audit_id,)).fetchone()
                 if not row or row['action'] != 'cleanup_preview' or row['sha256'] != checksum:
                     raise ValueError('CLEANUP_AUDIT')
+                db.execute('UPDATE storage_audit SET action=?,at=?,details=? WHERE audit_id=?',
+                           ('delete_pending', _stamp(now), json.dumps({'size_bytes': path.stat().st_size}), audit_id))
+                db.commit()
                 os.unlink(path)
                 fsync_dir(path.parent)
+                db.execute('BEGIN IMMEDIATE')
                 db.execute('UPDATE storage_audit SET action=?,at=?,details=? WHERE audit_id=?',
                            ('deleted', _stamp(now), json.dumps({'size_bytes': 0}), audit_id))
+                db.execute('DELETE FROM orphan_observations WHERE partition_id=?', (ident,))
                 db.commit()
         del self._tokens[token]
         return {'deleted': ident, 'audit_id': audit_id}

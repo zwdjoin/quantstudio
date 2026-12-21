@@ -4,6 +4,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from pfrt.datasets.day_storage import DayStorageManager
 from pfrt.datasets.day_store import DAY, ingest
@@ -45,23 +46,38 @@ class DayStorageLifecycle(unittest.TestCase):
     def test_preview_does_not_delete_before_grace_then_hash_checked_audit_delete(self):
         part = self.orphan_one_registered_partition()
         path = self.database/'tdx-raw/versions'/f"{part['id']}.parquet"
-        early = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc) + timedelta(seconds=86399)
-        self.assertEqual(self.manager.preview_cleanup(now=early), [])
-        plan = self.manager.preview_cleanup(now=early+timedelta(seconds=2))
+        observed = datetime.now(timezone.utc)
+        self.assertEqual(self.manager.preview_cleanup(now=observed), [])
+        self.assertEqual(self.manager.preview_cleanup(now=observed+timedelta(seconds=86399)), [])
+        plan = self.manager.preview_cleanup(now=observed+timedelta(seconds=86401))
         self.assertEqual(len(plan), 1)
         self.assertTrue(path.exists())
-        result = self.manager.delete_previewed(plan[0]['token'], now=early+timedelta(seconds=2))
+        result = self.manager.delete_previewed(plan[0]['token'], now=observed+timedelta(seconds=86401))
         self.assertFalse(path.exists())
         self.assertEqual(result['partition_id'] if 'partition_id' in result else result['deleted'], part['id'])
         with sqlite3.connect(self.database/'tdx-raw/catalog.sqlite') as db:
             row = db.execute('SELECT action,sha256 FROM storage_audit WHERE audit_id=?', (result['audit_id'],)).fetchone()
         self.assertEqual(row, ('deleted', part['checksum']))
-        self.assertTrue((self.database/'tdx-raw/versions'/('f'*64+'.parquet')).exists() is False)
+
+    def test_old_file_mtime_does_not_skip_new_orphan_wait(self):
+        part = self.orphan_one_registered_partition()
+        path = self.database/'tdx-raw/versions'/f"{part['id']}.parquet"
+        old = datetime.now(timezone.utc)-timedelta(days=100)
+        import os
+        os.utime(path, (old.timestamp(), old.timestamp()))
+        now = datetime.now(timezone.utc)
+        self.assertEqual(self.manager.preview_cleanup(now=now), [])
+        with sqlite3.connect(self.database/'tdx-raw/catalog.sqlite') as db:
+            first_seen, = db.execute('SELECT first_seen FROM orphan_observations WHERE partition_id=?', (part['id'],)).fetchone()
+        self.assertGreater(datetime.fromisoformat(first_seen), old)
+        self.assertEqual(self.manager.preview_cleanup(now=now+timedelta(seconds=86399)), [])
 
     def test_hash_change_after_preview_blocks_delete(self):
         part = self.orphan_one_registered_partition()
         path = self.database/'tdx-raw/versions'/f"{part['id']}.parquet"
-        later = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)+timedelta(days=2)
+        later = datetime.now(timezone.utc)
+        self.assertEqual(self.manager.preview_cleanup(now=later), [])
+        later += timedelta(days=2)
         plan = self.manager.preview_cleanup(now=later)
         self.assertEqual(len(plan), 1)
         with path.open('ab') as stream:
@@ -73,7 +89,9 @@ class DayStorageLifecycle(unittest.TestCase):
     def test_reference_added_after_preview_blocks_delete(self):
         part = self.orphan_one_registered_partition()
         path = self.database/'tdx-raw/versions'/f"{part['id']}.parquet"
-        later = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)+timedelta(days=2)
+        later = datetime.now(timezone.utc)
+        self.assertEqual(self.manager.preview_cleanup(now=later), [])
+        later += timedelta(days=2)
         plan = self.manager.preview_cleanup(now=later)
         self.assertEqual(len(plan), 1)
         with sqlite3.connect(self.database/'tdx-raw/catalog.sqlite') as db:
@@ -90,6 +108,32 @@ class DayStorageLifecycle(unittest.TestCase):
         self.assertEqual(inventory['files'][0]['state'], 'referenced')
         later = datetime.now(timezone.utc)+timedelta(days=10)
         self.assertEqual(self.manager.preview_cleanup(now=later), [])
+
+    def test_reference_clears_orphan_timer(self):
+        part = self.orphan_one_registered_partition()
+        now = datetime.now(timezone.utc)
+        self.assertEqual(self.manager.preview_cleanup(now=now), [])
+        with sqlite3.connect(self.database/'tdx-raw/catalog.sqlite') as db:
+            version, text = db.execute('SELECT version,manifest FROM day_versions LIMIT 1').fetchone()
+            manifest = json.loads(text); manifest['parts'] = {'again': part}
+            db.execute('UPDATE day_versions SET manifest=? WHERE version=?', (json.dumps(manifest), version))
+        self.assertEqual(self.manager.preview_cleanup(now=now+timedelta(days=2)), [])
+        with sqlite3.connect(self.database/'tdx-raw/catalog.sqlite') as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM orphan_observations').fetchone()[0], 0)
+
+    def test_pending_audit_is_committed_before_unlink(self):
+        part = self.orphan_one_registered_partition()
+        now = datetime.now(timezone.utc)
+        self.manager.preview_cleanup(now=now)
+        plan = self.manager.preview_cleanup(now=now+timedelta(days=2))
+        path = self.database/'tdx-raw/versions'/f"{part['id']}.parquet"
+        with patch('pfrt.datasets.day_storage.os.unlink', side_effect=OSError('simulated crash')):
+            with self.assertRaises(OSError):
+                self.manager.delete_previewed(plan[0]['token'], now=now+timedelta(days=2))
+        with sqlite3.connect(self.database/'tdx-raw/catalog.sqlite') as db:
+            row = db.execute('SELECT action FROM storage_audit WHERE audit_id=?', (plan[0]['audit_id'],)).fetchone()
+        self.assertEqual(row[0], 'delete_pending')
+        self.assertTrue(path.exists())
 
 
 if __name__ == '__main__':
