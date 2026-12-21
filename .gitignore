@@ -40,3 +40,6 @@ round4/ui/node_modules
 
 /.quantstudio-local/
 /work/
+
+.venv311/
+*.egg-info/

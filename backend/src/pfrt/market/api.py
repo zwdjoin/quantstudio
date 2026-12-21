@@ -1,5 +1,6 @@
 """Authenticated read-only financial API. Only separate user preferences are writable."""
 import secrets,hmac,time,threading,asyncio,re,hashlib
+from pathlib import Path
 from decimal import Decimal
 from concurrent.futures import ThreadPoolExecutor
 from fastapi import FastAPI,Request,HTTPException,Query as Parameter
@@ -138,7 +139,7 @@ class APIBoundary:
   except asyncio.TimeoutError:
    if not started:await reject('REQUEST_DEADLINE',504)
    else:raise
-def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5):
+def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None):
  if len(native_token)<32 or len(web_code)<32:raise ValueError('EPHEMERAL_SECRET_LENGTH')
  center=Center(root)
  version=version or center.latest_version()
@@ -174,6 +175,55 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   code=str(exc)
   if code=='DUPLICATE_BUSINESS_REVISION':code='IMPORT_DATA_CONFLICT'
   return JSONResponse({'code':code},409 if code in ['PREFERENCE_CONFLICT','IDEMPOTENCY_CONFLICT','IMPORT_DATA_CONFLICT','FORMULA_CONFLICT','SCREEN_CONFLICT'] else 422)
+ async def local_day_read(*args):
+  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  def read():
+   from pfrt.datasets import day_store
+   try:
+    if len(args)==2:return {'rows':day_store.sample(local_day_root,*args)}
+    if len(args)==1:
+     from pfrt.datasets.day_quality import report
+     return report(local_day_root,args[0])
+    return day_store.summary(local_day_root)
+   except Exception:
+    # Filesystem, SQLite and DuckDB exceptions can contain private paths.
+    raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
+  return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/local-day')
+ async def local_day_summary():
+  return await local_day_read()
+ @app.get('/api/v1/local-day/quality')
+ async def local_day_quality(version:str|None=None):
+  if version is not None and not re.fullmatch(r'[a-f0-9]{64}',version):
+   raise HTTPException(422,'LOCAL_DAY_QUERY_INVALID')
+  return await local_day_read(version)
+ @app.get('/api/v1/local-day/sample')
+ async def local_day_sample(symbol:str,version:str):
+  if not re.fullmatch(r'(sh|sz|bj)[0-9]{6}',symbol) or not re.fullmatch(r'[a-f0-9]{64}',version):
+   raise HTTPException(422,'LOCAL_DAY_QUERY_INVALID')
+  return await local_day_read(version,symbol)
+ if local_day_root is not None:
+  from pfrt.market.task_queue import TaskQueue
+  task_queue=TaskQueue(Path(local_day_root)/'tdx-raw'/'tasks.sqlite')
+ else: task_queue=None
+ @app.get('/api/v1/local-day/tasks')
+ async def local_day_tasks(limit:int=Parameter(default=50,ge=1,le=200)):
+  if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  return {'tasks':await work(lambda:task_queue.list(limit))}
+ @app.post('/api/v1/local-day/tasks')
+ async def local_day_enqueue(request:Request):
+  if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  try:payload=await request.json()
+  except Exception:raise HTTPException(422,'TASK_REQUEST_INVALID') from None
+  if not isinstance(payload,dict) or set(payload)!={'kind','payload','idempotency_key'}:
+   raise HTTPException(422,'TASK_REQUEST_INVALID')
+  try:task,created=await work(lambda:task_queue.enqueue(payload['kind'],payload['payload'],payload['idempotency_key']))
+  except (ValueError,OverflowError):raise HTTPException(422,'TASK_REQUEST_INVALID') from None
+  return {'task':task,'created':created}
+ @app.post('/api/v1/local-day/tasks/{task_id}/cancel')
+ async def local_day_cancel(task_id:str):
+  if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  return {'cancelled':await work(lambda:task_queue.cancel(task_id))}
  @app.get('/api/v1/bootstrap',response_model=BootstrapResponse)
  async def bootstrap(as_of:str):
   utc(as_of)
@@ -186,6 +236,18 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
     q=quotes.get(x['instrument_id']);on=__import__('datetime').datetime.fromisoformat(utc(as_of)).astimezone(__import__('zoneinfo').ZoneInfo(x['timezone'])).date().isoformat();a=next((a for a in x['aliases'] if a['valid_from']<=on and (a['valid_to'] is None or on<a['valid_to'])),{'code':'未上市/无历史代码','name':x['instrument_id']});directory.append(dict(instrument_id=x['instrument_id'],code=a['code'],name=a['name'],exchange=x['exchange'],issuer_id=x['issuer_id'],history_available=q is not None,history_count=counts.get(x['instrument_id'],0),close=q['close'] if q else None,volume=q['volume'] if q else None,turnover=q['turnover'] if q else None,trade_date=q['trade_date'] if q else None,status=q['status'] if q else 'MISSING'))
    return {'version':current,'source':manifest['source'],'quality':manifest['quality_status'],'synthetic':True,'calendar':manifest['calendar'],'instruments':directory,'preferences':prefs.load(),'history_rows':sum(counts.values()),'completeness':'COMPLETE'}
   return await work(load)
+ @app.get('/api/v1/catalog')
+ async def catalog():
+  summary=await work(center.catalog_summary)
+  versions=[]
+  sources=set()
+  for item in summary['versions']:
+   if (item['source'],item['license'])!=('synthetic-m11','project-test-only'):continue
+   sources.add((item['source'],item['license']))
+   rows=next((asset['rows'] for asset in item['assets'] if asset['dataset']=='market_bar'),0)
+   versions.append(dict(version=item['version'],quality=item['quality_status'],rows=rows))
+  return dict(free_bytes=summary['free_bytes'],versions=versions,
+              sources=[dict(source=s,license=l) for s,l in sorted(sources)])
  @app.get('/api/v1/versions')
  async def versions(limit:int=Parameter(default=50,ge=1,le=100)):
   rows=await work(lambda:center.list_versions(limit))
@@ -235,14 +297,14 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   as_of=json_upload_headers(request)
   raw=await request.body()
   if len(raw)>PREVIEW_MAX_BYTES:raise HTTPException(413,'REQUEST_TOO_LARGE')
-  return await work(lambda:preview_snapshot(parse_selected(raw),raw,as_of))
+  return await work(lambda:preview_snapshot(parse_selected(raw,snapshot(),as_of),raw,as_of))
  @app.post('/api/v1/imports')
  async def import_file(request:Request):
   as_of=json_upload_headers(request)
   raw=await request.body()
   if len(raw)>PREVIEW_MAX_BYTES:raise HTTPException(413,'REQUEST_TOO_LARGE')
   def publish():
-   payload=parse_selected(raw)
+   payload=parse_selected(raw,snapshot(),as_of)
    bars=payload['market_bar']
    if not bars:raise ValueError('EMPTY_DAILY_BARS')
    if any(row['quality']!='VALID' for row in bars):raise ValueError('QUARANTINED_IMPORT')

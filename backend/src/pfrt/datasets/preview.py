@@ -23,7 +23,7 @@ def unique_object(pairs):
     return result
 
 
-def parse_selected(raw: bytes):
+def parse_selected(raw: bytes, context=None, as_of=None):
     """Parse one explicitly selected schema-v2 synthetic daily-bar payload."""
     if not isinstance(raw, bytes) or len(raw) > MAX_BYTES:
         raise ValueError("INPUT_TOO_LARGE")
@@ -38,6 +38,12 @@ def parse_selected(raw: bytes):
     if any(data.get(name) for name in DAILY_TABLES) or data.get("action_corrections"):
         raise ValueError("DAILY_BARS_ONLY")
     try:
+        if context and data.get("format") == "synthetic-day-v1":
+            from .tdx import decode_day
+            data = decode_day(data, context[1], context[2], as_of)
+        if context and data.get("format") == "synthetic-csv-v1":
+            from .csv_daily import decode_csv
+            data = decode_csv(data, context[1], context[2], as_of)
         snapshot = validate(data)
     except (ValueError, TypeError, KeyError, AttributeError, OverflowError, RecursionError):
         # Do not echo source text or nested input values through API errors.
