@@ -92,6 +92,27 @@ class RawCsvContractTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "CSV_STAGING_DECLARATION_CONFLICT"):
                     stage_authorized_csv(self.raw, changed, root)
 
+    def test_retry_repairs_data_only_crash_window_and_missing_data_metadata_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = os.path.join(tmp, "staging")
+            os.mkdir(root, 0o700)
+            digest = self.declaration["input_sha256"]
+            data_path = os.path.join(root, digest + ".csv")
+            with open(data_path, "xb") as stream:
+                stream.write(self.raw)  # simulate death after data link, before metadata link
+            repaired = stage_authorized_csv(self.raw, self.declaration, root)
+            self.assertTrue(repaired["created"])
+            self.assertTrue(os.path.isfile(os.path.join(root, digest + ".json")))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = os.path.join(tmp, "staging")
+            os.mkdir(root, 0o700)
+            digest = self.declaration["input_sha256"]
+            with open(os.path.join(root, digest + ".json"), "x", encoding="utf-8") as stream:
+                stream.write('{"input_sha256":"' + digest + '"}')
+            with self.assertRaisesRegex(ValueError, "CSV_STAGING_DATA_MISSING"):
+                stage_authorized_csv(self.raw, self.declaration, root)
+
 
 if __name__ == "__main__":
     unittest.main()

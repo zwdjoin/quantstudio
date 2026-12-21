@@ -41,6 +41,12 @@ def stage_authorized_csv(raw: bytes, declaration: dict, staging_root) -> dict:
     The caller must obtain `raw` from an explicit user-selected upload. This
     function validates it, writes a 0600 immutable content-addressed object, and
     records metadata. It does not publish, convert units, or accept caller paths.
+
+    The data object and its metadata use separate atomic links. If a process
+    exits after linking the data but before linking metadata, a retry with the
+    same bytes and declaration verifies the existing object's SHA-256 and
+    completes the metadata link. A metadata file without a matching regular
+    data object is treated as corruption and is never silently repaired.
     """
     checked = preflight_csv(raw, declaration)
     root = Path(staging_root)
@@ -61,6 +67,8 @@ def stage_authorized_csv(raw: bytes, declaration: dict, staging_root) -> dict:
                 continue
             if stat.S_ISLNK(mode) or not stat.S_ISREG(mode):
                 raise ValueError("CSV_STAGING_ENTRY")
+        if meta_path.exists() and not data_path.exists():
+            raise ValueError("CSV_STAGING_DATA_MISSING")
         if data_path.exists():
             if _hash_file(data_path) != checked.input_sha256:
                 raise ValueError("CSV_STAGING_CORRUPT")
