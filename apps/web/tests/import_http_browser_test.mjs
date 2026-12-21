@@ -48,7 +48,7 @@ async function stop(proc) {
 async function waitFor(url, expectedStatus, proc, label) {
   let lastStatus = 'no response';
   for (let i = 0; i < 160; i += 1) {
-    if (proc?.exitCode !== null && proc?.exitCode !== undefined) throw new Error(`${label} exited: ${proc.exitCode}`);
+    if (proc?.exitCode !== null && proc?.exitCode !== undefined) { await delay(50); throw new Error(`${label} exited: ${proc.exitCode}; output=${proc?.startupOutput || ''}`); }
     try {
       const response = await fetch(url, { headers: { Origin: webOrigin } });
       lastStatus = response.status;
@@ -156,7 +156,7 @@ try {
     await raw.getByRole('button',{name:'读取原始目录'}).click();
     await raw.locator('code').waitFor();
     for (const symbol of ['sh600000','sz000001','bj920001']) {
-      await raw.getByRole('textbox').fill(symbol);
+      await raw.getByLabel('市场与代码').fill(symbol);
       await raw.getByRole('button',{name:'查询当前版本样本'}).click();
       await raw.locator('tbody tr').first().waitFor();
       assert.equal(await raw.locator('tbody tr').count(),20);

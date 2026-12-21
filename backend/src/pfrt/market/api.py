@@ -204,7 +204,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   return await local_day_read(version,symbol)
  if local_day_root is not None:
   from pfrt.market.task_queue import TaskQueue
-  task_queue=TaskQueue(Path(local_day_root)/'tdx-raw'/'tasks.sqlite')
+  task_queue=TaskQueue(Path(preferences).with_name('local-day-tasks.sqlite'))
  else: task_queue=None
  @app.get('/api/v1/local-day/tasks')
  async def local_day_tasks(limit:int=Parameter(default=50,ge=1,le=200)):
