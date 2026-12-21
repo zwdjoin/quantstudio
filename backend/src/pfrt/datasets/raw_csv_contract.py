@@ -7,13 +7,18 @@ row counts suitable for a later authorized staging workflow.
 from __future__ import annotations
 
 import csv
+import fcntl
 import hashlib
 import json
+import os
 import re
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from io import StringIO
+from pathlib import Path
+import secrets
+import stat
 
 CONTRACT_VERSION = "raw-daily-csv-v1"
 FIELDS = ("symbol", "trade_date", "open", "high", "low", "close", "volume", "turnover")
@@ -28,6 +33,91 @@ UNITS = {
 }
 _SYMBOL = re.compile(r"^(?:sh|sz|bj)?[0-9A-Za-z._-]{1,24}$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def stage_authorized_csv(raw: bytes, declaration: dict, staging_root) -> dict:
+    """Atomically stage authorized bytes in a dedicated local directory only.
+
+    The caller must obtain `raw` from an explicit user-selected upload. This
+    function validates it, writes a 0600 immutable content-addressed object, and
+    records metadata. It does not publish, convert units, or accept caller paths.
+    """
+    checked = preflight_csv(raw, declaration)
+    root = Path(staging_root)
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("CSV_STAGING_ROOT")
+    root = root.resolve(strict=True)
+    lock_path = root / ".lock"
+    lock_fd = os.open(lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(lock_fd, "a+b") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        data_path = root / f"{checked.input_sha256}.csv"
+        meta_path = root / f"{checked.input_sha256}.json"
+        for path in (data_path, meta_path):
+            try:
+                mode = os.lstat(path).st_mode
+            except FileNotFoundError:
+                continue
+            if stat.S_ISLNK(mode) or not stat.S_ISREG(mode):
+                raise ValueError("CSV_STAGING_ENTRY")
+        if data_path.exists():
+            if _hash_file(data_path) != checked.input_sha256:
+                raise ValueError("CSV_STAGING_CORRUPT")
+        else:
+            temp = root / f".{checked.input_sha256}.{secrets.token_hex(8)}.tmp"
+            fd = os.open(temp, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+            try:
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(raw)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                os.link(temp, data_path, follow_symlinks=False)
+            finally:
+                try:
+                    os.unlink(temp)
+                except FileNotFoundError:
+                    pass
+        meta = {"staging_version": "authorized-csv-stage-v1", **checked.as_dict(),
+                "filename": data_path.name, "staged_at_ns": __import__("time").time_ns(),
+                "publishable": False}
+        encoded = json.dumps(meta, sort_keys=True, separators=(",", ":")).encode()
+        if meta_path.exists():
+            try:
+                old = json.loads(meta_path.read_text("utf-8"))
+            except (OSError, ValueError):
+                raise ValueError("CSV_STAGING_METADATA_CORRUPT") from None
+            if old.get("input_sha256") != checked.input_sha256:
+                raise ValueError("CSV_STAGING_METADATA_CORRUPT")
+            return {"path": str(data_path), "metadata": old, "created": False}
+        temp_meta = root / f".{checked.input_sha256}.{secrets.token_hex(8)}.json.tmp"
+        fd = os.open(temp_meta, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(encoded)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.link(temp_meta, meta_path, follow_symlinks=False)
+        finally:
+            try:
+                os.unlink(temp_meta)
+            except FileNotFoundError:
+                pass
+        dir_fd = os.open(root, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        try:
+            os.fsync(dir_fd)
+        finally:
+            os.close(dir_fd)
+        return {"path": str(data_path), "metadata": meta, "created": True}
+
+
+def _hash_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 @dataclass(frozen=True)

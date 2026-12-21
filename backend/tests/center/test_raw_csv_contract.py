@@ -1,7 +1,10 @@
 import hashlib
+import os
+import stat
+import tempfile
 import unittest
 
-from pfrt.datasets.raw_csv_contract import CONTRACT_VERSION, FIELDS, preflight_csv
+from pfrt.datasets.raw_csv_contract import CONTRACT_VERSION, FIELDS, preflight_csv, stage_authorized_csv
 
 
 class RawCsvContractTests(unittest.TestCase):
@@ -42,6 +45,40 @@ class RawCsvContractTests(unittest.TestCase):
             declaration = dict(self.declaration, input_sha256=hashlib.sha256(changed).hexdigest())
             with self.assertRaises(ValueError):
                 preflight_csv(changed, declaration)
+
+    def test_stage_atomic_deduplicated_private_and_metadata_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = os.path.join(tmp, "staging")
+            first = stage_authorized_csv(self.raw, self.declaration, root)
+            second = stage_authorized_csv(self.raw, self.declaration, root)
+            self.assertTrue(first["created"])
+            self.assertFalse(second["created"])
+            self.assertEqual(open(first["path"], "rb").read(), self.raw)
+            self.assertEqual(stat.S_IMODE(os.stat(first["path"]).st_mode), 0o600)
+            self.assertFalse(first["metadata"]["publishable"])
+            names = set(os.listdir(root))
+            self.assertFalse(any(name.endswith(".tmp") for name in names))
+
+    def test_stage_rejects_unauthorized_oversize_hash_corruption_and_symlink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = os.path.join(tmp, "staging")
+            bad = dict(self.declaration, authorized=False)
+            with self.assertRaisesRegex(ValueError, "CSV_AUTHORIZATION_REQUIRED"):
+                stage_authorized_csv(self.raw, bad, root)
+            with self.assertRaisesRegex(ValueError, "CSV_SIZE"):
+                stage_authorized_csv(self.raw + b" " * (8 * 1024 * 1024), self.declaration, root)
+            info = stage_authorized_csv(self.raw, self.declaration, root)
+            with open(info["path"], "wb") as stream:
+                stream.write(b"tampered")
+            with self.assertRaisesRegex(ValueError, "CSV_STAGING_CORRUPT"):
+                stage_authorized_csv(self.raw, self.declaration, root)
+        with tempfile.TemporaryDirectory() as tmp:
+            actual = os.path.join(tmp, "actual")
+            os.mkdir(actual)
+            link = os.path.join(tmp, "link")
+            os.symlink(actual, link)
+            with self.assertRaisesRegex(ValueError, "CSV_STAGING_ROOT"):
+                stage_authorized_csv(self.raw, self.declaration, link)
 
 
 if __name__ == "__main__":
