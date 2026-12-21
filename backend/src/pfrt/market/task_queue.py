@@ -101,6 +101,13 @@ class TaskQueue:
             if value.get(field) is not None:
                 try:value[field]=json.loads(value[field])
                 except (TypeError,ValueError): value[field]=None
+        now=_now()
+        value['generation']=value.get('attempts',0)
+        if value.get('started_at'):
+            end=_parse(value['finished_at']) if value.get('finished_at') else now
+            value['duration_seconds']=max(0.0,(end-_parse(value['started_at'])).total_seconds())
+        else:value['duration_seconds']=None
+        value['lease_state']=('valid' if value.get('state')=='running' and value.get('lease_until') and _parse(value['lease_until'])>=now else 'expired' if value.get('state')=='running' else 'none')
         return value
 
     def get(self, task_id):
@@ -208,6 +215,13 @@ class TaskQueue:
             db.execute("UPDATE tasks SET state=?,lease_until=NULL,commit_started=0,updated_at=?,finished_at=CASE WHEN ?='cancelled' THEN ? ELSE NULL END WHERE task_id=? AND state='running' AND attempts=?",(state,stamp,state,stamp,task_id,attempt))
             db.execute("INSERT INTO task_events(task_id,at,state,code) VALUES(?,?,?,?)",(task_id,stamp,state,'USER_CANCELLED' if state=='cancelled' else 'WORKER_STOPPED'))
             return True
+
+    def retry(self, task_id):
+        stamp=_stamp(_now())
+        with self._lock,self._db() as db:
+            cur=db.execute("UPDATE tasks SET state='queued',cancel_requested=0,error_code=NULL,result=NULL,progress=NULL,lease_until=NULL,commit_started=0,next_attempt_at=?,updated_at=?,finished_at=NULL WHERE task_id=? AND state IN ('failed','cancelled')",(stamp,stamp,task_id))
+            if cur.rowcount:db.execute("INSERT INTO task_events(task_id,at,state,code) VALUES(?,?,?,?)",(task_id,stamp,'queued','MANUAL_RETRY'))
+            return cur.rowcount==1
 
     def events(self, task_id):
         with closing(self._db()) as db:return [dict(r) for r in db.execute("SELECT * FROM task_events WHERE task_id=? ORDER BY event_id",(task_id,))]

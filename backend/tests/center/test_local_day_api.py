@@ -79,6 +79,11 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         cancelled=await self.get(path='/tasks/'+task['task_id']+'/cancel',method='POST',body={})
         self.assertEqual(cancelled,(200,{'cancelled':True}))
         self.assertEqual((await self.get(path='/tasks'))[1]['tasks'][0]['state'],'cancelled')
+        events=await self.get(path='/tasks/'+first['task']['task_id']+'/events')
+        self.assertEqual(events[0],200);self.assertEqual(events[1]['events'][-1]['code'],'USER_CANCELLED')
+        retried=await self.get(path='/tasks/'+first['task']['task_id']+'/retry',method='POST',body={})
+        self.assertEqual(retried,(200,{'retried':True}))
+        self.assertEqual((await self.get(path='/tasks'))[1]['tasks'][0]['state'],'queued')
 
     async def test_worker_http_runs_real_tdx_handler(self):
         from pfrt.datasets.day_store import DAY,summary

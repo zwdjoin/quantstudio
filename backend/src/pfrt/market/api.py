@@ -244,6 +244,15 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  async def local_day_cancel(task_id:str):
   if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
   return {'cancelled':await work(lambda:task_queue.cancel(task_id))}
+ @app.post('/api/v1/local-day/tasks/{task_id}/retry')
+ async def local_day_retry(task_id:str):
+  if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  return {'retried':await work(lambda:task_queue.retry(task_id))}
+ @app.get('/api/v1/local-day/tasks/{task_id}/events')
+ async def local_day_task_events(task_id:str):
+  if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  if await work(lambda:task_queue.get(task_id)) is None:raise HTTPException(404,'TASK_NOT_FOUND')
+  return {'events':await work(lambda:task_queue.events(task_id))}
  @app.get('/api/v1/bootstrap',response_model=BootstrapResponse)
  async def bootstrap(as_of:str):
   utc(as_of)
