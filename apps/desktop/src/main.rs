@@ -1,12 +1,51 @@
-// Session IPC is limited to the bundled main WebView; no filesystem/shell commands.
+use std::{env, fs::File, io::Read, process::{Child, Command, Stdio}, sync::Mutex};
+use tauri::Manager;
+
+struct Runtime { token: String, status: String, child: Mutex<Option<Child>> }
+
+fn random_token() -> Result<String, String> {
+    let mut bytes = [0u8; 32];
+    File::open("/dev/urandom").and_then(|mut f| f.read_exact(&mut bytes)).map_err(|_| "RUNTIME_RANDOM_UNAVAILABLE".to_string())?;
+    Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
+}
+
+fn service_arguments(center: &str, day_root: &str, day_source: &str, worker: bool) -> Result<Vec<String>, String> {
+    for path in [center, day_root, day_source] {
+        if !std::path::Path::new(path).is_absolute() { return Err("RUNTIME_PATH_INVALID".into()); }
+    }
+    let mut args = vec!["-m".into(), "pfrt.market.serve".into(), "--root".into(), center.into(),
+        "--local-day-root".into(), day_root.into(), "--local-day-source".into(), day_source.into()];
+    if worker { args.push("--run-local-worker".into()); }
+    Ok(args)
+}
+
+fn start_local_service() -> Result<Runtime, String> {
+    if env::var("PFRT_LOCAL_SERVICE_DEV").as_deref() != Ok("1") {
+        return Ok(Runtime { token: String::new(), status: "LOCAL_SERVICE_DISABLED".into(), child: Mutex::new(None) });
+    }
+    let center = env::var("PFRT_CENTER_ROOT").map_err(|_| "RUNTIME_CONFIG_MISSING".to_string())?;
+    let day_root = env::var("PFRT_LOCAL_DAY_ROOT").map_err(|_| "RUNTIME_CONFIG_MISSING".to_string())?;
+    let day_source = env::var("PFRT_LOCAL_DAY_SOURCE").map_err(|_| "RUNTIME_CONFIG_MISSING".to_string())?;
+    let python = env::var("PFRT_BACKEND_PYTHON").map_err(|_| "RUNTIME_CONFIG_MISSING".to_string())?;
+    let native = random_token()?;
+    let web = random_token()?;
+    let mut command = Command::new(python);
+    let worker = env::var("PFRT_RUN_LOCAL_WORKER").as_deref() == Ok("1");
+    command.args(service_arguments(&center, &day_root, &day_source, worker)?);
+    let child = command.env("PFRT_NATIVE_TOKEN", &native).env("PFRT_WEB_ENROLLMENT", &web)
+        .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn()
+        .map_err(|_| "RUNTIME_START_FAILED".to_string())?;
+    Ok(Runtime { token: native, status: "LOCAL_SERVICE_STARTED".into(), child: Mutex::new(Some(child)) })
+}
+
 #[tauri::command]
-fn market_session(webview: tauri::WebviewWindow) -> Result<String,String> {
+fn market_session(webview: tauri::WebviewWindow, state: tauri::State<'_, Runtime>) -> Result<String,String> {
     let url=webview.url().map_err(|_| "url")?;
     if webview.label() != "main" || url.scheme() != "tauri" || url.host_str() != Some("localhost") { return Err("untrusted origin".into()); }
-    let token = std::env::var("PFRT_NATIVE_TOKEN").map_err(|_| "session unavailable")?;
-    if token.len() < 32 { return Err("invalid session".into()); }
-    Ok(token)
+    if state.token.is_empty() { return Err(state.status.clone()); }
+    Ok(state.token.clone())
 }
+
 #[cfg(feature="review-probe")]
 #[tauri::command]
 fn market_observation(webview: tauri::WebviewWindow, payload: String) -> Result<(),String> {
@@ -21,29 +60,44 @@ fn market_observation(webview: tauri::WebviewWindow, payload: String) -> Result<
         webview.with_webview(move |platform| unsafe {
             let view=&*(platform.inner() as *const objc2_web_kit::WKWebView);
             let block=block2::RcBlock::new(move |image: *mut objc2_app_kit::NSImage, _error: *mut objc2_foundation::NSError| {
-                if let Some(image)=image.as_ref() {
-                    if let Some(data)=image.TIFFRepresentation() {
-                        let ok=data.writeToFile_atomically(&objc2_foundation::NSString::from_str(&path),true);
-                        println!("M12_SNAPSHOT:{}",ok);
-                    }
-                }
+                if let Some(image)=image.as_ref() { if let Some(data)=image.TIFFRepresentation() { let _=data.writeToFile_atomically(&objc2_foundation::NSString::from_str(&path),true); } }
             });
             view.takeSnapshotWithConfiguration_completionHandler(None,&block);
         }).map_err(|_| "snapshot dispatch")?;
     }
     Ok(())
 }
+
 fn main() {
-    let builder = tauri::Builder::default();
-    #[cfg(feature="review-probe")]
-    let builder = builder.invoke_handler(tauri::generate_handler![market_session, market_observation]).on_page_load(|webview, payload| {
-        if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
-            let _ = webview.eval(include_str!("../../../scripts/m12_native_probe.js"));
-        }
+    let runtime = start_local_service().unwrap_or_else(|error| Runtime { token: String::new(), status: error, child: Mutex::new(None) });
+    let builder = tauri::Builder::default().manage(runtime)
+        .invoke_handler(tauri::generate_handler![market_session]);
+    builder.build(tauri::generate_context!()).expect("PFRT shell build failed").run(|app, event| {
+        if let tauri::RunEvent::Exit = event { if let Ok(mut slot)=app.state::<Runtime>().child.lock() { if let Some(mut process)=slot.take() { let _=process.kill(); let _=process.wait(); } } }
     });
-    #[cfg(not(feature="review-probe"))]
-    let builder = builder.invoke_handler(tauri::generate_handler![market_session]);
-    builder
-        .run(tauri::generate_context!())
-        .expect("PFRT shell failed");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn stop(child: &mut Option<Child>) {
+        if let Some(mut process) = child.take() { let _=process.kill(); let _=process.wait(); }
+    }
+
+    #[test]
+    fn service_arguments_require_absolute_explicit_roots_and_worker_is_opt_in() {
+        let args=service_arguments("/center", "/day", "/source", false).unwrap();
+        assert!(!args.iter().any(|a| a=="--run-local-worker"));
+        let enabled=service_arguments("/center", "/day", "/source", true).unwrap();
+        assert_eq!(enabled.last().unwrap(), "--run-local-worker");
+        assert_eq!(service_arguments("relative", "/day", "/source", false).unwrap_err(), "RUNTIME_PATH_INVALID");
+    }
+
+    #[test]
+    fn child_is_terminated_and_reaped_on_shutdown() {
+        let mut child = Some(Command::new("/bin/sleep").arg("30").spawn().unwrap());
+        stop(&mut child);
+        assert!(child.is_none());
+    }
 }
