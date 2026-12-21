@@ -74,8 +74,11 @@ class DayStorageManager:
             fcntl.flock(lock, fcntl.LOCK_SH)
             with closing(self._db()) as db:
                 refs, registered = self._registered(db)
+                versions = self.root / 'versions'
+                if versions.is_symlink() or not versions.is_dir():
+                    return {'directory_exists': False, 'file_count': 0, 'bytes': 0, 'files': []}
                 files = []
-                for path in sorted((self.root / 'versions').iterdir()):
+                for path in sorted(versions.iterdir()):
                     if path.is_symlink() or not path.is_file() or path.suffix != '.parquet':
                         continue
                     ident = path.stem
@@ -89,7 +92,7 @@ class DayStorageManager:
                         'modified_at': datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat(),
                         'state': 'referenced' if refs.get(ident) else ('orphan' if row else 'unregistered'),
                     })
-                return {'file_count': len(files), 'bytes': sum(f['size_bytes'] for f in files),
+                return {'directory_exists': True, 'file_count': len(files), 'bytes': sum(f['size_bytes'] for f in files),
                         'files': files}
 
     def preview_cleanup(self, *, now=None):
@@ -100,6 +103,9 @@ class DayStorageManager:
             fcntl.flock(lock, fcntl.LOCK_EX)
             with closing(self._db()) as db:
                 refs, registered = self._registered(db)
+                versions = self.root / 'versions'
+                if versions.is_symlink() or not versions.is_dir():
+                    return []
                 current = set()
                 for ident, row in sorted(registered.items()):
                     if refs.get(ident):

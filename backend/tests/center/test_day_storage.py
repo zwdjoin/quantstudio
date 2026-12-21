@@ -109,6 +109,19 @@ class DayStorageLifecycle(unittest.TestCase):
         later = datetime.now(timezone.utc)+timedelta(days=10)
         self.assertEqual(self.manager.preview_cleanup(now=later), [])
 
+    def test_missing_versions_directory_is_reported_and_cleanup_is_noop(self):
+        versions = self.database/'tdx-raw/versions'
+        moved = self.database/'tdx-raw/versions.moved'
+        files_before = list(versions.glob('*.parquet'))
+        versions.rename(moved)
+        inventory = self.manager.inventory()
+        self.assertEqual(inventory, {'directory_exists': False, 'file_count': 0, 'bytes': 0, 'files': []})
+        now = datetime.now(timezone.utc)+timedelta(days=30)
+        self.assertEqual(self.manager.preview_cleanup(now=now), [])
+        self.assertTrue(moved.is_dir())
+        self.assertEqual(sorted(path.name for path in moved.glob('*.parquet')),
+                         sorted(path.name for path in files_before))
+
     def test_reference_clears_orphan_timer(self):
         part = self.orphan_one_registered_partition()
         now = datetime.now(timezone.utc)
