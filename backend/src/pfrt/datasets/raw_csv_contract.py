@@ -87,8 +87,10 @@ def stage_authorized_csv(raw: bytes, declaration: dict, staging_root) -> dict:
                 old = json.loads(meta_path.read_text("utf-8"))
             except (OSError, ValueError):
                 raise ValueError("CSV_STAGING_METADATA_CORRUPT") from None
-            if old.get("input_sha256") != checked.input_sha256:
-                raise ValueError("CSV_STAGING_METADATA_CORRUPT")
+            comparable = {key: value for key, value in meta.items() if key != "staged_at_ns"}
+            existing = {key: value for key, value in old.items() if key != "staged_at_ns"}
+            if existing != comparable:
+                raise ValueError("CSV_STAGING_DECLARATION_CONFLICT")
             return {"path": str(data_path), "metadata": old, "created": False}
         temp_meta = root / f".{checked.input_sha256}.{secrets.token_hex(8)}.json.tmp"
         fd = os.open(temp_meta, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)

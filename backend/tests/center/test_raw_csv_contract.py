@@ -80,6 +80,18 @@ class RawCsvContractTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "CSV_STAGING_ROOT"):
                 stage_authorized_csv(self.raw, self.declaration, link)
 
+    def test_same_content_with_different_source_license_or_units_conflicts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = os.path.join(tmp, "staging")
+            stage_authorized_csv(self.raw, self.declaration, root)
+            for changes in (
+                    {"source_id": "different-source"},
+                    {"license_id": "different-license"},
+                    {"units": {**self.declaration["units"], "volume": "lots"}}):
+                changed = {**self.declaration, **changes}
+                with self.assertRaisesRegex(ValueError, "CSV_STAGING_DECLARATION_CONFLICT"):
+                    stage_authorized_csv(self.raw, changed, root)
+
 
 if __name__ == "__main__":
     unittest.main()
