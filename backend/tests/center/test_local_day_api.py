@@ -70,7 +70,7 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(status,401)
         status,result=await self.get(path='/tasks',token=TOKEN)
         self.assertEqual((status,result), (200,{'tasks':[]}))
-        payload={'kind':'LOCAL_SCAN','payload':{'scope':'authorized-source-directory'},'idempotency_key':'test-refresh-0001'}
+        payload={'kind':'LOCAL_INCREMENTAL','payload':{'scope':'authorized-source-directory'},'idempotency_key':'test-refresh-0001'}
         status,first=await self.get(path='/tasks',method='POST',body=payload)
         status2,second=await self.get(path='/tasks',method='POST',body=payload)
         self.assertEqual(status,200);self.assertTrue(first['created'])
@@ -79,6 +79,24 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         cancelled=await self.get(path='/tasks/'+task['task_id']+'/cancel',method='POST',body={})
         self.assertEqual(cancelled,(200,{'cancelled':True}))
         self.assertEqual((await self.get(path='/tasks'))[1]['tasks'][0]['state'],'cancelled')
+
+    async def test_worker_http_runs_real_tdx_handler(self):
+        from pfrt.datasets.day_store import DAY,summary
+        import asyncio
+        source=self.root/'source';source.mkdir()
+        (source/'sh600000.day').write_bytes(DAY.pack(20240102,100,120,90,101,101.,100,0))
+        self.launch(local_day_root=self.root/'database',local_day_source=source,run_local_worker=True)
+        await self.app.router.startup()
+        status,result=await self.get(path='/tasks',method='POST',body={
+          'kind':'LOCAL_INCREMENTAL','payload':{'mode':'incremental'},'idempotency_key':'http-worker-01'})
+        self.assertEqual(status,200)
+        for _ in range(100):
+            task=(await self.get(path='/tasks'))[1]['tasks'][0]
+            if task['state']=='succeeded':break
+            await asyncio.sleep(.02)
+        self.assertEqual(task['state'],'succeeded',task)
+        self.assertEqual(task['progress']['phase'],'complete')
+        self.assertEqual(summary(self.root/'database')['records'],1)
 
     async def test_sample(self):
         self.launch(local_day_root=self.root)

@@ -64,7 +64,7 @@ export default function RawCatalog({api}: {api:(path:string,body?:unknown,method
   }
   async function loadQuality(){if(!summary)return;setError('');try{setQuality(await api('/api/v1/local-day/quality?version='+summary.version))}catch{setError('质量读取失败')}}
   async function loadTasks(){setError('');try{const value=await api('/api/v1/local-day/tasks');setTasks(value.tasks)}catch{setError('任务列表读取失败')}}
-  async function queueRefresh(){if(!/^[A-Za-z0-9_-]{8,96}$/.test(taskKey))return;setError('');try{await api('/api/v1/local-day/tasks',{kind:'LOCAL_SCAN',payload:{scope:'authorized-source-directory'},idempotency_key:taskKey});await loadTasks()}catch{setError('任务加入失败')}}
+  async function queueRefresh(){if(!/^[A-Za-z0-9_-]{8,96}$/.test(taskKey))return;setError('');try{await api('/api/v1/local-day/tasks',{kind:'LOCAL_INCREMENTAL',payload:{scope:'authorized-source-directory'},idempotency_key:taskKey});await loadTasks()}catch{setError('任务加入失败')}}
   async function cancelTask(id:string){try{await api('/api/v1/local-day/tasks/'+encodeURIComponent(id)+'/cancel',{},'POST');await loadTasks()}catch{setError('任务取消失败')}}
   return <section className="raw-catalog" aria-label="本机原始日线" aria-busy={busy}>
     <h2>通达信原始日线</h2>
