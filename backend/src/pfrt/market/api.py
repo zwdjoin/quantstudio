@@ -139,7 +139,7 @@ class APIBoundary:
   except asyncio.TimeoutError:
    if not started:await reject('REQUEST_DEADLINE',504)
    else:raise
-def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None):
+def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,run_local_worker=False):
  if len(native_token)<32 or len(web_code)<32:raise ValueError('EPHEMERAL_SECRET_LENGTH')
  center=Center(root)
  version=version or center.latest_version()
@@ -202,10 +202,30 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   if not re.fullmatch(r'(sh|sz|bj)[0-9]{6}',symbol) or not re.fullmatch(r'[a-f0-9]{64}',version):
    raise HTTPException(422,'LOCAL_DAY_QUERY_INVALID')
   return await local_day_read(version,symbol)
+ if run_local_worker and (local_day_root is None or local_day_source is None):
+  raise ValueError('LOCAL_WORKER_REQUIRES_EXPLICIT_SOURCE_AND_DESTINATION')
  if local_day_root is not None:
   from pfrt.market.task_queue import TaskQueue
   task_queue=TaskQueue(Path(preferences).with_name('local-day-tasks.sqlite'))
  else: task_queue=None
+ worker=None
+ worker_thread=None
+ if run_local_worker:
+  from pfrt.market.worker import Worker
+  from pfrt.datasets.update_handler import LocalDayUpdateHandler, LocalQualityHandler
+  handlers={kind:LocalDayUpdateHandler(local_day_source,local_day_root) for kind in LocalDayUpdateHandler.KINDS}
+  handlers['LOCAL_QUALITY']=LocalQualityHandler(local_day_root)
+  worker=Worker(task_queue,handlers)
+  def start_worker():
+   nonlocal worker_thread
+   worker_thread=threading.Thread(target=worker.run,name='pfrt-local-day-worker',daemon=True)
+   worker_thread.start()
+  def stop_worker():
+   if worker:
+    worker.stop()
+    if worker_thread:worker_thread.join(timeout=10)
+  app.add_event_handler('startup',start_worker)
+  app.add_event_handler('shutdown',stop_worker)
  @app.get('/api/v1/local-day/tasks')
  async def local_day_tasks(limit:int=Parameter(default=50,ge=1,le=200)):
   if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
@@ -215,7 +235,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
   try:payload=await request.json()
   except Exception:raise HTTPException(422,'TASK_REQUEST_INVALID') from None
-  if not isinstance(payload,dict) or set(payload)!={'kind','payload','idempotency_key'}:
+  if not isinstance(payload,dict) or set(payload)!={'kind','payload','idempotency_key'} or payload.get('kind') not in {'LOCAL_FULL','LOCAL_INCREMENTAL','LOCAL_BACKFILL','LOCAL_QUALITY'}:
    raise HTTPException(422,'TASK_REQUEST_INVALID')
   try:task,created=await work(lambda:task_queue.enqueue(payload['kind'],payload['payload'],payload['idempotency_key']))
   except (ValueError,OverflowError):raise HTTPException(422,'TASK_REQUEST_INVALID') from None

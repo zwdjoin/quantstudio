@@ -50,16 +50,21 @@ class TaskQueue:
                     created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
                     attempts INTEGER NOT NULL DEFAULT 0, next_attempt_at TEXT NOT NULL,
                     lease_until TEXT, cancel_requested INTEGER NOT NULL DEFAULT 0,
-                    error_code TEXT, result TEXT
+                    error_code TEXT, result TEXT, progress TEXT, started_at TEXT, finished_at TEXT, commit_started INTEGER NOT NULL DEFAULT 0
                 );
                 CREATE TABLE IF NOT EXISTS task_events(
                     event_id INTEGER PRIMARY KEY AUTOINCREMENT, task_id TEXT NOT NULL,
                     at TEXT NOT NULL, state TEXT NOT NULL, code TEXT
                 );
             """)
-            db.execute("UPDATE tasks SET state='queued', lease_until=NULL, updated_at=? WHERE state='running'",
-                       (_stamp(_now()),))
-            db.execute("INSERT INTO task_events(task_id,at,state,code) SELECT task_id,updated_at,'queued','RECOVERED_ON_RESTART' FROM tasks WHERE state='queued' AND attempts>0")
+            columns={row[1] for row in db.execute("PRAGMA table_info(tasks)")}
+            for column, kind in (("progress","TEXT"),("started_at","TEXT"),("finished_at","TEXT"),("commit_started","INTEGER NOT NULL DEFAULT 0")):
+                if column not in columns: db.execute(f"ALTER TABLE tasks ADD COLUMN {column} {kind}")
+            now=_stamp(_now())
+            recovered=db.execute("SELECT task_id FROM tasks WHERE state='running'").fetchall()
+            db.execute("UPDATE tasks SET state='queued',lease_until=NULL,commit_started=0,updated_at=? WHERE state='running'",(now,))
+            for row in recovered:
+                db.execute("INSERT INTO task_events(task_id,at,state,code) VALUES(?,?,?,?)",(row[0],now,'queued','RECOVERED_ON_RESTART'))
 
     def _db(self):
         db = sqlite3.connect(self.path, timeout=10, isolation_level="IMMEDIATE")
@@ -88,43 +93,58 @@ class TaskQueue:
             created = db.execute("SELECT * FROM tasks WHERE task_id=?", (ident,)).fetchone()
             return dict(created), True
 
+    @staticmethod
+    def _public(row):
+        if row is None:return None
+        value=dict(row)
+        for field in ('payload','progress','result'):
+            if value.get(field) is not None:
+                try:value[field]=json.loads(value[field])
+                except (TypeError,ValueError): value[field]=None
+        return value
+
     def get(self, task_id):
         with closing(self._db()) as db:
             row = db.execute("SELECT * FROM tasks WHERE task_id=?", (task_id,)).fetchone()
-            return dict(row) if row else None
+            return self._public(row)
 
     def claim(self):
         now = _now(); stamp = _stamp(now)
         with self._lock, self._db() as db:
             db.execute("BEGIN IMMEDIATE")
+            expired=db.execute("SELECT task_id FROM tasks WHERE state='running' AND lease_until<? AND commit_started=0",(stamp,)).fetchall()
+            for item in expired:
+                db.execute("UPDATE tasks SET state='queued',lease_until=NULL,commit_started=0,updated_at=? WHERE task_id=? AND state='running'",(stamp,item[0]))
+                db.execute("INSERT INTO task_events(task_id,at,state,code) VALUES(?,?,?,?)",(item[0],stamp,'queued','LEASE_EXPIRED'))
             row = db.execute("SELECT task_id FROM tasks WHERE state='queued' AND cancel_requested=0 ORDER BY created_at,task_id LIMIT 1").fetchone()
             if row and _parse(db.execute("SELECT next_attempt_at FROM tasks WHERE task_id=?",(row[0],)).fetchone()[0]) > now: row=None
             if not row: db.commit(); return None
             ident=row[0]; until=_stamp(now+timedelta(seconds=self.lease_seconds))
-            db.execute("UPDATE tasks SET state='running',attempts=attempts+1,lease_until=?,updated_at=? WHERE task_id=? AND state='queued'",(until,stamp,ident))
+            db.execute("UPDATE tasks SET state='running',attempts=attempts+1,lease_until=?,updated_at=?,started_at=COALESCE(started_at,?) WHERE task_id=? AND state='queued'",(until,stamp,stamp,ident))
             db.execute("INSERT INTO task_events(task_id,at,state) VALUES(?,?,?)",(ident,stamp,"running"))
             db.commit(); return self.get(ident)
 
-    def heartbeat(self, task_id):
+    def heartbeat(self, task_id, attempt=None):
         now=_now(); stamp=_stamp(now)
         with self._lock,self._db() as db:
-            cur=db.execute("UPDATE tasks SET lease_until=?,updated_at=? WHERE task_id=? AND state='running' AND cancel_requested=0",(_stamp(now+timedelta(seconds=self.lease_seconds)),stamp,task_id))
+            cur=db.execute("UPDATE tasks SET lease_until=?,updated_at=? WHERE task_id=? AND state='running' AND cancel_requested=0 AND lease_until>=? AND (? IS NULL OR attempts=?)",(_stamp(now+timedelta(seconds=self.lease_seconds)),stamp,task_id,stamp,attempt,attempt))
             return cur.rowcount == 1
 
     def cancel(self, task_id):
         now=_stamp(_now())
         with self._lock,self._db() as db:
-            row=db.execute("SELECT state FROM tasks WHERE task_id=?",(task_id,)).fetchone()
+            row=db.execute("SELECT state,commit_started FROM tasks WHERE task_id=?",(task_id,)).fetchone()
             if not row:return False
             if row[0] in ('succeeded','failed','cancelled'):return False
             if row[0]=='running':
+                if row['commit_started']: return False
                 db.execute("UPDATE tasks SET cancel_requested=1,updated_at=? WHERE task_id=?",(now,task_id))
             else:
-                db.execute("UPDATE tasks SET state='cancelled',updated_at=? WHERE task_id=?",(now,task_id))
+                db.execute("UPDATE tasks SET state='cancelled',updated_at=?,finished_at=? WHERE task_id=?",(now,now,task_id))
                 db.execute("INSERT INTO task_events(task_id,at,state,code) VALUES(?,?,?,?)",(task_id,now,'cancelled','USER_CANCELLED'))
             return True
 
-    def finish(self, task_id, *, result=None, error_code=None, retry_after_seconds=None):
+    def finish(self, task_id, *, result=None, error_code=None, retry_after_seconds=None, attempt=None):
         if error_code is not None and (not isinstance(error_code,str) or not _CODE.fullmatch(error_code)):
             error_code='WORKER_ERROR'
         if retry_after_seconds is not None and (type(retry_after_seconds) is not int or not 0<=retry_after_seconds<=86400):
@@ -133,14 +153,16 @@ class TaskQueue:
         if encoded is not None and len(encoded.encode())>self.max_payload_bytes: raise ValueError('RESULT_LIMIT')
         now=_now(); stamp=_stamp(now)
         with self._lock,self._db() as db:
-            row=db.execute("SELECT state,cancel_requested FROM tasks WHERE task_id=?",(task_id,)).fetchone()
-            if not row or row['state']!='running':return False
-            if row['cancel_requested']: state,code='cancelled','USER_CANCELLED'
+            row=db.execute("SELECT state,cancel_requested,attempts,lease_until,commit_started FROM tasks WHERE task_id=?",(task_id,)).fetchone()
+            if (not row or row['state']!='running' or (attempt is not None and row['attempts']!=attempt)
+                    or (not row['commit_started'] and _parse(row['lease_until']) < now)):
+                return False
+            if error_code=='TASK_CANCELLED' or row['cancel_requested']: state,code='cancelled',('USER_CANCELLED' if row['cancel_requested'] else 'TASK_CANCELLED')
             elif error_code and retry_after_seconds is not None: state,code='queued',error_code
             elif error_code: state,code='failed',error_code
             else: state,code='succeeded',None
             next_at=_stamp(now+timedelta(seconds=retry_after_seconds or 0))
-            db.execute("UPDATE tasks SET state=?,updated_at=?,lease_until=NULL,error_code=?,result=?,next_attempt_at=? WHERE task_id=?",(state,stamp,code,encoded,next_at,task_id))
+            db.execute("UPDATE tasks SET state=?,updated_at=?,lease_until=NULL,error_code=?,result=?,next_attempt_at=?,commit_started=CASE WHEN ?='queued' THEN 0 ELSE commit_started END,finished_at=CASE WHEN ? IN ('succeeded','failed','cancelled') THEN ? ELSE NULL END WHERE task_id=?",(state,stamp,code,encoded,next_at,state,state,stamp,task_id))
             db.execute("INSERT INTO task_events(task_id,at,state,code) VALUES(?,?,?,?)",(task_id,stamp,state,code))
             return True
 
@@ -160,7 +182,32 @@ class TaskQueue:
 
     def list(self, limit=100):
         if type(limit) is not int or not 1<=limit<=500: raise ValueError("TASK_LIMIT")
-        with closing(self._db()) as db:return [dict(r) for r in db.execute("SELECT * FROM tasks ORDER BY created_at DESC LIMIT ?",(limit,))]
+        with closing(self._db()) as db:return [self._public(r) for r in db.execute("SELECT * FROM tasks ORDER BY created_at DESC LIMIT ?",(limit,))]
+
+    def begin_commit(self, task_id, attempt):
+        now=_now();stamp=_stamp(now)
+        with self._lock,self._db() as db:
+            cur=db.execute("UPDATE tasks SET commit_started=1,updated_at=? WHERE task_id=? AND state='running' AND cancel_requested=0 AND attempts=? AND lease_until>=? AND commit_started=0",(stamp,task_id,attempt,stamp))
+            return cur.rowcount==1
+
+    def set_progress(self, task_id, value, attempt=None):
+        encoded=json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=True)
+        if len(encoded.encode())>self.max_payload_bytes: raise ValueError("PROGRESS_LIMIT")
+        with self._lock,self._db() as db:
+            stamp=_stamp(_now())
+            cur=db.execute("UPDATE tasks SET progress=?,updated_at=? WHERE task_id=? AND state='running' AND lease_until>=? AND (? IS NULL OR attempts=?)",(encoded,stamp,task_id,stamp,attempt,attempt))
+            return cur.rowcount==1
+
+    def abandon(self, task_id, attempt):
+        """Return interrupted work to the queue, preserving a user's cancel request."""
+        stamp=_stamp(_now())
+        with self._lock,self._db() as db:
+            row=db.execute("SELECT cancel_requested FROM tasks WHERE task_id=? AND state='running' AND attempts=?",(task_id,attempt)).fetchone()
+            if not row:return False
+            state='cancelled' if row['cancel_requested'] else 'queued'
+            db.execute("UPDATE tasks SET state=?,lease_until=NULL,commit_started=0,updated_at=?,finished_at=CASE WHEN ?='cancelled' THEN ? ELSE NULL END WHERE task_id=? AND state='running' AND attempts=?",(state,stamp,state,stamp,task_id,attempt))
+            db.execute("INSERT INTO task_events(task_id,at,state,code) VALUES(?,?,?,?)",(task_id,stamp,state,'USER_CANCELLED' if state=='cancelled' else 'WORKER_STOPPED'))
+            return True
 
     def events(self, task_id):
         with closing(self._db()) as db:return [dict(r) for r in db.execute("SELECT * FROM task_events WHERE task_id=? ORDER BY event_id",(task_id,))]

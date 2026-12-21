@@ -95,7 +95,7 @@ def materialize(store, reader, group, entries):
     return dict(id=identity, group_id=group, checksum=checksum, counts=dict(counts))
 
 
-def ingest(directory, destination):
+def ingest(directory, destination, *, cancelled=lambda:False, progress=lambda value:None, commit_guard=lambda:True, task_id=None):
     source, root = external_root(directory), external_root(destination)
     if source == root or source in root.parents or root in source.parents:
         raise ValueError('OVERLAPPING_ROOTS')
@@ -106,22 +106,38 @@ def ingest(directory, destination):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise RuntimeError('DATASET_WRITER_BUSY') from None
-        return _ingest_locked(source, store, root)
+        return _ingest_locked(source, store, root, cancelled=cancelled, progress=progress, commit_guard=commit_guard, task_id=task_id)
 
 
-def _ingest_locked(source, store, root):
+def _ingest_locked(source, store, root, *, cancelled=lambda:False, progress=lambda value:None, commit_guard=lambda:True, task_id=None):
     with closing(store.db()) as db, duckdb.connect() as reader:
         reader.execute("set threads=2")
         reader.execute("set memory_limit='512MB'")
         reader.execute("set temp_directory='';")
         db.execute('CREATE TABLE IF NOT EXISTS day_versions(version TEXT PRIMARY KEY, manifest TEXT)')
         db.execute('CREATE TABLE IF NOT EXISTS day_parts(id TEXT PRIMARY KEY, metadata TEXT)')
+        db.execute('CREATE TABLE IF NOT EXISTS task_publications(task_id TEXT PRIMARY KEY,version TEXT NOT NULL)')
+        # Take the writer lock before checking the task's publication record.  The
+        # version manifest, part metadata and idempotency record then share one
+        # SQLite transaction and one durable commit point.
         db.execute('BEGIN IMMEDIATE')
+        if task_id:
+            prior=db.execute('SELECT version FROM task_publications WHERE task_id=?',(task_id,)).fetchone()
+            if prior:
+                row=db.execute('SELECT manifest FROM day_versions WHERE version=?',(prior[0],)).fetchone()
+                if row:
+                    db.rollback()
+                    return json.loads(row[0])['summary']
         errors = Counter()
         groups = defaultdict(list)
         hashes = {}
-        for symbol, path in discover(source, errors):
+        scanned=0
+        discovered=list(discover(source, errors))
+        for symbol, path in discovered:
+            if cancelled(): raise RuntimeError('TASK_CANCELLED')
             raw = read_source(path)
+            scanned+=1
+            if scanned%64==0: progress({'phase':'scan','files_done':scanned,'files_total':len(discovered)})
             if not raw or len(raw) % DAY.size:
                 errors['malformed_files'] += 1
                 continue
@@ -136,7 +152,9 @@ def _ingest_locked(source, store, root):
         version = fingerprint(['raw-v1', hashes, errors])
         parts = {}
         counts = Counter()
-        for group, entries in sorted(groups.items()):
+        for index, (group, entries) in enumerate(sorted(groups.items()),1):
+            if cancelled(): raise RuntimeError('TASK_CANCELLED')
+            progress({'phase':'partition','partitions_done':index-1,'partitions_total':len(groups)})
             identity = fingerprint(['raw-v1', [(s, h) for s, _, h in entries]])
             old = db.execute('SELECT metadata FROM day_parts WHERE id=?', (identity,)).fetchone()
             if old:
@@ -148,6 +166,7 @@ def _ingest_locked(source, store, root):
                 db.execute('INSERT INTO day_parts VALUES (?,?)', (identity, json.dumps(part)))
             parts[group] = part
             counts.update(part['counts'])
+        if cancelled(): raise RuntimeError('TASK_CANCELLED')
         for entries in groups.values():
             for _, path, checksum in entries:
                 if digest(path) != checksum:
@@ -158,8 +177,12 @@ def _ingest_locked(source, store, root):
         manifest = dict(summary=result, hashes=hashes, parts=parts,
                         ingested_at=datetime.now(timezone.utc).isoformat())
         db.execute('INSERT OR IGNORE INTO day_versions VALUES (?,?)', (version, json.dumps(manifest)))
+        if cancelled(): raise RuntimeError('TASK_CANCELLED')
+        if not commit_guard(): raise RuntimeError('TASK_COMMIT_REJECTED')
+        if task_id: db.execute('INSERT INTO task_publications VALUES (?,?)',(task_id,version))
         db.commit()
         fsync_dir(store.root)
+        progress({'phase':'complete','files_done':len(hashes),'files_total':len(hashes),'partitions_done':len(parts),'partitions_total':len(parts)})
         return result
 
 
