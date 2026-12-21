@@ -3,7 +3,10 @@ from __future__ import annotations
 
 import json
 import re
+import resource
+import sys
 import threading
+import time
 import uuid
 from pfrt.market.execution import CancellationToken, ExecutionContext, ExecutionResult, LeaseLost, TaskCancelled
 from typing import Callable
@@ -38,9 +41,20 @@ class Worker:
         self._stop = threading.Event()
         self._gate = threading.Lock()
         self.worker_id=uuid.uuid4().hex
+        self._active_task=None
+        self._loop_running=False
+        self._started_at=None
 
     def stop(self):
         self._stop.set()
+
+    def status(self):
+        usage=resource.getrusage(resource.RUSAGE_SELF)
+        peak=int(usage.ru_maxrss if sys.platform=='darwin' else usage.ru_maxrss*1024)
+        active=dict(self._active_task) if self._active_task else None
+        return {'worker_id':self.worker_id,'loop_running':self._loop_running,'stopping':self._stop.is_set(),
+                'active_task':active,'process':{'pid':__import__('os').getpid(),'rss_peak_bytes':peak,
+                'user_cpu_seconds':usage.ru_utime,'system_cpu_seconds':usage.ru_stime}}
 
     def run_once(self):
         """Execute at most one claimed task and return its ID, or None."""
@@ -55,6 +69,9 @@ class Worker:
             ident = task["task_id"]
             attempt = task["attempts"]
             task = self.queue.get(ident)
+            execution_id=uuid.uuid4().hex
+            self._active_task={'task_id':ident,'execution_id':execution_id,'generation':attempt,'started_at':task['updated_at']}
+            if not self.queue.set_execution(ident,attempt,self.worker_id,execution_id):return ident
             if task["attempts"] > 1 and task["next_attempt_at"] > task["created_at"] and task["error_code"]:
                 pass
             handler = self.handlers.get(task["kind"])
@@ -77,7 +94,7 @@ class Worker:
             try:
                 payload = task["payload"]
                 context=ExecutionContext(
-                    task_id=ident,execution_id=uuid.uuid4().hex,generation=attempt,worker_id=self.worker_id,
+                    task_id=ident,execution_id=execution_id,generation=attempt,worker_id=self.worker_id,
                     cancellation_token=CancellationToken(lambda:self._cancelled(ident,lease_lost)),
                     lease_guard=lambda:self.queue.heartbeat(ident,attempt),
                     progress_reporter=lambda value:self.queue.set_progress(ident,value,attempt),
@@ -115,6 +132,7 @@ class Worker:
             if 'heartbeat_stop' in locals():
                 heartbeat_stop.set()
                 heartbeat.join(timeout=self.heartbeat_seconds+0.5)
+            self._active_task=None
             self._gate.release()
 
     def _cancelled(self, task_id, lease_lost):
@@ -124,6 +142,9 @@ class Worker:
 
     def run(self):
         """Run until stop; caller explicitly owns this bounded single-thread loop."""
-        while not self._stop.is_set():
-            if self.run_once() is None:
-                self._stop.wait(self.poll_seconds)
+        self._loop_running=True
+        try:
+            while not self._stop.is_set():
+                if self.run_once() is None:
+                    self._stop.wait(self.poll_seconds)
+        finally:self._loop_running=False

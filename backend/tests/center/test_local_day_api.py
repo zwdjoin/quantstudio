@@ -79,6 +79,11 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         cancelled=await self.get(path='/tasks/'+task['task_id']+'/cancel',method='POST',body={})
         self.assertEqual(cancelled,(200,{'cancelled':True}))
         self.assertEqual((await self.get(path='/tasks'))[1]['tasks'][0]['state'],'cancelled')
+        events=await self.get(path='/tasks/'+first['task']['task_id']+'/events')
+        self.assertEqual(events[0],200);self.assertEqual(events[1]['events'][-1]['code'],'USER_CANCELLED')
+        retried=await self.get(path='/tasks/'+first['task']['task_id']+'/retry',method='POST',body={})
+        self.assertEqual(retried,(200,{'retried':True}))
+        self.assertEqual((await self.get(path='/tasks'))[1]['tasks'][0]['state'],'queued')
 
     async def test_worker_http_runs_real_tdx_handler(self):
         from pfrt.datasets.day_store import DAY,summary
@@ -87,6 +92,9 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         (source/'sh600000.day').write_bytes(DAY.pack(20240102,100,120,90,101,101.,100,0))
         self.launch(local_day_root=self.root/'database',local_day_source=source,run_local_worker=True)
         await self.app.router.startup()
+        monitor=await self.get(path='/worker')
+        self.assertEqual(monitor[0],200);self.assertTrue(monitor[1]['enabled'])
+        self.assertIn('process',monitor[1]['worker'])
         status,result=await self.get(path='/tasks',method='POST',body={
           'kind':'LOCAL_INCREMENTAL','payload':{'mode':'incremental'},'idempotency_key':'http-worker-01'})
         self.assertEqual(status,200)

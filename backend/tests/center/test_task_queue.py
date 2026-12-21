@@ -29,3 +29,14 @@ class QueueTests(unittest.TestCase):
  def test_bounded_capacity(self):
   q=TaskQueue(self.path,max_pending=1); q.enqueue('sync',{},'one')
   with self.assertRaisesRegex(OverflowError,'QUEUE_FULL'):q.enqueue('sync',{},'two')
+
+ def test_monitor_fields_manual_retry_and_events(self):
+  task,_=self.q.enqueue('sync',{},'monitor');claim=self.q.claim()
+  view=self.q.get(task['task_id'])
+  self.assertEqual(view['generation'],claim['attempts']);self.assertEqual(view['lease_state'],'valid')
+  self.assertIsNotNone(view['duration_seconds'])
+  self.q.finish(task['task_id'],error_code='UPSTREAM_TIMEOUT')
+  self.assertTrue(self.q.retry(task['task_id']))
+  self.assertEqual(self.q.get(task['task_id'])['state'],'queued')
+  self.assertEqual(self.q.events(task['task_id'])[-1]['code'],'MANUAL_RETRY')
+  self.assertFalse(self.q.retry(task['task_id']))
