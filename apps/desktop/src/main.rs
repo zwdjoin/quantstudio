@@ -17,10 +17,15 @@ fn wait_until_ready(child: &mut Child, token: &str) -> Result<(), String> {
     while Instant::now() < deadline {
         if child.try_wait().map_err(|_| "RUNTIME_START_FAILED".to_string())?.is_some() { return Err("RUNTIME_START_FAILED".into()); }
         if let Ok(mut stream) = TcpStream::connect_timeout(&"127.0.0.1:8785".parse().unwrap(), Duration::from_millis(150)) {
-            let request = format!("GET /api/v1/preferences HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {token}\r\nConnection: close\r\n\r\n");
+            let request = format!("GET /api/v1/preferences HTTP/1.1\r\nHost: 127.0.0.1:8785\r\nOrigin: tauri://localhost\r\nAuthorization: Bearer {token}\r\nConnection: close\r\n\r\n");
             if stream.write_all(request.as_bytes()).is_ok() {
                 let mut line = String::new();
-                if BufReader::new(stream).read_line(&mut line).is_ok() && line.starts_with("HTTP/1.1 200") { return Ok(()); }
+                if BufReader::new(stream).read_line(&mut line).is_ok() {
+                    if line.starts_with("HTTP/1.1 200") { return Ok(()); }
+                    if line.starts_with("HTTP/1.1 401") || line.starts_with("HTTP/1.1 403") {
+                        return Err("RUNTIME_AUTH_REJECTED".into());
+                    }
+                }
             }
         }
         std::thread::sleep(Duration::from_millis(100));
