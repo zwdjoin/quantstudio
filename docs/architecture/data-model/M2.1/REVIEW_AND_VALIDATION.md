@@ -32,12 +32,13 @@ Reviewers also noted that unresolved official action-date and adjustment semanti
 
 Executed with synthetic fixtures and temporary directories only:
 
-- Focused M2 + M2.1 model contracts: `PYTHONPATH=backend/src:/tmp/qs-m21-deps python -m unittest backend.tests.center.test_standard_model backend.tests.center.test_m21_semantics` — 38 passed.
+- Focused M2 + M2.1 model contracts: `PYTHONPATH=backend/src:/tmp/qs-m21-deps python -m unittest backend.tests.center.test_standard_model backend.tests.center.test_m21_semantics` — 39 passed.
 - Financial/Center regression driver: `python scripts/financial_test_driver.py /tmp/m21-financial-tests.json` — 129 passed; includes M2.1 contracts.
 - Research API suite: 15 passed.
 - Backtest suite: 7 passed.
 - Level 2 suite, including Level 2A 100k/1m checks: 12 passed.
 - Level 2B cloud partition suite: 31 passed. Its process-crash test spawns Python with a narrowed `PYTHONPATH`; temporary DuckDB package and metadata symlinks were used for that test run and removed immediately afterward.
+- GitHub Actions run [51055038359](https://github.com/zwdjoin/quantstudio/actions/runs/51055038359) — passed, including Web build and HTTP browser checks.
 - `git diff --check` — clean.
 
 The environment's `/tmp/.git` sentinel caused pre-existing external-root protection to reject default temp paths. Tests were rerun with `TMPDIR=/dev/shm/qs-m21-tmp`, outside the repository. Dependencies were installed under `/tmp/qs-m21-deps`; no dependency files in the repository were changed.
