@@ -69,9 +69,17 @@ def validate_partition_group(manifest: dict, *, package_root: str | Path | None 
         expected_hash = part.get("sha256")
         if not isinstance(expected_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_hash):
             raise ValueError("PARTITION_HASH_DECLARATION")
-        path = Path(part.get("path", ""))
-        if not path.is_absolute() and package_root is not None:
-            path = Path(package_root) / path
+        declared_path = part.get("path", "")
+        path = Path(declared_path)
+        if package_root is not None:
+            if path.is_absolute() or ".." in path.parts:
+                raise ValueError("PARTITION_FILE_PATH")
+            base = Path(package_root).resolve(strict=True)
+            path = base / path
+            if path.is_symlink() or not path.resolve(strict=True).is_relative_to(base):
+                raise ValueError("PARTITION_FILE_PATH")
+        elif path.is_symlink():
+            raise ValueError("PARTITION_FILE_PATH")
         if not path.is_file() or path.is_symlink():
             raise ValueError("PARTITION_FILE_MISSING")
         declared_bytes = part.get("bytes")
@@ -141,8 +149,15 @@ def query_partition_group(partitions: list[dict], *, as_of: str,
         if prune and end and part.get("trade_date_min") and part["trade_date_min"] > end:
             continue
         path = Path(part["path"])
-        if not path.is_absolute() and package_root is not None:
-            path = Path(package_root) / path
+        if package_root is not None:
+            if path.is_absolute() or ".." in path.parts:
+                raise ValueError("PARTITION_FILE_PATH")
+            base = Path(package_root).resolve(strict=True)
+            path = base / path
+            if path.is_symlink() or not path.resolve(strict=True).is_relative_to(base):
+                raise ValueError("PARTITION_FILE_PATH")
+        elif path.is_symlink():
+            raise ValueError("PARTITION_FILE_PATH")
         candidates.append(str(path.resolve()))
     if not candidates:
         return []

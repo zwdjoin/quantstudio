@@ -95,3 +95,14 @@ def test_manifest_partition_sequence_and_schema_are_enforced(tmp_path):
     second["schema_fingerprint"] = "b" * 64
     with pytest.raises(ValueError, match="PARTITION_SCHEMA_MISMATCH"):
         validate_partition_group(_manifest([first, second], 2), temp_directory=tmp_path)
+
+
+def test_package_root_rejects_absolute_and_parent_paths(tmp_path):
+    part = _write(tmp_path / "p1.parquet", [_row()])
+    manifest = _manifest([part], 1)
+    manifest["partitions"][0]["path"] = str(tmp_path / "p1.parquet")
+    with pytest.raises(ValueError, match="PARTITION_FILE_PATH"):
+        validate_partition_group(manifest, package_root=tmp_path)
+    manifest["partitions"][0]["path"] = "../p1.parquet"
+    with pytest.raises(ValueError, match="PARTITION_FILE_PATH"):
+        validate_partition_group(manifest, package_root=tmp_path)

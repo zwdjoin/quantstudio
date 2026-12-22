@@ -85,3 +85,14 @@ def test_path_shaped_metadata_and_errors_are_rejected(tmp_path):
     catalog.terminate(group, token, "FAILED", "SYNTHETIC_VALIDATION_FAILED")
     assert catalog.group_state(group)["state"] == "FAILED"
 
+
+def test_catalog_preserves_one_million_row_physical_partition_cap(tmp_path):
+    catalog = PartitionGroupCatalog(tmp_path / "isolated-synthetic-catalog.sqlite")
+    group = catalog.create_group("pkg", "gv", "req", 1_000_001, 1, h("m"), h("s"))
+    token = catalog.claim(group, "worker", 60)
+    with pytest.raises(ValueError, match="PARTITION_SIZE"):
+        catalog.register_partition(group, token, partition_id="too-large", sequence=1,
+                                   row_count=1_000_001, key_min="A", key_max="Z",
+                                   sha256=h("p"), byte_count=1,
+                                   schema_fingerprint=h("s"))
+

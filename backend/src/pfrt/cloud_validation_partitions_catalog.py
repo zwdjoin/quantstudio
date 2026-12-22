@@ -16,6 +16,7 @@ import re
 
 STATES = ("PREPARING", "PARTITIONS_VALIDATED", "GLOBAL_VALIDATED", "PUBLISHED")
 TERMINAL = ("FAILED", "ABORTED")
+MAX_PARTITION_ROWS = 1_000_000
 
 
 def _now():
@@ -223,7 +224,7 @@ class PartitionGroupCatalog:
                            quality=None):
         if not isinstance(partition_id, str) or not partition_id or type(sequence) is not int or sequence < 1:
             raise ValueError("PARTITION_IDENTITY")
-        if type(row_count) is not int or row_count < 1 or type(byte_count) is not int or byte_count < 1:
+        if type(row_count) is not int or not 1 <= row_count <= MAX_PARTITION_ROWS or type(byte_count) is not int or byte_count < 1:
             raise ValueError("PARTITION_SIZE")
         if not isinstance(key_min, str) or not key_min or not isinstance(key_max, str) or key_min > key_max:
             raise ValueError("PARTITION_KEY_RANGE")
