@@ -75,6 +75,17 @@ class StandardModelContracts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "TRADING_DAY_SESSIONS"):
             TradingCalendarDay("CN_CAL", "CN", "2025-01-03", False, (session,))
 
+    def test_06b_synthetic_holiday_and_temporary_closure_have_no_sessions(self):
+        holiday = TradingCalendarDay("SYN_CAL", "SYN_CN", "2099-01-01", False, (), "HOLIDAY")
+        closure = TradingCalendarDay("SYN_CAL", "SYN_CN", "2099-01-02", False, (), "TEMP_CLOSURE")
+        special_open = TradingCalendarDay("SYN_CAL", "SYN_CN", "2099-01-04", True,
+            (TradingSession("2099-01-04T09:30:00+08:00", "2099-01-04T11:30:00+08:00",
+                            "Asia/Shanghai", "SYN_AM"),), "SPECIAL_OPEN")
+        self.assertFalse(holiday.is_trading_day)
+        self.assertFalse(closure.is_trading_day)
+        self.assertTrue(special_open.is_trading_day)
+        self.assertEqual(special_open.exception_code, "SPECIAL_OPEN")
+
     def test_07_ohlc_cross_field_relation(self):
         bar = DailyBar("INS_A", "2025-01-02", Decimal("10"), Decimal("12"), Decimal("9"), Decimal("11"), Decimal("100"), Decimal("1050"), "CNY", Unit.verified("CNY/share", precision=2), Unit.verified("share"), Unit.verified("CNY"), provenance())
         self.assertEqual(bar.high, Decimal("12"))

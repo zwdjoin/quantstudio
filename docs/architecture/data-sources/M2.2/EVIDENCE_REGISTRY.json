@@ -21,13 +21,15 @@
         "backend/src/pfrt/datasets/day_audit.py",
         "backend/tests/market/test_day_import.py"
       ],
-      "scope": "The project defines a synthetic little-endian 32-byte record contract. It does not verify real vendor field semantics, units, precision, historic availability or usage rights."
+      "scope": "The project defines a synthetic little-endian 32-byte record contract. It does not verify real vendor field semantics, units, precision, historic availability or usage rights. The contract contains no event_time, published_at, available_at, ingested_at or revised_at source fields; this is not evidence that a real file has such semantics."
     },
     {
       "evidence_id": "M22.PROJECT.LOCAL.TDX.PLAN",
       "status": "VERIFIED_PUBLIC",
       "source_type": "project_local_acceptance_plan",
-      "references": ["docs/LOCAL_DAY_WORKBENCH.md"],
+      "references": [
+        "docs/LOCAL_DAY_WORKBENCH.md"
+      ],
       "scope": "A local-only operational plan exists. This does not mean real-data acceptance has been run or authorized."
     },
     {
@@ -182,6 +184,87 @@
       "final_url": "https://www.51ifind.com/",
       "retrieved_sha256": "65ee4fd9823094c8530ed0fb1d74b756522d05925aee2c0e3544c7636c56a889",
       "scope": "Product portal presence only; dataset-specific license, storage, derivation, API and redistribution terms remain pending."
+    },
+    {
+      "evidence_id": "M23.TDX.VENDOR.PORTAL",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "vendor_product_portal",
+      "url": "https://www.tdx.com.cn/",
+      "final_url": "https://www.tdx.com.cn/",
+      "retrieved_sha256": "c4957e608e8a0dd6b7acfe280956b958be297b6bc52d4ba68d18d2a306e82c85",
+      "scope": "Vendor portal presence only. No normative .day binary layout, data-use permission, local retention, derived-use or redistribution grant was established."
+    },
+    {
+      "evidence_id": "M23.TDX.DOWNLOAD.CENTER",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "vendor_download_portal",
+      "url": "https://www.tdx.com.cn/soft.html",
+      "final_url": "https://www.tdx.com.cn/soft.html",
+      "retrieved_sha256": "b83439b2af3c5e91296761a6266d20b6563d231b4791cb1b9613cd10c9a84103",
+      "scope": "Official software download-center page presence only. It does not specify the .day record layout or grant data extraction, long-term storage, derivation or redistribution rights."
+    },
+    {
+      "evidence_id": "M23.TONGHUASHUN.PORTAL",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "vendor_product_portal",
+      "url": "https://www.10jqka.com.cn/",
+      "final_url": "https://www.10jqka.com.cn/",
+      "retrieved_sha256": "f5a468df5d985c0e62bc9df5bbf579741b83faa5fec002a9a73a939aa60ae751",
+      "scope": "Official product portal presence only. The legal page was not reviewable (404) and the license page was a JavaScript shell in this review; data service and reuse terms remain unknown."
+    },
+    {
+      "evidence_id": "M23.SSE.RULES.2026",
+      "status": "VERIFIED_OFFICIAL",
+      "source_type": "official_exchange_rule",
+      "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/stocks/exchange/c/c_20260424_10816482.shtml",
+      "final_url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/stocks/exchange/c/c_20260424_10816482.shtml",
+      "retrieved_sha256": "3f493f4b0192c01d24bcccd3aea854552cebd45133cf2b7b338bde6df1ee05ff",
+      "scope": "SSE trading-rule page marks publication 2026-04-24 and effective date 2026-07-06. For covered auction trading it states Mon-Fri trading days; 09:15-09:25 opening auction, 09:30-11:30 and 13:00-14:57 continuous auction, 14:57-15:00 closing auction. It does not enumerate every historical holiday, temporary closure, asset-specific exception or data license."
+    },
+    {
+      "evidence_id": "M23.SSE.RULES.2023.REPEALED",
+      "status": "VERIFIED_OFFICIAL",
+      "source_type": "official_exchange_rule_archive",
+      "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20250612_10824490.shtml",
+      "final_url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20250612_10824490.shtml",
+      "retrieved_sha256": "3f69d1b3bdeac2f395e63cc84976fac5efccabd1fcbf5d96511d9d1455e1d58b",
+      "scope": "Archived/repealed SSE rule page. It includes regular trading-day/session provisions; exact first-effective date was not established in this review. Do not treat as current after replacement."
+    },
+    {
+      "evidence_id": "M23.SSE.CALENDAR.2024.NOTICE",
+      "status": "VERIFIED_OFFICIAL",
+      "source_type": "official_exchange_holiday_notice",
+      "url": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20231226_5733939.shtml",
+      "final_url": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20231226_5733939.shtml",
+      "retrieved_sha256": "168656590f8d3ada12dfbf117cd318b05effacfc951520128f55cdd65e8c6f41",
+      "scope": "SSE notice published 2023-12-26 for specified 2024 holiday and weekend closure dates. It is not an all-years calendar; the notice says separate arrangements may follow for Spring Festival/National Day."
+    },
+    {
+      "evidence_id": "M23.SSE.CALENDAR.2025.NOTICE",
+      "status": "VERIFIED_OFFICIAL",
+      "source_type": "official_exchange_holiday_notice",
+      "url": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20241223_10767108.shtml",
+      "final_url": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20241223_10767108.shtml",
+      "retrieved_sha256": "6072f2e84520929552b238c63addfad48659ce42ba506bf3901503c59ccde97e",
+      "scope": "SSE Announcement 2024 No. 38, published 2024-12-23, specifies 2025 holiday and weekend closure dates. Not a complete historical calendar; separate notices may follow."
+    },
+    {
+      "evidence_id": "M23.SSE.CALENDAR.2026.NOTICE",
+      "status": "VERIFIED_OFFICIAL",
+      "source_type": "official_exchange_holiday_notice",
+      "url": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20251222_10802507.shtml",
+      "final_url": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20251222_10802507.shtml",
+      "retrieved_sha256": "8adf4e5e2c283c886c169bc95f89b23a25c82f8e74bb94520d7e308a5723959d",
+      "scope": "SSE Announcement 2025 No. 45, published 2025-12-22, specifies 2026 holiday and weekend closure dates. Not a complete historical calendar; separate notices may follow."
+    },
+    {
+      "evidence_id": "M23.SZSE.RULES.2026",
+      "status": "VERIFIED_OFFICIAL",
+      "source_type": "official_exchange_rule_pdf",
+      "url": "https://docs.static.szse.cn/www/lawrules/rule/trade/current/W020260424690713155663.pdf",
+      "final_url": "https://docs.static.szse.cn/www/lawrules/rule/trade/current/W020260424690713155663.pdf",
+      "retrieved_sha256": "9b66f8b0db70f84a25ef1ccb4ee2351001724e408117552d75f6d8993483c586",
+      "scope": "SZSE Trading Rules (2026 revision), published 2026-04-24 and effective 2026-07-06. For covered auction trading it states Mon-Fri, except statutory holidays and exchange-announced closures; auction times match the cited rule. It does not enumerate complete historical holiday/temporary-closure history or grant data-use rights."
     }
   ]
 }
