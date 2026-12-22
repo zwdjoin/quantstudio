@@ -199,22 +199,23 @@ def test_group_reservation_serializes_workers_and_fences_expired_owner(tmp_path)
     thread = Thread(target=first_worker)
     thread.start()
     assert entered.wait(timeout=5)
+    other_center = Center(center.root)
     # Same request and a different request for this package both serialize.
     with pytest.raises(ValueError, match="GROUP_RESERVATION_BUSY"):
-        center.publish_group_request(iter(payloads), "worker-a", package)
+        other_center.publish_group_request(iter(payloads), "worker-a", package)
     with pytest.raises(ValueError, match="GROUP_RESERVATION_BUSY"):
-        center.publish_group_request(iter(payloads), "worker-b", package)
+        other_center.publish_group_request(iter(payloads), "worker-b", package)
 
     # Expire worker A's durable lease, then allow B to acquire a larger fence.
     with center.db() as db:
         db.execute("update center_group_reservations set lease_until=0 where package_id=?", (package,))
-    token_b = center._reserve_group("worker-b", package)
+    token_b = other_center._reserve_group("worker-b", package)
     assert token_b is not None
     # Simulate worker B finishing first through a fresh public call is blocked by
     # its own live reservation; manually discard only this reservation and let
     # the wrapper reserve a later token for the same request.
-    center._release_group("worker-b", package, token_b)
-    result["second"] = center.publish_group_request(iter(payloads), "worker-b", package)
+    other_center._release_group("worker-b", package, token_b)
+    result["second"] = other_center.publish_group_request(iter(payloads), "worker-b", package)
     release.set()
     thread.join(timeout=15)
     assert not thread.is_alive()
@@ -222,6 +223,55 @@ def test_group_reservation_serializes_workers_and_fences_expired_owner(tmp_path)
     assert result["second"] == center.latest_version()
     assert center.latest_version() == result["second"]
     assert len(center.list_versions()) == 1
+
+
+def test_different_group_publishers_on_one_center_keep_request_lineage(tmp_path):
+    from threading import Barrier, Thread
+    import time
+    from pfrt.cloud_validation_scale import build_payload
+
+    center = Center(tmp_path / "shared-center")
+    original_metadata = center.metadata
+
+    def delayed_metadata(payload):
+        # Widen the request-context interleaving window. Without the
+        # per-instance publication lock both workers can read one another's
+        # self.request/self.request_hash values here.
+        time.sleep(0.02)
+        return original_metadata(payload)
+
+    center.metadata = delayed_metadata
+    start = Barrier(2)
+    results, errors = {}, []
+
+    def worker(name, package, seed):
+        try:
+            start.wait(timeout=5)
+            version = center.publish_group_request(
+                [("part", build_payload(1, seed=seed))], name, package,
+                global_quality={"unit_status":"unknown", "pit_available_at_status":"unknown"},
+            )
+            results[name] = version
+        except BaseException as error:
+            errors.append(error)
+
+    threads = [
+        Thread(target=worker, args=("request-a", "a" * 24, 901)),
+        Thread(target=worker, args=("request-b", "b" * 24, 902)),
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=15)
+    assert all(not thread.is_alive() for thread in threads)
+    assert not errors
+    assert set(results) == {"request-a", "request-b"}
+    for request_id, version in results.items():
+        manifest = center.verify(version, strict=True)
+        assert manifest["request_id"] == request_id
+        part = manifest["files"]["market_bar"]["partitions"][0]
+        child = center.manifest(part["version_id"], _group_child=True)
+        assert child["request_id"] == f"{request_id}_00001"
 
 
 def test_market_snapshot_refreshes_across_center_instances_and_standalone_publish(tmp_path):

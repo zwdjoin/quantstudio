@@ -3,6 +3,7 @@ from pathlib import Path
 from decimal import Decimal,localcontext,ROUND_HALF_EVEN
 import os,json,hashlib,sqlite3,shutil,time,uuid
 import duckdb
+import threading
 from pydantic import BaseModel,ConfigDict,Field
 from typing import Literal,Optional
 from datetime import datetime,timezone
@@ -28,6 +29,7 @@ class Center(Store):
  kinds=('facts','actions','market_bar','factors')
  def __init__(self,root):
   super().__init__(root);self.request=None;self.request_hash=None
+  self._publication_lock=threading.RLock()
   with self.db() as c:
    c.execute('create table if not exists requests(id text primary key,input_hash text not null,state text not null,version text)')
    c.execute('create table if not exists center_groups(global_version_id text primary key,package_id text not null unique,request_id text not null unique,input_hash text not null,manifest text not null)')
@@ -119,6 +121,12 @@ class Center(Store):
   if not _group_child and self._is_group_member(v):raise ValueError('VERSION_NOT_VISIBLE')
   return super().verify(v,strict=strict)
  def publish_request(self,payload,request_id,failpoint=None):
+  # `metadata()` reads this instance's request context while Store.publish is
+  # writing. Serialize publishers on a Center object so concurrent callers
+  # cannot stamp a snapshot with another request's lineage.
+  with self._publication_lock:
+   return self._publish_request_locked(payload,request_id,failpoint)
+ def _publish_request_locked(self,payload,request_id,failpoint=None):
   if not request_id or len(request_id)>128 or not all(c.isalnum() or c in '_-' for c in request_id):raise ValueError('REQUEST_ID')
   data=self.validate_payload(payload)
   with self.db() as c:
@@ -170,10 +178,11 @@ class Center(Store):
  def _release_group(self,request_id,package_id,token):
   with self.db() as c:c.execute('delete from center_group_reservations where package_id=? and request_id=? and token=?',(package_id,request_id,token))
  def publish_group_request(self,partition_payloads,request_id,package_id,failpoint=None,global_quality=None,metrics=None):
-  token=self._reserve_group(request_id,package_id)
-  try:return self._publish_group_reserved(partition_payloads,request_id,package_id,failpoint,global_quality,token,metrics)
-  except BaseException:
-   self._release_group(request_id,package_id,token);raise
+  with self._publication_lock:
+   token=self._reserve_group(request_id,package_id)
+   try:return self._publish_group_reserved(partition_payloads,request_id,package_id,failpoint,global_quality,token,metrics)
+   except BaseException:
+    self._release_group(request_id,package_id,token);raise
  def _publish_group_reserved(self,partition_payloads,request_id,package_id,failpoint=None,global_quality=None,token=None,metrics=None):
   """Publish every staged Center partition plus one global version atomically.
 

@@ -148,6 +148,7 @@ def run_round(work_dir: Path, *, seed: int = 320054, rows: int = 5_000_000,
         raise ValueError("CENTER_BENCHMARK_RESTORE_QUERY_MISMATCH")
 
     parquet_count, parquet_bytes = _parquet_stats([package, center_root, backup_root, restore_root])
+    center_parquet_count, center_parquet_bytes = _parquet_stats([center_root])
     package_parquet_bytes = sum(part["bytes"] for part in manifest["partitions"])
     source_csv_bytes = sum(part["source_bytes"] for part in manifest["partitions"])
     return {
@@ -178,9 +179,12 @@ def run_round(work_dir: Path, *, seed: int = 320054, rows: int = 5_000_000,
         "disk_bytes_all_roots": _tree_bytes(work_dir),
         "parquet_file_count_all_roots": parquet_count,
         "parquet_bytes_all_roots": parquet_bytes,
+        "center_parquet_file_count": center_parquet_count,
+        "center_parquet_bytes": center_parquet_bytes,
         "package_parquet_bytes": package_parquet_bytes,
         "source_csv_bytes": source_csv_bytes,
         "source_to_package_parquet_ratio": source_csv_bytes / package_parquet_bytes,
+        "source_to_center_parquet_ratio": source_csv_bytes / center_parquet_bytes,
         "artifacts": {"package": str(package), "center": str(center_root),
                       "backup": str(backup_root), "restored_center": str(restore_root)},
     }
