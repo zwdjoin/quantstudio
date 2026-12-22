@@ -39,8 +39,8 @@ Executed with synthetic fixtures and temporary directories only:
 - Research API suite: 15 passed.
 - Backtest suite: 7 passed.
 - Level 2 suite, including Level 2A 100k/1m checks: 12 passed.
-- Level 2B cloud partition suite: 31 passed. Its process-crash test spawns Python with a narrowed `PYTHONPATH`; temporary DuckDB package and metadata symlinks were used for that test run and removed immediately afterward.
-- GitHub Actions run [51055038359](https://github.com/zwdjoin/quantstudio/actions/runs/51055038359) — passed, including Web build and HTTP browser checks.
+- Level 2B partition adapter/catalog/check suite: 25 passed. Cloud validation and partition contract suites: 13 passed. The partition process-crash test spawns Python with a narrowed `PYTHONPATH`; temporary DuckDB package and metadata symlinks were used for the local run and removed immediately afterward.
+- GitHub Actions run [51063276997](https://github.com/zwdjoin/quantstudio/actions/runs/51063276997) — passed, including financial, Level 2/2B, Web build and HTTP browser checks.
 - Market/data-set admission matrix and A-share Adapter checklist: [`MARKET_ADMISSION_MATRIX.md`](MARKET_ADMISSION_MATRIX.md).
 - `git diff --check` — clean at report update; rerun before commit.
 
