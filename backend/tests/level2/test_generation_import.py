@@ -22,7 +22,7 @@ class CenterScaleImport(unittest.TestCase):
         self.assertNotEqual(first["market_bar"][0]["close"], other["market_bar"][0]["close"])
         self.assertEqual(len(first["market_bar"]), 100)
         self.assertTrue(all(row["source"] == "synthetic-m11" for row in first["market_bar"]))
-        self.assertTrue(all("SYN" in item["name"] for item in first["issuers"]))
+        self.assertTrue(all(item["name"].startswith("Synthetic") for item in first["issuers"]))
 
     def test_center_import_100k_and_1m(self):
         observations = []
