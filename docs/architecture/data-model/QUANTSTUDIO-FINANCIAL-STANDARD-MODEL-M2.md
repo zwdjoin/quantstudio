@@ -19,6 +19,7 @@ erDiagram
   MARKET ||--o{ INSTRUMENT : classifies
   MARKET ||--o{ TRADING_CALENDAR_DAY : schedules
   INSTRUMENT ||--o{ INSTRUMENT_ALIAS : identifies
+  INSTRUMENT ||--o{ INSTRUMENT_NAME : named_as
   DATA_SOURCE ||--o{ DATA_PROVENANCE : produces
   RAW_OBSERVATION ||--|| DATA_PROVENANCE : referenced_by
   DATA_PROVENANCE ||--o{ OBSERVATION_REVISION : traces
@@ -37,12 +38,12 @@ erDiagram
 | 实体 | 主键与关键字段 | 契约语义 |
 |---|---|---|
 | Market | `market_id`, `exchange_id`, `timezone`, `currency` | `market_id` 是本系统市场身份；时区必须是 IANA zone；货币使用 ISO 4217 三字母格式。具体市场代码目录待批准。 |
-| Instrument | `instrument_id`, `market_id`, `security_type`, `currency`, 上市/退市、状态、名称、aliases | `instrument_id` 不由 symbol 派生；证券类型为股票、指数、ETF、基金、债券、期货等枚举。Symbol 是有市场范围及有效期的别名，不是全局键。 |
+| Instrument | `instrument_id`, `market_id`, `security_type`, `currency`, 上市/退市、状态、name/name history、aliases | `instrument_id` 不由 symbol 派生；证券类型为股票、指数、ETF、基金、债券、期货等枚举。Symbol 是有市场范围及有效期的别名，不是全局键。退市状态要求有退市日期；名称用互不重叠有效期历史表示。 |
 | InstrumentAlias | symbol、market、valid_from/to、可选 source_id | 代码复用/变更通过不重叠有效区间表达。不同市场可同码。供应商原生代码应另有 source-scoped alias，不得抢占 Instrument 身份。 |
 | TradingCalendarDay | calendar/market/date、交易日标志、sessions、exception_code | 每个 session 使用带偏移的时间戳和显式时区。特殊开市/休市有异常标识。完整节假日来源、跨午夜/竞价会话约定仍待确认。 |
 | DailyBar | instrument/date, OHLC, volume, amount, currency, 三个 Unit, provenance | OHLC Decimal；必须满足 `low <= min(open,close) <= max(open,close) <= high`。不得隐含成交量/金额单位。 |
 | IntradayBar | 区间起止、频率秒数、complete、IANA timezone、bar | 边界为左闭右开 `[start,end)`，时间必须带时区且 offset 与 zone 一致；频率与区间长度一致，证券与 bar 一致。该边界是 M2 契约约定，待按研究使用方复核。 |
-| CorporateAction | action_id, instrument, type, announcement/effective/available, revision, value, provenance | 现金分红、送股、转增、配股、拆股、合股等使用显式类型。各市场具体日期字段和计算公式待确认。 |
+| CorporateAction | action_id, instrument, type, announcement/record/ex/effective/pay/available, revision, value, provenance | 现金分红、送股、转增、配股、拆股、合股等使用显式类型；记录日、除权日、生效日和付款日可分别留存。各市场具体日期关系和计算公式待确认。 |
 | FinancialStatement | instrument, period start/end, statement/scope/accounting, currency/unit/value, event/published/available, revision | 报告期不是披露/可用时间。`available_at` 未知时不具 PIT 资格。币种单位不从字段名推断。 |
 | DataSource | source_id, source_type, authorization_state, capabilities | 授权状态与数据质量独立；未核实、过期或撤销来源不得自动晋升。 |
 | DataSourceCapability | source, market/type/dataset 范围、历史起止、更新频率、授权范围 | 描述声明能力；声明不能替代实际授权凭证/权限核验。 |
@@ -96,6 +97,6 @@ PYTHONPATH=backend/src python -m unittest backend.tests.center.test_standard_mod
 
 ## 10. 待独立评审与待确认事项
 
-需评审：跨市场 identity 与 alias source scope、session DST/跨午夜语义、间隔边界、单位目录/精度、source authorization 与字段置信度规则、revision tie/取消记录、财务报告 restatement、公司行动完整字段、复权公式/税务口径、是否把未知 PIT 设为整次拒绝（当前实现如此）。
+需评审：跨市场 identity 与 alias source scope、session DST/跨午夜语义、间隔边界、单位目录/精度、source authorization 与字段置信度规则、revision tie/取消记录、财务报告 restatement/显式 revised_at、公司行动日期间关系和全市场字段、复权公式/税务口径、是否把未知 PIT 设为整次拒绝（当前实现如此）。
 
 需后续批准或取得可靠证据：市场/交易所/货币代码权威目录、各资产标准单位精度、来源优先级、具体供应商许可和字段时间语义。以上不得由合成测试推导成金融事实。Adapter 开发准入仍需独立评审无阻断、Center/金融回归通过及供应商授权核验。

@@ -135,6 +135,21 @@ class InstrumentAlias:
 
 
 @dataclass(frozen=True)
+class InstrumentName:
+    name: str
+    valid_from: str
+    valid_to: str | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValueError("INSTRUMENT_NAME")
+        start = _date(self.valid_from, "NAME_FROM")
+        end = _date(self.valid_to, "NAME_TO") if self.valid_to is not None else None
+        if end is not None and end <= start:
+            raise ValueError("NAME_INTERVAL")
+
+
+@dataclass(frozen=True)
 class Instrument:
     instrument_id: str
     market_id: str
@@ -145,6 +160,7 @@ class Instrument:
     status: str = "ACTIVE"
     name: str | None = None
     aliases: tuple[InstrumentAlias, ...] = ()
+    names: tuple[InstrumentName, ...] = ()
 
     def __post_init__(self) -> None:
         _id(self.instrument_id, "INSTRUMENT")
@@ -159,10 +175,27 @@ class Instrument:
             raise ValueError("LISTING_INTERVAL")
         if self.status not in {"ACTIVE", "SUSPENDED", "DELISTED", "UNKNOWN"}:
             raise ValueError("INSTRUMENT_STATUS")
+        if self.status == "DELISTED" and end is None:
+            raise ValueError("DELISTED_DATE_REQUIRED")
         for alias in self.aliases:
             if alias.market_id != self.market_id:
                 raise ValueError("ALIAS_MARKET_MISMATCH")
+        intervals = sorted(((_date(item.valid_from, "NAME_FROM"),
+                             _date(item.valid_to, "NAME_TO") if item.valid_to else None)
+                            for item in self.names), key=lambda item: item[0])
+        if any(previous[1] is None or previous[1] > current[0]
+               for previous, current in zip(intervals, intervals[1:])):
+            raise ValueError("NAME_OVERLAP")
         object.__setattr__(self, "aliases", tuple(self.aliases))
+        object.__setattr__(self, "names", tuple(self.names))
+
+    def name_at(self, on: str) -> str:
+        _date(on, "NAME_QUERY")
+        matches = [item.name for item in self.names
+                   if item.valid_from <= on and (item.valid_to is None or on < item.valid_to)]
+        if len(matches) != 1:
+            raise ValueError("UNKNOWN_OR_AMBIGUOUS_INSTRUMENT_NAME")
+        return matches[0]
 
 
 def validate_instrument_set(instruments: Iterable[Instrument]) -> tuple[Instrument, ...]:
@@ -522,6 +555,9 @@ class CorporateAction:
     cash_per_share: Decimal | None = None
     ratio: Decimal | None = None
     currency: str | None = None
+    record_date: str | None = None
+    ex_date: str | None = None
+    pay_date: str | None = None
 
     def __post_init__(self) -> None:
         _id(self.action_id, "ACTION")
@@ -534,6 +570,9 @@ class CorporateAction:
         if available is not None and available < announced:
             raise ValueError("ACTION_PIT_ORDER")
         _date(self.effective_date, "EFFECTIVE")
+        for field_name, value in (("RECORD", self.record_date), ("EX", self.ex_date), ("PAY", self.pay_date)):
+            if value is not None:
+                _date(value, field_name)
         if type(self.revision) is not int or self.revision < 1:
             raise ValueError("REVISION")
         if self.cash_per_share is not None and (type(self.cash_per_share) is not Decimal or not self.cash_per_share.is_finite() or self.cash_per_share < 0):

@@ -5,7 +5,7 @@ import unittest
 
 from pfrt.datasets.standard_model import (
     Adjudication, AdjustmentFactor, CorporateAction, DailyBar, DataProvenance,
-    DataQuality, FinancialStatement, Instrument, InstrumentAlias, IntradayBar,
+    DataQuality, FinancialStatement, Instrument, InstrumentAlias, InstrumentName, IntradayBar,
     DataSourceCapability, Market, ObservationRevision, TradingCalendarDay,
     TradingSession, Unit, UnitState, compatibility, pit_select,
     schema_fingerprint, validate_instrument_set, RawObservation, pit_select_statements,
@@ -47,6 +47,17 @@ class StandardModelContracts(unittest.TestCase):
         overlap = Instrument("INS_B", "CN", "EQUITY", "CNY", "2020-01-01", aliases=(InstrumentAlias("000001", "CN", "2023-01-01"),))
         with self.assertRaisesRegex(ValueError, "ALIAS_OVERLAP"):
             validate_instrument_set((inst, overlap))
+
+    def test_03a_historical_names_are_validity_dated(self):
+        inst = Instrument("INS_A", "CN", "EQUITY", "CNY", "2020-01-01",
+                          names=(InstrumentName("Synthetic Old Name", "2020-01-01", "2024-01-01"),
+                                 InstrumentName("Synthetic New Name", "2024-01-01")))
+        self.assertEqual(inst.name_at("2023-12-31"), "Synthetic Old Name")
+        self.assertEqual(inst.name_at("2024-01-01"), "Synthetic New Name")
+        with self.assertRaisesRegex(ValueError, "DELISTED_DATE_REQUIRED"):
+            Instrument("INS_X", "CN", "EQUITY", "CNY", "2020-01-01", status="DELISTED")
+        with self.assertRaisesRegex(ValueError, "NAME_OVERLAP"):
+            Instrument("INS_Y", "CN", "EQUITY", "CNY", "2020-01-01", names=(InstrumentName("Old", "2020-01-01"), InstrumentName("New", "2024-01-01")))
 
     def test_04_delisting_is_exclusive_end(self):
         inst = Instrument("INS_A", "CN", "EQUITY", "CNY", "2020-01-01", "2025-01-02", "DELISTED")
@@ -95,7 +106,7 @@ class StandardModelContracts(unittest.TestCase):
             IntradayBar("INS_B", intraday.interval_start, intraday.interval_end, 60, True, "Asia/Shanghai", bar)
 
     def test_13_corporate_action_retains_event_and_available_time(self):
-        a = CorporateAction("ACT_1", "INS_A", "CASH_DIVIDEND", "2025-01-03T09:00:00+08:00", "2025-01-10", "2025-01-03T10:00:00+08:00", 1, provenance(), Decimal("0.2"), Decimal("1"), "CNY")
+        a = CorporateAction("ACT_1", "INS_A", "CASH_DIVIDEND", "2025-01-03T09:00:00+08:00", "2025-01-10", "2025-01-03T10:00:00+08:00", 1, provenance(), Decimal("0.2"), Decimal("1"), "CNY", "2025-01-09", "2025-01-10", "2025-01-20")
         self.assertEqual(a.action_type, "CASH_DIVIDEND")
         revised = CorporateAction("ACT_1", "INS_A", "CASH_DIVIDEND", "2025-01-03T09:00:00+08:00", "2025-01-10", "2025-01-05T10:00:00+08:00", 2, provenance(record="REC_2"), Decimal("0.25"), Decimal("1"), "CNY")
         self.assertEqual(pit_select_actions([a, revised], as_of="2025-01-04T00:00:00Z"), [a])
