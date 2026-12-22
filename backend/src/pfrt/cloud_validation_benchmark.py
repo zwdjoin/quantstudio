@@ -92,7 +92,7 @@ def _measure(row_count: int, run: int, root: Path, seed: int) -> dict:
     backup_version = backup.latest_version()
     if backup_version != version or backup.manifest(version) != center.manifest(version):
         raise RuntimeError("BACKUP_VERIFY_FAILED")
-    check_query = Query(version=version, dataset="market_bar", as_of="2030-01-01T00:00:00Z", instruments=[first], limit=50)
+    check_query = Query(version=version, dataset="market_bar", as_of="2030-01-01T00:00:00Z", instruments=[first], start="2020-01-02", end="2020-01-15", limit=100)
     if backup.fetch(check_query, strict=True) != center.fetch(check_query, strict=True):
         raise RuntimeError("BACKUP_QUERY_VERIFY_FAILED")
     restore_root = root / f"restore-{run}"
