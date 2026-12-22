@@ -7,6 +7,7 @@ VERSION='datasets-m11.1'
 CATALOG_DDL=(
  'create table if not exists snapshots(id text primary key,manifest text not null)',
  'create table if not exists refs(owner text,version text,primary key(owner,version),foreign key(version) references snapshots(id))',
+ 'create table if not exists visible_versions(version text primary key,kind text not null,created_at text not null default current_timestamp)',
 )
 def digest(p):
  h=hashlib.sha256()
@@ -43,8 +44,8 @@ class Store(LocalCatalog):
    if part.is_symlink():raise ValueError('SYMLINK')
   if not p.resolve().is_relative_to(self.root.resolve()):raise ValueError('ESCAPE')
   return p
- def publish(self,payload,failpoint=None):
-  data=self.validate_payload(payload)
+ def publish(self,payload,failpoint=None,*,catalog_commit=True,validated=False):
+  data=payload if validated else self.validate_payload(payload)
   # Allow for temporary JSON and Parquet; check again before atomic promotion.
   self.require_space(2*sum(len(json.dumps(row)) for kind in self.kinds for row in data[kind]))
   v=uuid.uuid4().hex;stage=self.path('staging/'+v);dest=self.path('versions/'+v);stage.mkdir()
@@ -66,8 +67,13 @@ class Store(LocalCatalog):
    (stage/'manifest.json').write_text(json.dumps(m,sort_keys=True))
    with (stage/'manifest.json').open('rb') as f:os.fsync(f.fileno())
    self.require_space((stage/'manifest.json').stat().st_size);fsync_dir(stage);fail('before_rename');os.rename(stage,dest);fsync_dir(self.root/'staging');fsync_dir(self.root/'versions');fail('after_rename')
-   with self.db() as c:
-    c.execute('insert into snapshots values(?,?)',(v,json.dumps(m,sort_keys=True)));fail('before_commit')
+   if catalog_commit:
+    with self.db() as c:
+     c.execute('insert into snapshots values(?,?)',(v,json.dumps(m,sort_keys=True)))
+     c.execute("insert or ignore into visible_versions(version,kind) values(?,'snapshot')",(v,))
+     if c.execute("select 1 from sqlite_master where type='table' and name='center_active_version'").fetchone():
+      c.execute("insert into center_active_version(slot,version) values(1,?) on conflict(slot) do update set version=excluded.version",(v,))
+     fail('before_commit')
    fail('after_commit');return v
   finally:d.close()
  def manifest(self,v):
@@ -75,7 +81,7 @@ class Store(LocalCatalog):
   if row is None:raise ValueError('UNKNOWN_VERSION')
   return json.loads(row[0])
  def verify(self,v,strict=False):
-  m=self.manifest(v)
+  m=Store.manifest(self,v)
   for f in m['files'].values():
    if f is None:continue
    p=self.path(f['path']);s=p.stat();signature=(s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns,f['sha256'])
@@ -117,7 +123,7 @@ class Store(LocalCatalog):
   with self.db() as c:ids=[x[0] for x in c.execute('select id from snapshots')];refs=c.execute('select owner,version from refs').fetchall()
   invalid=[]
   for v in ids:
-   try:self.verify(v,strict=True)
+   try:Store.verify(self,v,strict=True)
    except (ValueError,OSError):invalid.append(v)
   return {'committed':ids,'invalid':invalid,'references':refs,'orphans':[p.name for p in (self.root/'versions').iterdir() if p.name not in ids],'staging':[p.name for p in (self.root/'staging').iterdir()],'deleted':[]}
  def remove_orphan(self,v,grace_seconds=86400):

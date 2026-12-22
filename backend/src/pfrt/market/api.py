@@ -244,7 +244,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   for item in summary['versions']:
    if (item['source'],item['license'])!=('synthetic-m11','project-test-only'):continue
    sources.add((item['source'],item['license']))
-   rows=next((asset['rows'] for asset in item['assets'] if asset['dataset']=='market_bar'),0)
+   rows=sum(asset['rows'] for asset in item['assets'] if asset['dataset']=='market_bar')
    versions.append(dict(version=item['version'],quality=item['quality_status'],rows=rows))
   return dict(free_bytes=summary['free_bytes'],versions=versions,
               sources=[dict(source=s,license=l) for s,l in sorted(sources)])
