@@ -1,0 +1,175 @@
+"""Bounded-memory checks for isolated Level 2B synthetic partition groups.
+
+This module does not publish into Center. It checks package declarations and
+provides a DuckDB reference query over an already prepared partition set.
+"""
+from __future__ import annotations
+
+import hashlib
+from pathlib import Path
+import re
+
+import duckdb
+
+MAX_PARTITION_ROWS = 1_000_000
+KEY_COLUMNS = ("instrument_id", "period", "trade_date", "source", "revision")
+BUSINESS_KEY_COLUMNS = ("instrument_id", "period", "trade_date", "source")
+SORT_COLUMNS = ("instrument_id", "period", "trade_date", "source")
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def validate_partition_group(manifest: dict, *, package_root: str | Path | None = None,
+                             memory_limit: str = "256MB",
+                             temp_directory: str | Path | None = None) -> dict:
+    """Validate declarations and global business-key/revision uniqueness.
+
+    DuckDB performs the global grouping with a configured memory limit and can
+    spill to ``temp_directory``. Paths are consumed locally and never returned.
+    """
+    if not isinstance(manifest, dict):
+        raise ValueError("PARTITION_MANIFEST")
+    partitions = manifest.get("partitions")
+    if not isinstance(partitions, list) or not partitions:
+        raise ValueError("PARTITION_SET_EMPTY")
+    count = len(partitions)
+    expected_count = manifest.get("partition_count", count)
+    expected_rows = manifest.get("expected_rows")
+    if type(expected_count) is not int or expected_count != count:
+        raise ValueError("PARTITION_COUNT")
+    if type(expected_rows) is not int or expected_rows < 1:
+        raise ValueError("GLOBAL_ROW_COUNT")
+    schema = manifest.get("schema_fingerprint")
+    if not isinstance(schema, str) or not re.fullmatch(r"[0-9a-f]{64}", schema):
+        raise ValueError("SCHEMA_FINGERPRINT")
+    if manifest.get("classification", "synthetic") != "synthetic":
+        raise ValueError("SYNTHETIC_CLASSIFICATION_REQUIRED")
+
+    paths: list[str] = []
+    row_total = 0
+    seen_ids: set[str] = set()
+    for sequence, part in enumerate(partitions, 1):
+        if not isinstance(part, dict) or part.get("sequence") != sequence:
+            raise ValueError("PARTITION_SEQUENCE")
+        ident = part.get("partition_id")
+        if not isinstance(ident, str) or not ident or ident in seen_ids:
+            raise ValueError("PARTITION_ID")
+        seen_ids.add(ident)
+        rows = part.get("row_count")
+        if type(rows) is not int or not 1 <= rows <= MAX_PARTITION_ROWS:
+            raise ValueError("PARTITION_ROW_LIMIT")
+        if part.get("schema_fingerprint") != schema:
+            raise ValueError("PARTITION_SCHEMA_MISMATCH")
+        expected_hash = part.get("sha256")
+        if not isinstance(expected_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_hash):
+            raise ValueError("PARTITION_HASH_DECLARATION")
+        path = Path(part.get("path", ""))
+        if not path.is_absolute() and package_root is not None:
+            path = Path(package_root) / path
+        if not path.is_file() or path.is_symlink():
+            raise ValueError("PARTITION_FILE_MISSING")
+        declared_bytes = part.get("bytes")
+        if declared_bytes is not None and (type(declared_bytes) is not int or path.stat().st_size != declared_bytes):
+            raise ValueError("PARTITION_BYTE_COUNT")
+        if _sha256(path) != expected_hash:
+            raise ValueError("PARTITION_HASH_MISMATCH")
+        paths.append(str(path.resolve()))
+        row_total += rows
+    if row_total != expected_rows:
+        raise ValueError("GLOBAL_ROW_COUNT_MISMATCH")
+
+    db = duckdb.connect()
+    try:
+        db.execute(f"SET memory_limit='{memory_limit}'")
+        db.execute("SET threads=1")
+        if temp_directory is not None:
+            db.execute("SET temp_directory='" + str(Path(temp_directory).resolve()).replace("'", "''") + "'")
+        actual_rows = db.execute("SELECT count(*) FROM read_parquet(?)", [paths]).fetchone()[0]
+        if actual_rows != expected_rows:
+            raise ValueError("PARTITION_CONTENT_ROW_COUNT")
+        # Center rejects repeated business-key/revision pairs. The explicit
+        # group check runs across all files and does not infer uniqueness from
+        # declared min/max ranges.
+        duplicate = db.execute(
+            "SELECT 1 FROM read_parquet(?) GROUP BY " + ",".join(KEY_COLUMNS) +
+            " HAVING count(*) > 1 LIMIT 1", [paths]
+        ).fetchone()
+        if duplicate:
+            raise ValueError("GLOBAL_DUPLICATE_BUSINESS_REVISION")
+        for part, path in zip(partitions, paths):
+            part_rows = db.execute("SELECT count(*) FROM read_parquet(?)", [[path]]).fetchone()[0]
+            if part_rows != part["row_count"]:
+                raise ValueError("PARTITION_CONTENT_ROW_COUNT")
+        missing_pit = db.execute(
+            "SELECT count(*) FROM read_parquet(?) WHERE available_at IS NULL", [paths]
+        ).fetchone()[0]
+    finally:
+        db.close()
+    return {"partition_count": count, "row_count": actual_rows,
+            "global_business_revision_unique": True,
+            "unknown_pit_rows": missing_pit,
+            "unknown_pit_policy": "FAIL_CLOSED"}
+
+
+def query_partition_group(partitions: list[dict], *, as_of: str,
+                          instruments: list[str] | None = None,
+                          start: str | None = None, end: str | None = None,
+                          limit: int = 100_000, prune: bool = True,
+                          package_root: str | Path | None = None) -> list[dict]:
+    """Run a globally ordered, PIT-aware synthetic market-bar query.
+
+    Optional ``trade_date_min``/``trade_date_max`` manifest bounds are used
+    only to select candidate files. Missing bounds keep the file in the scan.
+    The same SQL is used for pruned and reference scans.
+    """
+    if type(limit) is not int or not 1 <= limit <= MAX_PARTITION_ROWS:
+        raise ValueError("QUERY_LIMIT")
+    if not isinstance(as_of, str) or not as_of:
+        raise ValueError("PIT_CUTOFF")
+    candidates = []
+    for part in partitions:
+        if not isinstance(part, dict) or not part.get("path"):
+            raise ValueError("PARTITION_DECLARATION")
+        if prune and start and part.get("trade_date_max") and part["trade_date_max"] < start:
+            continue
+        if prune and end and part.get("trade_date_min") and part["trade_date_min"] > end:
+            continue
+        path = Path(part["path"])
+        if not path.is_absolute() and package_root is not None:
+            path = Path(package_root) / path
+        candidates.append(str(path.resolve()))
+    if not candidates:
+        return []
+    where = ["available_at IS NOT NULL", "available_at <= ?"]
+    args: list[object] = [candidates, as_of]
+    if instruments:
+        where.append("instrument_id IN (" + ",".join("?" for _ in instruments) + ")")
+        args.extend(instruments)
+    if start:
+        where.append("trade_date >= ?")
+        args.append(start)
+    if end:
+        where.append("trade_date <= ?")
+        args.append(end)
+    sql = (
+        "SELECT * FROM read_parquet(?) WHERE " + " AND ".join(where) +
+        " QUALIFY row_number() OVER (PARTITION BY " + ",".join(BUSINESS_KEY_COLUMNS) +
+        " ORDER BY revision DESC, available_at DESC) = 1 ORDER BY " +
+        ",".join(SORT_COLUMNS) + " LIMIT ?"
+    )
+    args.append(limit)
+    db = duckdb.connect()
+    try:
+        db.execute("SET memory_limit='256MB'")
+        db.execute("SET threads=1")
+        cursor = db.execute(sql, args)
+        names = [item[0] for item in cursor.description]
+        return [dict(zip(names, row)) for row in cursor.fetchall()]
+    finally:
+        db.close()
