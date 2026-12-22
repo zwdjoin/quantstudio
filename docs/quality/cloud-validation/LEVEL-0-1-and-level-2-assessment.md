@@ -7,7 +7,8 @@ Issue #32 implementation increment. This evidence uses only checked-in structura
 - Package builder uses an explicit file allowlist. Package content outside that list is rejected by the read-only validator.
 - Existing SQLite catalog DDL is exported from `datasets.store` and `datasets.day_store`; existing market schema JSON and synthetic M11 fixture are reused.
 - Parquet validation publishes the allowlisted synthetic fixture through the existing `Store`, then inspects its resulting schema. The existing raw-day `SCHEMA` is independently used to create and inspect a temporary synthetic Parquet file.
-- Level 1 case data is generated from fixed seed `320032`. Validation requires exact equality with regeneration, stable synthetic instrument prefixes, valid/quarantined OHLC expectations, revision/version ordering, preserved source conflict, unknown-unit quarantine, and unknown-PIT exclusion.
+- Level 1 case data is generated from fixed seed `320032`. It covers XSHG/XSHE/XBSE shapes, listed/delisted states, valid/quarantined OHLC, missing/duplicate observations, revision/version ordering, preserved source conflict, unknown-unit quarantine, and unknown-PIT exclusion. Validation requires exact equality with regeneration.
+- The package includes data dictionary and Provider/DataBatch/Worker/publication contract snapshots, a migration inventory, a synthetic SQL smoke query, and expected results. The migration inventory records that the current runtime declares no migration files.
 - Manifest SHA-256, byte sizes, safe paths, allowlist classifications, source commit, and package identity are checked. Secret/path scans include the manifest. Report output is outside the package; symlink output paths are rejected.
 - No upload or synchronization code exists in this module.
 
@@ -34,7 +35,7 @@ The current Center validator caps each dataset list at 1,000,000 rows (`center_m
 
 ## Limitations
 
-- The Level 1 package is intentionally small and synthetic.
+- The Level 1 package is intentionally small and synthetic (9 cases).
 - The synthetic classifier is closed over exact allowlisted files and a fixed-seed regeneration contract; it is not a general-purpose classifier for arbitrary user files.
 - ChatGPT Project file storage and Cloud Codex cross-surface visibility remain untested. No file was uploaded.
 - Results do not accept real securities, real TDX files, local database copies, or any real financial data.

@@ -42,6 +42,9 @@ def synthetic_cases(seed: int = SEED) -> dict:
         {"id": "source_conflict", "instrument_id": "SYN_XSHE_000002", "trade_date": "2024-01-03", "source": "synthetic-provider-b", "close": "8.4", "quality": "QUARANTINED", "version": "SYN_VERSION_2"},
         {"id": "unknown_unit", "instrument_id": "SYN_XSHG_000001", "field": "revenue", "unit": "UNKNOWN", "quality": "QUARANTINED", "pit_eligible": False},
         {"id": "unknown_pit", "instrument_id": "SYN_XSHE_000002", "field": "revenue", "unit": "CNY", "available_at": None, "pit_eligible": False},
+        {"id": "xbse_code_shape", "instrument_id": "SYN_XBSE_000003", "exchange": "XBSE", "code": "SYN_830001", "listing_status": "LISTED"},
+        {"id": "delisted_security", "instrument_id": "SYN_XSHG_000004", "exchange": "XSHG", "listing_status": "DELISTED", "delisted_on": "2024-01-04", "effective_as_of": "2024-01-05"},
+        {"id": "missing_observation", "instrument_id": "SYN_XSHE_000002", "trade_date": "2024-01-04", "status": "MISSING", "close": None, "quality": "QUARANTINED"},
     ],
     }
 
@@ -99,6 +102,21 @@ def build(repo: Path, destination: Path) -> dict:
     from pfrt.datasets.day_store import CATALOG_DDL as DAY_DDL
     (destination / "schema").mkdir(exist_ok=True)
     (destination / "schema/sqlite-schema.sql").write_text("-- Reused runtime catalog DDL.\n" + ";\n".join((*STORE_DDL, *DAY_DDL)) + ";\n", encoding="utf-8")
+    (destination / "schema/data-dictionary.json").write_text(json.dumps({
+        "source": "packages/contracts/market-schema-v1.json",
+        "classification": "schema-only",
+        "datasets": {"Bars": ["instrument_id", "start", "end", "as_of", "price_view", "anchor"], "BarRow": ["trade_date", "open", "high", "low", "close", "volume", "turnover", "source", "quality"]},
+        "semantics": {"instrument_id": "stable synthetic security identifier", "trade_date": "market-local session date", "available_at": "PIT visibility timestamp; null is ineligible", "unit": "explicit financial unit; UNKNOWN remains quarantined", "quality": "VALID or quarantined state"},
+    }, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    (destination / "schema/provider-contracts.json").write_text(json.dumps({
+        "classification": "schema-only", "source_files": ["backend/src/pfrt/datasets/provider.py", "backend/src/pfrt/datasets/registry.py", "backend/src/pfrt/market/task_queue.py", "backend/src/pfrt/datasets/center.py"],
+        "authorization": ["provider_id", "license_id", "datasets", "verified", "synthetic", "evidence_sha256", "approved_by", "expires_at", "raw_retention_allowed"],
+        "data_request": ["dataset", "instruments", "start", "end", "frequency", "cursor", "batch_size"],
+        "data_batch": ["records", "source", "license", "fetched_at", "next_cursor", "provenance"],
+        "worker": {"queue_states": ["queued", "running", "paused", "succeeded", "failed", "cancelled"], "lease_and_cancel": "TaskQueue.claim/heartbeat/cancel/finish"},
+        "publication": {"entrypoint": "Center.publish_request", "versioning": "immutable snapshot", "idempotency": "request id and input hash"},
+    }, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    (destination / "schema/migrations.json").write_text(json.dumps({"classification": "schema-only", "schema_contracts": ["packages/contracts/schema-v1.json", "packages/contracts/market-schema-v1.json"], "database_migrations": [], "note": "No migration files are declared by the current data-center runtime."}, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     (destination / "fixtures").mkdir(exist_ok=True)
     cases = synthetic_cases()
     (destination / "fixtures/level1-cases.synthetic.json").write_text(json.dumps(cases, sort_keys=True, indent=2) + "\n", encoding="utf-8")
@@ -110,9 +128,13 @@ def build(repo: Path, destination: Path) -> dict:
         "Validate: `python -m pfrt.cloud_validation validate <package> --report <path-outside-package>`\n\n"
         "The validator reads package files only and writes its report outside the package. It does not upload data.\n",
         encoding="utf-8")
-    for name in ("README.md", "schema/sqlite-schema.sql", "fixtures/level1-cases.synthetic.json"):
+    (destination / "queries").mkdir(exist_ok=True)
+    (destination / "queries/smoke.sql").write_text("-- Synthetic-only package contract smoke query.\nSELECT id, quality FROM level1_cases ORDER BY id;\n", encoding="utf-8")
+    (destination / "expected/smoke-results.json").parent.mkdir(exist_ok=True)
+    (destination / "expected/smoke-results.json").write_text(json.dumps({"classification": "synthetic", "case_count": len(cases["cases"]), "expected_ids": sorted(x["id"] for x in cases["cases"]), "unknown_unit_pit_eligible": False, "unknown_time_pit_eligible": False}, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    for name in ("README.md", "schema/sqlite-schema.sql", "schema/data-dictionary.json", "schema/provider-contracts.json", "schema/migrations.json", "queries/smoke.sql", "expected/smoke-results.json", "fixtures/level1-cases.synthetic.json"):
         path = destination / name
-        classification = "schema-only" if name.startswith("schema/") or name == "README.md" else "synthetic"
+        classification = "schema-only" if name.startswith("schema/") or name.startswith("queries/") or name == "README.md" else "synthetic"
         _scan(path, classification)
         rows = len(cases["cases"]) if name.endswith("synthetic.json") else None
         files.append({"path": name, "bytes": path.stat().st_size, "sha256": _sha(path), "classification": classification, **({"rows": rows} if rows is not None else {})})
@@ -169,7 +191,7 @@ def _verify_manifest(root: Path) -> tuple[dict, list[dict]]:
     identity = hashlib.sha256(json.dumps({"files": listed, "source_commit": manifest["source_commit"], "seed": manifest.get("generator", {}).get("seed")}, sort_keys=True).encode()).hexdigest()[:24]
     if manifest.get("package_id") != identity:
         raise ValueError("PACKAGE_ID_MISMATCH")
-    expected_classes = {**ALLOWLIST, "schema/sqlite-schema.sql": "schema-only", "fixtures/level1-cases.synthetic.json": "synthetic", "README.md": "schema-only"}
+    expected_classes = {**ALLOWLIST, "schema/sqlite-schema.sql": "schema-only", "schema/data-dictionary.json": "schema-only", "schema/provider-contracts.json": "schema-only", "schema/migrations.json": "schema-only", "queries/smoke.sql": "schema-only", "expected/smoke-results.json": "synthetic", "fixtures/level1-cases.synthetic.json": "synthetic", "README.md": "schema-only"}
     for item in listed:
         if expected_classes.get(item["path"]) != item["classification"]:
             raise ValueError("CLASSIFICATION_PROVENANCE")
@@ -235,6 +257,21 @@ def _validate_parquet_schema(root: Path) -> dict:
     return {"standardized_fixture_columns": observed, "raw_day_columns": observed_day, "sqlite_tables": sorted(tables)}
 
 
+def _validate_smoke_query(root: Path, cases: dict) -> dict:
+    import duckdb
+    expected = json.loads((root / "expected/smoke-results.json").read_text(encoding="utf-8"))
+    if expected.get("case_count") != len(cases["cases"]):
+        raise ValueError("SMOKE_EXPECTATION_COUNT")
+    with duckdb.connect() as db:
+        db.execute("create table level1_cases(id varchar, quality varchar)")
+        db.executemany("insert into level1_cases values (?,?)", [(c["id"], c.get("quality", "UNKNOWN")) for c in cases["cases"]])
+        rows = db.execute((root / "queries/smoke.sql").read_text(encoding="utf-8")).fetchall()
+    ids = [row[0] for row in rows]
+    if ids != expected.get("expected_ids"):
+        raise ValueError("SMOKE_QUERY_RESULT")
+    return {"rows": len(rows), "ids": ids}
+
+
 def validate(package: Path, report_path: Path | None = None) -> dict:
     root = package.resolve(strict=True)
     if report_path is not None:
@@ -249,7 +286,7 @@ def validate(package: Path, report_path: Path | None = None) -> dict:
     if cases != synthetic_cases(manifest.get("generator", {}).get("seed")):
         raise ValueError("SYNTHETIC_REGENERATION_MISMATCH")
     ids = [c.get("id") for c in cases.get("cases", [])]
-    required = {"normal", "invalid_ohlc", "duplicate_revision", "source_conflict", "unknown_unit", "unknown_pit"}
+    required = {"normal", "invalid_ohlc", "duplicate_revision", "source_conflict", "unknown_unit", "unknown_pit", "xbse_code_shape", "delisted_security", "missing_observation"}
     if set(ids) != required or len(ids) != len(set(ids)):
         raise ValueError("LEVEL1_CASES")
     by_id = {c["id"]: c for c in cases["cases"]}
@@ -261,6 +298,15 @@ def validate(package: Path, report_path: Path | None = None) -> dict:
         raise ValueError("OHLC_QUARANTINE_CASE")
     if normal["instrument_id"] != "SYN_XSHG_000001" or normal["exchange"] != "XSHG" or normal["listing_status"] != "LISTED":
         raise ValueError("SECURITY_CONTRACT_CASE")
+    xbse = by_id["xbse_code_shape"]
+    delisted = by_id["delisted_security"]
+    missing = by_id["missing_observation"]
+    if xbse.get("exchange") != "XBSE" or not xbse.get("code", "").startswith("SYN_"):
+        raise ValueError("XBSE_SECURITY_CASE")
+    if delisted.get("listing_status") != "DELISTED" or delisted.get("effective_as_of") <= delisted.get("delisted_on"):
+        raise ValueError("DELISTED_SECURITY_CASE")
+    if missing.get("status") != "MISSING" or missing.get("close") is not None or missing.get("quality") != "QUARANTINED":
+        raise ValueError("MISSING_DATA_CASE")
     revised = by_id["duplicate_revision"]
     if revised["revision"] <= 1 or revised["version"] == normal["version"] or revised["available_at"] <= normal["pit_available_at"]:
         raise ValueError("VERSION_REVISION_CASE")
@@ -277,6 +323,7 @@ def validate(package: Path, report_path: Path | None = None) -> dict:
     checks = [{"name": "manifest-sha256-and-paths", "status": "passed", "files": len(listed)},
               {"name": "sqlite-schema", "status": "passed", "result": _validate_sqlite_schema(root)},
               {"name": "parquet-schema", "status": "passed", "result": _validate_parquet_schema(root)},
+              {"name": "synthetic-smoke-query", "status": "passed", "result": _validate_smoke_query(root, cases)},
               {"name": "security-classification-scan", "status": "passed"},
               {"name": "level1-quality-and-pit-cases", "status": "passed", "cases": len(ids)}]
     after = {p.relative_to(root).as_posix(): (p.stat().st_size, p.stat().st_mtime_ns, _sha(p)) for p in root.rglob("*") if p.is_file()}
