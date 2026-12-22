@@ -90,15 +90,20 @@ def _measure(row_count: int, run: int, root: Path, seed: int) -> dict:
     center.backup(backup_dir)
     backup = Center(backup_dir)
     backup_version = backup.latest_version()
-    if backup_version != version or backup.fetch(query, strict=True) != center.fetch(query, strict=True):
+    if backup_version != version or backup.manifest(version) != center.manifest(version):
         raise RuntimeError("BACKUP_VERIFY_FAILED")
+    check_query = Query(version=version, dataset="market_bar", as_of="2030-01-01T00:00:00Z", instruments=[first], limit=50)
+    if backup.fetch(check_query, strict=True) != center.fetch(check_query, strict=True):
+        raise RuntimeError("BACKUP_QUERY_VERIFY_FAILED")
     restore_root = root / f"restore-{run}"
     restored = Center(restore_root)
     restore_start = time.perf_counter()
     restored.restore_missing(backup_dir)
     restore_seconds = time.perf_counter() - restore_start
-    if restored.latest_version() != version or restored.fetch(query, strict=True) != backup.fetch(query, strict=True):
+    if restored.latest_version() != version or restored.manifest(version) != backup.manifest(version):
         raise RuntimeError("RESTORE_VERIFY_FAILED")
+    if restored.fetch(check_query, strict=True) != backup.fetch(check_query, strict=True):
+        raise RuntimeError("RESTORE_QUERY_VERIFY_FAILED")
     backup_seconds = time.perf_counter() - backup_start - restore_seconds
 
     files = [p for p in (center_root / "versions" / version).glob("*.parquet")]
