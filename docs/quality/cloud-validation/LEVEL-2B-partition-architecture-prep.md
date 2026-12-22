@@ -41,7 +41,7 @@ Unknown unit and unknown PIT availability stay unknown or fail closed. They cann
 - A failed partition is quarantined with its partition ID, attempt count and redacted error code. Its siblings remain private staged artifacts and do not create a visible global version.
 - Restart rechecks every persisted partition hash/schema/count before continuing; stale or corrupted objects are invalidated and regenerated from the fixed seed.
 - Cancellation stops new work and leaves staged artifacts unavailable to queries. Cleanup follows a grace period and requires no active/uncertain publication request.
-- Concurrent workers claim partition tasks through existing task idempotency/lease facilities. A second worker cannot publish the same partition twice; the global commit coordinator serializes only final group publication.
+- Concurrent workers may use the existing task queue's idempotency/lease facilities for assignment, but this does not yet prove stale-worker safety: the current queue does not reclaim expired running leases with fencing tokens. The prototype must establish a durable unique constraint or compare-and-swap/fencing check at both partition and global commit before claiming that a second worker cannot publish twice.
 - Backup/restore includes the group manifest and all referenced partitions. Restore validates the complete reference closure, hashes, counts and uniqueness before publishing any restored global version.
 
 ## Level 2B acceptance matrix
