@@ -119,10 +119,13 @@ def test_center_global_fetch_resolves_pit_revisions_across_partition_files(tmp_p
     new["market_bar"][0]["available_at"] = "2020-02-01T07:01:00Z"
     new["market_bar"][0]["revision"] = 2
     new["market_bar"][0].update({"open":"11.00","high":"13.00","low":"10.00","close":"12.00"})
+    metrics = {}
     version = center.publish_group_request(
         [("revision-1", old), ("revision-2", new)], "pit-group",
-        "e" * 24, global_quality={"unit_status":"unknown","pit_available_at_status":"unknown"},
+        "e" * 24, global_quality={"unit_status":"unknown","pit_available_at_status":"unknown"}, metrics=metrics,
     )
+    assert set(metrics) == {"partition_write_seconds", "global_dedup_seconds", "catalog_publish_seconds"}
+    assert all(value >= 0 for value in metrics.values())
     before = center.fetch(Query(version=version,dataset="market_bar",as_of="2020-01-15T00:00:00Z",limit=10))
     after = center.fetch(Query(version=version,dataset="market_bar",as_of="2020-03-01T00:00:00Z",limit=10))
     assert len(before) == len(after) == 1
@@ -171,3 +174,93 @@ def test_market_http_versions_catalog_and_bars_resolve_global_version(tmp_path):
         assert bars["version"] == group["global_version_id"]
         await app.router.shutdown()
     asyncio.run(check())
+
+
+def test_group_reservation_serializes_workers_and_fences_expired_owner(tmp_path):
+    from threading import Event, Thread
+    from pfrt.cloud_validation_scale import build_payload
+    center = Center(tmp_path / "concurrent-center")
+    package = "f" * 24
+    payloads = [("p1", build_payload(1, seed=71))]
+    entered, release = Event(), Event()
+    result, errors = {}, []
+
+    def slow_items():
+        entered.set()
+        yield from payloads
+        release.wait(timeout=10)
+
+    def first_worker():
+        try:
+            result["first"] = center.publish_group_request(slow_items(), "worker-a", package)
+        except BaseException as exc:
+            errors.append(exc)
+
+    thread = Thread(target=first_worker)
+    thread.start()
+    assert entered.wait(timeout=5)
+    # Same request and a different request for this package both serialize.
+    with pytest.raises(ValueError, match="GROUP_RESERVATION_BUSY"):
+        center.publish_group_request(iter(payloads), "worker-a", package)
+    with pytest.raises(ValueError, match="GROUP_RESERVATION_BUSY"):
+        center.publish_group_request(iter(payloads), "worker-b", package)
+
+    # Expire worker A's durable lease, then allow B to acquire a larger fence.
+    with center.db() as db:
+        db.execute("update center_group_reservations set lease_until=0 where package_id=?", (package,))
+    token_b = center._reserve_group("worker-b", package)
+    assert token_b is not None
+    # Simulate worker B finishing first through a fresh public call is blocked by
+    # its own live reservation; manually discard only this reservation and let
+    # the wrapper reserve a later token for the same request.
+    center._release_group("worker-b", package, token_b)
+    result["second"] = center.publish_group_request(iter(payloads), "worker-b", package)
+    release.set()
+    thread.join(timeout=15)
+    assert not thread.is_alive()
+    assert errors and str(errors[0]) == "STALE_FENCING_TOKEN"
+    assert result["second"] == center.latest_version()
+    assert center.latest_version() == result["second"]
+    assert len(center.list_versions()) == 1
+
+
+def test_market_snapshot_refreshes_across_center_instances_and_standalone_publish(tmp_path):
+    from pfrt.cloud_validation_scale import build_payload
+    from pfrt.market.api import create_market_app, NATIVE
+    from urllib.parse import urlsplit
+    root = tmp_path / "shared-center"
+    first = Center(root)
+    initial = first.publish_request(build_payload(1, seed=81), "standalone-a")
+    app = create_market_app(root, initial, tmp_path / "prefs.sqlite", "native-" + "a" * 40, "web-" + "b" * 40)
+    token = "native-" + "a" * 40
+
+    async def request():
+        path = "/api/v1/bars"
+        headers = [(b"host", b"127.0.0.1:8785"), (b"origin", NATIVE.encode()),
+                   (b"content-type", b"application/json"), (b"authorization", ("Bearer " + token).encode())]
+        body = json.dumps({"instrument_id":"INS_L2A_00000", "start":"2020-01-02", "end":"2020-01-02",
+                           "as_of":"2025-01-01T00:00:00Z"}).encode()
+        events = [dict(type="http.request", body=body, more_body=False)]; sent=[]
+        async def receive(): return events.pop(0) if events else dict(type="http.disconnect")
+        async def send(event): sent.append(event)
+        await app(dict(type="http",asgi={"version":"3.0"},http_version="1.1",scheme="http",method="POST",
+                       path=path,raw_path=path.encode(),query_string=b"",headers=headers,client=("127.0.0.1",1234),
+                       server=("127.0.0.1",8785)),receive,send)
+        start=next(e for e in sent if e["type"]=="http.response.start")
+        return start["status"], json.loads(b"".join(e.get("body",b"") for e in sent if e["type"]=="http.response.body"))
+
+    async def scenario():
+        status, before = await request()
+        assert status == 200
+        second_center = Center(root)
+        new = second_center.publish_request(build_payload(1, seed=81), "standalone-b")
+        assert new != initial and second_center.latest_version() == new
+        status, after = await request()
+        assert status == 200
+        assert before["version"] == initial
+        assert after["version"] == new
+        assert second_center.rollback(initial) == initial
+        status, rolled_back = await request()
+        assert status == 200 and rolled_back["version"] == initial
+        await app.router.shutdown()
+    asyncio.run(scenario())

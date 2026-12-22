@@ -33,6 +33,7 @@ class Center(Store):
    c.execute('create table if not exists center_groups(global_version_id text primary key,package_id text not null unique,request_id text not null unique,input_hash text not null,manifest text not null)')
    c.execute('create table if not exists center_group_members(global_version_id text not null references center_groups(global_version_id),sequence integer not null,version_id text not null unique references snapshots(id),primary key(global_version_id,sequence))')
    c.execute('create table if not exists center_group_requests(request_id text primary key,input_hash text not null,global_version_id text not null,state text not null)')
+   c.execute('create table if not exists center_group_reservations(package_id text primary key,request_id text not null unique,token integer not null,lease_until real not null)')
    c.execute('create table if not exists center_group_refs(owner text not null,global_version_id text not null references center_groups(global_version_id),primary key(owner,global_version_id))')
    c.execute('create table if not exists center_active_version(slot integer primary key check(slot=1),version text not null,updated_at text not null default current_timestamp)')
    c.execute('create table if not exists center_meta(key text primary key,value text not null)')
@@ -45,12 +46,16 @@ class Center(Store):
   with self.db() as c:return c.execute('select manifest from center_groups where global_version_id=?',(version,)).fetchone()
  def _is_group_member(self,version):
   with self.db() as c:return c.execute('select 1 from center_group_members where version_id=?',(version,)).fetchone() is not None
- def latest_version(self):
+ def active_version_id(self):
+  """Read the durable active pointer without hashing partition contents."""
   with self.db() as c:row=c.execute('select version from center_active_version where slot=1').fetchone()
   if row is None:
    with self.db() as c:row=c.execute('select version from visible_versions order by rowid desc limit 1').fetchone()
   if row is None:raise ValueError('NO_PUBLISHED_VERSION')
-  self.verify(row[0],strict=True);return row[0]
+  return row[0]
+ def latest_version(self):
+  version=self.active_version_id()
+  self.verify(version,strict=True);return version
  def reference(self,owner,version):
   self.verify(version,strict=True)
   if self._group_row(version):
@@ -151,7 +156,25 @@ class Center(Store):
    with self.db() as c:c.execute('update requests set state=?,version=? where id=?',('COMMITTED',v,request_id))
    return v
   finally:self.request=None;self.request_hash=None
- def publish_group_request(self,partition_payloads,request_id,package_id,failpoint=None,global_quality=None):
+ def _reserve_group(self,request_id,package_id):
+  now=time.time()
+  with self.db() as c:
+   c.execute('begin immediate')
+   row=c.execute('select package_id,request_id,token,lease_until from center_group_reservations where package_id=? or request_id=?',(package_id,request_id)).fetchone()
+   if row and row[3]>now:raise ValueError('GROUP_RESERVATION_BUSY')
+   if row:c.execute('delete from center_group_reservations where package_id=?',(row[0],))
+   meta=c.execute("select value from center_meta where key='group_fencing_token'").fetchone();token=(int(meta[0]) if meta else 0)+1
+   c.execute("insert into center_meta(key,value) values('group_fencing_token',?) on conflict(key) do update set value=excluded.value",(str(token),))
+   c.execute('insert into center_group_reservations values(?,?,?,?)',(package_id,request_id,token,now+3600))
+   return token
+ def _release_group(self,request_id,package_id,token):
+  with self.db() as c:c.execute('delete from center_group_reservations where package_id=? and request_id=? and token=?',(package_id,request_id,token))
+ def publish_group_request(self,partition_payloads,request_id,package_id,failpoint=None,global_quality=None,metrics=None):
+  token=self._reserve_group(request_id,package_id)
+  try:return self._publish_group_reserved(partition_payloads,request_id,package_id,failpoint,global_quality,token,metrics)
+  except BaseException:
+   self._release_group(request_id,package_id,token);raise
+ def _publish_group_reserved(self,partition_payloads,request_id,package_id,failpoint=None,global_quality=None,token=None,metrics=None):
   """Publish every staged Center partition plus one global version atomically.
 
   Partition files are fsynced before catalog work and remain invisible as
@@ -170,14 +193,19 @@ class Center(Store):
    prior=c.execute('select input_hash,global_version_id,state from center_group_requests where request_id=?',(request_id,)).fetchone()
    if prior:
     if prior[0]!=input_hash:raise ValueError('IDEMPOTENCY_CONFLICT')
-    if prior[2]=='COMMITTED':self.verify(prior[1],strict=True);return prior[1]
+    if prior[2]=='COMMITTED':
+      self.verify(prior[1],strict=True)
+      c.execute('delete from center_group_reservations where package_id=? and request_id=? and token=?',(package_id,request_id,token))
+      return prior[1]
    existing=c.execute('select package_id,manifest from center_groups where global_version_id=?',(global_version,)).fetchone()
    if existing:
     if existing[0]!=package_id or json.loads(existing[1]).get('request_hash')!=input_hash:raise ValueError('GROUP_IDENTITY_CONFLICT')
     manifest=json.loads(existing[1]);self.verify(global_version,strict=True)
     c.execute('insert or replace into center_group_requests values(?,?,?,?)',(request_id,input_hash,global_version,'COMMITTED'))
+    c.execute('delete from center_group_reservations where package_id=? and request_id=? and token=?',(package_id,request_id,token))
     return global_version
   staged=[];master_ids={};issuer_map={};calendar=set();source=None;license_name=None
+  partition_started=time.perf_counter()
   for sequence,item in enumerate(partition_payloads,1):
    try:partition_id,payload=item
    except (TypeError,ValueError):raise ValueError('PARTITION_INPUT')
@@ -204,9 +232,11 @@ class Center(Store):
    if entry is None:raise ValueError('EMPTY_GROUP_PARTITION')
    staged.append({'partition_id':partition_id,'sequence':sequence,'version_id':version,'rows':entry['rows'],'path':entry['path'],'sha256':entry['sha256'],'bytes':self.path(entry['path']).stat().st_size,'calendar':child['calendar'],'trade_date_min':child['calendar'][0],'trade_date_max':child['calendar'][-1]})
    del data,payload,item
+  if metrics is not None:metrics['partition_write_seconds']=time.perf_counter()-partition_started
   if not staged:raise ValueError('EMPTY_GROUP')
   total=sum(part['rows'] for part in staged)
   parts=staged
+  dedup_started=time.perf_counter()
   # A spillable global order proves uniqueness across partitions before commit.
   reader=duckdb.connect();reader.execute("set memory_limit='256MB'");reader.execute('set threads=1');reader.execute('set preserve_insertion_order=false')
   try:
@@ -220,16 +250,20 @@ class Center(Store):
      if key==previous:raise ValueError('GROUP_DUPLICATE_BUSINESS_REVISION')
      previous=key
   finally:reader.close()
+  if metrics is not None:metrics['global_dedup_seconds']=time.perf_counter()-dedup_started
   manifest={'version':global_version,'global_version_id':global_version,'package_id':package_id,'request_id':request_id,'request_hash':input_hash,'classification':'synthetic','schema_version':2,'implementation_version':VERSION,'source':source,'license':license_name,'quality_status':'VALIDATED_SYNTHETIC','global_quality':global_quality,'calendar':sorted(calendar),'instruments':sorted(master_ids),'master':[master_ids[k] for k in sorted(master_ids)],'issuers':[issuer_map[k] for k in sorted(issuer_map)],'sessions':{},'partition_count':len(parts),'expected_rows':total,'files':{'facts':None,'actions':None,'factors':None,'market_bar':{'rows':total,'partitions':parts}},'published_at':datetime.now(timezone.utc).isoformat()}
   dates=manifest['calendar']
   for part in staged:
    child=json.loads(self.path(f"versions/{part['version_id']}/manifest.json").read_text(encoding='utf-8'))
    for day,sessions in child['sessions'].items():manifest['sessions'][day]=sessions
   if set(manifest['sessions'])!=set(dates):raise ValueError('GROUP_SESSION_CALENDAR')
+  catalog_started=time.perf_counter()
   with self.db() as c:
+   c.execute('begin immediate')
+   reservation=c.execute('select request_id,token,lease_until from center_group_reservations where package_id=?',(package_id,)).fetchone()
+   if reservation is None or reservation[0]!=request_id or reservation[1]!=token or reservation[2]<=time.time():raise ValueError('STALE_FENCING_TOKEN')
    prior=c.execute('select input_hash,global_version_id from center_group_requests where request_id=?',(request_id,)).fetchone()
    if prior and prior[0]!=input_hash:raise ValueError('IDEMPOTENCY_CONFLICT')
-   c.execute('begin immediate')
    c.execute('insert into center_groups values(?,?,?,?,?)',(global_version,package_id,request_id,input_hash,json.dumps(manifest,sort_keys=True)))
    for part in staged:
     child=json.loads(self.path(f"versions/{part['version_id']}/manifest.json").read_text(encoding='utf-8'))
@@ -239,8 +273,10 @@ class Center(Store):
    c.execute("insert into visible_versions(version,kind) values(?,'group')",(global_version,))
    c.execute('insert or replace into center_group_requests values(?,?,?,?)',(request_id,input_hash,global_version,'COMMITTED'))
    c.execute("insert into center_active_version(slot,version) values(1,?) on conflict(slot) do update set version=excluded.version,updated_at=current_timestamp",(global_version,))
+   c.execute('delete from center_group_reservations where package_id=? and request_id=? and token=?',(package_id,request_id,token))
    if callable(failpoint):failpoint(self,global_version)
    if failpoint=='before_commit':raise RuntimeError('INJECTED_BEFORE_GROUP_COMMIT')
+  if metrics is not None:metrics['catalog_publish_seconds']=time.perf_counter()-catalog_started
   if failpoint=='after_commit':raise RuntimeError('INJECTED_AFTER_GROUP_COMMIT')
   return global_version
  def request_status(self,request_id):
