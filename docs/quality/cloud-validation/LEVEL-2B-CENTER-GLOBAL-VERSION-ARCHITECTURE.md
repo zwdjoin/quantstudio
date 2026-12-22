@@ -39,6 +39,9 @@ rollback, backup/restore, HTTP version/catalog/query routes, same-package
 reservation/fencing, cross-instance active refresh, and concurrent packages
 on one Center instance. The full three-run Center 5m results are recorded in
 `level2b-center-5m-run-{1,2,3}.json` and summarized in the benchmark report.
+Post-recovery full-scale evidence at the current lease implementation is
+recorded separately in `level2b-center-5m-lease-recovery-run.json`; it is not
+mixed into the earlier three-run timing distribution.
 
 ## Evidence from the isolated prototype
 
