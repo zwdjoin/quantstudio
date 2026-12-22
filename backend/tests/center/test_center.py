@@ -12,6 +12,22 @@ class CenterTests(unittest.TestCase):
  def q(self,kind='market_bar',**kw):return Query(version=self.v,dataset=kind,as_of='2025-01-01T00:00:00Z',**kw)
  def test_master_alias_listing_sessions_calendar(self):
   m=self.c.master(self.v);self.assertEqual(m.resolve('XSHG','SYN00000','2024-01-02'),'INS_SYN_00000');self.assertEqual(m.adjacent('2024-01-08','previous'),'2024-01-05');self.assertEqual(m.adjacent('2024-01-05','next'),'2024-01-08');self.assertIsNone(m.adjacent('2024-01-02','previous'));self.assertEqual(m.instruments('2023-01-01')[0]['status'],'NOT_LISTED')
+ def test_synthetic_calendar_revision_keeps_historical_center_version(self):
+  old_master=self.c.master(self.v)
+  data=fixture();closed='2024-01-05'
+  data['calendar'].remove(closed);data['sessions'].pop(closed)
+  data['market_bar']=[r for r in data['market_bar'] if r['trade_date']!=closed]
+  data['factors']=[r for r in data['factors'] if r['trade_date']!=closed]
+  revised=self.c.publish_request(data,'synthetic-calendar-revision')
+  new_master=self.c.master(revised)
+  self.assertEqual(old_master.adjacent('2024-01-04','next'),closed)
+  self.assertEqual(new_master.adjacent('2024-01-04','next'),'2024-01-08')
+  self.assertIn(closed,self.c.manifest(self.v)['calendar'])
+  self.assertNotIn(closed,self.c.manifest(revised)['calendar'])
+  old_rows=self.c.fetch(Query(version=self.v,dataset='market_bar',as_of='2025-01-01T00:00:00Z',start=closed,end=closed))
+  new_rows=self.c.fetch(Query(version=revised,dataset='market_bar',as_of='2025-01-01T00:00:00Z',start=closed,end=closed))
+  self.assertEqual(len(old_rows),3)
+  self.assertEqual(new_rows,[])
  def test_alias_history_and_delisting(self):
   d=fixture();x=d['master'][0];x['aliases'][0]['valid_to']='2024-01-04';x['aliases'].append(dict(code='NEW_SYN',name='Renamed synthetic',valid_from='2024-01-04',valid_to=None));x['delisted_on']='2024-01-08';d['market_bar']=[r for r in d['market_bar'] if not(r['instrument_id']==x['instrument_id'] and r['trade_date']>='2024-01-08')];d['factors']=[r for r in d['factors'] if not(r['instrument_id']==x['instrument_id'] and r['trade_date']>='2024-01-08')];v=self.c.publish_request(d,'rename');m=self.c.master(v);self.assertEqual(m.resolve('XSHG','NEW_SYN','2024-01-04'),x['instrument_id']);self.assertEqual(m.instruments('2024-01-08')[0]['status'],'DELISTED')
   with self.assertRaises(ValueError):m.resolve('XSHG','SYN00000','2024-01-04')

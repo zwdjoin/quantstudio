@@ -27,7 +27,18 @@ The existing audit’s structural read remains read-only, streaming, and symlink
 TMPDIR=/dev/shm/qs-m23-tests PYTHONPATH=backend/src python -m unittest \
   backend.tests.center.test_day_audit backend.tests.center.test_admission \
   backend.tests.center.test_standard_model backend.tests.center.test_registry
-Ran 52 tests — OK
+Ran 52 tests — OK (initial focused run before the Center calendar-version regression was added)
+
+TMPDIR=/dev/shm/qs-m23-final PYTHONPATH=/tmp/qs-m23-deps:backend/src \
+  python -m unittest backend.tests.center.test_day_audit \
+  backend.tests.center.test_admission backend.tests.center.test_standard_model \
+  backend.tests.center.test_registry backend.tests.center.test_center \
+  backend.tests.center.test_day_import backend.tests.center.test_local_day_api
+Ran 85 tests — OK
+
+TMPDIR=/dev/shm/qs-m23-final PYTHONPATH=/tmp/qs-m23-deps:backend/src \
+  python scripts/financial_test_driver.py /tmp/m23-financial-pinned.json
+Ran 131 tests — OK (with pinned FastAPI 0.128.8, Pydantic 2.13.5 and DuckDB 1.4.2)
 
 PYTHONPATH=backend/src python -m pfrt.datasets.admission \
   docs/architecture/data-sources/M2.2/provider-capability-matrix.json \
@@ -38,6 +49,8 @@ python -m json.tool Evidence Registry / Capability Matrix — passed
 git diff --check — passed (after edits)
 ```
 
+The new synthetic Center calendar revision regression publishes a revised calendar as a separate Center version and verifies that the old version still returns the old calendar and bars while the new version reflects the closure. This tests existing Center snapshot/version behavior; it does not claim a dedicated calendar-revision service.
+
 PR #59's GitHub Actions run `51071855905` passed all its M2.2 baseline checks. This is not CI evidence for the M2.3 head. The M2.3 PR must run the target repository's checks after push.
 
 ## Adapter gate and missing local execution
@@ -46,4 +59,4 @@ PR #59's GitHub Actions run `51071855905` passed all its M2.2 baseline checks. T
 
 The user authorized read-only validation on a local Mac. This task runtime is Linux and does not expose that Mac directory. No attempt was made to inspect, copy, mount, upload or remotely access it. Consequently, no real TDX field was verified against the local source, and no local audit report was generated. The public repo contains only synthetic test data and report schema behavior.
 
-Formal GitHub Reviews for PRs #58 and #59 were rechecked and are empty as of this report. Their open state is not an approval or merge.
+Formal GitHub Reviews for PRs #58 and #59 were rechecked and are empty as of this report. Their open state is not an approval or merge. The independent MAEF review covered the preceding M2.3 commit and asked for synthetic historical calendar-version coverage; the regression above addresses that test gap. A final review of the resulting commit is still required before claiming independent approval.
