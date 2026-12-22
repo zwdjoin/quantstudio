@@ -16,6 +16,7 @@ import duckdb
 
 from pfrt.cloud_validation_partitions import MAX_PARTITION_ROWS, SOURCE, validate_partition_package
 from pfrt.datasets.center import Center, Query
+from pfrt.cloud_validation_partitions_catalog import PartitionGroupCatalog
 
 CENTER_SOURCE = "synthetic-m11"
 CENTER_LICENSE = "project-test-only"
@@ -124,18 +125,17 @@ def import_partitions_to_center(package_dir: str | Path, center_root: str | Path
     }
 
 
-def query_center_partition_group(center: Center, group_manifest: dict, *, as_of: str,
+def query_center_partition_group(center: Center, catalog: PartitionGroupCatalog, global_version_id: str, *, as_of: str,
                                  instruments: list[str] | None = None,
                                  start: str | None = None, end: str | None = None,
                                  limit: int = 1000, offset: int = 0) -> list[dict]:
     """Query per-partition Center versions and return a globally sorted page."""
+    group_manifest = catalog.published_manifest(global_version_id)
     if group_manifest.get("classification") != "synthetic":
         raise ValueError("SYNTHETIC_CLASSIFICATION_REQUIRED")
-    if group_manifest.get("state") != "PUBLISHED":
-        raise ValueError("GLOBAL_VERSION_NOT_PUBLISHED")
     if type(limit) is not int or not 1 <= limit <= 1000 or type(offset) is not int or not 0 <= offset <= 9_000:
         raise ValueError("CENTER_GROUP_PAGE")
-    rows = []
+    rows_by_key = {}
     for part in group_manifest.get("partitions", []):
         if start and part.get("trade_date_max") and part["trade_date_max"] < start:
             continue
@@ -155,10 +155,17 @@ def query_center_partition_group(center: Center, group_manifest: dict, *, as_of:
         selected = [instrument for instrument in requested if instrument in version_instruments]
         if requested and not selected:
             continue
-        rows.extend(center.fetch(Query(
+        part_rows = center.fetch(Query(
             version=version, dataset="market_bar", as_of=as_of,
             instruments=selected, start=start, end=end,
             limit=min(1_000_000, offset + limit),
-        )))
-    rows.sort(key=lambda row: (row["instrument_id"], row["period"], row["trade_date"], row["source"]))
+        ))
+        for row in part_rows:
+            key = (row["instrument_id"], row["period"], row["trade_date"], row["source"])
+            prior = rows_by_key.get(key)
+            if prior is not None and prior["revision"] == row["revision"]:
+                raise ValueError("GLOBAL_DUPLICATE_BUSINESS_REVISION")
+            if prior is None or (row["revision"], row["available_at"]) > (prior["revision"], prior["available_at"]):
+                rows_by_key[key] = row
+    rows = sorted(rows_by_key.values(), key=lambda row: (row["instrument_id"], row["period"], row["trade_date"], row["source"]))
     return rows[offset:offset + limit]

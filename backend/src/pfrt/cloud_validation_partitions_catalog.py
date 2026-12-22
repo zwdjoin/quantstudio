@@ -80,6 +80,8 @@ class PartitionGroupCatalog:
                     byte_count INTEGER NOT NULL CHECK(byte_count > 0),
                     schema_fingerprint TEXT NOT NULL,
                     object_path TEXT NOT NULL,
+                    trade_date_min TEXT,
+                    trade_date_max TEXT,
                     state TEXT NOT NULL,
                     quality_json TEXT NOT NULL,
                     PRIMARY KEY(group_id, partition_id),
@@ -238,7 +240,7 @@ class PartitionGroupCatalog:
 
     def register_partition(self, group_id, token, *, partition_id, sequence, row_count,
                            key_min, key_max, sha256, byte_count, schema_fingerprint,
-                           quality=None, object_path=None):
+                           quality=None, object_path=None, trade_date_min=None, trade_date_max=None):
         if (not isinstance(partition_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", partition_id)
                 or type(sequence) is not int or sequence < 1):
             raise ValueError("PARTITION_IDENTITY")
@@ -256,6 +258,10 @@ class PartitionGroupCatalog:
                 r"(?:partitions/[A-Za-z0-9_-]{1,128}|[A-Za-z0-9_-]{1,128}|versions/[0-9a-f]{32}/market_bar)\.parquet",
                 object_path)):
             raise ValueError("PARTITION_PATH")
+        if ((trade_date_min is None) != (trade_date_max is None)
+                or (trade_date_min is not None and (not isinstance(trade_date_min, str)
+                    or not isinstance(trade_date_max, str) or trade_date_min > trade_date_max))):
+            raise ValueError("PARTITION_DATE_RANGE")
         self._check_quality(quality)
         with self._db() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -263,15 +269,16 @@ class PartitionGroupCatalog:
             if schema_fingerprint != group["schema_fingerprint"]:
                 raise ValueError("PARTITION_SCHEMA_MISMATCH")
             values = (group_id, partition_id, sequence, row_count, key_min, key_max, sha256, byte_count,
-                      schema_fingerprint, object_path, "REGISTERED", _canonical(quality))
+                      schema_fingerprint, object_path, trade_date_min, trade_date_max,
+                      "REGISTERED", _canonical(quality))
             prior = db.execute("SELECT * FROM partition_refs WHERE group_id=? AND partition_id=?", (group_id, partition_id)).fetchone()
             if prior:
                 fields = (prior["group_id"], prior["partition_id"], prior["sequence"], prior["row_count"], prior["key_min"],
-                          prior["key_max"], prior["sha256"], prior["byte_count"], prior["schema_fingerprint"], prior["object_path"], prior["state"], prior["quality_json"])
+                          prior["key_max"], prior["sha256"], prior["byte_count"], prior["schema_fingerprint"], prior["object_path"], prior["trade_date_min"], prior["trade_date_max"], prior["state"], prior["quality_json"])
                 if fields != values:
                     raise ValueError("PARTITION_CONFLICT")
                 return
-            db.execute("INSERT INTO partition_refs VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", values)
+            db.execute("INSERT INTO partition_refs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", values)
 
     def validate_partition(self, group_id, token, partition_id):
         with self._db() as db:
@@ -358,6 +365,7 @@ class PartitionGroupCatalog:
                                 "row_count": p["row_count"], "key_min": p["key_min"], "key_max": p["key_max"],
                                 "sha256": p["sha256"], "bytes": p["byte_count"],
                                 "path": p["object_path"],
+                                "trade_date_min": p["trade_date_min"], "trade_date_max": p["trade_date_max"],
                                 "schema_fingerprint": p["schema_fingerprint"], "quality": json.loads(p["quality_json"])} for p in parts],
             }
             encoded = _canonical(manifest)
