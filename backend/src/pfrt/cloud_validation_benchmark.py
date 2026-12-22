@@ -36,7 +36,9 @@ def _measure(row_count: int, run: int, root: Path, seed: int) -> dict:
     center_root = root / f"run-{run}"
     package_dir = root / f"package-{run}"
     source_commit = __import__("subprocess").check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    package_write_start = time.perf_counter()
     manifest = write_scale_package(payload, package_dir, seed=seed, source_commit=source_commit)
+    package_write_seconds = time.perf_counter() - package_write_start
     del payload
     package_read_start = time.perf_counter()
     read_manifest, payload = read_scale_package(package_dir)
@@ -57,6 +59,21 @@ def _measure(row_count: int, run: int, root: Path, seed: int) -> dict:
     if len(rows) != row_count:
         raise RuntimeError(f"QUERY_COUNT:{len(rows)}!={row_count}")
     del rows
+    first = center.master(version).instruments("2020-01-02")[0]["instrument_id"]
+    single_start = time.perf_counter()
+    single = center.fetch(Query(version=version, dataset="market_bar", as_of="2030-01-01T00:00:00Z", instruments=[first], limit=1000), strict=True)
+    single_seconds = time.perf_counter() - single_start
+    if not single:
+        raise RuntimeError("SINGLE_SECURITY_QUERY_EMPTY")
+    all_instruments = center.master(version).instruments("2020-01-02")
+    selected = all_instruments[:min(10, len(all_instruments))]
+    ids = [item["instrument_id"] for item in selected]
+    multi_start = time.perf_counter()
+    multi = center.fetch(Query(version=version, dataset="market_bar", as_of="2030-01-01T00:00:00Z", instruments=ids, start="2020-01-02", end="2023-12-31", limit=min(row_count, 10000)), strict=True)
+    multi_seconds = time.perf_counter() - multi_start
+    if not multi:
+        raise RuntimeError("MULTI_SECURITY_RANGE_QUERY_EMPTY")
+    del single, multi
 
     reimport_start = time.perf_counter()
     repeated_version = center.publish_request(build_payload(row_count, seed=seed), request_id)
@@ -68,6 +85,21 @@ def _measure(row_count: int, run: int, root: Path, seed: int) -> dict:
     recovery_seconds = time.perf_counter() - recovery_start
     if recovered["invalid"] or version not in recovered["committed"]:
         raise RuntimeError("RECOVERY_VALIDATION_FAILED")
+    backup_dir = root / f"backup-{run}"
+    backup_start = time.perf_counter()
+    center.backup(backup_dir)
+    backup = Center(backup_dir)
+    backup_version = backup.latest_version()
+    if backup_version != version or backup.fetch(query, strict=True) != center.fetch(query, strict=True):
+        raise RuntimeError("BACKUP_VERIFY_FAILED")
+    restore_root = root / f"restore-{run}"
+    restored = Center(restore_root)
+    restore_start = time.perf_counter()
+    restored.restore_missing(backup_dir)
+    restore_seconds = time.perf_counter() - restore_start
+    if restored.latest_version() != version or restored.fetch(query, strict=True) != backup.fetch(query, strict=True):
+        raise RuntimeError("RESTORE_VERIFY_FAILED")
+    backup_seconds = time.perf_counter() - backup_start - restore_seconds
 
     files = [p for p in (center_root / "versions" / version).glob("*.parquet")]
     parquet_bytes = sum(p.stat().st_size for p in files)
@@ -80,17 +112,24 @@ def _measure(row_count: int, run: int, root: Path, seed: int) -> dict:
         "package_id": manifest["package_id"],
         "package_bytes": sum(p.stat().st_size for p in package_dir.rglob("*") if p.is_file()),
         "package_read_seconds": package_read_seconds,
+        "package_write_seconds": package_write_seconds,
         "center_disk_bytes": sum(p.stat().st_size for p in center_root.rglob("*") if p.is_file()),
         "generation_seconds": generation_seconds,
         "import_seconds": publish_seconds,
         "reimport_seconds": reimport_seconds,
         "query_seconds": query_seconds,
+        "single_security_query_seconds": single_seconds,
+        "multi_security_range_query_seconds": multi_seconds,
         "query_rows": row_count,
         "recovery_seconds": recovery_seconds,
+        "backup_seconds": backup_seconds,
+        "restore_seconds": restore_seconds,
         "peak_rss_bytes_process": peak_rss_bytes,
         "parquet_files": len(files),
         "parquet_bytes": parquet_bytes,
-        "compression_ratio": None,
+        "compressed_package_bytes": manifest["files"][0]["bytes"],
+        "uncompressed_package_bytes": manifest["files"][0]["uncompressed_bytes"],
+        "compression_ratio": manifest["files"][0]["uncompressed_bytes"] / manifest["files"][0]["bytes"],
     }
 
 
@@ -132,8 +171,8 @@ def run_benchmark(sizes: tuple[int, ...] = SIZES, repeats: int = 3, seed: int = 
         for run in range(1, repeats + 1):
             samples.append(_run_one_subprocess(size, run, seed))
         metrics = {key: _summary(samples, key) for key in (
-            "generation_seconds", "package_read_seconds", "import_seconds", "reimport_seconds", "query_seconds",
-            "recovery_seconds", "peak_rss_bytes_process", "parquet_bytes", "package_bytes",
+            "generation_seconds", "package_write_seconds", "package_read_seconds", "import_seconds", "reimport_seconds", "query_seconds",
+            "single_security_query_seconds", "multi_security_range_query_seconds", "recovery_seconds", "backup_seconds", "restore_seconds", "peak_rss_bytes_process", "parquet_bytes", "package_bytes", "compression_ratio",
             "center_disk_bytes", "parquet_files")}
         results.append({"row_count": size, "samples": samples, "summary": metrics})
     try:
@@ -160,8 +199,8 @@ def run_benchmark(sizes: tuple[int, ...] = SIZES, repeats: int = 3, seed: int = 
         "results": results,
         "limitations": [
             "Synthetic data only; results do not represent real financial data acceptance.",
-            "Compression ratio is unmeasured; Parquet byte counts are reported directly.",
-            "Peak RSS is process lifetime high-water mark and can include earlier smaller runs.",
+            "Compression ratio compares exact UTF-8 JSON uncompressed bytes with the package gzip member bytes.",
+            "Recovery, backup and restore use dedicated temporary roots; every copy is queried and version/hash checked.",
         ],
     }
     if output:
