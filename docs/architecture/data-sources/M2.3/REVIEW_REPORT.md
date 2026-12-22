@@ -33,7 +33,7 @@ TMPDIR=/dev/shm/qs-m23-final PYTHONPATH=/tmp/qs-m23-deps:backend/src \
   python -m unittest backend.tests.center.test_day_audit \
   backend.tests.center.test_admission backend.tests.center.test_standard_model \
   backend.tests.center.test_registry backend.tests.center.test_center \
-  backend.tests.center.test_day_import backend.tests.center.test_local_day_api
+  backend.tests.market.test_day_import backend.tests.center.test_local_day_api
 Ran 85 tests — OK
 
 TMPDIR=/dev/shm/qs-m23-final PYTHONPATH=/tmp/qs-m23-deps:backend/src \
@@ -59,4 +59,4 @@ PR #59's GitHub Actions run `51071855905` passed all its M2.2 baseline checks. T
 
 The user authorized read-only validation on a local Mac. This task runtime is Linux and does not expose that Mac directory. No attempt was made to inspect, copy, mount, upload or remotely access it. Consequently, no real TDX field was verified against the local source, and no local audit report was generated. The public repo contains only synthetic test data and report schema behavior.
 
-Formal GitHub Reviews for PRs #58 and #59 were rechecked and are empty as of this report. Their open state is not an approval or merge. The independent MAEF review covered the preceding M2.3 commit and asked for synthetic historical calendar-version coverage; the regression above addresses that test gap. A final review of the resulting commit is still required before claiming independent approval.
+Formal GitHub Reviews for PRs #58 and #59 were rechecked and are empty as of this report. Their open state is not an approval or merge. The independent MAEF review of exact HEAD `dfcf16e89fb3895ee2de271a1ef1634beb2d53e3` found no code blocker and confirmed the synthetic historical calendar-version gap is addressed. It identified and corrected a documentation-only test module path typo; the corrected focused command ran 85 tests successfully. The review also confirms local Mac cross-check remains unavailable in this Linux runtime, so M2.3 evidence closure is partial.
