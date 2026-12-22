@@ -107,7 +107,8 @@ def import_partitions_to_center(package_dir: str | Path, center_root: str | Path
         imported.append({
             "partition_id": part["partition_id"], "sequence": part["sequence"],
             "row_count": entry["rows"], "center_version_id": version,
-            "center_path": entry["path"], "sha256": entry["sha256"],
+            "trade_date_min": part["trade_date_min"], "trade_date_max": part["trade_date_max"],
+            "path": entry["path"], "center_path": entry["path"], "sha256": entry["sha256"],
         })
         # Avoid holding two full Center payloads at once when advancing to the
         # next physical partition.
@@ -132,13 +133,22 @@ def query_center_partition_group(center: Center, group_manifest: dict, *, as_of:
         raise ValueError("SYNTHETIC_CLASSIFICATION_REQUIRED")
     if group_manifest.get("state") != "PUBLISHED":
         raise ValueError("GLOBAL_VERSION_NOT_PUBLISHED")
-    if type(limit) is not int or not 1 <= limit <= 1000 or type(offset) is not int or offset < 0:
+    if type(limit) is not int or not 1 <= limit <= 1000 or type(offset) is not int or not 0 <= offset <= 9_000:
         raise ValueError("CENTER_GROUP_PAGE")
     rows = []
     for part in group_manifest.get("partitions", []):
+        if start and part.get("trade_date_max") and part["trade_date_max"] < start:
+            continue
+        if end and part.get("trade_date_min") and part["trade_date_min"] > end:
+            continue
         # Center validates each query against that version; group visibility is
         # gated by the caller's published global manifest.
-        version = part["center_version_id"]
+        version = part.get("center_version_id")
+        if version is None:
+            match = re.fullmatch(r"versions/([0-9a-f]{32})/market_bar\.parquet", str(part.get("path", "")))
+            if match is None:
+                raise ValueError("CENTER_PARTITION_REFERENCE")
+            version = match.group(1)
         version_manifest = center.verify(version, strict=True)
         requested = instruments or []
         version_instruments = set(version_manifest.get("instruments", []))

@@ -31,6 +31,7 @@ def _ready_global_catalog(root: Path, group: dict) -> PartitionGroupCatalog:
             sha256=part["sha256"], byte_count=1, schema_fingerprint="c" * 64,
             quality={"unit_status": group["global_unit_status"],
                      "pit_available_at_status": group["global_pit_status"]},
+            object_path=part["path"],
         )
         catalog.validate_partition(identifier, token, part["partition_id"])
     catalog.advance(identifier, token, "PARTITIONS_VALIDATED")
@@ -60,10 +61,12 @@ def test_partitions_import_query_idempotency_and_center_backup_restore(tmp_path)
     with pytest.raises(ValueError, match="GLOBAL_VERSION_NOT_PUBLISHED"):
         query_center_partition_group(center, group, as_of="2025-01-01T00:00:00Z")
     catalog = _ready_global_catalog(tmp_path, group)
-    assert catalog.published_manifest(group["global_version_id"])["expected_rows"] == 17
-    group["state"] = "PUBLISHED"
+    published = catalog.published_manifest(group["global_version_id"])
+    assert published["expected_rows"] == 17
+    assert published["state"] == "PUBLISHED"
+    assert [part["path"] for part in published["partitions"]] == [part["path"] for part in group["partitions"]]
     expected = query_center_partition_group(
-        center, group, as_of="2025-01-01T00:00:00Z", instruments=["INS_L2B_000000"],
+        center, published, as_of="2025-01-01T00:00:00Z", instruments=["INS_L2B_000000"],
         start="2020-01-02", end="2020-01-02", limit=100,
     )
     assert len(expected) == 1
@@ -73,7 +76,7 @@ def test_partitions_import_query_idempotency_and_center_backup_restore(tmp_path)
     restored = Center(backup_root)
     assert len(restored.list_versions()) == 3
     actual = query_center_partition_group(
-        restored, group, as_of="2025-01-01T00:00:00Z", instruments=["INS_L2B_000000"],
+        restored, published, as_of="2025-01-01T00:00:00Z", instruments=["INS_L2B_000000"],
         start="2020-01-02", end="2020-01-02", limit=100,
     )
     assert actual == expected

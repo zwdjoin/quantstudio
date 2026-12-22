@@ -252,7 +252,9 @@ class PartitionGroupCatalog:
         if not isinstance(quality, dict):
             raise ValueError("PARTITION_QUALITY")
         object_path = object_path or f"partitions/{partition_id}.parquet"
-        if (not isinstance(object_path, str) or not re.fullmatch(r"(?:partitions/)?[A-Za-z0-9_-]{1,128}\.parquet", object_path)):
+        if (not isinstance(object_path, str) or not re.fullmatch(
+                r"(?:partitions/[A-Za-z0-9_-]{1,128}|[A-Za-z0-9_-]{1,128}|versions/[0-9a-f]{32}/market_bar)\.parquet",
+                object_path)):
             raise ValueError("PARTITION_PATH")
         self._check_quality(quality)
         with self._db() as db:
@@ -347,7 +349,7 @@ class PartitionGroupCatalog:
             if any(p["state"] != "VALIDATED" or p["schema_fingerprint"] != group["schema_fingerprint"] for p in parts):
                 raise ValueError("GLOBAL_PARTITION_INVALID")
             manifest = {
-                "classification": "synthetic", "package_id": group["package_id"],
+                "classification": "synthetic", "state": "PUBLISHED", "package_id": group["package_id"],
                 "global_version_id": group["global_version_id"], "request_id": group["request_id"],
                 "expected_rows": group["expected_rows"], "partition_count": group["expected_partitions"],
                 "manifest_digest": group["manifest_digest"], "schema_fingerprint": group["schema_fingerprint"],

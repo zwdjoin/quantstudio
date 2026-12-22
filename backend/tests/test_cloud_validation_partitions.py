@@ -7,6 +7,7 @@ from pfrt.cloud_validation_partitions import (
     generate_partition_package,
     validate_partition_package,
 )
+from pfrt.cloud_validation_partition_checks import candidate_partitions, query_partition_group
 
 COMMIT = "a" * 40
 
@@ -67,3 +68,17 @@ def test_generator_rejects_more_than_one_million_rows_per_part(tmp_path):
             tmp_path / "package", expected_rows=1, partition_rows=1_000_001,
             source_commit=COMMIT,
         )
+
+
+def test_generated_date_major_partitions_prune_and_match_full_scan(tmp_path):
+    root = tmp_path / "dated-package"
+    manifest = generate_partition_package(root, expected_rows=10_000, partition_rows=5_000,
+                                          seed=21, source_commit=COMMIT)
+    parts = manifest["partitions"]
+    assert parts[0]["trade_date_max"] < parts[1]["trade_date_min"]
+    assert len(candidate_partitions(parts, start=parts[0]["trade_date_min"],
+                                    end=parts[0]["trade_date_max"])) == 1
+    kwargs = dict(package_root=root, as_of="2025-01-01T00:00:00Z",
+                  instruments=["INS_L2B_000000"], start=parts[0]["trade_date_min"],
+                  end=parts[0]["trade_date_max"], limit=100)
+    assert query_partition_group(parts, prune=True, **kwargs) == query_partition_group(parts, prune=False, **kwargs)
