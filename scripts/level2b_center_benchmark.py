@@ -185,8 +185,8 @@ def run_round(work_dir: Path, *, seed: int = 320054, rows: int = 5_000_000,
         "source_csv_bytes": source_csv_bytes,
         "source_to_package_parquet_ratio": source_csv_bytes / package_parquet_bytes,
         "source_to_center_parquet_ratio": source_csv_bytes / center_parquet_bytes,
-        "artifacts": {"package": str(package), "center": str(center_root),
-                      "backup": str(backup_root), "restored_center": str(restore_root)},
+        "artifacts": {"package": "package", "center": "center",
+                      "backup": "backup", "restored_center": "restored-center"},
     }
 
 
