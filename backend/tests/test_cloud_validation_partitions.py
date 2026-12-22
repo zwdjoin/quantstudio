@@ -1,3 +1,4 @@
+import hashlib
 import json
 
 import pytest
@@ -82,3 +83,19 @@ def test_generated_date_major_partitions_prune_and_match_full_scan(tmp_path):
                   instruments=["INS_L2B_000000"], start=parts[0]["trade_date_min"],
                   end=parts[0]["trade_date_max"], limit=100)
     assert query_partition_group(parts, prune=True, **kwargs) == query_partition_group(parts, prune=False, **kwargs)
+
+
+def test_package_validator_rejects_tampered_date_pruning_bounds(tmp_path):
+    root = tmp_path / "date-bounds-package"
+    manifest = generate_partition_package(root, expected_rows=10_000, partition_rows=5_000,
+                                          seed=22, source_commit=COMMIT)
+    manifest["partitions"][0]["trade_date_max"] = "2025-01-01"
+    identity = {key: value for key, value in manifest.items()
+                if key not in {"package_id", "global_version_id", "request_id", "state", "global_quality"}}
+    manifest["package_id"] = hashlib.sha256(
+        json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()[:24]
+    manifest["global_version_id"] = f"gv-{manifest['package_id']}"
+    (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="L2B_PARTITION_DATE_BOUNDS"):
+        validate_partition_package(root)

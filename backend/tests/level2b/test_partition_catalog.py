@@ -111,3 +111,10 @@ def test_catalog_rejects_unknown_unit_pit_upgrade_and_unsafe_paths(tmp_path):
                                    key_min="A", key_max="A", sha256=h("p"), byte_count=1,
                                    schema_fingerprint=h("s"), object_path="../../Users/example/data.parquet")
 
+
+def test_catalog_rejects_unknown_unit_pit_upgrade_in_global_quality(tmp_path):
+    catalog = PartitionGroupCatalog(tmp_path / "isolated-synthetic-catalog.sqlite")
+    with pytest.raises(ValueError, match="UNKNOWN_UNIT_PIT_CANNOT_BE_UPGRADED"):
+        catalog.create_group("pkg-safe", "gv-safe", "req-safe", 1, 1, h("m"), h("s"),
+                             global_manifest={"quality": {"pit": {"status": "verified"}}})
+

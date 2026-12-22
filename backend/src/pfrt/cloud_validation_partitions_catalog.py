@@ -172,6 +172,7 @@ class PartitionGroupCatalog:
         self._check_digest(manifest_digest, "MANIFEST_DIGEST")
         self._check_digest(schema_fingerprint, "SCHEMA_FINGERPRINT")
         metadata = self._safe_metadata(global_manifest)
+        self._check_quality(metadata)
         group_id = _sha(_canonical([package_id, global_version_id, request_id]))[:32]
         now = _stamp(_now())
         with self._db() as db:
@@ -311,6 +312,7 @@ class PartitionGroupCatalog:
             if state == "GLOBAL_VALIDATED":
                 if row["state"] != "PARTITIONS_VALIDATED":
                     raise ValueError("PARTITIONS_NOT_VALIDATED")
+                self._check_quality(json.loads(row["metadata_json"]))
                 for part in db.execute("SELECT quality_json FROM partition_refs WHERE group_id=?", (group_id,)):
                     self._check_quality(json.loads(part[0]))
             db.execute("UPDATE partition_groups SET state=?,updated_at=? WHERE group_id=? AND fencing_token=?",

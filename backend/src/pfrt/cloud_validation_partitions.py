@@ -242,6 +242,9 @@ def validate_partition_package(package_dir: Path) -> dict[str, Any]:
             actual = con.execute(f"SELECT count(*), min(instrument_id), max(instrument_id), min(trade_date), max(trade_date) FROM read_parquet({sqlpath})").fetchone()
             if actual[0] != count or item.get("schema_fingerprint") != schema_fingerprint():
                 raise ValueError("L2B_PARTITION_SCHEMA_OR_ROWS")
+            if (item.get("trade_date_min") != actual[3].isoformat()
+                    or item.get("trade_date_max") != actual[4].isoformat()):
+                raise ValueError("L2B_PARTITION_DATE_BOUNDS")
             total += count
     finally:
         con.close()

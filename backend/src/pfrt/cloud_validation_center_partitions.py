@@ -148,10 +148,6 @@ def query_center_partition_group(center: Center, catalog: PartitionGroupCatalog,
         raise ValueError("DATE_RANGE")
     paths = []
     for part in group_manifest.get("partitions", []):
-        if start and part.get("trade_date_max") and part["trade_date_max"] < start:
-            continue
-        if end and part.get("trade_date_min") and part["trade_date_min"] > end:
-            continue
         # Center validates each query against that version; group visibility is
         # gated by the caller's published global manifest.
         version = part.get("center_version_id")
@@ -169,6 +165,15 @@ def query_center_partition_group(center: Center, catalog: PartitionGroupCatalog,
         path = center.path(entry["path"])
         if path.stat().st_size != part.get("bytes"):
             raise ValueError("CENTER_PARTITION_REFERENCE_MISMATCH")
+        calendar = version_manifest.get("calendar")
+        if (not isinstance(calendar, list) or not calendar
+                or part.get("trade_date_min") != calendar[0]
+                or part.get("trade_date_max") != calendar[-1]):
+            raise ValueError("CENTER_PARTITION_DATE_BOUNDS")
+        if start and part["trade_date_max"] < start:
+            continue
+        if end and part["trade_date_min"] > end:
+            continue
         paths.append(path)
     if not paths:
         return []
