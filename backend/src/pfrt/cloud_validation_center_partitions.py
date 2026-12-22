@@ -7,16 +7,17 @@ through a separately published global catalog manifest.
 """
 from __future__ import annotations
 
-from datetime import date
 import json
 from pathlib import Path
 import re
+import tempfile
 
 import duckdb
 
 from pfrt.cloud_validation_partitions import MAX_PARTITION_ROWS, SOURCE, validate_partition_package
-from pfrt.datasets.center import Center, Query
+from pfrt.datasets.center import Center
 from pfrt.cloud_validation_partitions_catalog import PartitionGroupCatalog
+from pfrt.datasets.model import day, utc
 
 CENTER_SOURCE = "synthetic-m11"
 CENTER_LICENSE = "project-test-only"
@@ -109,6 +110,7 @@ def import_partitions_to_center(package_dir: str | Path, center_root: str | Path
             "partition_id": part["partition_id"], "sequence": part["sequence"],
             "row_count": entry["rows"], "center_version_id": version,
             "trade_date_min": part["trade_date_min"], "trade_date_max": part["trade_date_max"],
+            "bytes": center.path(entry["path"]).stat().st_size,
             "path": entry["path"], "center_path": entry["path"], "sha256": entry["sha256"],
         })
         # Avoid holding two full Center payloads at once when advancing to the
@@ -135,7 +137,16 @@ def query_center_partition_group(center: Center, catalog: PartitionGroupCatalog,
         raise ValueError("SYNTHETIC_CLASSIFICATION_REQUIRED")
     if type(limit) is not int or not 1 <= limit <= 1000 or type(offset) is not int or not 0 <= offset <= 9_000:
         raise ValueError("CENTER_GROUP_PAGE")
-    rows_by_key = {}
+    cutoff = utc(as_of)
+    if instruments is not None and (len(instruments) > 1000 or any(not isinstance(x, str) for x in instruments)):
+        raise ValueError("QUERY_INSTRUMENTS")
+    if start is not None:
+        day(start)
+    if end is not None:
+        day(end)
+    if start and end and start > end:
+        raise ValueError("DATE_RANGE")
+    paths = []
     for part in group_manifest.get("partitions", []):
         if start and part.get("trade_date_max") and part["trade_date_max"] < start:
             continue
@@ -150,22 +161,67 @@ def query_center_partition_group(center: Center, catalog: PartitionGroupCatalog,
                 raise ValueError("CENTER_PARTITION_REFERENCE")
             version = match.group(1)
         version_manifest = center.verify(version, strict=True)
-        requested = instruments or []
-        version_instruments = set(version_manifest.get("instruments", []))
-        selected = [instrument for instrument in requested if instrument in version_instruments]
-        if requested and not selected:
-            continue
-        part_rows = center.fetch(Query(
-            version=version, dataset="market_bar", as_of=as_of,
-            instruments=selected, start=start, end=end,
-            limit=min(1_000_000, offset + limit),
-        ))
-        for row in part_rows:
-            key = (row["instrument_id"], row["period"], row["trade_date"], row["source"])
-            prior = rows_by_key.get(key)
-            if prior is not None and prior["revision"] == row["revision"]:
-                raise ValueError("GLOBAL_DUPLICATE_BUSINESS_REVISION")
-            if prior is None or (row["revision"], row["available_at"]) > (prior["revision"], prior["available_at"]):
-                rows_by_key[key] = row
-    rows = sorted(rows_by_key.values(), key=lambda row: (row["instrument_id"], row["period"], row["trade_date"], row["source"]))
-    return rows[offset:offset + limit]
+        entry = version_manifest["files"].get("market_bar")
+        if (entry is None or entry.get("path") != part.get("path")
+                or entry.get("sha256") != part.get("sha256")
+                or entry.get("rows") != part.get("row_count")):
+            raise ValueError("CENTER_PARTITION_REFERENCE_MISMATCH")
+        path = center.path(entry["path"])
+        if path.stat().st_size != part.get("bytes"):
+            raise ValueError("CENTER_PARTITION_REFERENCE_MISMATCH")
+        paths.append(path)
+    if not paths:
+        return []
+    where = ["available_at IS NOT NULL", "available_at <= ?"]
+    params: list[object] = [[str(path) for path in paths], cutoff]
+    if instruments:
+        where.append("instrument_id IN (" + ",".join("?" for _ in instruments) + ")")
+        params.extend(instruments)
+    if start:
+        where.append("trade_date >= ?")
+        params.append(start)
+    if end:
+        where.append("trade_date <= ?")
+        params.append(end)
+    business_key = "instrument_id,period,trade_date,source"
+    db = duckdb.connect()
+    try:
+        db.execute("SET memory_limit='256MB'")
+        db.execute("SET threads=1")
+        db.execute("SET preserve_insertion_order=false")
+        with tempfile.TemporaryDirectory(prefix="qs-l2b-center-query-") as temp_dir:
+            db.execute("SET temp_directory='" + temp_dir.replace("'", "''") + "'")
+            duplicate_cursor = db.execute(
+                "SELECT instrument_id,period,trade_date,source,revision FROM read_parquet(?) WHERE " +
+                " AND ".join(where) + " ORDER BY instrument_id,period,trade_date,source,revision", params
+            )
+            previous = None
+            while True:
+                batch = duplicate_cursor.fetchmany(8192)
+                if not batch:
+                    break
+                for key in batch:
+                    if key == previous:
+                        raise ValueError("GLOBAL_DUPLICATE_BUSINESS_REVISION")
+                    previous = key
+            sql = (
+                "SELECT * FROM read_parquet(?) WHERE " + " AND ".join(where) +
+                " QUALIFY row_number() OVER (PARTITION BY " + business_key +
+                " ORDER BY revision DESC,available_at DESC)=1 ORDER BY " + business_key + " LIMIT ? OFFSET ?"
+            )
+            cursor = db.execute(sql, [*params, limit, offset])
+            names = [column[0] for column in cursor.description]
+            result = []
+            while len(result) < limit:
+                batch = cursor.fetchmany(min(256, limit - len(result)))
+                if not batch:
+                    break
+                result.extend(dict(zip(names, row)) for row in batch)
+    finally:
+        db.close()
+    for part in group_manifest["partitions"]:
+        version = part.get("center_version_id")
+        if version is None:
+            version = re.fullmatch(r"versions/([0-9a-f]{32})/market_bar\.parquet", part["path"]).group(1)
+        center.verify(version, strict=True)
+    return result

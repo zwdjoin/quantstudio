@@ -29,7 +29,7 @@ def _ready_global_catalog(root: Path, group: dict) -> PartitionGroupCatalog:
         catalog.register_partition(
             identifier, token, partition_id=part["partition_id"], sequence=part["sequence"],
             row_count=part["row_count"], key_min=part["partition_id"], key_max=part["partition_id"],
-            sha256=part["sha256"], byte_count=1, schema_fingerprint="c" * 64,
+            sha256=part["sha256"], byte_count=part["bytes"], schema_fingerprint="c" * 64,
             quality={"unit_status": group["global_unit_status"],
                      "pit_available_at_status": group["global_pit_status"]},
             object_path=part["path"],
@@ -118,7 +118,8 @@ def test_center_group_query_resolves_pit_revision_across_partitions(tmp_path):
         catalog.register_partition(
             group_id, token, partition_id=f"pit-{sequence}", sequence=sequence, row_count=1,
             key_min="INS_L2A_00000", key_max="INS_L2A_00000", sha256=file_entry["sha256"],
-            byte_count=1, schema_fingerprint="c" * 64, object_path=file_entry["path"],
+            byte_count=center.path(file_entry["path"]).stat().st_size, schema_fingerprint="c" * 64,
+            object_path=file_entry["path"],
             trade_date_min="2020-01-02", trade_date_max="2020-01-02",
             quality={"unit_status": "unknown", "pit_available_at_status": "unknown"},
         )
@@ -132,3 +133,54 @@ def test_center_group_query_resolves_pit_revision_across_partitions(tmp_path):
     assert len(old) == len(latest) == 1
     assert old[0]["revision"] == 1
     assert latest[0]["revision"] == 2
+
+
+def test_center_group_query_returns_bounded_global_pages(tmp_path):
+    center = Center(tmp_path / "isolated-center")
+    payload = build_payload(3, seed=19)
+    version = center.publish_request(payload, "paged-center-version")
+    manifest = center.verify(version, strict=True)
+    entry = manifest["files"]["market_bar"]
+    center_file = center.path(entry["path"])
+    catalog = PartitionGroupCatalog(tmp_path / "paged-group.sqlite")
+    group_id = catalog.create_group("paged-synthetic", "gv-paged-synthetic", "paged-request", 3, 1,
+                                    "a" * 64, "c" * 64)
+    token = catalog.claim(group_id, "worker", 60)
+    catalog.register_partition(
+        group_id, token, partition_id="paged-part", sequence=1, row_count=3,
+        key_min="INS_L2A_00000", key_max="INS_L2A_00000", sha256=entry["sha256"],
+        byte_count=center_file.stat().st_size, schema_fingerprint="c" * 64,
+        object_path=entry["path"], trade_date_min=payload["calendar"][0],
+        trade_date_max=payload["calendar"][-1],
+        quality={"unit_status": "unknown", "pit_available_at_status": "unknown"},
+    )
+    catalog.validate_partition(group_id, token, "paged-part")
+    catalog.advance(group_id, token, "PARTITIONS_VALIDATED")
+    catalog.advance(group_id, token, "GLOBAL_VALIDATED")
+    catalog.publish(group_id, token)
+
+    kwargs = dict(as_of="2025-01-01T00:00:00Z", instruments=[payload["instruments"][0]], limit=1)
+    first = query_center_partition_group(center, catalog, "gv-paged-synthetic", offset=0, **kwargs)
+    second = query_center_partition_group(center, catalog, "gv-paged-synthetic", offset=1, **kwargs)
+    full = query_center_partition_group(center, catalog, "gv-paged-synthetic", limit=3, **{k: v for k, v in kwargs.items() if k != "limit"})
+    assert len(first) == len(second) == 1
+    assert [*first, *second] == full[:2]
+
+    mismatch_catalog = PartitionGroupCatalog(tmp_path / "mismatch-group.sqlite")
+    mismatch_id = mismatch_catalog.create_group("mismatch-synthetic", "gv-mismatch-synthetic",
+                                                "mismatch-request", 2, 1, "b" * 64, "c" * 64)
+    mismatch_token = mismatch_catalog.claim(mismatch_id, "worker", 60)
+    mismatch_catalog.register_partition(
+        mismatch_id, mismatch_token, partition_id="mismatch-part", sequence=1, row_count=2,
+        key_min="INS_L2A_00000", key_max="INS_L2A_00000", sha256=entry["sha256"],
+        byte_count=center_file.stat().st_size, schema_fingerprint="c" * 64,
+        object_path=entry["path"], trade_date_min=payload["calendar"][0],
+        trade_date_max=payload["calendar"][-1], quality={"unit_status": "unknown"},
+    )
+    mismatch_catalog.validate_partition(mismatch_id, mismatch_token, "mismatch-part")
+    mismatch_catalog.advance(mismatch_id, mismatch_token, "PARTITIONS_VALIDATED")
+    mismatch_catalog.advance(mismatch_id, mismatch_token, "GLOBAL_VALIDATED")
+    mismatch_catalog.publish(mismatch_id, mismatch_token)
+    with pytest.raises(ValueError, match="CENTER_PARTITION_REFERENCE_MISMATCH"):
+        query_center_partition_group(center, mismatch_catalog, "gv-mismatch-synthetic",
+                                     as_of="2025-01-01T00:00:00Z")
