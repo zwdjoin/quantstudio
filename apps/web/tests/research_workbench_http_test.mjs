@@ -106,8 +106,16 @@ try {
   backtests=await fetch('http://127.0.0.1:8785/api/v1/backtest-runs',{headers}).then(r=>r.json());
   assert.equal(backtests.count,2);
   const persistedBacktest=backtests.runs.find(x=>!x.replay_of);
+  const persistedDetail=await fetch(`http://127.0.0.1:8785/api/v1/backtest-runs/${persistedBacktest.id}`,{headers}).then(r=>r.json());
+  assert.equal(persistedDetail.result.equity,'1019');
   await page.getByLabel('已保存日线回测').selectOption(persistedBacktest.id);
-  await page.getByText('期末权益 1019 CNY',{exact:false}).waitFor();
+  const persistedEquityText=`期末权益 ${persistedDetail.result.equity} CNY`;
+  try { await page.getByText(persistedEquityText,{exact:false}).waitFor(); }
+  catch (error) {
+    const dom=await page.locator('.indicator-panel').innerText().catch(()=>'<indicator panel unavailable>');
+    const status=await page.getByRole('status').allInnerTexts().catch(()=>[]);
+    throw new Error(`Saved backtest did not render persisted API equity after restart. Expected: ${persistedEquityText}; API: ${JSON.stringify(persistedDetail)}; status: ${JSON.stringify(status)}; DOM: ${dom}; cause: ${error}`);
+  }
   await page.getByRole('button',{name:'复现回测'}).click();
   await page.getByText('复现完成，账本结果一致',{exact:true}).waitFor();
   assert.equal(screens.screens[0].name,'HTTP 合成筛选'); assert.equal(formulas.formulas[0].name,'HTTP MA 三'); assert.equal(runs.count,2);
