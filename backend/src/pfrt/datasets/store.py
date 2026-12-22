@@ -4,6 +4,10 @@ import duckdb
 from .catalog import LocalCatalog
 from .model import validate,utc
 VERSION='datasets-m11.1'
+CATALOG_DDL=(
+ 'create table if not exists snapshots(id text primary key,manifest text not null)',
+ 'create table if not exists refs(owner text,version text,primary key(owner,version),foreign key(version) references snapshots(id))',
+)
 def digest(p):
  h=hashlib.sha256()
  with os.fdopen(os.open(p,os.O_RDONLY|getattr(os,'O_NOFOLLOW',0)),'rb') as f:
@@ -28,8 +32,7 @@ class Store(LocalCatalog):
    (self.root/folder).mkdir(exist_ok=True)
   self.cache={};self.hash_reads=0
   with self.db() as c:
-   c.execute('create table if not exists snapshots(id text primary key,manifest text not null)')
-   c.execute('create table if not exists refs(owner text,version text,primary key(owner,version),foreign key(version) references snapshots(id))')
+   for statement in CATALOG_DDL:c.execute(statement)
  def db(self):
   if (self.root/'catalog.sqlite').is_symlink():raise ValueError('CATALOG_SYMLINK')
   c=sqlite3.connect(self.root/'catalog.sqlite',timeout=10);c.execute('pragma foreign_keys=ON');c.execute('pragma synchronous=FULL');return c
