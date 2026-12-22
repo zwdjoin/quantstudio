@@ -1,0 +1,140 @@
+{
+  "commit": "549c36dc0ec9980a66a008f41d1de1ac0cc1cbc5",
+  "duckdb": "1.4.2",
+  "parameters": {
+    "partition_rows": 1000000,
+    "rows": 5000000,
+    "runs": 3
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "runs": [
+    {
+      "catalog_publish_seconds": 0.00127,
+      "compression_ratio_csv_to_parquet": 27.1928,
+      "estimated_peak_staging_bytes": 180533796,
+      "generation_seconds": 56.6754,
+      "global_validation_seconds": 6.013,
+      "idempotent_republish_seconds": 0.00021,
+      "package_bytes": 28044333,
+      "package_id": "2d2b256114febaa7ed10c0dc",
+      "parquet_bytes": 28039431,
+      "partition_count": 5,
+      "peak_process_rss_kib": 442040,
+      "query_p50_seconds": 0.01832,
+      "query_p95_seconds": 0.02755,
+      "query_rows": 1,
+      "rows": 5000000,
+      "run": 1,
+      "seed": 320054,
+      "source_csv_bytes": 762471844,
+      "verified_rows": 5000000
+    },
+    {
+      "catalog_publish_seconds": 0.00129,
+      "compression_ratio_csv_to_parquet": 27.1928,
+      "estimated_peak_staging_bytes": 180533796,
+      "generation_seconds": 55.6282,
+      "global_validation_seconds": 5.7011,
+      "idempotent_republish_seconds": 0.00019,
+      "package_bytes": 28044333,
+      "package_id": "2d2b256114febaa7ed10c0dc",
+      "parquet_bytes": 28039431,
+      "partition_count": 5,
+      "peak_process_rss_kib": 470892,
+      "query_p50_seconds": 0.01739,
+      "query_p95_seconds": 0.01814,
+      "query_rows": 1,
+      "rows": 5000000,
+      "run": 2,
+      "seed": 320054,
+      "source_csv_bytes": 762471844,
+      "verified_rows": 5000000
+    },
+    {
+      "catalog_publish_seconds": 0.00117,
+      "compression_ratio_csv_to_parquet": 27.1928,
+      "estimated_peak_staging_bytes": 180533796,
+      "generation_seconds": 55.4864,
+      "global_validation_seconds": 5.8482,
+      "idempotent_republish_seconds": 0.0002,
+      "package_bytes": 28044333,
+      "package_id": "2d2b256114febaa7ed10c0dc",
+      "parquet_bytes": 28039431,
+      "partition_count": 5,
+      "peak_process_rss_kib": 488752,
+      "query_p50_seconds": 0.01671,
+      "query_p95_seconds": 0.01714,
+      "query_rows": 1,
+      "rows": 5000000,
+      "run": 3,
+      "seed": 320054,
+      "source_csv_bytes": 762471844,
+      "verified_rows": 5000000
+    }
+  ],
+  "scope": "isolated synthetic partition prototype; not Center application ingestion acceptance",
+  "seed": 320054,
+  "summary": {
+    "catalog_publish_seconds": {
+      "max": 0.00129,
+      "median": 0.00127,
+      "min": 0.00117
+    },
+    "compression_ratio_csv_to_parquet": {
+      "max": 27.1928,
+      "median": 27.1928,
+      "min": 27.1928
+    },
+    "estimated_peak_staging_bytes": {
+      "max": 180533796,
+      "median": 180533796,
+      "min": 180533796
+    },
+    "generation_seconds": {
+      "max": 56.6754,
+      "median": 55.6282,
+      "min": 55.4864
+    },
+    "global_validation_seconds": {
+      "max": 6.013,
+      "median": 5.8482,
+      "min": 5.7011
+    },
+    "idempotent_republish_seconds": {
+      "max": 0.00021,
+      "median": 0.0002,
+      "min": 0.00019
+    },
+    "package_bytes": {
+      "max": 28044333,
+      "median": 28044333,
+      "min": 28044333
+    },
+    "parquet_bytes": {
+      "max": 28039431,
+      "median": 28039431,
+      "min": 28039431
+    },
+    "peak_process_rss_kib": {
+      "max": 488752,
+      "median": 470892,
+      "min": 442040
+    },
+    "query_p50_seconds": {
+      "max": 0.01832,
+      "median": 0.01739,
+      "min": 0.01671
+    },
+    "query_p95_seconds": {
+      "max": 0.02755,
+      "median": 0.01814,
+      "min": 0.01714
+    },
+    "source_csv_bytes": {
+      "max": 762471844,
+      "median": 762471844,
+      "min": 762471844
+    }
+  }
+}
