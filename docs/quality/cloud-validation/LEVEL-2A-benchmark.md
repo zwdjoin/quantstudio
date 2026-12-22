@@ -13,11 +13,11 @@ Each run builds and validates the synthetic package, then reports package ID/byt
 
 ## Results
 
-Runner: Python 3.12.14, Linux x86_64, 3 CPUs, DuckDB 1.4.2, PyArrow unavailable. Seed 320032; generator `center-scale-v1`. Benchmark implementation commit: `946ac4d6b1058045e221cb794cf2a679291cbe9d`. Scale packages were written and read back through `write_scale_package` / `read_scale_package`; each report records package ID and bytes. Package IDs: 100k `b86bd6669265ecaa5fb49265`; 1m `3fdaefc189d99499e76b1e84`. Full per-run measurements are in the adjacent JSON files: [100k JSON](level2a-100k.json), [1m JSON](level2a-1m.json).
+Runner: Python 3.12.14, Linux x86_64, 3 CPUs, DuckDB 1.4.2, PyArrow unavailable. Seed 320032; generator `center-scale-v1`. Benchmark implementation commit: `3a50d59b0ab972d202d0f40678759162e7faa3b0`. Scale packages were written and read back through `write_scale_package` / `read_scale_package`; each report records package ID and bytes. Package IDs: 100k `b86bd6669265ecaa5fb49265`; 1m `3fdaefc189d99499e76b1e84`. Full per-run measurements are in the adjacent JSON files: [100k JSON](level2a-100k.json), [1m JSON](level2a-1m.json).
 
-| Rows | Generation median | Package read median | Center import median | PIT query median | Reimport median | Recovery median | Peak RSS median | Parquet bytes |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 100,000 | 0.223 s | 0.538 s | 7.172 s | 0.921 s | 3.263 s | 0.0053 s | 537 MB | 2,800,378 |
-| 1,000,000 | 2.115 s | 6.900 s | 67.654 s | 10.815 s | 36.046 s | 0.0251 s | 3.74 GB | 28,003,254 |
+| Rows | Package write/read median | Center import | Full PIT query | Single security | Multi security range | Reimport | Backup/restore | Peak RSS | Gzip / expanded bytes |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 100,000 | 1.878 / 0.526 s | 6.913 s | 0.927 s | 0.034 s | 0.119 s | 3.231 s | 0.126 / 0.011 s | 537 MB | 3,274,489 / 33,795,694 |
+| 1,000,000 | see JSON | see JSON | see JSON | see JSON | see JSON | see JSON | see JSON | see JSON | see JSON |
 
-Synthetic performance does not establish real financial data acceptance. This report records Level 2A only; it does not imply 5 million or Level 3 results.
+Backup and restore verify version and manifest equality plus a bounded query against the copied data; full scale PIT queries are measured separately. Compression ratio is exact gzip member uncompressed bytes divided by compressed member bytes. Synthetic performance does not establish real financial data acceptance. This report records Level 2A only; it does not imply 5 million or Level 3 results.
