@@ -7,6 +7,7 @@ import pytest
 from pfrt.cloud_validation_partitions import SCHEMA, schema_fingerprint
 
 from pfrt.cloud_validation_partition_checks import (
+    candidate_partitions,
     query_partition_group,
     validate_partition_group,
 )
@@ -57,12 +58,27 @@ def test_partition_query_pit_pruning_matches_full_reference(tmp_path):
     old = _write(tmp_path / "p1.parquet", [_row(revision=1, available="2020-01-02T07:01:00Z", close="10.00")])
     later = _write(tmp_path / "p2.parquet", [_row(revision=2, available="2020-02-01T07:01:00Z", close="12.00")])
     parts = [old, later]
+    old["trade_date_min"] = old["trade_date_max"] = "2020-01-02"
+    later["trade_date_min"] = later["trade_date_max"] = "2020-01-02"
+    assert len(candidate_partitions(parts, start="2020-01-01", end="2020-01-31")) == 2
+    assert len(candidate_partitions([{**old, "trade_date_min": "2020-01-02", "trade_date_max": "2020-01-02"},
+                                    {**later, "trade_date_min": "2020-02-01", "trade_date_max": "2020-02-28"}],
+                                   start="2020-01-01", end="2020-01-31")) == 1
     old_cutoff = dict(as_of="2020-01-15T00:00:00Z", start="2020-01-02", end="2020-01-02")
     old_result = query_partition_group(parts, **old_cutoff, prune=True)
     assert len(old_result) == 1 and old_result[0]["revision"] == 1
     new_kwargs = {**old_cutoff, "as_of": "2020-03-01T00:00:00Z"}
     assert query_partition_group(parts, **new_kwargs, prune=True) == query_partition_group(parts, **new_kwargs, prune=False)
     assert query_partition_group(parts, **new_kwargs, prune=True)[0]["revision"] == 2
+
+
+def test_partition_query_supports_bounded_pages(tmp_path):
+    first = _write(tmp_path / "p1.parquet", [_row(instrument="INS_SYN_001")])
+    second = _write(tmp_path / "p2.parquet", [_row(instrument="INS_SYN_002")])
+    all_rows = query_partition_group([first, second], as_of="2025-01-01T00:00:00Z", limit=2)
+    page_one = query_partition_group([first, second], as_of="2025-01-01T00:00:00Z", limit=1, offset=0)
+    page_two = query_partition_group([first, second], as_of="2025-01-01T00:00:00Z", limit=1, offset=1)
+    assert [*page_one, *page_two] == all_rows
 
 
 def test_hash_or_row_count_mismatch_fails_closed(tmp_path):

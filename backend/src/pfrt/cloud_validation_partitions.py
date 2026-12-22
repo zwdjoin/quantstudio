@@ -54,7 +54,7 @@ def schema_fingerprint() -> str:
 
 def _row(ordinal: int, seed: int, calendar: list[date]) -> tuple[str, ...]:
     # Stable ordinal mapping means any part can be regenerated independently.
-    day_index, instrument_index = ordinal % 1000, ordinal // 1000
+    instrument_index, day_index = ordinal % 5000, ordinal // 5000
     day = calendar[day_index]
     cents = 1000 + ((seed * 1_000_003 + ordinal * 7_919) % 89_000)
     return (
@@ -96,6 +96,7 @@ def _write_part(root: Path, seq: int, start: int, rows: int, seed: int) -> dict[
             calendar = _calendar()
             for ordinal in range(start, start + rows):
                 writer.writerow(_row(ordinal, seed, calendar))
+        source_bytes = csv_path.stat().st_size
         con = duckdb.connect(database=":memory:")
         try:
             con.execute("SET preserve_insertion_order = true")
@@ -117,6 +118,8 @@ def _write_part(root: Path, seq: int, start: int, rows: int, seed: int) -> dict[
                 f"SELECT instrument_id, period, trade_date, source FROM read_parquet({parquet}) "
                 "ORDER BY instrument_id DESC, period DESC, trade_date DESC, source DESC LIMIT 1"
             ).fetchone()
+            date_min = con.execute(f"SELECT min(trade_date) FROM read_parquet({parquet})").fetchone()[0].isoformat()
+            date_max = con.execute(f"SELECT max(trade_date) FROM read_parquet({parquet})").fetchone()[0].isoformat()
         finally:
             con.close()
         if count != rows:
@@ -126,8 +129,10 @@ def _write_part(root: Path, seq: int, start: int, rows: int, seed: int) -> dict[
             "ordinal_start": start, "ordinal_end_exclusive": start + rows,
             "primary_key_min": [first[0], first[1], first[2].isoformat(), first[3]],
             "primary_key_max": [last[0], last[1], last[2].isoformat(), last[3]],
+            "trade_date_min": date_min, "trade_date_max": date_max,
             "schema_fingerprint": schema_fingerprint(), "sha256": _sha256(target),
-            "bytes": target.stat().st_size, "path": name, "classification": "synthetic",
+            "bytes": target.stat().st_size, "source_bytes": source_bytes,
+            "path": name, "classification": "synthetic",
         }
     finally:
         csv_path.unlink(missing_ok=True)

@@ -13,6 +13,7 @@ import duckdb
 from pfrt.cloud_validation_partitions import SCHEMA as EXPECTED_SCHEMA, schema_fingerprint as expected_schema_fingerprint
 
 MAX_PARTITION_ROWS = 1_000_000
+MAX_QUERY_PAGE_ROWS = 1_000
 KEY_COLUMNS = ("instrument_id", "period", "trade_date", "source", "revision")
 BUSINESS_KEY_COLUMNS = ("instrument_id", "period", "trade_date", "source")
 SORT_COLUMNS = ("instrument_id", "period", "trade_date", "source")
@@ -150,22 +151,10 @@ def validate_partition_group(manifest: dict, *, package_root: str | Path | None 
             "unknown_pit_policy": "FAIL_CLOSED"}
 
 
-def query_partition_group(partitions: list[dict], *, as_of: str,
-                          instruments: list[str] | None = None,
-                          start: str | None = None, end: str | None = None,
-                          limit: int = 100_000, prune: bool = True,
-                          package_root: str | Path | None = None) -> list[dict]:
-    """Run a globally ordered, PIT-aware synthetic market-bar query.
-
-    Optional ``trade_date_min``/``trade_date_max`` manifest bounds are used
-    only to select candidate files. Missing bounds keep the file in the scan.
-    The same SQL is used for pruned and reference scans.
-    """
-    if type(limit) is not int or not 1 <= limit <= MAX_PARTITION_ROWS:
-        raise ValueError("QUERY_LIMIT")
-    if not isinstance(as_of, str) or not as_of:
-        raise ValueError("PIT_CUTOFF")
-    candidates = []
+def candidate_partitions(partitions: list[dict], *, start: str | None = None,
+                         end: str | None = None, prune: bool = True) -> list[dict]:
+    """Return date-overlapping partitions; unknown bounds fail open to scanning."""
+    selected = []
     for part in partitions:
         if not isinstance(part, dict) or not part.get("path"):
             raise ValueError("PARTITION_DECLARATION")
@@ -173,6 +162,27 @@ def query_partition_group(partitions: list[dict], *, as_of: str,
             continue
         if prune and end and part.get("trade_date_min") and part["trade_date_min"] > end:
             continue
+        selected.append(part)
+    return selected
+
+
+def query_partition_group(partitions: list[dict], *, as_of: str,
+                          instruments: list[str] | None = None,
+                          start: str | None = None, end: str | None = None,
+                          limit: int = 1_000, offset: int = 0, prune: bool = True,
+                          package_root: str | Path | None = None) -> list[dict]:
+    """Run a globally ordered, PIT-aware synthetic market-bar query.
+
+    Optional ``trade_date_min``/``trade_date_max`` manifest bounds are used
+    only to select candidate files. Missing bounds keep the file in the scan.
+    The same SQL is used for pruned and reference scans.
+    """
+    if type(limit) is not int or not 1 <= limit <= MAX_QUERY_PAGE_ROWS or type(offset) is not int or offset < 0:
+        raise ValueError("QUERY_LIMIT")
+    if not isinstance(as_of, str) or not as_of:
+        raise ValueError("PIT_CUTOFF")
+    candidates = []
+    for part in candidate_partitions(partitions, start=start, end=end, prune=prune):
         path = Path(part["path"])
         if package_root is not None:
             if path.is_absolute() or ".." in path.parts:
@@ -201,15 +211,21 @@ def query_partition_group(partitions: list[dict], *, as_of: str,
         "SELECT * FROM read_parquet(?) WHERE " + " AND ".join(where) +
         " QUALIFY row_number() OVER (PARTITION BY " + ",".join(BUSINESS_KEY_COLUMNS) +
         " ORDER BY revision DESC, available_at DESC) = 1 ORDER BY " +
-        ",".join(SORT_COLUMNS) + " LIMIT ?"
+        ",".join(SORT_COLUMNS) + " LIMIT ? OFFSET ?"
     )
-    args.append(limit)
+    args.extend((limit, offset))
     db = duckdb.connect()
     try:
         db.execute("SET memory_limit='256MB'")
         db.execute("SET threads=1")
         cursor = db.execute(sql, args)
         names = [item[0] for item in cursor.description]
-        return [dict(zip(names, row)) for row in cursor.fetchall()]
+        output = []
+        while len(output) < limit:
+            batch = cursor.fetchmany(min(256, limit - len(output)))
+            if not batch:
+                break
+            output.extend(dict(zip(names, row)) for row in batch)
+        return output
     finally:
         db.close()

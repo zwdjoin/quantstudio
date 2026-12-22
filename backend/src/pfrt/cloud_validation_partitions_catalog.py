@@ -145,6 +145,21 @@ class PartitionGroupCatalog:
         if not isinstance(value, str) or len(value) != 64 or any(c not in "0123456789abcdef" for c in value):
             raise ValueError(name)
 
+    @staticmethod
+    def _check_quality(value, sensitive_context=""):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                context = sensitive_context + " " + str(key).lower()
+                PartitionGroupCatalog._check_quality(child, context)
+        elif isinstance(value, (list, tuple)):
+            for child in value:
+                PartitionGroupCatalog._check_quality(child, sensitive_context)
+        elif any(term in sensitive_context for term in ("unit", "pit", "available_at")):
+            if isinstance(value, bool) and value:
+                raise ValueError("UNKNOWN_UNIT_PIT_CANNOT_BE_UPGRADED")
+            if isinstance(value, str) and value.lower() in {"verified", "validated", "known", "pass", "true"}:
+                raise ValueError("UNKNOWN_UNIT_PIT_CANNOT_BE_UPGRADED")
+
     def create_group(self, package_id, global_version_id, request_id, expected_rows,
                      expected_partitions, manifest_digest, schema_fingerprint, global_manifest=None):
         if (not all(isinstance(x, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", x)
@@ -237,12 +252,9 @@ class PartitionGroupCatalog:
         if not isinstance(quality, dict):
             raise ValueError("PARTITION_QUALITY")
         object_path = object_path or f"partitions/{partition_id}.parquet"
-        if (not isinstance(object_path, str) or not re.fullmatch(r"partitions/[A-Za-z0-9_-]{1,128}\.parquet", object_path)):
+        if (not isinstance(object_path, str) or not re.fullmatch(r"(?:partitions/)?[A-Za-z0-9_-]{1,128}\.parquet", object_path)):
             raise ValueError("PARTITION_PATH")
-        for key, value in quality.items():
-            k = str(key).lower()
-            if any(term in k for term in ("unit", "pit", "available_at")) and str(value).lower() in {"verified", "validated", "known", "pass"}:
-                raise ValueError("UNKNOWN_UNIT_PIT_CANNOT_BE_UPGRADED")
+        self._check_quality(quality)
         with self._db() as db:
             db.execute("BEGIN IMMEDIATE")
             group = self._owned(db, group_id, token)
@@ -290,6 +302,8 @@ class PartitionGroupCatalog:
             if state == "GLOBAL_VALIDATED":
                 if row["state"] != "PARTITIONS_VALIDATED":
                     raise ValueError("PARTITIONS_NOT_VALIDATED")
+                for part in db.execute("SELECT quality_json FROM partition_refs WHERE group_id=?", (group_id,)):
+                    self._check_quality(json.loads(part[0]))
             db.execute("UPDATE partition_groups SET state=?,updated_at=? WHERE group_id=? AND fencing_token=?",
                        (state, _stamp(_now()), group_id, token))
 

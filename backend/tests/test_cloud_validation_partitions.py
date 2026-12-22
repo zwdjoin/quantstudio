@@ -26,6 +26,8 @@ def test_partition_package_is_deterministic_and_request_independent(tmp_path):
     assert manifest1["global_version_id"] == manifest2["global_version_id"]
     assert [p["row_count"] for p in manifest1["partitions"]] == [8, 8, 1]
     assert all(p["row_count"] <= MAX_PARTITION_ROWS for p in manifest1["partitions"])
+    assert all(p["source_bytes"] > 0 for p in manifest1["partitions"])
+    assert all(p["trade_date_min"] <= p["trade_date_max"] for p in manifest1["partitions"])
     assert manifest1["global_quality"]["unit_status"] == "unknown"
     assert manifest1["global_quality"]["pit_available_at_status"] == "unknown"
     assert validate_partition_package(first)["package_id"] == manifest1["package_id"]
