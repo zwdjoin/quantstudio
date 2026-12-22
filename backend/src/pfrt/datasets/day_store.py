@@ -24,6 +24,10 @@ COLUMNS = ("symbol", "source_row", "trade_date", "open_raw", "high_raw", "low_ra
            "close_raw", "amount_raw", "volume_raw", "tail_raw", "quality")
 TYPES = ("VARCHAR", "BIGINT", *("UINTEGER",)*5, "FLOAT", "UINTEGER", "UINTEGER", "VARCHAR")
 SCHEMA = dict(zip(COLUMNS, TYPES))
+CATALOG_DDL = (
+    'CREATE TABLE IF NOT EXISTS day_versions(version TEXT PRIMARY KEY, manifest TEXT)',
+    'CREATE TABLE IF NOT EXISTS day_parts(id TEXT PRIMARY KEY, metadata TEXT)',
+)
 
 
 def fingerprint(value):
@@ -114,8 +118,8 @@ def _ingest_locked(source, store, root):
         reader.execute("set threads=2")
         reader.execute("set memory_limit='512MB'")
         reader.execute("set temp_directory='';")
-        db.execute('CREATE TABLE IF NOT EXISTS day_versions(version TEXT PRIMARY KEY, manifest TEXT)')
-        db.execute('CREATE TABLE IF NOT EXISTS day_parts(id TEXT PRIMARY KEY, metadata TEXT)')
+        for statement in CATALOG_DDL:
+            db.execute(statement)
         db.execute('BEGIN IMMEDIATE')
         errors = Counter()
         groups = defaultdict(list)
