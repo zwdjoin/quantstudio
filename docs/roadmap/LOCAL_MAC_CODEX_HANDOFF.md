@@ -6,13 +6,13 @@
 
 ## Git and PR state
 
-Last cloud fetch found `origin/main` at `ef337b4c31cb93d49521e26eb866e5a96c331fe0`. Cloud worktree was clean before the handoff/test-diagnostic changes, on `feature/18-m2.3-evidence-closure` at `302413405f347ccda4ba9207a8a8756a7482cc1d`.
+Last cloud fetch found `origin/main` at `ef337b4c31cb93d49521e26eb866e5a96c331fe0`. Cloud worktree was clean before the handoff/test-diagnostic changes, on `feature/18-m2.3-evidence-closure` at `302413405f347ccda4ba9207a8a8756a7482cc1d`. The latest pushed M2.3 code/test head is `bf6acf3a9ea3b5b2e7064f5dd8d85e0014dce6da`; this handoff status update follows it.
 
 | PR | Head branch / SHA at check | Base | GitHub state |
 |---|---|---|---|
 | #58 (M2.1) | `feature/18-m2.1-financial-semantics` / `4460e09e448895e38a9cba50c9d9ca9a75ff341d` | `main` | Open; do not infer merge from a populated merge SHA field |
 | #59 (M2.2) | `feature/18-m2.2-provider-evidence` / `a9ac11668b2842ad4b853fb03f877d308d40b162` | `main` | Open |
-| #60 (M2.3) | `feature/18-m2.3-evidence-closure` / `302413405f347ccda4ba9207a8a8756a7482cc1d` | `feature/18-m2.2-provider-evidence` | Open; stacked on #59 |
+| #60 (M2.3) | `feature/18-m2.3-evidence-closure` / `bf6acf3a9ea3b5b2e7064f5dd8d85e0014dce6da` | `feature/18-m2.2-provider-evidence` | Open; stacked on #59 |
 
 At the same snapshot, #58–#60 had no formal approval recorded. Recheck current PR metadata, reviews, threads and Actions before acting. Do not merge or retarget without respecting #59 dependency and repository protections.
 
@@ -29,7 +29,7 @@ The local repo contains older Level 2 prototype branches/worktrees. Preserve the
 
 Actions run `51084488661` failed in `apps/web/tests/research_workbench_http_test.mjs` after API restart, while waiting for the saved backtest equity text. Earlier in that same test the authenticated HTTP detail endpoint returned `result.equity == "1019"`. The failing test did not print the actual panel DOM, post-restart detail response or UI status, so that run alone does not prove whether the cause was a transient request/render issue or a browser-only problem.
 
-Cloud reproduction of the original real-HTTP/browser test passed four times (one initial run plus three repeats). A post-restart API detail check and failure diagnostics have been added to the test. The assertion remains anchored to the synthetic API result and the 1019 CNY acceptance value; no mock conversion, relaxed assertion or timeout increase was made. Run the PR workflow again and inspect its exact result before calling this resolved. If it fails, the thrown message now includes API detail, status text and actual `.indicator-panel` DOM.
+Cloud reproduction of the original real-HTTP/browser test passed four times (one initial run plus three repeats). A post-restart API detail check and failure diagnostics were added to the test. The assertion remains anchored to the synthetic API result and the 1019 CNY acceptance value; no mock conversion, relaxed assertion or timeout increase was made. GitHub Actions run `51099560870` on head `bf6acf3a9ea3b5b2e7064f5dd8d85e0014dce6da` completed successfully, including the real HTTP Research Workbench browser step. If a later run fails, the thrown message includes API detail, status text and actual `.indicator-panel` DOM.
 
 ## Cloud regression results
 
@@ -41,7 +41,7 @@ Executed using synthetic fixtures only. The full CI-equivalent sequence complete
 - Preview browser, real HTTP import/restart, and real HTTP Research Workbench tests passed.
 - Research HTTP test passed four times before adding the failure diagnostics and once afterward.
 
-Do not treat local results as GitHub Actions results. The PR Actions run must finish successfully on the final pushed SHA. The first local pytest attempt failed only because a subprocess could not see temporary dependencies; it was rerun in a temporary venv with all 31 tests passing.
+The authoritative GitHub Actions run `51099560870` on the listed head completed successfully. The first local pytest attempt failed only because a subprocess could not see temporary dependencies; it was rerun in a temporary venv with all 31 tests passing. Recheck Actions after any later commit.
 
 ## Local Mac read-only audit entry
 
