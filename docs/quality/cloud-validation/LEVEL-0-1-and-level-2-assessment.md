@@ -16,7 +16,7 @@ Issue #32 implementation increment. This evidence uses only checked-in structura
 
 Environment: Linux x86_64, Python 3.12.14, DuckDB 1.4.2.
 
-- `PYTHONPATH=/workspace/.python-deps:backend/src python -m unittest backend.tests.test_cloud_validation backend.tests.center.test_center -v`: 30/30 passed.
+- `PYTHONPATH=/workspace/.python-deps:backend/src python -m unittest backend.tests.test_cloud_validation backend.tests.center.test_center -v`: 31/31 passed.
 - `git diff --check`: passed.
 - Existing raw-day store and quality test modules were attempted. Their temporary root resolves under `/tmp`, where this Cloud image has a protected `/tmp/.git` marker; the existing `external_root` safety guard rejects it. No repository behavior or guard was changed to bypass that check.
 - Independent Level 2 generator/read check ran twice per size using deterministic DuckDB SQL and synthetic-only identifiers. Both Parquet SHA-256 and query aggregate matched on repeat:

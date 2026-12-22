@@ -77,6 +77,15 @@ def _scan(path: Path, classification: str) -> None:
         raise ValueError("LOCAL_PATH_PATTERN")
 
 
+def _runtime_sqlite_ddl() -> str:
+    from pfrt.datasets.store import CATALOG_DDL as STORE_DDL
+    from pfrt.datasets.day_store import CATALOG_DDL as DAY_DDL
+    return "-- Reused runtime catalog DDL.\n" + ";\n".join((*STORE_DDL, *DAY_DDL)) + ";\n"
+
+
+SMOKE_SQL = "-- Synthetic-only package contract smoke query.\nSELECT id, quality FROM level1_cases ORDER BY id;\n"
+
+
 def build(repo: Path, destination: Path) -> dict:
     repo = repo.resolve(strict=True)
     source_commit = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
@@ -98,10 +107,8 @@ def build(repo: Path, destination: Path) -> dict:
         shutil.copyfile(source, target)
         _scan(target, classification)
         files.append({"path": name, "bytes": target.stat().st_size, "sha256": _sha(target), "classification": classification})
-    from pfrt.datasets.store import CATALOG_DDL as STORE_DDL
-    from pfrt.datasets.day_store import CATALOG_DDL as DAY_DDL
     (destination / "schema").mkdir(exist_ok=True)
-    (destination / "schema/sqlite-schema.sql").write_text("-- Reused runtime catalog DDL.\n" + ";\n".join((*STORE_DDL, *DAY_DDL)) + ";\n", encoding="utf-8")
+    (destination / "schema/sqlite-schema.sql").write_text(_runtime_sqlite_ddl(), encoding="utf-8")
     (destination / "schema/data-dictionary.json").write_text(json.dumps({
         "source": "packages/contracts/market-schema-v1.json",
         "classification": "schema-only",
@@ -111,8 +118,8 @@ def build(repo: Path, destination: Path) -> dict:
     (destination / "schema/provider-contracts.json").write_text(json.dumps({
         "classification": "schema-only", "source_files": ["backend/src/pfrt/datasets/provider.py", "backend/src/pfrt/datasets/registry.py", "backend/src/pfrt/market/task_queue.py", "backend/src/pfrt/datasets/center.py"],
         "authorization": ["provider_id", "license_id", "datasets", "verified", "synthetic", "evidence_sha256", "approved_by", "expires_at", "raw_retention_allowed"],
-        "data_request": ["dataset", "instruments", "start", "end", "frequency", "cursor", "batch_size"],
-        "data_batch": ["records", "source", "license", "fetched_at", "next_cursor", "provenance"],
+        "legacy_provider_runtime": {"protocol_fields": ["authorization"], "fetch": ["kind", "start", "end"], "returns": "list"},
+        "paged_registry_runtime": {"data_request": ["dataset", "instruments", "start", "end", "frequency", "cursor", "batch_size"], "data_batch": ["records", "source", "license", "fetched_at", "next_cursor", "provenance"], "provider_method": "fetch_page(request)"},
         "worker": {"queue_states": ["queued", "running", "paused", "succeeded", "failed", "cancelled"], "lease_and_cancel": "TaskQueue.claim/heartbeat/cancel/finish"},
         "publication": {"entrypoint": "Center.publish_request", "versioning": "immutable snapshot", "idempotency": "request id and input hash"},
     }, sort_keys=True, indent=2) + "\n", encoding="utf-8")
@@ -129,9 +136,9 @@ def build(repo: Path, destination: Path) -> dict:
         "The validator reads package files only and writes its report outside the package. It does not upload data.\n",
         encoding="utf-8")
     (destination / "queries").mkdir(exist_ok=True)
-    (destination / "queries/smoke.sql").write_text("-- Synthetic-only package contract smoke query.\nSELECT id, quality FROM level1_cases ORDER BY id;\n", encoding="utf-8")
+    (destination / "queries/smoke.sql").write_text(SMOKE_SQL, encoding="utf-8")
     (destination / "expected/smoke-results.json").parent.mkdir(exist_ok=True)
-    (destination / "expected/smoke-results.json").write_text(json.dumps({"classification": "synthetic", "case_count": len(cases["cases"]), "expected_ids": sorted(x["id"] for x in cases["cases"]), "unknown_unit_pit_eligible": False, "unknown_time_pit_eligible": False}, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    (destination / "expected/smoke-results.json").write_text(json.dumps({"classification": "synthetic", "case_count": len(cases["cases"]), "expected_rows": [[c["id"], c.get("quality", "UNKNOWN")] for c in sorted(cases["cases"], key=lambda x: x["id"])], "unknown_unit_pit_eligible": False, "unknown_time_pit_eligible": False}, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     for name in ("README.md", "schema/sqlite-schema.sql", "schema/data-dictionary.json", "schema/provider-contracts.json", "schema/migrations.json", "queries/smoke.sql", "expected/smoke-results.json", "fixtures/level1-cases.synthetic.json"):
         path = destination / name
         classification = "schema-only" if name.startswith("schema/") or name.startswith("queries/") or name == "README.md" else "synthetic"
@@ -195,6 +202,10 @@ def _verify_manifest(root: Path) -> tuple[dict, list[dict]]:
     for item in listed:
         if expected_classes.get(item["path"]) != item["classification"]:
             raise ValueError("CLASSIFICATION_PROVENANCE")
+        if item["path"] == "schema/sqlite-schema.sql" and (root / item["path"]).read_text(encoding="utf-8") != _runtime_sqlite_ddl():
+            raise ValueError("UNTRUSTED_SQLITE_DDL")
+        if item["path"] == "queries/smoke.sql" and (root / item["path"]).read_text(encoding="utf-8") != SMOKE_SQL:
+            raise ValueError("UNTRUSTED_SMOKE_SQL")
         if item["path"] == "fixtures/financial_golden/m11.json":
             payload = json.loads((root / item["path"]).read_text(encoding="utf-8"))
             if _sha(root / item["path"]) != M11_FIXTURE_SHA256 or payload.get("synthetic") is not True or payload.get("payload", {}).get("source") != "synthetic-m11" or payload.get("payload", {}).get("license") != "project-test-only":
@@ -204,6 +215,8 @@ def _verify_manifest(root: Path) -> tuple[dict, list[dict]]:
 
 def _validate_sqlite_schema(root: Path) -> dict:
     ddl = (root / "schema/sqlite-schema.sql").read_text(encoding="utf-8")
+    if ddl != _runtime_sqlite_ddl():
+        raise ValueError("UNTRUSTED_SQLITE_DDL")
     from pfrt.datasets.store import Store
     with tempfile.TemporaryDirectory() as td:
         store = Store(Path(td) / "contract-store")
@@ -259,17 +272,21 @@ def _validate_parquet_schema(root: Path) -> dict:
 
 def _validate_smoke_query(root: Path, cases: dict) -> dict:
     import duckdb
+    sql = (root / "queries/smoke.sql").read_text(encoding="utf-8")
+    if sql != SMOKE_SQL:
+        raise ValueError("UNTRUSTED_SMOKE_SQL")
     expected = json.loads((root / "expected/smoke-results.json").read_text(encoding="utf-8"))
-    if expected.get("case_count") != len(cases["cases"]):
+    by_id = {x["id"]: x for x in cases["cases"]}
+    expected_contract = {"classification": "synthetic", "case_count": len(cases["cases"]), "expected_rows": [[c["id"], c.get("quality", "UNKNOWN")] for c in sorted(cases["cases"], key=lambda x: x["id"])], "unknown_unit_pit_eligible": by_id["unknown_unit"].get("pit_eligible") is not False, "unknown_time_pit_eligible": by_id["unknown_pit"].get("pit_eligible") is not False}
+    if expected != expected_contract:
         raise ValueError("SMOKE_EXPECTATION_COUNT")
     with duckdb.connect() as db:
         db.execute("create table level1_cases(id varchar, quality varchar)")
         db.executemany("insert into level1_cases values (?,?)", [(c["id"], c.get("quality", "UNKNOWN")) for c in cases["cases"]])
-        rows = db.execute((root / "queries/smoke.sql").read_text(encoding="utf-8")).fetchall()
-    ids = [row[0] for row in rows]
-    if ids != expected.get("expected_ids"):
+        rows = [list(row) for row in db.execute(sql).fetchall()]
+    if rows != expected.get("expected_rows"):
         raise ValueError("SMOKE_QUERY_RESULT")
-    return {"rows": len(rows), "ids": ids}
+    return {"rows": len(rows), "expected_rows": rows}
 
 
 def validate(package: Path, report_path: Path | None = None) -> dict:

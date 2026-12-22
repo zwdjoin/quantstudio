@@ -95,6 +95,34 @@ class CloudValidation(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "SYNTHETIC_REGENERATION_MISMATCH"):
                 validate(package)
 
+    def test_rehashed_executable_contract_files_are_rejected_before_execution(self):
+        import hashlib
+        from pfrt.cloud_validation import _sha
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            for relpath, mutation, message in (
+                ("queries/smoke.sql", "-- malicious\nSELECT 1;\n", "UNTRUSTED_SMOKE_SQL"),
+                ("schema/sqlite-schema.sql", "PRAGMA journal_mode=OFF;\n", "UNTRUSTED_SQLITE_DDL"),
+                ("expected/smoke-results.json", None, "SMOKE_EXPECTATION_COUNT"),
+            ):
+                package = base / relpath.replace("/", "_")
+                build(ROOT, package)
+                target = package / relpath
+                if mutation is None:
+                    expected = json.loads(target.read_text())
+                    expected["unknown_unit_pit_eligible"] = True
+                    target.write_text(json.dumps(expected, sort_keys=True, indent=2) + "\n")
+                else:
+                    target.write_text(mutation)
+                manifest_path = package / "manifest.json"
+                manifest = json.loads(manifest_path.read_text())
+                item = next(x for x in manifest["files"] if x["path"] == relpath)
+                item["bytes"], item["sha256"] = target.stat().st_size, _sha(target)
+                manifest["package_id"] = hashlib.sha256(json.dumps({"files": manifest["files"], "source_commit": manifest["source_commit"], "seed": manifest["generator"]["seed"]}, sort_keys=True).encode()).hexdigest()[:24]
+                manifest_path.write_text(json.dumps(manifest, sort_keys=True, indent=2) + "\n")
+                with self.assertRaisesRegex(ValueError, message):
+                    validate(package)
+
 
 if __name__ == "__main__":
     unittest.main()
