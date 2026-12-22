@@ -109,6 +109,18 @@ def test_center_global_group_failure_is_invisible_and_rolls_back_active_version(
     assert center.verify(committed)["expected_rows"] == 4
 
 
+def test_partition_local_calendars_keep_global_master_identity_stable(tmp_path):
+    package = tmp_path / "package"
+    generate_partition_package(package, expected_rows=10_000, partition_rows=5_000,
+                               seed=21, source_commit=COMMIT)
+    center, group = import_partitions_to_center(package, tmp_path / "center", request_prefix="stable-master")
+    assert group["expected_rows"] == 10_000
+    assert group["partition_count"] == 2
+    assert len(group["master"]) == 5_000
+    assert len({row["instrument_id"] for row in group["master"]}) == 5_000
+    assert center.latest_version() == group["global_version_id"]
+
+
 def test_center_global_fetch_resolves_pit_revisions_across_partition_files(tmp_path):
     from pfrt.cloud_validation_scale import build_payload
     center = Center(tmp_path / "isolated-center")

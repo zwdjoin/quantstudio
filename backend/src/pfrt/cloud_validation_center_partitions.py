@@ -64,17 +64,20 @@ def _partition_payload(package_root: Path, item: dict) -> dict:
     calendar = sorted({row["trade_date"] for row in bars})
     issuers = []
     master = []
-    for index, instrument_id in enumerate(instruments):
-        issuer_id = f"ISS_L2B_{instrument_id.rsplit('_', 1)[-1]}"
-        exchange = "XSHG" if index % 2 == 0 else "XSHE"
-        issuers.append({"issuer_id": issuer_id, "name": f"Synthetic Level 2B Issuer {index:05d}"})
-        code = f"L2B{index:06d}"
+    for instrument_id in instruments:
+        instrument_number = int(instrument_id.rsplit("_", 1)[-1])
+        issuer_id = f"ISS_L2B_{instrument_number:06d}"
+        exchange = "XSHG" if instrument_number % 2 == 0 else "XSHE"
+        issuers.append({"issuer_id": issuer_id, "name": f"Synthetic Level 2B Issuer {instrument_number:05d}"})
+        code = f"L2B{instrument_number:06d}"
         master.append({
             "instrument_id": instrument_id, "issuer_id": issuer_id, "exchange": exchange,
             "market": "CN", "asset_type": "equity", "timezone": "Asia/Shanghai",
-            "listed_on": calendar[0], "delisted_on": None,
-            "aliases": [{"code": code, "name": f"Synthetic Level 2B {index:05d}",
-                         "valid_from": calendar[0], "valid_to": None}],
+            # The generated universe is present from the first synthetic day;
+            # partition-local calendars must not alter security identity.
+            "listed_on": "2020-01-02", "delisted_on": None,
+            "aliases": [{"code": code, "name": f"Synthetic Level 2B {instrument_number:05d}",
+                         "valid_from": "2020-01-02", "valid_to": None}],
         })
     return {
         "calendar": calendar, "instruments": instruments,
