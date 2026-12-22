@@ -39,6 +39,7 @@ def test_publish_is_atomic_and_retry_after_lost_ack_is_idempotent(tmp_path):
     visible = catalog.published_manifest("gv-synthetic-1")
     assert visible["expected_rows"] == 4
     assert [p["sequence"] for p in visible["partitions"]] == [1, 2]
+    assert visible["partitions"][0]["path"] == "partitions/part-1.parquet"
     assert visible["metadata"]["seed"] == 7
     assert catalog.publish(group, token) == visible
     assert catalog.group_state(group)["state"] == "PUBLISHED"
@@ -95,4 +96,18 @@ def test_catalog_preserves_one_million_row_physical_partition_cap(tmp_path):
                                    row_count=1_000_001, key_min="A", key_max="Z",
                                    sha256=h("p"), byte_count=1,
                                    schema_fingerprint=h("s"))
+
+
+def test_catalog_rejects_unknown_unit_pit_upgrade_and_unsafe_paths(tmp_path):
+    catalog = PartitionGroupCatalog(tmp_path / "isolated-synthetic-catalog.sqlite")
+    group = catalog.create_group("pkg-safe", "gv-safe", "req-safe", 1, 1, h("m"), h("s"))
+    token = catalog.claim(group, "worker", 60)
+    with pytest.raises(ValueError, match="UNKNOWN_UNIT_PIT_CANNOT_BE_UPGRADED"):
+        catalog.register_partition(group, token, partition_id="p1", sequence=1, row_count=1,
+                                   key_min="A", key_max="A", sha256=h("p"), byte_count=1,
+                                   schema_fingerprint=h("s"), quality={"unit_status": "verified"})
+    with pytest.raises(ValueError, match="PARTITION_PATH"):
+        catalog.register_partition(group, token, partition_id="p1", sequence=1, row_count=1,
+                                   key_min="A", key_max="A", sha256=h("p"), byte_count=1,
+                                   schema_fingerprint=h("s"), object_path="../../Users/example/data.parquet")
 

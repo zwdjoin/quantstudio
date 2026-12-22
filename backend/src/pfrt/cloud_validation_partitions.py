@@ -152,6 +152,8 @@ def generate_partition_package(
         raise ValueError("L2B_SEED_INVALID")
     if not re.fullmatch(r"[0-9a-f]{40}", source_commit):
         raise ValueError("L2B_SOURCE_COMMIT")
+    if not isinstance(request_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", request_id):
+        raise ValueError("L2B_REQUEST_ID")
     root = Path(output_dir)
     if root.exists() and (root.is_symlink() or not root.is_dir() or any(root.iterdir())):
         raise ValueError("L2B_PACKAGE_DIRECTORY")
@@ -178,6 +180,13 @@ def generate_partition_package(
         },
     }
     (root / "manifest.json").write_text(json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    with (root / "manifest.json").open("rb") as stream:
+        os.fsync(stream.fileno())
+    directory_fd = os.open(root, os.O_RDONLY)
+    try:
+        os.fsync(directory_fd)
+    finally:
+        os.close(directory_fd)
     return manifest
 
 

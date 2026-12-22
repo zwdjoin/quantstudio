@@ -79,6 +79,7 @@ class PartitionGroupCatalog:
                     sha256 TEXT NOT NULL,
                     byte_count INTEGER NOT NULL CHECK(byte_count > 0),
                     schema_fingerprint TEXT NOT NULL,
+                    object_path TEXT NOT NULL,
                     state TEXT NOT NULL,
                     quality_json TEXT NOT NULL,
                     PRIMARY KEY(group_id, partition_id),
@@ -146,7 +147,8 @@ class PartitionGroupCatalog:
 
     def create_group(self, package_id, global_version_id, request_id, expected_rows,
                      expected_partitions, manifest_digest, schema_fingerprint, global_manifest=None):
-        if not all(isinstance(x, str) and x for x in (package_id, global_version_id, request_id)):
+        if (not all(isinstance(x, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", x)
+                     for x in (package_id, global_version_id, request_id))):
             raise ValueError("GROUP_IDENTITY")
         if type(expected_rows) is not int or expected_rows <= 0 or type(expected_partitions) is not int or expected_partitions <= 0:
             raise ValueError("GROUP_SIZE")
@@ -221,8 +223,9 @@ class PartitionGroupCatalog:
 
     def register_partition(self, group_id, token, *, partition_id, sequence, row_count,
                            key_min, key_max, sha256, byte_count, schema_fingerprint,
-                           quality=None):
-        if not isinstance(partition_id, str) or not partition_id or type(sequence) is not int or sequence < 1:
+                           quality=None, object_path=None):
+        if (not isinstance(partition_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", partition_id)
+                or type(sequence) is not int or sequence < 1):
             raise ValueError("PARTITION_IDENTITY")
         if type(row_count) is not int or not 1 <= row_count <= MAX_PARTITION_ROWS or type(byte_count) is not int or byte_count < 1:
             raise ValueError("PARTITION_SIZE")
@@ -233,21 +236,28 @@ class PartitionGroupCatalog:
         quality = quality or {}
         if not isinstance(quality, dict):
             raise ValueError("PARTITION_QUALITY")
+        object_path = object_path or f"partitions/{partition_id}.parquet"
+        if (not isinstance(object_path, str) or not re.fullmatch(r"partitions/[A-Za-z0-9_-]{1,128}\.parquet", object_path)):
+            raise ValueError("PARTITION_PATH")
+        for key, value in quality.items():
+            k = str(key).lower()
+            if any(term in k for term in ("unit", "pit", "available_at")) and str(value).lower() in {"verified", "validated", "known", "pass"}:
+                raise ValueError("UNKNOWN_UNIT_PIT_CANNOT_BE_UPGRADED")
         with self._db() as db:
             db.execute("BEGIN IMMEDIATE")
             group = self._owned(db, group_id, token)
             if schema_fingerprint != group["schema_fingerprint"]:
                 raise ValueError("PARTITION_SCHEMA_MISMATCH")
             values = (group_id, partition_id, sequence, row_count, key_min, key_max, sha256, byte_count,
-                      schema_fingerprint, "REGISTERED", _canonical(quality))
+                      schema_fingerprint, object_path, "REGISTERED", _canonical(quality))
             prior = db.execute("SELECT * FROM partition_refs WHERE group_id=? AND partition_id=?", (group_id, partition_id)).fetchone()
             if prior:
                 fields = (prior["group_id"], prior["partition_id"], prior["sequence"], prior["row_count"], prior["key_min"],
-                          prior["key_max"], prior["sha256"], prior["byte_count"], prior["schema_fingerprint"], prior["state"], prior["quality_json"])
+                          prior["key_max"], prior["sha256"], prior["byte_count"], prior["schema_fingerprint"], prior["object_path"], prior["state"], prior["quality_json"])
                 if fields != values:
                     raise ValueError("PARTITION_CONFLICT")
                 return
-            db.execute("INSERT INTO partition_refs VALUES(?,?,?,?,?,?,?,?,?,?,?)", values)
+            db.execute("INSERT INTO partition_refs VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", values)
 
     def validate_partition(self, group_id, token, partition_id):
         with self._db() as db:
@@ -331,6 +341,7 @@ class PartitionGroupCatalog:
                 "partitions": [{"partition_id": p["partition_id"], "sequence": p["sequence"],
                                 "row_count": p["row_count"], "key_min": p["key_min"], "key_max": p["key_max"],
                                 "sha256": p["sha256"], "bytes": p["byte_count"],
+                                "path": p["object_path"],
                                 "schema_fingerprint": p["schema_fingerprint"], "quality": json.loads(p["quality_json"])} for p in parts],
             }
             encoded = _canonical(manifest)

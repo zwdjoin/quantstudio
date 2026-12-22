@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 
 import duckdb
+from pfrt.cloud_validation_partitions import SCHEMA as EXPECTED_SCHEMA, schema_fingerprint as expected_schema_fingerprint
 
 MAX_PARTITION_ROWS = 1_000_000
 KEY_COLUMNS = ("instrument_id", "period", "trade_date", "source", "revision")
@@ -48,6 +49,8 @@ def validate_partition_group(manifest: dict, *, package_root: str | Path | None 
     schema = manifest.get("schema_fingerprint")
     if not isinstance(schema, str) or not re.fullmatch(r"[0-9a-f]{64}", schema):
         raise ValueError("SCHEMA_FINGERPRINT")
+    if schema != expected_schema_fingerprint():
+        raise ValueError("SCHEMA_FINGERPRINT_MISMATCH")
     if manifest.get("classification", "synthetic") != "synthetic":
         raise ValueError("SYNTHETIC_CLASSIFICATION_REQUIRED")
 
@@ -87,6 +90,18 @@ def validate_partition_group(manifest: dict, *, package_root: str | Path | None 
             raise ValueError("PARTITION_BYTE_COUNT")
         if _sha256(path) != expected_hash:
             raise ValueError("PARTITION_HASH_MISMATCH")
+        connection = duckdb.connect()
+        try:
+            physical = connection.execute("DESCRIBE SELECT * FROM read_parquet(?)", [str(path)]).fetchall()
+        finally:
+            connection.close()
+        actual_schema = {name: kind.upper().replace(", ", ",") for name, kind, *_ in physical}
+        normalized_expected = {
+            name: ("TIMESTAMP WITH TIME ZONE" if kind == "TIMESTAMPTZ" else kind.upper().replace(", ", ","))
+            for name, kind in EXPECTED_SCHEMA.items()
+        }
+        if actual_schema != normalized_expected:
+            raise ValueError("PARTITION_PHYSICAL_SCHEMA")
         paths.append(str(path.resolve()))
         row_total += rows
     if row_total != expected_rows:

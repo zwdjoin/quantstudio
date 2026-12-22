@@ -4,17 +4,15 @@ from pathlib import Path
 
 import duckdb
 import pytest
+from pfrt.cloud_validation_partitions import SCHEMA, schema_fingerprint
 
 from pfrt.cloud_validation_partition_checks import (
     query_partition_group,
     validate_partition_group,
 )
 
-SCHEMA = "a" * 64
-FIELDS = """instrument_id VARCHAR, period VARCHAR, trade_date VARCHAR,
-open VARCHAR, high VARCHAR, low VARCHAR, close VARCHAR, volume VARCHAR,
-turnover VARCHAR, status VARCHAR, source VARCHAR, currency VARCHAR,
-quality VARCHAR, event_time VARCHAR, available_at VARCHAR, revision BIGINT"""
+SCHEMA_HASH = schema_fingerprint()
+FIELDS = ", ".join(f'"{name}" {kind}' for name, kind in SCHEMA.items())
 
 
 def _row(revision=1, available="2020-01-02T07:01:00Z", close="10.00", instrument="INS_SYN_001"):
@@ -32,14 +30,14 @@ def _write(path: Path, rows):
     finally:
         db.close()
     return {"partition_id": f"p{path.stem}", "sequence": int(path.stem[1:]),
-            "row_count": len(rows), "schema_fingerprint": SCHEMA,
+            "row_count": len(rows), "schema_fingerprint": SCHEMA_HASH,
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "bytes": path.stat().st_size,
             "path": str(path), "trade_date_min": "2020-01-02", "trade_date_max": "2020-01-02"}
 
 
 def _manifest(parts, rows):
     return {"classification": "synthetic", "partition_count": len(parts),
-            "expected_rows": rows, "schema_fingerprint": SCHEMA, "partitions": parts}
+            "expected_rows": rows, "schema_fingerprint": SCHEMA_HASH, "partitions": parts}
 
 
 def test_validates_cross_partition_global_revision_uniqueness(tmp_path):
