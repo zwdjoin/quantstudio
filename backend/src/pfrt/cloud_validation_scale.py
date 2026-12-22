@@ -211,8 +211,8 @@ def read_scale_package(package_dir: Path) -> tuple[dict, dict]:
     expanded = _uncompressed_size(path)
     if expanded != item.get("uncompressed_bytes") or expanded > 512 * 1024**2:
         raise ValueError("SCALE_UNCOMPRESSED_LIMIT")
-    actual = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file() and p.name != "manifest.json"}
-    if actual != {expected_path}:
+    actual = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+    if actual != {"manifest.json", expected_path}:
         raise ValueError("SCALE_UNKNOWN_FILE")
     with gzip.open(path, "rt", encoding="utf-8") as stream:
         payload = json.load(stream)

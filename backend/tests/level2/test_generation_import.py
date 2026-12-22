@@ -147,6 +147,17 @@ class CenterScaleImport(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "SCALE_SYNTHETIC_REGENERATION_MISMATCH"):
                 read_scale_package(root)
 
+    def test_nested_manifest_is_rejected_as_unknown_file(self):
+        source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "package"
+            write_scale_package(build_payload(20, seed=5), root, seed=5, source_commit=source_commit)
+            nested = root / "nested" / "manifest.json"
+            nested.parent.mkdir()
+            nested.write_text("{}", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "SCALE_UNKNOWN_FILE"):
+                read_scale_package(root)
+
 
 if __name__ == "__main__":
     unittest.main()
