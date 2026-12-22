@@ -6,7 +6,9 @@ import unittest
 
 from pfrt.datasets.m21_semantics import (
     EvidenceRule, EvidenceStatus, ResolvedSession, UnitDefinition, convert_unit,
-    SyntheticSplitEvent, adjust_split_bar_to_basis, load_evidence_registry, split_adjusted,
+    AdjustmentMode, SyntheticCapitalActionRevision, SyntheticSplitEvent,
+    adjust_bar_price, adjust_split_bar_to_basis, load_evidence_registry, split_adjusted,
+    synthetic_action_factor, synthetic_revision_from_standard_action,
 )
 from pfrt.datasets.standard_model import CorporateAction, DataProvenance, pit_select_actions
 
@@ -24,8 +26,11 @@ class M21SemanticsContracts(unittest.TestCase):
         self.assertEqual(sse.verification_status, EvidenceStatus.VERIFIED_OFFICIAL)
         pending = self.evidence["ADJUSTMENT.GENERIC.CASH_DIVIDEND_FORMULA"]
         internal = self.evidence["ADJUSTMENT.SPLIT.SYNTHETIC_POLICY"]
+        terp = self.evidence["ADJUSTMENT.SYNTHETIC.TERP_V1"]
         self.assertFalse(pending.verified)
         self.assertFalse(internal.verified)
+        self.assertEqual(terp.verification_status, EvidenceStatus.INTERNAL_POLICY)
+        self.assertFalse(terp.verified)
         with self.assertRaisesRegex(ValueError, "VERIFIED_EVIDENCE_SOURCE_REQUIRED"):
             EvidenceRule("BAD", "unit", "CN", "EQUITY", EvidenceStatus.VERIFIED_OFFICIAL,
                          None, "impl", "test")
@@ -130,6 +135,127 @@ class M21SemanticsContracts(unittest.TestCase):
         historical = adjust_split_bar_to_basis(row_date="2025-01-02", basis_date="2025-01-05",
                     as_of="2025-01-03T00:00:00Z", price=Decimal("120"), volume=Decimal("10"), events=revisions)
         self.assertEqual(historical, (Decimal("60"), Decimal("20"), ("REV_1",)))
+
+    def test_each_capital_action_has_hand_recomputable_internal_factor(self):
+        samples = (
+            ("CASH_DIVIDEND", Decimal("1"), Decimal("1"), Decimal("0"), Decimal("0"), Decimal("0.99000000")),
+            ("RIGHTS_ISSUE", Decimal("1"), Decimal("0"), Decimal("0.25"), Decimal("60"), Decimal("0.92000000")),
+            ("BONUS", Decimal("1.5"), Decimal("0"), Decimal("0"), Decimal("0"), Decimal("0.66666667")),
+            ("CAPITALIZATION", Decimal("1.2"), Decimal("0"), Decimal("0"), Decimal("0"), Decimal("0.83333333")),
+            ("SPLIT", Decimal("2"), Decimal("0"), Decimal("0"), Decimal("0"), Decimal("0.50000000")),
+            ("REVERSE_SPLIT", Decimal("0.5"), Decimal("0"), Decimal("0"), Decimal("0"), Decimal("2.00000000")),
+        )
+        for i, (kind, share_ratio, cash, rights, subscription, expected) in enumerate(samples):
+            event = SyntheticCapitalActionRevision(
+                f"EV_{i}", "SYN_A", f"REV_{i}", kind, "2025-01-03", "2025-01-02T10:00:00Z",
+                Decimal("100"), "CNY", cash_per_old_share=cash,
+                post_event_share_ratio=share_ratio, rights_ratio=rights,
+                subscription_price=subscription)
+            with self.subTest(action_type=kind):
+                self.assertEqual(synthetic_action_factor(event), expected)
+
+    def test_internal_factor_adapts_existing_m2_action_and_rejects_ambiguous_legacy_ratio(self):
+        provenance = DataProvenance("SYN_A", "REC_A", "BATCH_A", "raw-v1", "transform-v1", "2025-01-02T00:00:00Z")
+        bonus = CorporateAction("M2_BONUS", "INS_SYN", "BONUS", "2025-01-02T09:00:00Z", "2025-01-03",
+            "2025-01-02T10:00:00Z", 1, provenance, ratio=Decimal("0.5"), ex_date="2025-01-03",
+            ratio_semantics="ADDITIONAL_SHARES_PER_OLD_SHARE")
+        adapted = synthetic_revision_from_standard_action(bonus, reference_close=Decimal("100"), currency="CNY")
+        self.assertEqual(synthetic_action_factor(adapted), Decimal("0.66666667"))
+        rights = CorporateAction("M2_RIGHTS", "INS_SYN", "RIGHTS_ISSUE", "2025-01-02T09:00:00Z", "2025-01-03",
+            "2025-01-02T10:00:00Z", 1, provenance, ratio=Decimal("0.25"), currency="CNY",
+            ex_date="2025-01-03", ratio_semantics="RIGHTS_PER_OLD_SHARE", subscription_price=Decimal("60"))
+        self.assertEqual(synthetic_action_factor(synthetic_revision_from_standard_action(
+            rights, reference_close=Decimal("100"), currency="CNY")), Decimal("0.92000000"))
+        combined = CorporateAction("M2_COMBINED", "INS_SYN", "COMBINED", "2025-01-02T09:00:00Z", "2025-01-03",
+            "2025-01-02T10:00:00Z", 1, provenance, cash_per_share=Decimal("1"),
+            ratio=Decimal("1.1"), currency="CNY", ex_date="2025-01-03",
+            ratio_semantics="POST_EVENT_SHARES_PER_OLD_SHARE", subscription_price=Decimal("50"),
+            rights_ratio=Decimal("0.1"))
+        combined_event = synthetic_revision_from_standard_action(combined, reference_close=Decimal("100"), currency="CNY")
+        self.assertEqual(synthetic_action_factor(combined_event), Decimal("0.86666667"))
+        legacy = CorporateAction("M2_LEGACY", "INS_SYN", "SPLIT", "2025-01-02T09:00:00Z", "2025-01-03",
+            "2025-01-02T10:00:00Z", 1, provenance, ratio=Decimal("2"), ex_date="2025-01-03")
+        with self.assertRaisesRegex(ValueError, "ACTION_TERMS_UNKNOWN"):
+            synthetic_revision_from_standard_action(legacy, reference_close=Decimal("100"), currency="CNY")
+
+    def test_adjustment_modes_basis_change_and_raw_are_explicit(self):
+        cash = SyntheticCapitalActionRevision("CASH", "SYN_A", "CASH_R1", "CASH_DIVIDEND",
+            "2025-01-03", "2025-01-02T10:00:00Z", Decimal("100"), "CNY",
+            cash_per_old_share=Decimal("1"))
+        raw = adjust_bar_price(row_date="2025-01-02", basis_date="2025-01-05", as_of="2025-01-04T00:00:00Z",
+            price=Decimal("100"), currency="CNY", mode=AdjustmentMode.RAW, events=(cash,))
+        forward = adjust_bar_price(row_date="2025-01-02", basis_date="2025-01-05", as_of="2025-01-04T00:00:00Z",
+            price=Decimal("100"), currency="CNY", mode=AdjustmentMode.FORWARD_TO_BASIS, events=(cash,))
+        backward = adjust_bar_price(row_date="2025-01-04", basis_date="2025-01-02", as_of="2025-01-04T00:00:00Z",
+            price=Decimal("99"), currency="CNY", mode=AdjustmentMode.BACKWARD_TO_ORIGIN, events=(cash,))
+        self.assertEqual(raw.price, Decimal("100"))
+        self.assertEqual(raw.mode, AdjustmentMode.RAW)
+        self.assertEqual(raw.lineage, ())
+        self.assertEqual(forward.price, Decimal("99.00000000"))
+        self.assertEqual(forward.lineage, (("CASH", "SYN_A", "CASH_R1", Decimal("0.99000000")),))
+        self.assertEqual((forward.basis_date, forward.precision, forward.rounding_mode),
+                         ("2025-01-05", 8, "ROUND_HALF_UP"))
+        self.assertEqual(forward.method_versions, ("synthetic-terp-v1",))
+        self.assertEqual(backward.price, Decimal("100.00000000"))
+        self.assertEqual(backward.lineage[0][2], "CASH_R1")
+        at_basis = adjust_bar_price(row_date="2025-01-02", basis_date="2025-01-03",
+            as_of="2025-01-02T10:00:00Z", price=Decimal("100"), currency="CNY",
+            mode=AdjustmentMode.FORWARD_TO_BASIS, events=(cash,))
+        outside_basis = adjust_bar_price(row_date="2025-01-02", basis_date="2025-01-02",
+            as_of="2025-01-02T10:00:00Z", price=Decimal("100"), currency="CNY",
+            mode=AdjustmentMode.FORWARD_TO_BASIS, events=(cash,))
+        self.assertEqual(at_basis.price, Decimal("99.00000000"))
+        self.assertEqual(outside_basis.price, Decimal("100.00000000"))
+
+    def test_adjustment_pit_revisions_and_source_conflicts_are_explicit(self):
+        early = SyntheticCapitalActionRevision("EV", "SYN_A", "R1", "CASH_DIVIDEND", "2025-01-03",
+            "2025-01-02T10:00:00Z", Decimal("100"), "CNY", cash_per_old_share=Decimal("1"))
+        later = SyntheticCapitalActionRevision("EV", "SYN_A", "R2", "CASH_DIVIDEND", "2025-01-03",
+            "2025-01-04T10:00:00Z", Decimal("100"), "CNY", cash_per_old_share=Decimal("2"))
+        args = dict(row_date="2025-01-02", basis_date="2025-01-05", price=Decimal("100"),
+                    currency="CNY", mode=AdjustmentMode.FORWARD_TO_BASIS)
+        self.assertEqual(adjust_bar_price(**args, as_of="2025-01-03T00:00:00Z", events=(early, later)).price, Decimal("99.00000000"))
+        self.assertEqual(adjust_bar_price(**args, as_of="2025-01-05T00:00:00Z", events=(early, later)).price, Decimal("98.00000000"))
+        other_source = SyntheticCapitalActionRevision("EV", "SYN_B", "RB1", "CASH_DIVIDEND", "2025-01-03",
+            "2025-01-02T11:00:00Z", Decimal("100"), "CNY", cash_per_old_share=Decimal("3"))
+        with self.assertRaisesRegex(ValueError, "ACTION_SOURCE_CONFLICT"):
+            adjust_bar_price(**args, as_of="2025-01-05T00:00:00Z", events=(early, other_source))
+        chosen = adjust_bar_price(**args, as_of="2025-01-05T00:00:00Z", events=(early, other_source),
+                                  selected_source_by_event={"EV": "SYN_B"})
+        self.assertEqual(chosen.price, Decimal("97.00000000"))
+        mixed_method = SyntheticCapitalActionRevision("EV_2", "SYN_A", "R3", "CASH_DIVIDEND", "2025-01-04",
+            "2025-01-02T12:00:00Z", Decimal("100"), "CNY", cash_per_old_share=Decimal("1"),
+            method_version="synthetic-terp-v2")
+        with self.assertRaisesRegex(ValueError, "ADJUSTMENT_METHOD_VERSION_MISMATCH"):
+            adjust_bar_price(**args, as_of="2025-01-05T00:00:00Z", events=(early, mixed_method))
+
+    def test_action_information_and_revision_times_are_separate(self):
+        with self.assertRaisesRegex(ValueError, "ACTION_AVAILABLE_BEFORE_ANNOUNCEMENT"):
+            SyntheticCapitalActionRevision("EV", "SYN_A", "R1", "CASH_DIVIDEND", "2025-01-03",
+                "2025-01-02T09:00:00Z", Decimal("100"), "CNY", cash_per_old_share=Decimal("1"),
+                announced_at="2025-01-02T10:00:00Z")
+        valid = SyntheticCapitalActionRevision("EV", "SYN_A", "R1", "CASH_DIVIDEND", "2025-01-03",
+            "2025-01-02T10:00:00Z", Decimal("100"), "CNY", cash_per_old_share=Decimal("1"),
+            announced_at="2025-01-02T09:00:00Z", revised_at="2025-01-02T09:30:00Z")
+        self.assertEqual(valid.revised_at, "2025-01-02T09:30:00Z")
+        with self.assertRaisesRegex(ValueError, "ACTION_AVAILABLE_BEFORE_REVISION"):
+            SyntheticCapitalActionRevision("EV", "SYN_A", "R2", "CASH_DIVIDEND", "2025-01-03",
+                "2025-01-02T10:00:00Z", Decimal("100"), "CNY", cash_per_old_share=Decimal("1"),
+                announced_at="2025-01-02T09:00:00Z", revised_at="2025-01-02T10:30:00Z")
+        with self.assertRaisesRegex(ValueError, "ACTION_REVISION_BEFORE_ANNOUNCEMENT"):
+            SyntheticCapitalActionRevision("EV", "SYN_A", "R3", "CASH_DIVIDEND", "2025-01-03",
+                "2025-01-02T10:00:00Z", Decimal("100"), "CNY", cash_per_old_share=Decimal("1"),
+                announced_at="2025-01-02T10:00:00Z", revised_at="2025-01-02T09:30:00Z")
+
+    def test_separate_same_day_actions_must_be_composed_before_adjustment(self):
+        cash = SyntheticCapitalActionRevision("CASH", "SYN_A", "C1", "CASH_DIVIDEND", "2025-01-03",
+            "2025-01-02T10:00:00Z", Decimal("100"), "CNY", cash_per_old_share=Decimal("1"))
+        bonus = SyntheticCapitalActionRevision("BONUS", "SYN_A", "B1", "BONUS", "2025-01-03",
+            "2025-01-02T10:00:01Z", Decimal("100"), "CNY", post_event_share_ratio=Decimal("1.1"))
+        with self.assertRaisesRegex(ValueError, "ACTION_SAME_EX_DATE_REQUIRES_COMPOSITE"):
+            adjust_bar_price(row_date="2025-01-02", basis_date="2025-01-05", as_of="2025-01-04T00:00:00Z",
+                price=Decimal("100"), currency="CNY", mode=AdjustmentMode.FORWARD_TO_BASIS,
+                events=(cash, bonus))
 
     def test_adjustment_unknown_availability_and_bad_as_of_fail_closed(self):
         event = SyntheticSplitEvent("ACT_U", "2025-01-03", None, Decimal("2"), "REV_U")

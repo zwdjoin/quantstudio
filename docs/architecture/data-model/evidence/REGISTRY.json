@@ -180,6 +180,26 @@
       "test_reference": "backend/tests/center/test_m21_semantics.py",
       "source_url_final": null,
       "retrieved_content_sha256": null
+    },
+    {
+      "rule_id": "ADJUSTMENT.SYNTHETIC.TERP_V1",
+      "rule_name": "Synthetic theoretical ex-price continuity factor",
+      "domain": "adjustment",
+      "applicable_market": "NONE",
+      "applicable_asset_type": "SYNTHETIC TEST CONTRACT ONLY",
+      "rule_description": "f = ((P - C + R*S)/(K+R))/P for gross cash C, post-event shares per old share K, rights ratio R, subscription price S and reference close P. Internal arithmetic only: not an exchange, regulatory or vendor rule. Does not encode tax, fees, fractional settlement, market rounding or source-specific revisions beyond the explicit PIT selection contract.",
+      "source_title": "QuantStudio synthetic arithmetic policy",
+      "source_organization": "QuantStudio",
+      "source_url": null,
+      "source_version": "synthetic-terp-v1",
+      "publication_date": "2026-12-22",
+      "effective_date": "2026-12-22",
+      "retrieved_at": "2026-12-22",
+      "verification_status": "INTERNAL_POLICY",
+      "implementation_reference": "backend/src/pfrt/datasets/m21_semantics.py",
+      "test_reference": "backend/tests/center/test_m21_semantics.py",
+      "source_url_final": null,
+      "retrieved_content_sha256": null
     }
   ]
 }

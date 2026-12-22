@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime, time, timezone
-from decimal import Decimal, ROUND_HALF_EVEN, ROUND_HALF_UP
+from decimal import Decimal, ROUND_HALF_EVEN, ROUND_HALF_UP, localcontext
 from enum import Enum
 import json
 from pathlib import Path
@@ -278,3 +278,265 @@ def adjust_split_bar_to_basis(*, row_date: str, basis_date: str, as_of: str,
             factor *= event.ratio
             used.append(event.revision_id)
     return price / factor, volume * factor, tuple(used)
+
+
+@dataclass(frozen=True)
+class SyntheticCapitalActionRevision:
+    """Synthetic normalized terms for one composite ex-date event.
+
+    `post_event_share_ratio` is new shares per old share (2 for a 2-for-1
+    split, 0.5 for a 1-for-2 consolidation, 1.5 for 50% bonus/transfer).
+    Rights shares are additional to that ratio. Terms are an internal synthetic
+    model, not an exchange or provider specification.
+    """
+    event_id: str
+    source_id: str
+    revision_id: str
+    action_type: str
+    ex_date: str
+    available_at: str | None
+    reference_close: Decimal
+    currency: str
+    cash_per_old_share: Decimal = Decimal("0")
+    post_event_share_ratio: Decimal = Decimal("1")
+    rights_ratio: Decimal = Decimal("0")
+    subscription_price: Decimal = Decimal("0")
+    method_version: str = "synthetic-terp-v1"
+    announced_at: str | None = None
+    revised_at: str | None = None
+
+    def __post_init__(self):
+        if not self.event_id or not self.source_id or not self.revision_id or not self.method_version:
+            raise ValueError("ACTION_ID_REQUIRED")
+        if self.action_type not in {"CASH_DIVIDEND", "RIGHTS_ISSUE", "BONUS", "CAPITALIZATION", "SPLIT", "REVERSE_SPLIT", "COMBINED"}:
+            raise ValueError("ACTION_TYPE")
+        date.fromisoformat(self.ex_date)
+        if self.available_at is not None:
+            stamp = datetime.fromisoformat(self.available_at.replace("Z", "+00:00"))
+            if stamp.tzinfo is None or stamp.utcoffset() is None:
+                raise ValueError("ACTION_AVAILABLE_TIMEZONE_REQUIRED")
+        announced = None
+        if self.announced_at is not None:
+            announced = datetime.fromisoformat(self.announced_at.replace("Z", "+00:00"))
+            if announced.tzinfo is None or announced.utcoffset() is None:
+                raise ValueError("ACTION_ANNOUNCED_TIMEZONE_REQUIRED")
+        if announced is not None and self.available_at is not None and stamp < announced:
+            raise ValueError("ACTION_AVAILABLE_BEFORE_ANNOUNCEMENT")
+        if self.revised_at is not None:
+            revised = datetime.fromisoformat(self.revised_at.replace("Z", "+00:00"))
+            if revised.tzinfo is None or revised.utcoffset() is None:
+                raise ValueError("ACTION_REVISED_TIMEZONE_REQUIRED")
+            if announced is not None and revised < announced:
+                raise ValueError("ACTION_REVISION_BEFORE_ANNOUNCEMENT")
+            if self.available_at is not None and stamp < revised:
+                raise ValueError("ACTION_AVAILABLE_BEFORE_REVISION")
+        if not re_currency(self.currency):
+            raise ValueError("ACTION_CURRENCY")
+        if type(self.reference_close) is not Decimal or not self.reference_close.is_finite() or self.reference_close <= 0:
+            raise ValueError("ACTION_REFERENCE_CLOSE")
+        if type(self.cash_per_old_share) is not Decimal or not self.cash_per_old_share.is_finite() or self.cash_per_old_share < 0:
+            raise ValueError("ACTION_CASH")
+        if type(self.post_event_share_ratio) is not Decimal or not self.post_event_share_ratio.is_finite() or self.post_event_share_ratio <= 0:
+            raise ValueError("ACTION_SHARE_RATIO")
+        if type(self.rights_ratio) is not Decimal or not self.rights_ratio.is_finite() or self.rights_ratio < 0:
+            raise ValueError("ACTION_RIGHTS_RATIO")
+        if type(self.subscription_price) is not Decimal or not self.subscription_price.is_finite() or self.subscription_price < 0:
+            raise ValueError("ACTION_SUBSCRIPTION_PRICE")
+        if self.rights_ratio == 0 and self.subscription_price != 0:
+            raise ValueError("ACTION_SUBSCRIPTION_WITHOUT_RIGHTS")
+        if self.action_type == "CASH_DIVIDEND" and (self.cash_per_old_share <= 0 or self.post_event_share_ratio != 1 or self.rights_ratio != 0):
+            raise ValueError("CASH_ACTION_TERMS")
+        if self.action_type == "RIGHTS_ISSUE" and (self.rights_ratio <= 0 or self.post_event_share_ratio != 1 or self.cash_per_old_share != 0):
+            raise ValueError("RIGHTS_ACTION_TERMS")
+        if self.action_type in {"BONUS", "CAPITALIZATION"} and (self.post_event_share_ratio <= 1 or self.rights_ratio != 0 or self.cash_per_old_share != 0):
+            raise ValueError("SHARE_DISTRIBUTION_TERMS")
+        if self.action_type == "SPLIT" and (self.post_event_share_ratio <= 1 or self.rights_ratio != 0 or self.cash_per_old_share != 0):
+            raise ValueError("SPLIT_TERMS")
+        if self.action_type == "REVERSE_SPLIT" and (self.post_event_share_ratio >= 1 or self.rights_ratio != 0 or self.cash_per_old_share != 0):
+            raise ValueError("REVERSE_SPLIT_TERMS")
+        if self.action_type == "COMBINED" and self.cash_per_old_share == 0 and self.rights_ratio == 0 and self.post_event_share_ratio == 1:
+            raise ValueError("COMBINED_ACTION_EMPTY")
+
+
+def synthetic_revision_from_standard_action(action, *, reference_close: Decimal,
+                                            currency: str,
+                                            method_version: str = "synthetic-terp-v1") -> SyntheticCapitalActionRevision:
+    """Adapt the existing M2 CorporateAction; fail closed on legacy ambiguity."""
+    if not getattr(action, "calculation_terms_explicit", False):
+        raise ValueError("ACTION_TERMS_UNKNOWN")
+    if not action.ex_date:
+        raise ValueError("ACTION_EX_DATE_REQUIRED")
+    kind = action.action_type
+    cash = Decimal("0")
+    post_share_ratio = Decimal("1")
+    rights_ratio = Decimal("0")
+    subscription = Decimal("0")
+    if kind == "CASH_DIVIDEND":
+        cash = action.cash_per_share
+    elif kind == "RIGHTS_ISSUE":
+        rights_ratio = action.ratio
+        subscription = action.subscription_price
+    elif kind in {"BONUS", "CAPITALIZATION"}:
+        post_share_ratio = Decimal("1") + action.ratio
+    elif kind in {"SPLIT", "REVERSE_SPLIT"}:
+        post_share_ratio = action.ratio
+    elif kind == "COMBINED":
+        cash = action.cash_per_share or Decimal("0")
+        post_share_ratio = action.ratio
+        rights_ratio = action.rights_ratio or Decimal("0")
+        subscription = action.subscription_price or Decimal("0")
+    else:
+        raise ValueError("ACTION_TYPE_UNSUPPORTED")
+    if action.currency is not None and action.currency != currency:
+        raise ValueError("ACTION_CURRENCY_MISMATCH")
+    return SyntheticCapitalActionRevision(
+        event_id=action.action_id,
+        source_id=action.provenance.source_id,
+        revision_id=f"{action.action_id}:r{action.revision}",
+        action_type=kind,
+        ex_date=action.ex_date,
+        available_at=action.available_at,
+        reference_close=reference_close,
+        currency=currency,
+        cash_per_old_share=cash,
+        post_event_share_ratio=post_share_ratio,
+        rights_ratio=rights_ratio,
+        subscription_price=subscription,
+        method_version=method_version,
+        announced_at=action.announced_at,
+        revised_at=action.revised_at,
+    )
+
+
+def re_currency(value: str) -> bool:
+    return isinstance(value, str) and len(value) == 3 and value.isalpha() and value.isupper()
+
+
+class AdjustmentMode(str, Enum):
+    RAW = "RAW"
+    FORWARD_TO_BASIS = "FORWARD_TO_BASIS"
+    BACKWARD_TO_ORIGIN = "BACKWARD_TO_ORIGIN"
+
+
+@dataclass(frozen=True)
+class SyntheticAdjustmentResult:
+    price: Decimal
+    mode: AdjustmentMode
+    basis_date: str
+    as_of: str
+    precision: int
+    rounding_mode: str
+    method_versions: tuple[str, ...]
+    lineage: tuple[tuple[str, str, str, Decimal], ...]
+
+
+def synthetic_action_factor(event: SyntheticCapitalActionRevision, *, precision: int = 8,
+                            rounding_mode: str = "ROUND_HALF_UP") -> Decimal:
+    """Internal theoretical ex-price factor; not a market-wide adjustment rule."""
+    if type(precision) is not int or not 0 <= precision <= 18:
+        raise ValueError("FACTOR_PRECISION")
+    if rounding_mode not in {"ROUND_HALF_EVEN", "ROUND_HALF_UP"}:
+        raise ValueError("ROUNDING_MODE")
+    with localcontext() as context:
+        context.prec = 80
+        denominator = event.reference_close * (event.post_event_share_ratio + event.rights_ratio)
+        numerator = (event.reference_close - event.cash_per_old_share
+                     + event.rights_ratio * event.subscription_price)
+        raw_factor = numerator / denominator if denominator != 0 else Decimal("0")
+    if denominator <= 0 or numerator <= 0:
+        raise ValueError("ACTION_REFERENCE_FACTOR_RANGE")
+    rounding = ROUND_HALF_EVEN if rounding_mode == "ROUND_HALF_EVEN" else ROUND_HALF_UP
+    return raw_factor.quantize(Decimal(1).scaleb(-precision), rounding=rounding)
+
+
+def adjust_bar_price(*, row_date: str, basis_date: str, as_of: str, price: Decimal,
+                     currency: str, mode: AdjustmentMode,
+                     events: Iterable[SyntheticCapitalActionRevision],
+                     precision: int = 8, rounding_mode: str = "ROUND_HALF_UP",
+                     selected_source_by_event: dict[str, str] | None = None
+                     ) -> SyntheticAdjustmentResult:
+    """Compute raw/forward-to-basis/backward-to-origin synthetic price views.
+
+    Forward multiplies rows before each event by its theoretical factor through
+    `basis_date`. Backward divides rows after each event by its factor relative
+    to `basis_date`. Both are explicit internal names and do not imply a vendor
+    convention. PIT selects at most one visible revision per event.
+    """
+    row_day, basis_day = date.fromisoformat(row_date), date.fromisoformat(basis_date)
+    cutoff = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
+    if cutoff.tzinfo is None or cutoff.utcoffset() is None:
+        raise ValueError("AS_OF_TIMEZONE_REQUIRED")
+    if type(price) is not Decimal or not price.is_finite() or price <= 0:
+        raise ValueError("ADJUSTMENT_PRICE")
+    if not re_currency(currency):
+        raise ValueError("ADJUSTMENT_CURRENCY")
+    if not isinstance(mode, AdjustmentMode):
+        raise ValueError("ADJUSTMENT_MODE")
+    if type(precision) is not int or not 0 <= precision <= 18:
+        raise ValueError("FACTOR_PRECISION")
+    if rounding_mode not in {"ROUND_HALF_EVEN", "ROUND_HALF_UP"}:
+        raise ValueError("ROUNDING_MODE")
+    if mode is AdjustmentMode.RAW:
+        return SyntheticAdjustmentResult(price, mode, basis_date, as_of, precision,
+                                         rounding_mode, (), ())
+    grouped: dict[tuple[str, str], list[SyntheticCapitalActionRevision]] = {}
+    seen_revisions = set()
+    for item in events:
+        if item.revision_id in seen_revisions:
+            raise ValueError("DUPLICATE_ACTION_REVISION")
+        seen_revisions.add(item.revision_id)
+        if item.currency != currency:
+            raise ValueError("ACTION_CURRENCY_MISMATCH")
+        if item.available_at is None:
+            raise ValueError("PIT_UNKNOWN_AVAILABLE_AT")
+        grouped.setdefault((item.event_id, item.source_id), []).append(item)
+    selected = []
+    visible_by_event: dict[str, list[SyntheticCapitalActionRevision]] = {}
+    for (event_id, _source_id), history in grouped.items():
+        ordered = sorted(history, key=lambda item: datetime.fromisoformat(item.available_at.replace("Z", "+00:00")))
+        timestamps = [datetime.fromisoformat(item.available_at.replace("Z", "+00:00")) for item in ordered]
+        if any(left >= right for left, right in zip(timestamps, timestamps[1:])):
+            raise ValueError("ACTION_REVISION_ORDER")
+        visible = [item for item, timestamp in zip(ordered, timestamps) if timestamp <= cutoff]
+        if visible:
+            visible_by_event.setdefault(event_id, []).append(visible[-1])
+    for event_id, candidates in visible_by_event.items():
+        if len(candidates) > 1:
+            selected_source = (selected_source_by_event or {}).get(event_id)
+            matches = [candidate for candidate in candidates if candidate.source_id == selected_source]
+            if len(matches) != 1:
+                raise ValueError("ACTION_SOURCE_CONFLICT")
+            selected.append(matches[0])
+        else:
+            selected.append(candidates[0])
+    applicable = []
+    for item in selected:
+        ex_day = date.fromisoformat(item.ex_date)
+        if mode is AdjustmentMode.FORWARD_TO_BASIS:
+            use = row_day < ex_day <= basis_day
+        else:
+            use = basis_day < ex_day <= row_day
+        if use:
+            applicable.append(item)
+    ex_dates = [item.ex_date for item in applicable]
+    if len(ex_dates) != len(set(ex_dates)):
+        raise ValueError("ACTION_SAME_EX_DATE_REQUIRES_COMPOSITE")
+    methods = tuple(sorted({item.method_version for item in applicable}))
+    if len(methods) > 1:
+        raise ValueError("ADJUSTMENT_METHOD_VERSION_MISMATCH")
+    result = price
+    lineage = []
+    for item in sorted(applicable, key=lambda value: (value.ex_date, value.event_id)):
+        if mode is AdjustmentMode.FORWARD_TO_BASIS:
+            divide = False
+        else:
+            divide = True
+        factor = synthetic_action_factor(item, precision=precision, rounding_mode=rounding_mode)
+        with localcontext() as context:
+            context.prec = 80
+            result = result / factor if divide else result * factor
+        lineage.append((item.event_id, item.source_id, item.revision_id, factor))
+    rounding = ROUND_HALF_EVEN if rounding_mode == "ROUND_HALF_EVEN" else ROUND_HALF_UP
+    result = result.quantize(Decimal(1).scaleb(-precision), rounding=rounding)
+    return SyntheticAdjustmentResult(result, mode, basis_date, as_of, precision,
+                                     rounding_mode, methods, tuple(lineage))
