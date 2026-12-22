@@ -37,6 +37,15 @@ class DisclosureTest(unittest.TestCase):
                                             as_of=at(40)), [])
         self.assertEqual(len(replay_disclosures([a, receipt(source="OTHER")], as_of=at(40))), 2)
 
+    def test_unseen_invalid_revision_cannot_break_earlier_snapshot(self):
+        original = receipt()
+        invalid = replace(receipt(2), vendor_available_at=None)
+        for cutoff in (at(15), at(23)):
+            self.assertEqual(replay_disclosures([invalid, original], as_of=cutoff),
+                             [original.observation])
+        with self.assertRaisesRegex(ValueError, "VENDOR_AVAILABLE_AT_REQUIRED"):
+            replay_disclosures([original, invalid], as_of=at(24))
+
     def test_invalid_evidence(self):
         r = receipt(2)
         for change in (dict(published_at=None), dict(revision_time=None), dict(revision_time=at(9)),

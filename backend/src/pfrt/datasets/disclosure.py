@@ -38,7 +38,14 @@ class DisclosureReceipt:
 def replay_disclosures(receipts: Iterable[DisclosureReceipt], *, as_of: str) -> list[ObservationRevision]:
     """Without intra-instant sequence evidence, exclude ties with the decision."""
     decision = _time(as_of, "AS_OF")
-    visible = [r.observation for r in receipts if r.visible_from() < decision]
+    # A future ingest must not invalidate an earlier snapshot, even if its
+    # disclosure metadata would fail validation once it enters the system.
+    visible = []
+    for receipt in receipts:
+        if _time(receipt.observation.ingested_at, "INGESTED_AT") >= decision:
+            continue
+        if receipt.visible_from() < decision:
+            visible.append(receipt.observation)
     selected = pit_select(visible, as_of=as_of)
     for row in selected:
         if set(row.value) != set(row.units):
