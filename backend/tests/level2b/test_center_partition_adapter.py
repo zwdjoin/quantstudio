@@ -241,12 +241,12 @@ def test_group_lease_heartbeat_keeps_slow_live_publisher_owned(tmp_path):
     import time
     from pfrt.cloud_validation_scale import build_payload
 
-    center = Center(tmp_path / "heartbeat-center", group_reservation_lease_seconds=0.3,
-                    group_reservation_heartbeat_seconds=0.05)
+    center = Center(tmp_path / "heartbeat-center", group_reservation_lease_seconds=2.0,
+                    group_reservation_heartbeat_seconds=0.2)
 
     def slow_payloads():
         yield "p1", build_payload(1, seed=711)
-        time.sleep(0.65)
+        time.sleep(4.2)
 
     version = center.publish_group_request(slow_payloads(), "heartbeat-worker", "e" * 24)
     assert center.latest_version() == version
