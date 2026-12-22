@@ -1,28 +1,37 @@
 {
   "commit": "98cf5afe3bfc30a374f5a688e6acc714a3969c35",
+  "environment": {
+    "duckdb": "1.4.2",
+    "platform": "Linux x86_64",
+    "python": "3.12.14"
+  },
+  "final_catalog_query_validation": {
+    "catalog_manifest_reference_closure_verified": true,
+    "commit": "2c12d0852ec0e03345cbbccdd5dcbe4e4321bb8d",
+    "query_p50_seconds": 0.13597,
+    "query_p95_seconds": 0.16755,
+    "query_samples": 20,
+    "restored_query_matches": true,
+    "reused_same_isolated_5m_center_artifacts": true
+  },
+  "isolation": "dedicated temporary test root; synthetic data only",
   "package_id": "99023f5ee14f1bdcf7564df1",
-  "seed": 320054,
-  "rows": 5000000,
   "partition_count": 5,
   "partition_rows": 1000000,
-  "environment": {
-    "python": "3.12.14",
-    "duckdb": "1.4.2",
-    "platform": "Linux x86_64"
-  },
-  "single_run": {
-    "generation_seconds": 58.987,
-    "center_application_import_seconds": 431.579,
-    "published_center_versions": 5,
-    "group_query_seconds": 0.2581,
-    "query_rows": 1,
-    "center_backup_seconds": 0.528,
-    "restored_center_versions": 5,
-    "restore_query_matches": true,
-    "peak_process_rss_kib": 3749048,
-    "unit_status": "unknown",
-    "pit_status": "unknown"
-  },
+  "rows": 5000000,
   "scope": "one isolated full-5m Center application import and backup/restore run; not a three-run Center performance distribution",
-  "isolation": "dedicated temporary test root; synthetic data only"
+  "seed": 320054,
+  "single_run": {
+    "center_application_import_seconds": 431.579,
+    "center_backup_seconds": 0.528,
+    "generation_seconds": 58.987,
+    "group_query_seconds": 0.2581,
+    "peak_process_rss_kib": 3749048,
+    "pit_status": "unknown",
+    "published_center_versions": 5,
+    "query_rows": 1,
+    "restore_query_matches": true,
+    "restored_center_versions": 5,
+    "unit_status": "unknown"
+  }
 }

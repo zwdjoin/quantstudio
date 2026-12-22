@@ -16,11 +16,20 @@ import took 431.579 seconds and process peak RSS was 3,749,048 KiB. This is
 consistent with the existing full-payload Center memory path and should not be
 read as a streaming import result.
 
+After hardening the global query adapter, the same isolated 5m Center artifacts
+were revalidated against a published catalog manifest. The adapter checked each
+global reference against the corresponding Center manifest path, hash, byte
+count, and row count, then ran 20 bounded PIT page queries and checked the
+restored query result. P50 was 135.97 ms and P95 was 167.55 ms for this one
+query shape. This does not constitute a three-run Center query benchmark.
+
 ## Visibility and recovery boundary
 
 The standard Center catalog lists the five child versions individually in the
-isolated test root. The adapter's global query entry point requires the group
-manifest state `PUBLISHED`, so group queries cannot observe a partial group.
+isolated test root. The adapter's global query entry point resolves the group
+through the published SQLite catalog and checks each reference against its
+Center manifest, so group queries cannot observe a partial group through that
+adapter.
 However, ordinary `Center.list_versions()` still exposes child versions before
 the group commit. The current Center catalog therefore does not provide a
 single atomic global version view. A production-compatible design must stage
