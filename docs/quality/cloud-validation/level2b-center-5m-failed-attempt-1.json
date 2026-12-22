@@ -1,0 +1,19 @@
+{
+  "attempt": 1,
+  "status": "failed_before_global_publish",
+  "failed_commit": "ff24d80c4b7d72635bbd4c4197b0c5d737000569",
+  "fix_commit": "98403f8",
+  "package_id": "b564ba1216e572edcd6be8af",
+  "seed": 320054,
+  "expected_rows": 5000000,
+  "partition_count": 5,
+  "error_code": "GROUP_MASTER_CONFLICT",
+  "cause": "Partition-local listed_on and alias valid_from dates changed the same synthetic instrument's Center master identity between partitions.",
+  "visibility_after_failure": {
+    "center_visible_versions": 0,
+    "published_global_version": false,
+    "orphan_partition_directories": 1
+  },
+  "resolution": "Derive security identifiers and aliases from stable instrument IDs and use the global synthetic inception date for each partition's master record. Added an overlapping-universe two-partition test; it passes before rerunning the full 5m round.",
+  "data_scope": "synthetic only"
+}

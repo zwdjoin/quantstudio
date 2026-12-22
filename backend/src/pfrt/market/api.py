@@ -161,7 +161,21 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  app.add_middleware(APIBoundary,native_token=native_token,web_code=web_code,port=port,request_seconds=request_seconds)
  app.add_middleware(CORSMiddleware,allow_origins=[WEB,NATIVE],allow_credentials=True,allow_methods=['GET','POST','PUT','DELETE'],allow_headers=['Authorization','Content-Type','X-As-Of'])
  def snapshot():
-  with state_lock:return active['version'],active['manifest'],active['master']
+  # Another Center instance may publish or roll back while this app is alive.
+  # Resolve the durable active pointer for each request; refresh the cached
+  # verified snapshot atomically when that pointer changes.
+  with state_lock:
+   current=center.active_version_id()
+   if current!=active['version']:
+    manifest=center.verify(current,strict=True)
+    # Keep the last authorized market snapshot active if another Center client
+    # publishes an out-of-scope version. Explicit requests still validate and
+    # reject that version in the route handler.
+    if manifest.get('schema_version')==2 and manifest.get('source')=='synthetic-m11' and manifest.get('license')=='project-test-only' and manifest.get('quality_status')=='VALIDATED_SYNTHETIC':
+     master=center.master(current)
+     active.update(version=current,manifest=manifest,master=master)
+     app.state.active_version=current
+   return active['version'],active['manifest'],active['master']
  async def work(fn,timeout=None):
   try:await asyncio.wait_for(semaphore.acquire(),timeout=.2)
   except asyncio.TimeoutError:raise HTTPException(503,'CAPACITY_LIMIT')
@@ -244,7 +258,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   for item in summary['versions']:
    if (item['source'],item['license'])!=('synthetic-m11','project-test-only'):continue
    sources.add((item['source'],item['license']))
-   rows=next((asset['rows'] for asset in item['assets'] if asset['dataset']=='market_bar'),0)
+   rows=sum(asset['rows'] for asset in item['assets'] if asset['dataset']=='market_bar')
    versions.append(dict(version=item['version'],quality=item['quality_status'],rows=rows))
   return dict(free_bytes=summary['free_bytes'],versions=versions,
               sources=[dict(source=s,license=l) for s,l in sorted(sources)])
