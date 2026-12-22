@@ -2,6 +2,7 @@
 from pathlib import Path
 import shutil
 import sqlite3
+import pytest
 
 from pfrt.cloud_validation_center_partitions import (
     import_partitions_to_center,
@@ -56,8 +57,11 @@ def test_partitions_import_query_idempotency_and_center_backup_restore(tmp_path)
     assert [p["center_version_id"] for p in group2["partitions"]] == [p["center_version_id"] for p in group["partitions"]]
     assert len(center2.list_versions()) == 3
 
+    with pytest.raises(ValueError, match="GLOBAL_VERSION_NOT_PUBLISHED"):
+        query_center_partition_group(center, group, as_of="2025-01-01T00:00:00Z")
     catalog = _ready_global_catalog(tmp_path, group)
     assert catalog.published_manifest(group["global_version_id"])["expected_rows"] == 17
+    group["state"] = "PUBLISHED"
     expected = query_center_partition_group(
         center, group, as_of="2025-01-01T00:00:00Z", instruments=["INS_L2B_000000"],
         start="2020-01-02", end="2020-01-02", limit=100,

@@ -109,6 +109,9 @@ def import_partitions_to_center(package_dir: str | Path, center_root: str | Path
             "row_count": entry["rows"], "center_version_id": version,
             "center_path": entry["path"], "sha256": entry["sha256"],
         })
+        # Avoid holding two full Center payloads at once when advancing to the
+        # next physical partition.
+        del payload
     return center, {
         "classification": "synthetic", "package_id": manifest["package_id"],
         "global_version_id": manifest["global_version_id"],
@@ -127,6 +130,8 @@ def query_center_partition_group(center: Center, group_manifest: dict, *, as_of:
     """Query per-partition Center versions and return a globally sorted page."""
     if group_manifest.get("classification") != "synthetic":
         raise ValueError("SYNTHETIC_CLASSIFICATION_REQUIRED")
+    if group_manifest.get("state") != "PUBLISHED":
+        raise ValueError("GLOBAL_VERSION_NOT_PUBLISHED")
     if type(limit) is not int or not 1 <= limit <= 1000 or type(offset) is not int or offset < 0:
         raise ValueError("CENTER_GROUP_PAGE")
     rows = []
