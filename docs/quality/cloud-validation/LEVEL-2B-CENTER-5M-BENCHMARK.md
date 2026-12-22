@@ -3,6 +3,7 @@
 三轮均为独立固定 seed 合成数据运行，经过 Center 原生分区发布、global version 查询、幂等重试、Center 备份及恢复；恢复后查询与发布后结果逐行一致。每个分区最多 1,000,000 行。查询和版本列表各采样 20 次。
 
 - Code commit: `d36955eee276560640779461a10ae103fcb580e0`
+- Provenance: this commit descends from the stable synthetic master fix `98403f8b1b863868ab137a156ae0789d58cc7915`. The initial failed attempt ran earlier at `ff24d80`; `d36955e` adds its failure record, and its tree already contains the fix. The benchmark harness records the checked-out HEAD at each successful run start.
 - package_id: `e649660b86fc0643097211b5`
 - global_version_id: `c87a8183c84559842809a3dcdf67b4f0`
 - Seed: `320054`
