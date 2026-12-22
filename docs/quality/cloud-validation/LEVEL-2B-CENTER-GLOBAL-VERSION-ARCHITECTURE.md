@@ -1,6 +1,44 @@
 # Center multi-partition global version architecture proposal
 
+## Phase 2 Center integration status
+
+The implementation on `feature/32-level2b-partition-prototype` now places
+partition-group metadata in Center's existing `catalog.sqlite`. Partition
+files are written and fsynced as private immutable objects first. One
+`BEGIN IMMEDIATE` transaction then inserts all child snapshots and membership
+references, the complete global manifest, a single visible global version, and
+the durable active-version pointer. A pre-commit failure leaves only private
+orphan files; a lost acknowledgement after commit is resolved by the request
+identity and returns the same global version.
+
+Center's `latest_version`, `list_versions`, `catalog_summary`, `manifest`,
+`verify`, `fetch`, `reference`, `recover`, backup, restore, and rollback paths
+understand logical global versions. Child partition IDs are rejected by
+ordinary Center reads and never appear in ordinary version enumeration. Group
+queries bind one global version and use one DuckDB query across the referenced
+Parquet set for PIT filtering, revision selection, ordering, and bounded
+pagination. Rollback switches the durable active pointer without changing old
+objects. The market API refreshes its cached active snapshot when another
+Center instance changes that pointer.
+
+Publication uses a SQLite reservation with a monotonic fencing token. Expired
+workers cannot commit after a newer worker takes over. A per-Center-instance
+reentrant lock protects the shared request metadata used by ordinary and group
+publishes. The reservation lease is currently one hour: a crashed publisher
+can leave the package unavailable for retry until that lease expires. This is
+a recovery latency limit, not a visibility or stale-worker safety gap.
+
+Tests cover pre-commit visibility from a second Center connection, post-commit
+idempotency, child hiding, multi-partition master identity, PIT revisions,
+rollback, backup/restore, HTTP version/catalog/query routes, same-package
+reservation/fencing, cross-instance active refresh, and concurrent packages
+on one Center instance. The full three-run Center 5m results are recorded in
+`level2b-center-5m-run-{1,2,3}.json` and summarized in the benchmark report.
+
 ## Evidence from the isolated prototype
+
+The following initial evidence describes the earlier adapter-only prototype,
+before the Center-native group transaction above was added.
 
 One fixed-seed 5m package was imported through five existing `Center.publish_request`
 calls, each with 1,000,000 rows. Import took 431.579 seconds and the process
