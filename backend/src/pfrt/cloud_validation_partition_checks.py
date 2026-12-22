@@ -111,6 +111,7 @@ def validate_partition_group(manifest: dict, *, package_root: str | Path | None 
     try:
         db.execute(f"SET memory_limit='{memory_limit}'")
         db.execute("SET threads=1")
+        db.execute("SET preserve_insertion_order=false")
         if temp_directory is not None:
             db.execute("SET temp_directory='" + str(Path(temp_directory).resolve()).replace("'", "''") + "'")
         actual_rows = db.execute("SELECT count(*) FROM read_parquet(?)", [paths]).fetchone()[0]
@@ -119,12 +120,21 @@ def validate_partition_group(manifest: dict, *, package_root: str | Path | None 
         # Center rejects repeated business-key/revision pairs. The explicit
         # group check runs across all files and does not infer uniqueness from
         # declared min/max ranges.
-        duplicate = db.execute(
-            "SELECT 1 FROM read_parquet(?) GROUP BY " + ",".join(KEY_COLUMNS) +
-            " HAVING count(*) > 1 LIMIT 1", [paths]
-        ).fetchone()
-        if duplicate:
-            raise ValueError("GLOBAL_DUPLICATE_BUSINESS_REVISION")
+        # External sort is spillable; a hash aggregation over five million
+        # unique keys can exceed a strict memory limit even with a temp dir.
+        cursor = db.execute(
+            "SELECT " + ",".join(KEY_COLUMNS) + " FROM read_parquet(?) ORDER BY " +
+            ",".join(KEY_COLUMNS), [paths]
+        )
+        previous = None
+        while True:
+            batch = cursor.fetchmany(8192)
+            if not batch:
+                break
+            for key in batch:
+                if key == previous:
+                    raise ValueError("GLOBAL_DUPLICATE_BUSINESS_REVISION")
+                previous = key
         for part, path in zip(partitions, paths):
             part_rows = db.execute("SELECT count(*) FROM read_parquet(?)", [[path]]).fetchone()[0]
             if part_rows != part["row_count"]:
