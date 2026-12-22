@@ -237,6 +237,98 @@ def test_group_reservation_serializes_workers_and_fences_expired_owner(tmp_path)
     assert len(center.list_versions()) == 1
 
 
+def test_group_lease_heartbeat_keeps_slow_live_publisher_owned(tmp_path):
+    import time
+    from pfrt.cloud_validation_scale import build_payload
+
+    center = Center(tmp_path / "heartbeat-center", group_reservation_lease_seconds=0.3,
+                    group_reservation_heartbeat_seconds=0.05)
+
+    def slow_payloads():
+        yield "p1", build_payload(1, seed=711)
+        time.sleep(0.65)
+
+    version = center.publish_group_request(slow_payloads(), "heartbeat-worker", "e" * 24)
+    assert center.latest_version() == version
+    with center.db() as db:
+        assert db.execute("select count(*) from center_group_reservations").fetchone()[0] == 0
+
+
+def test_recover_keeps_unexpired_group_reservations(tmp_path):
+    center = Center(tmp_path / "active-lease-center", group_reservation_lease_seconds=5,
+                    group_reservation_heartbeat_seconds=1)
+    token = center._reserve_group("active-worker", "c" * 24)
+    state = center.recover()
+    assert state["expired_group_reservations"] == 0
+    assert state["active_group_reservations"] == 1
+    center._release_group("active-worker", "c" * 24, token)
+
+
+def test_process_crash_before_group_commit_recovers_after_expiry(tmp_path):
+    import os
+    import subprocess
+    import sys
+    import time
+
+    root = tmp_path / "crash-center"
+    package = "d" * 24
+    request = "crash-worker"
+    child_code = r"""
+import os, sys
+from pfrt.datasets.center import Center
+from pfrt.cloud_validation_scale import build_payload
+center = Center(sys.argv[1], group_reservation_lease_seconds=0.35,
+                group_reservation_heartbeat_seconds=0.05)
+def crash_before_sqlite_commit(_center, _version):
+    os._exit(73)
+center.publish_group_request([('p1', build_payload(1, seed=712))],
+                             'crash-worker', 'dddddddddddddddddddddddd',
+                             failpoint=crash_before_sqlite_commit)
+"""
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(Path(__file__).resolve().parents[2] / "src")
+    process = subprocess.run([sys.executable, "-c", child_code, str(root)], env=env,
+                             capture_output=True, text=True, timeout=30)
+    assert process.returncode == 73, process.stderr
+
+    # A new Center instance observes SQLite's rolled-back transaction and the
+    # durable reservation left by the killed process.
+    restarted = Center(root, group_reservation_lease_seconds=0.35,
+                       group_reservation_heartbeat_seconds=0.05)
+    with restarted.db() as db:
+        assert db.execute("select count(*) from visible_versions").fetchone()[0] == 0
+        token, lease_until = db.execute(
+            "select token,lease_until from center_group_reservations where package_id=?", (package,)
+        ).fetchone()
+    while time.time() < lease_until:
+        time.sleep(min(0.02, max(0.0, lease_until-time.time())))
+
+    state = restarted.recover()
+    assert state["expired_group_reservations"] == 1
+    assert state["active_group_reservations"] == 0
+    assert len(state["orphans"]) == 1
+    with restarted.db() as db:
+        assert db.execute("select count(*) from center_groups").fetchone()[0] == 0
+        assert db.execute("select count(*) from center_group_members").fetchone()[0] == 0
+        assert db.execute("select count(*) from refs").fetchone()[0] == 0
+    # Simulate the dead worker resuming with its captured token: it cannot
+    # publish after recovery has released the expired reservation.
+    from pfrt.cloud_validation_scale import build_payload
+    with pytest.raises(ValueError, match="STALE_FENCING_TOKEN"):
+        restarted._publish_group_reserved([("p1", build_payload(1, seed=712))], request,
+                                          package, token=token)
+
+    retry = Center(root, group_reservation_lease_seconds=0.35,
+                   group_reservation_heartbeat_seconds=0.05)
+    version = retry.publish_group_request([("p1", build_payload(1, seed=712))], request, package)
+    assert retry.latest_version() == version
+    assert len(retry.list_versions()) == 1
+    with retry.db() as db:
+        assert db.execute("select count(*) from center_group_members").fetchone()[0] == 1
+        assert db.execute("select count(*) from visible_versions where version=?", (version,)).fetchone()[0] == 1
+        assert db.execute("select count(*) from center_group_reservations").fetchone()[0] == 0
+
+
 def test_different_group_publishers_on_one_center_keep_request_lineage(tmp_path):
     from threading import Barrier, Thread
     import time

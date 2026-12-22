@@ -24,9 +24,14 @@ Center instance changes that pointer.
 Publication uses a SQLite reservation with a monotonic fencing token. Expired
 workers cannot commit after a newer worker takes over. A per-Center-instance
 reentrant lock protects the shared request metadata used by ordinary and group
-publishes. The reservation lease is currently one hour: a crashed publisher
-can leave the package unavailable for retry until that lease expires. This is
-a recovery latency limit, not a visibility or stale-worker safety gap.
+publishes. The lease defaults to 120 seconds and is conditionally renewed every
+at most 30 seconds while the publisher is alive. Renewal compares package,
+request, token, and the still-unexpired lease, so an expired worker cannot
+revive its old reservation. `recover()` removes expired reservations and keeps
+live ones. A process-crash test exits inside the SQLite publication transaction,
+then verifies rollback visibility, expiry cleanup after restart, stale-token
+rejection, and one-version idempotent retry. A live slow publisher test proves
+that heartbeat renewal extends beyond one lease interval.
 
 Tests cover pre-commit visibility from a second Center connection, post-commit
 idempotency, child hiding, multi-partition master identity, PIT revisions,

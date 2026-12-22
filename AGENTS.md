@@ -4,6 +4,7 @@
 
 开始任务前阅读：
 - `README.md`
+- `docs/quality/QUANTSTUDIO-NEXT-PHASE-DIRECTIVE.md`（本阶段唯一当前研发指令；不得用历史同名附件替代）
 - `docs/PROJECT_STATUS.md`
 - `docs/REQUIREMENTS_AND_TRACEABILITY.md`
 - `docs/DEVELOPMENT_GOVERNANCE.md`

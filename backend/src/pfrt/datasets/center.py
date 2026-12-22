@@ -4,6 +4,7 @@ from decimal import Decimal,localcontext,ROUND_HALF_EVEN
 import os,json,hashlib,sqlite3,shutil,time,uuid
 import duckdb
 import threading
+import math
 from pydantic import BaseModel,ConfigDict,Field
 from typing import Literal,Optional
 from datetime import datetime,timezone
@@ -27,7 +28,12 @@ class Query(BaseModel):
 class Center(Store):
  memory_limit='512MB'
  kinds=('facts','actions','market_bar','factors')
- def __init__(self,root):
+ def __init__(self,root,*,group_reservation_lease_seconds=120.0,group_reservation_heartbeat_seconds=30.0):
+  lease=float(group_reservation_lease_seconds);heartbeat=float(group_reservation_heartbeat_seconds)
+  if not math.isfinite(lease) or lease<=0:raise ValueError('GROUP_RESERVATION_LEASE')
+  if not math.isfinite(heartbeat) or heartbeat<=0 or heartbeat>=lease:raise ValueError('GROUP_RESERVATION_HEARTBEAT')
+  self._group_reservation_lease_seconds=lease
+  self._group_reservation_heartbeat_seconds=min(heartbeat,lease/3)
   super().__init__(root);self.request=None;self.request_hash=None
   self._publication_lock=threading.RLock()
   with self.db() as c:
@@ -173,16 +179,41 @@ class Center(Store):
    if row:c.execute('delete from center_group_reservations where package_id=?',(row[0],))
    meta=c.execute("select value from center_meta where key='group_fencing_token'").fetchone();token=(int(meta[0]) if meta else 0)+1
    c.execute("insert into center_meta(key,value) values('group_fencing_token',?) on conflict(key) do update set value=excluded.value",(str(token),))
-   c.execute('insert into center_group_reservations values(?,?,?,?)',(package_id,request_id,token,now+3600))
+   c.execute('insert into center_group_reservations values(?,?,?,?)',(package_id,request_id,token,now+self._group_reservation_lease_seconds))
    return token
+ def _renew_group(self,request_id,package_id,token):
+  now=time.time()
+  with self.db() as c:
+   c.execute('begin immediate')
+   changed=c.execute('update center_group_reservations set lease_until=? where package_id=? and request_id=? and token=? and lease_until>?',(now+self._group_reservation_lease_seconds,package_id,request_id,token,now)).rowcount
+   if changed:return True
+   # The publisher may have committed and removed its reservation just before
+   # the heartbeat woke. A committed request is complete, not a lost lease.
+   row=c.execute('select state from center_group_requests where request_id=?',(request_id,)).fetchone()
+   return bool(row and row[0]=='COMMITTED')
  def _release_group(self,request_id,package_id,token):
   with self.db() as c:c.execute('delete from center_group_reservations where package_id=? and request_id=? and token=?',(package_id,request_id,token))
  def publish_group_request(self,partition_payloads,request_id,package_id,failpoint=None,global_quality=None,metrics=None):
   with self._publication_lock:
    token=self._reserve_group(request_id,package_id)
-   try:return self._publish_group_reserved(partition_payloads,request_id,package_id,failpoint,global_quality,token,metrics)
+   stop=threading.Event()
+   def keep_lease():
+    while not stop.wait(self._group_reservation_heartbeat_seconds):
+     try:
+      if not self._renew_group(request_id,package_id,token):return
+     except Exception:
+      # A transient catalog error is retried on the next interval; final
+      # publication still checks token and expiry inside its SQLite txn.
+      continue
+   heartbeat=threading.Thread(target=keep_lease,name='center-group-lease-heartbeat',daemon=True);started=False
+   try:
+    heartbeat.start();started=True
+    return self._publish_group_reserved(partition_payloads,request_id,package_id,failpoint,global_quality,token,metrics)
    except BaseException:
     self._release_group(request_id,package_id,token);raise
+   finally:
+    stop.set()
+    if started:heartbeat.join(timeout=max(1.0,self._group_reservation_heartbeat_seconds*2))
  def _publish_group_reserved(self,partition_payloads,request_id,package_id,failpoint=None,global_quality=None,token=None,metrics=None):
   """Publish every staged Center partition plus one global version atomically.
 
@@ -299,6 +330,10 @@ class Center(Store):
  def recover(self):
   result=super().recover()
   with self.db() as c:
+   c.execute('begin immediate')
+   expired=c.execute('delete from center_group_reservations where lease_until<=?',(time.time(),)).rowcount
+   active_reservations=c.execute('select count(*) from center_group_reservations').fetchone()[0]
+  with self.db() as c:
    for rid, in c.execute('select id from requests').fetchall():
     status=self.request_status(rid);c.execute('update requests set state=?,version=? where id=?',(status['state'],status['version'],rid))
    groups=[r[0] for r in c.execute('select global_version_id from center_groups')]
@@ -316,7 +351,7 @@ class Center(Store):
    active=c.execute('select version from center_active_version where slot=1').fetchone()
    group_refs=c.execute('select owner,global_version_id from center_group_refs').fetchall()
   if active and active[0] not in committed:invalid.append(active[0])
-  return {**result,'committed':committed,'invalid':invalid,'group_references':group_refs}
+  return {**result,'committed':committed,'invalid':invalid,'group_references':group_refs,'expired_group_reservations':expired,'active_group_reservations':active_reservations}
  def master(self,version):
   m=self.verify(version)
   if m['schema_version']!=2:raise ValueError('SCHEMA_VERSION')

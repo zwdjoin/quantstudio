@@ -63,3 +63,5 @@ The first attempt failed before global publish because a synthetic security mast
 ## Interpretation
 
 These figures validate the synthetic Center application path only. They are not evidence of acceptance on real financial data. PyArrow is absent in this environment; Center writes/queries use the existing DuckDB-based path. A crashed group publisher retains a fencing reservation for up to one hour before retry can take over.
+
+The three performance runs predate the lease-recovery closure. They measured the earlier one-hour reservation without renewal. The current 120-second renewable lease and process-crash recovery are covered by Level 2B tests; the historical performance samples are retained as measured and do not claim benchmark coverage of heartbeat overhead.
