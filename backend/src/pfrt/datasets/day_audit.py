@@ -174,7 +174,7 @@ def save_report(report, output, source):
             stream.write(json.dumps(report, sort_keys=True, ensure_ascii=False, indent=2) + "\n")
             stream.flush()
             os.fsync(stream.fileno())
-    except Exception:
+    except BaseException:
         try:
             target.unlink()
         except OSError:
