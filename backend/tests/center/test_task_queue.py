@@ -29,3 +29,10 @@ class QueueTests(unittest.TestCase):
  def test_bounded_capacity(self):
   q=TaskQueue(self.path,max_pending=1); q.enqueue('sync',{},'one')
   with self.assertRaisesRegex(OverflowError,'QUEUE_FULL'):q.enqueue('sync',{},'two')
+
+class TimestampCompatibility(unittest.TestCase):
+    def test_queue_timestamp_roundtrip_on_supported_python(self):
+        from datetime import datetime, timezone
+        from pfrt.market.task_queue import _parse, _stamp
+        value = datetime(2024, 2, 29, 12, 30, tzinfo=timezone.utc)
+        self.assertEqual(_parse(_stamp(value)), value)

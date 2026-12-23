@@ -24,7 +24,7 @@ def _stamp(value):
 
 
 def _parse(value):
-    return datetime.fromisoformat(value)
+    return datetime.fromisoformat(value[:-1] + "+00:00" if value.endswith("Z") else value)
 
 
 class TaskQueue:

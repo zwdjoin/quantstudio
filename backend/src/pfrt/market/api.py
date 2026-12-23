@@ -1,4 +1,5 @@
 """Authenticated read-only financial API. Only separate user preferences are writable."""
+from typing import Optional
 import secrets,hmac,time,threading,asyncio,re,hashlib
 from pathlib import Path
 from decimal import Decimal
@@ -38,8 +39,8 @@ class IndicatorRequest(BaseModel):
  formula:str=Field(min_length=1,max_length=4096)
  price_view:str=Field(default='raw',max_length=16)
  anchor:str=Field(default='',max_length=10)
- formula_id:str|None=Field(default=None,max_length=32,pattern=r'^[a-f0-9]{32}$')
- formula_revision:int|None=Field(default=None,ge=1,strict=True)
+ formula_id:Optional[str]=Field(default=None,max_length=32,pattern=r'^[a-f0-9]{32}$')
+ formula_revision:Optional[int]=Field(default=None,ge=1,strict=True)
 class MarketQuery(Query):
  limit:int=Field(default=10000,ge=1,le=10000,strict=True)
  instruments:list[str]=Field(default_factory=list,max_length=100)
@@ -51,7 +52,7 @@ class FormulaSave(BaseModel):
  model_config=ConfigDict(extra='forbid')
  name:str=Field(min_length=1,max_length=80)
  expression:str=Field(min_length=1,max_length=4096)
- expected_revision:int|None=Field(default=None,ge=1,strict=True)
+ expected_revision:Optional[int]=Field(default=None,ge=1,strict=True)
 class FormulaDelete(BaseModel):
  model_config=ConfigDict(extra='forbid')
  expected_revision:int=Field(ge=1,strict=True)
@@ -76,7 +77,7 @@ class ScreenSave(BaseModel):
  model_config=ConfigDict(extra='forbid')
  name:str=Field(min_length=1,max_length=80)
  definition:ScreenRequest
- expected_revision:int|None=Field(default=None,ge=1,strict=True)
+ expected_revision:Optional[int]=Field(default=None,ge=1,strict=True)
 class ResearchRunCreate(BaseModel):
  model_config=ConfigDict(extra='forbid')
  name:str=Field(min_length=1,max_length=80)
@@ -207,7 +208,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  async def local_day_summary():
   return await local_day_read()
  @app.get('/api/v1/local-day/quality')
- async def local_day_quality(version:str|None=None):
+ async def local_day_quality(version:Optional[str]=None):
   if version is not None and not re.fullmatch(r'[a-f0-9]{64}',version):
    raise HTTPException(422,'LOCAL_DAY_QUERY_INVALID')
   return await local_day_read(version)
