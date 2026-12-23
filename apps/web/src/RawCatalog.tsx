@@ -25,7 +25,8 @@ export default function RawCatalog({api}: {api:(path:string,body?:unknown,method
   const [error,setError] = useState('')
   const [quality,setQuality] = useState<any>()
   const [tasks,setTasks] = useState<any[]>([])
-  const [taskKey,setTaskKey] = useState('')
+  const [imports,setImports] = useState<any[]>([])
+  const [storage,setStorage] = useState<any>()
   function clear() {
     setSummary(undefined)
     setRows(undefined)
@@ -33,6 +34,8 @@ export default function RawCatalog({api}: {api:(path:string,body?:unknown,method
     setError('')
     setQuality(undefined)
     setTasks([])
+    setImports([])
+    setStorage(undefined)
   }
   useEffect(()=>{
     window.addEventListener('pagehide',clear)
@@ -64,14 +67,15 @@ export default function RawCatalog({api}: {api:(path:string,body?:unknown,method
   }
   async function loadQuality(){if(!summary)return;setError('');try{setQuality(await api('/api/v1/local-day/quality?version='+summary.version))}catch{setError('质量读取失败')}}
   async function loadTasks(){setError('');try{const value=await api('/api/v1/local-day/tasks');setTasks(value.tasks)}catch{setError('任务列表读取失败')}}
-  async function queueRefresh(){if(!/^[A-Za-z0-9_-]{8,96}$/.test(taskKey))return;setError('');try{await api('/api/v1/local-day/tasks',{kind:'LOCAL_SCAN',payload:{scope:'authorized-source-directory'},idempotency_key:taskKey});await loadTasks()}catch{setError('任务加入失败')}}
+  async function loadImports(){setError('');try{const value=await api('/api/v1/local-day/imports');setImports(value.runs)}catch{setError('导入历史读取失败')}}
+  async function loadStorage(){setError('');try{setStorage(await api('/api/v1/local-day/storage'))}catch{setError('存储盘点读取失败')}}
   async function cancelTask(id:string){try{await api('/api/v1/local-day/tasks/'+encodeURIComponent(id)+'/cancel',{},'POST');await loadTasks()}catch{setError('任务取消失败')}}
   return <section className="raw-catalog" aria-label="本机原始日线" aria-busy={busy}>
     <h2>通达信原始日线</h2>
     <p>本机只读 · 价格与成交量单位未核验 · 非 PIT，不用于历史时点研究。与合成库分开显示。</p>
     <div className="raw-controls">
       <button disabled={busy} onClick={()=>void load(false)}>{summary?'刷新原始目录':'读取原始目录'}</button>
-      {summary && <><button disabled={busy} onClick={clear}>清除显示</button><button disabled={busy} onClick={()=>void loadQuality()}>质量报告</button><button disabled={busy} onClick={()=>void loadTasks()}>后台任务</button></>}
+      {summary && <><button disabled={busy} onClick={clear}>清除显示</button><button disabled={busy} onClick={()=>void loadQuality()}>质量报告</button><button disabled={busy} onClick={()=>void loadImports()}>导入历史</button><button disabled={busy} onClick={()=>void loadStorage()}>存储盘点</button><button disabled={busy} onClick={()=>void loadTasks()}>后台任务</button></>}
     </div>
     {busy && <p role="status">正在读取…</p>}
     {error && <p role="alert">{error}</p>}
@@ -80,7 +84,9 @@ export default function RawCatalog({api}: {api:(path:string,body?:unknown,method
       <dl>{([['文件',summary.files],['分区',summary.partitions],['记录',summary.records],['隔离',summary.quarantined]] as const)
         .map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value.toLocaleString('zh-CN')}</dd></div>)}</dl>
       {quality&&<details open><summary>质量分类 · {quality.unit_status} · PIT {quality.pit_eligible?'允许':'禁止'}</summary><pre>{JSON.stringify(quality.quality,null,2)}</pre></details>}
-      <div className="raw-controls"><label>更新任务幂等键<input value={taskKey} onChange={e=>setTaskKey(e.target.value)} placeholder="输入至少8位唯一键"/></label><button disabled={!taskKey} onClick={()=>void queueRefresh()}>加入更新队列</button></div>
+      {storage&&<details open><summary>本地存储 · {storage.status} · 只读盘点</summary><pre>{JSON.stringify(storage,null,2)}</pre></details>}
+      {imports.map(run=><details key={run.run_id}><summary>导入 {run.state} · {run.run_id}</summary><pre>{JSON.stringify(run.events,null,2)}</pre></details>)}
+      <p role="note">任务记录可查询；当前运行分支尚未接入 Worker，暂不接受新的更新任务。</p>
       {tasks.map(task=><p key={task.task_id}>{task.kind} · {task.state} · {task.attempts} 次尝试 <button onClick={()=>void cancelTask(task.task_id)}>取消</button></p>)}
       <div className="raw-controls">
         <label>市场与代码 <input autoComplete="off" spellCheck={false} disabled={busy}

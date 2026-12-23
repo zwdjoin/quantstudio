@@ -217,6 +217,22 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   if not re.fullmatch(r'(sh|sz|bj)[0-9]{6}',symbol) or not re.fullmatch(r'[a-f0-9]{64}',version):
    raise HTTPException(422,'LOCAL_DAY_QUERY_INVALID')
   return await local_day_read(version,symbol)
+ @app.get('/api/v1/local-day/imports')
+ async def local_day_imports(limit:int=Parameter(default=50,ge=1,le=200)):
+  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  def read():
+   from pfrt.datasets.day_store import import_history
+   try:return import_history(local_day_root,limit)
+   except Exception:raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
+  return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/local-day/storage')
+ async def local_day_storage():
+  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  def read():
+   from pfrt.datasets.day_store import storage_inventory
+   try:return storage_inventory(local_day_root)
+   except Exception:raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
+  return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
  if local_day_root is not None:
   from pfrt.market.task_queue import TaskQueue
   task_queue=TaskQueue(Path(preferences).with_name('local-day-tasks.sqlite'))

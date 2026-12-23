@@ -64,6 +64,16 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(await self.get("version="+VERSION), (200,{"pit_eligible":False}))
             report.assert_called_once_with(self.root, VERSION)
 
+    async def test_import_history_and_storage_are_authenticated_and_redacted(self):
+        self.launch(local_day_root=self.root)
+        with patch("pfrt.datasets.day_store.import_history", return_value={"runs": []}) as history, \
+             patch("pfrt.datasets.day_store.storage_inventory", return_value={"status": "CLEAN"}) as inventory:
+            self.assertEqual((await self.get(path='/imports', token='wrong'))[0], 401)
+            self.assertEqual(await self.get(path='/imports'), (200, {"runs": []}))
+            self.assertEqual(await self.get(path='/storage'), (200, {"status": "CLEAN"}))
+            history.assert_called_once_with(self.root, 50)
+            inventory.assert_called_once_with(self.root)
+
     async def test_task_api_is_bounded_idempotent_and_authenticated(self):
         self.launch(local_day_root=self.root)
         status,result=await self.get(path='/tasks',token='wrong')

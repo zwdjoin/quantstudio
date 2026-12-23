@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -31,6 +32,13 @@ class BackupRestore(unittest.TestCase):
         self.assertEqual(summary(restored), before)
         self.assertEqual(sample(restored, before['version'], 'sh600000'),
                          sample(self.db, before['version'], 'sh600000'))
+        mode = lambda path: os.stat(path, follow_symlinks=False).st_mode & 0o777
+        self.assertEqual(mode(self.target/'tdx-raw'), 0o700)
+        self.assertEqual(mode(self.target/'tdx-raw/catalog.sqlite'), 0o600)
+        self.assertEqual(mode(restored/'tdx-raw'), 0o700)
+        self.assertEqual(mode(restored/'tdx-raw/catalog.sqlite'), 0o600)
+        for path in (self.target/'tdx-raw/versions').glob('*.parquet'):
+            self.assertEqual(mode(path), 0o600)
         with self.assertRaisesRegex(ValueError, 'MUST_BE_NEW'):
             restore(self.target, restored)
 
