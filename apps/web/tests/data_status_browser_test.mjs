@@ -28,13 +28,14 @@ try {
   await page.getByRole('textbox', { name: 'Dashboard 证券搜索' }).fill('没有这只证券');
   await page.getByText('没有匹配证券 · DEMO 目录').waitFor();
   await page.getByRole('textbox', { name: 'Dashboard 证券搜索' }).fill('比亚迪');
-  await page.getByRole('option').getByText('比亚迪').click();
+  await page.getByRole('option').filter({ hasText: '比亚迪' }).getByRole('button').first().click();
   await page.getByRole('heading', { level: 2, name: /002594.*比亚迪/ }).waitFor();
   await page.locator('.prototype-market[data-watchlist-ready="true"]').waitFor();
   await page.getByText('经营现金流').waitFor();
   await page.getByText('合成财务示例，不代表公司披露').waitFor();
+  if (await page.getByRole('button', { name: /已加入自选/ }).count()) { await page.getByRole('button', { name: /已加入自选/ }).click(); await page.getByRole('button', { name: /加入自选/ }).waitFor(); }
   await page.getByRole('button', { name: /加入自选/ }).click();
-  await page.getByText('已加入自选').waitFor();
+  await page.getByRole('button', { name: /已加入自选/ }).waitFor();
   await page.getByRole('button', { name: '加入研究池 · DEMO' }).click();
   await page.getByRole('row').filter({ hasText: '002594' }).waitFor();
   await page.locator('.prototype-market-list').getByRole('button').filter({ hasText: '300750' }).click();

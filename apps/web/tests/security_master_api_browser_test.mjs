@@ -14,6 +14,7 @@ const barDates = Array.from({ length: 90 }, (_, index) => new Date(Date.UTC(2025
 const barRows = barDates.map((trade_date, index) => ({ instrument_id: 'INS_SYN_00001', period: '1d', trade_date, open: String(50 + index / 10), high: String(51 + index / 10), low: String(49 + index / 10), close: String(50.5 + index / 10), volume: '0', turnover: '0', status: 'TRADING', source: 'fixture-source', currency: 'CNY', quality: 'VALID', event_time: `${trade_date}T07:00:00Z`, available_at: '2024-12-31T00:00:00Z', revision: 1 }));
 let failOnce = true;
 let sessionAuthorized = false;
+let preferences = { revision: 0, workspace: null };
 const queryCounts = new Map();
 await page.route('http://127.0.0.1:8785/session', async route => { sessionAuthorized = true; await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://127.0.0.1:5184', 'access-control-allow-credentials': 'true' }, body: JSON.stringify({ authenticated: true, expires_seconds: 3600 }) }); });
 await page.route('http://127.0.0.1:8785/api/v1/bars', async route => {
@@ -24,6 +25,16 @@ await page.route('http://127.0.0.1:8785/api/v1/bars', async route => {
 });
 await page.route('http://127.0.0.1:8785/api/v1/calendar?**', async route => {
   await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://127.0.0.1:5184', 'access-control-allow-credentials': 'true' }, body: JSON.stringify({ version, sessions: Object.fromEntries(barDates.map(date => [date, [['09:30', '15:00']]])), previous: null, next: null }) });
+});
+await page.route('http://127.0.0.1:8785/api/v1/preferences', async route => {
+  const headers = { 'access-control-allow-origin': 'http://127.0.0.1:5184', 'access-control-allow-credentials': 'true' };
+  if (route.request().method() === 'OPTIONS') { await route.fulfill({ status: 200, headers }); return; }
+  if (route.request().method() === 'PUT') { const body = JSON.parse(route.request().postData() || '{}'); preferences = { revision: preferences.revision + 1, workspace: body.workspace }; await route.fulfill({ status: 200, contentType: 'application/json', headers, body: JSON.stringify(preferences) }); return; }
+  await route.fulfill({ status: 200, contentType: 'application/json', headers, body: JSON.stringify(preferences) });
+});
+await page.route('http://127.0.0.1:8785/api/v1/query', async route => {
+  const request = JSON.parse(route.request().postData() || '{}');
+  await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://127.0.0.1:5184', 'access-control-allow-credentials': 'true' }, body: JSON.stringify({ version: request.version, rows: [], returned_count: 0, completeness: 'COMPLETE' }) });
 });
 await page.route('http://127.0.0.1:8785/api/v1/master?**', async route => {
   const query = new URL(route.request().url()).searchParams.get('search');
@@ -49,8 +60,11 @@ try {
   await new Promise(resolve => setTimeout(resolve, 220));
   assert.equal(queryCounts.get('600519'), 1, 'debounced API search should make one request for the settled query');
   assert.equal(queryCounts.has('6') || queryCounts.has('60'), false, 'superseded query requests should be cancelled before dispatch');
+  await page.getByRole('option', { name: /600519.*贵州茅台/ }).getByRole('button', { name: '加入自选' }).click();
+  await page.getByText('Preferences API · revision 1', { exact: false }).waitFor();
+  assert.deepEqual(preferences.workspace.groups['我的自选'], ['INS_SYN_00001'], 'Dashboard add must persist via Preferences workspace groups');
   await page.getByRole('option', { name: /600519.*贵州茅台/ }).waitFor();
-  await page.getByRole('option', { name: /600519.*贵州茅台/ }).click();
+  await page.getByRole('option', { name: /600519.*贵州茅台/ }).locator('button').first().click();
   await page.getByRole('heading', { level: 2, name: /600519.*贵州茅台/ }).waitFor();
   await page.getByText('INS_SYN_00001', { exact: true }).waitFor();
   await page.getByText(version, { exact: true }).waitFor();
@@ -58,13 +72,16 @@ try {
   assert.equal(await page.locator('.prototype-market-chart .data-status.state-error').count(), 0, await page.locator('.prototype-market-chart').innerText());
   await page.getByText('API 主数据 · synthetic validation dataset').waitFor();
   assert.equal(await page.locator('.prototype-market-chart .market-subchart').count(), 4, 'API bars should populate the existing four-chart workspace');
+  await page.getByRole('button', { name: '★ 已加入自选' }).click();
+  await page.getByRole('button', { name: '☆ 加入自选' }).waitFor();
+  assert.deepEqual(preferences.workspace.groups['我的自选'], [], 'Market remove must update the same Preferences watchlist');
   assert.equal(await page.locator('.prototype-market-head').getByText('SYNTHETIC / DEMO · 非真实行情').count(), 0, 'API chart must not use the DEMO market label');
   await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: /工作台/ }).click();
   await search.fill('none');
   await page.getByRole('status').filter({ hasText: '没有匹配证券 · API 主数据' }).waitFor();
   await search.fill('failure');
   await page.getByText(/API 搜索失败：AUTH_REQUIRED/).waitFor();
-  await page.getByRole('button', { name: '重试', exact: true }).click();
+  await page.getByRole('listbox', { name: '证券搜索结果' }).getByRole('button', { name: '重试', exact: true }).click();
   await page.getByRole('option', { name: /600519.*贵州茅台/ }).waitFor();
   await search.fill('multiple');
   await page.locator('[aria-label="证券搜索结果"] [role=option]').nth(1).waitFor();

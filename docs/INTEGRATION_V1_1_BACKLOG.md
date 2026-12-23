@@ -1,6 +1,6 @@
-# API Integration V1.1 Backlog — 证券主数据与日线行情垂直接入
+# API Integration V1.1 Backlog — 证券主数据、日线行情、自选与基本面
 
-状态基线：2026-12-24；UI 分支 `feature/ui-workstation-redesign`；当前阶段包括证券主数据与日线历史行情 Adapter。Prototype V1.0 视觉验收仍为 **Pending**，本阶段不据此宣称原型 Accepted。
+状态基线：2026-12-24；UI 分支 `feature/ui-workstation-redesign`；当前阶段包括证券主数据、日线历史行情、自选与基本面 Adapter。Prototype V1.0 视觉验收仍为 **Pending**，本阶段不据此宣称原型 Accepted。
 
 ## 需求追踪
 
@@ -88,3 +88,52 @@
 1. 真实主数据环境可用后，在 5184 Web Origin、安全的一次性配对码和真实数据根目录下联调 `/session`、`/versions`、`/master`；确认生产数据许可/来源后再界定数据真实性。
 2. 可用真实服务与获准数据集后，联调 `/bars`、版本和日历，并确认它仍是合成验证数据还是已存在许可覆盖的真实数据源。
 3. 周/月/分钟和分页只有后端契约具备后才接入；API Indicator、Preferences、基本面等模块各自单独验收，失败绝不 fallback 到 DEMO。
+
+## Phase 3 — Watchlist 与 Fundamentals（2026-12-24）
+
+### 自选契约核查
+
+- **已实现**：没有独立 Watchlist 路由。复用 `GET/PUT /api/v1/preferences`；`Workspace.groups` 是 `Record<string,string[]>`，数组顺序保留。PUT 需携带 `expected_revision`，后端 SQLite `BEGIN IMMEDIATE` 做 revision compare-and-swap；冲突返回 409 `PREFERENCE_CONFLICT`。服务在首个冲突后重新读取 Preferences、按操作重放一次，仍冲突则向 UI 报错。
+- **部分实现/边界**：该 Preferences 存储是一个 SQLite 单行 `id=1`，没有用户或命名工作区隔离语义；当前运行环境下所有使用该服务的客户端共享同一组偏好。groups 仅持久化稳定 `instrument_id`，不持久化 code/name/exchange/master version；Adapter 在每次读取时按 workspace `as_of` 向 Master Service 解析目录，并标明本次解析到的主数据版本，不能声称原始保存时版本被固定。
+- **后端数据机制**：Preferences 通过既有配置存储 SQLite 持久化。后端校验证券 ID、重复项、组数量和数组上限；未发现独立添加、删除或排序 API。添加/删除/排序由前端读取 workspace 后改 groups 全量 PUT。任意保存失败明确展示；重试重放原操作，不静默转用 DEMO。
+- **身份认证**：Adapter 使用已有 Web Cookie，并支持现有 Native Bearer provider；没有引入新的认证方式。
+
+### WatchlistService 实现
+
+- 新增 `apps/web/src/services/watchlist.ts`，统一 DEMO/API `load/add/remove/move`；有序组、去重、主数据补全、版本冲突重试、超时、取消、错误语义和元数据。
+- Dashboard 和行情页使用同一 Adapter/Preferences workspace；Dashboard 可添加、移除、上移并打开证券；行情页读取相同自选并可添加/移除，证券代码、名称、交易所、主数据上下文和版本传递沿用主数据 Service。
+- DEMO 自选保存在既有原型 Adapter 的本地持久层并标记 `SYNTHETIC / DEMO`；API 路径仅使用 Preferences/Master API，不会在 API 失败后回退。
+- 自选 API 返回只包含 ID 的组，因此 API 模式不显示虚构行情价格，显示状态/标识信息。
+
+### Fundamentals 契约能力矩阵
+
+| 能力 | 后端核查结果 | UI Adapter 状态 |
+|---|---|---|
+| 读取端点 | 已实现 `POST /api/v1/query`，`dataset=facts`，显式 version/as_of/instruments/limit | 已接入 `FundamentalsService` API adapter |
+| 可用报表字段 | facts 字段实际包括 income revenue/net_income、balance assets/liabilities、cashflow operating_cashflow | API 响应按后端字段校验并显示；不补造字段 |
+| 时间语义 | period_end、event_time、published_at、available_at、revision 分开存在；Center 依据 `available_at <= as_of` 过滤并选择可见修订 | Adapter 再检查 published/available/event 与请求 PIT，发现未来可用行拒绝；UI 单独显示报告期/披露时间/可用时间/修订 |
+| 版本及真实性 | 当前 facts API 限定 synthetic-m11、project-test-only、VALIDATED_SYNTHETIC | 返回源与质量明确标为合成测试数据；不是生产财务信息 |
+| 暂无 API 指标 | ROE、资产负债率、PE、PB、PS、股息率、毛利率等没有对应 facts contract 字段 | 不显示或计算这些字段，不将其他字段推导为生产指标 |
+| 缺失值 | value 可为 null | 保留为“缺失”，不补零 |
+
+### Phase 3 测试证据与状态
+
+- `npm run build --prefix apps/web`：通过，TypeScript 与 Vite 构建通过；仍有既存 Rollup 500 kB advisory warning。
+- `node apps/web/tests/watchlist_fundamentals_contract_test.mjs`：通过，Chrome 内实际导入 TS Service；验证 Preferences 读取、冲突 rebase、排序、重复添加、移除、写失败、API 不回退；fundamentals 正常/时间边界/PIT 拒绝/401；Demo 来源隔离。所有后端响应均为确定性合成契约夹具。
+- `node apps/web/tests/security_master_api_browser_test.mjs`：通过，真实 Chrome/Playwright；覆盖 Dashboard 搜索结果加入自选，经 Preferences fixture 持久化，行情页显示同一证券并移除，确认 Dashboard/行情共享同组状态；同时回归主数据多结果、无结果、401 重试及证券上下文。测试中的行情/主数据/财务响应是合成夹具。
+- `node apps/web/tests/market_service_contract_test.mjs`：通过，日线 API/DEMO adapter 回归；行情图表组件和 MA/RSI 计算代码未改。
+- `git diff --check`：通过。
+- 真实后端联调：**Pending**。没有运行真实 127.0.0.1:8785 服务/授权凭证/可核实主数据运行根目录。本阶段测试不能等同生产联调，Facts API 当前也只提供合成验证数据。
+
+### 未解决事项
+
+1. Preferences 当前单行存储不支持用户和工作区隔离；如多用户需求成为正式要求，需先修订后端契约与存储模型，当前 UI 不自行假设隔离能力。
+2. saved group 无主数据版本 pinning；读时只显示当前 `as_of` 对应版本。
+3. 基本面生产字段/生产数据许可尚不存在；真实财务接入待后端提供受支持契约与已许可数据。
+4. 真实 HTTP 后端联调仍待凭证、数据根目录和可运行服务环境。
+
+### 回归测试脚本调整
+
+- `security_master_api_browser_test.mjs` 增加 Preferences GET/PUT、Facts query 合成路由及 Dashboard 添加/行情移除的共享状态断言；明确点击搜索行的证券选择按钮，避免对含多个操作按钮的行做中心坐标点击。
+- `data_status_browser_test.mjs` 同样改为选择证券操作按钮，并先将测试证券状态归一为未加入，再验证加入，避免依赖浏览器上下文中的原型自选初始状态。
+- `import_http_browser_test.mjs` 在调用 API 基本面查询前显式选择 API 模式；响应断言改为 adapter 输出的 `API · project-test-only`。HTTP 服务仍为该脚本创建的合成测试服务。
