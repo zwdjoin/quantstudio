@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -12,11 +12,12 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
 const webRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const projectRoot = resolve(webRoot, '../..');
+await mkdir(join(projectRoot, 'work'), { recursive: true });
 const root = await mkdtemp(join(projectRoot, 'work', 'research-http-'));
 const token = 'research-http-native-' + 'n'.repeat(32);
 const code = 'research-http-pair-' + 'w'.repeat(32);
 const webOrigin = 'http://127.0.0.1:5184';
-const browserPath = existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath();
+const browserPath = process.env.CHROMIUM_EXECUTABLE || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath());
 const python = process.env.PFRT_PYTHON || 'python3';
 let api, web, browser;
 function start(command, args, cwd, env) {
@@ -24,10 +25,10 @@ function start(command, args, cwd, env) {
   child.output = ''; child.stdout.on('data', x => { child.output += x.toString(); }); child.stderr.on('data', x => { child.output += x.toString(); }); return child;
 }
 async function stop(child) {
-  if (!child || child.exitCode !== null) return;
-  if (process.platform === 'win32') child.kill('SIGTERM'); else { try { process.kill(-child.pid, 'SIGTERM'); } catch {} }
-  await Promise.race([new Promise(resolve => child.once('close', resolve)), delay(2000)]);
-  if (child.exitCode === null) { if (process.platform === 'win32') child.kill('SIGKILL'); else { try { process.kill(-child.pid, 'SIGKILL'); } catch {} } }
+  if (!child) return;
+  if (process.platform === 'win32') { if (child.exitCode === null) child.kill('SIGTERM'); } else { try { process.kill(-child.pid, 'SIGTERM'); } catch {} }
+  if (child.exitCode === null) await Promise.race([new Promise(resolve => child.once('close', resolve)), delay(2000)]);
+  if (process.platform === 'win32') { if (child.exitCode === null) child.kill('SIGKILL'); } else { try { process.kill(-child.pid, 'SIGKILL'); } catch {} }
 }
 async function wait(url, status, child) {
   for (let i=0;i<160;i++) { if (child?.exitCode !== null && child?.exitCode !== undefined) throw Error(child.output); try { const r=await fetch(url,{headers:{Origin:'tauri://localhost'}}); if (r.status===status) return; } catch {} await delay(75); }
@@ -47,8 +48,8 @@ try {
   await wait(webOrigin,200,web);
   browser=await chromium.launch({headless:true,executablePath:browserPath,args:['--no-sandbox']});
   const page=await browser.newPage(); await page.goto(webOrigin);
+  await page.getByLabel('API 集成工作区').selectOption('标的池/筛选');
   await page.getByLabel('本地配对码').fill(code); await page.getByRole('button',{name:'本地授权'}).click(); await page.getByText('● 已连接',{exact:false}).waitFor();
-  await page.getByRole('button',{name:'标的池/筛选'}).click();
   await page.getByText('INS_SYN_00000',{exact:false}).first().waitFor();
   await page.getByLabel('标的池日期').fill('2024-01-08');
   await page.getByLabel('筛选名称').fill('HTTP 合成筛选'); await page.getByRole('button',{name:'运行筛选'}).click();
@@ -74,12 +75,12 @@ try {
   await page.getByRole('button',{name:'复现研究运行'}).click();
   await page.getByText('历史研究已复现，结果一致',{exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'加入自选'}).first().isDisabled(),false);
-  await page.getByRole('button',{name:'指标'}).click();
+  await page.getByLabel('API 集成工作区').selectOption('指标');
   await page.getByLabel('公式名称').fill('HTTP MA 三'); await page.getByRole('button',{name:'保存公式'}).click();
   await page.getByRole('button',{name:'应用到行情图表'}).click();
-  await page.getByRole('button',{name:'行情',exact:true}).click();
+  await page.getByLabel('API 集成工作区').selectOption('行情');
   await page.getByLabel('指标图例').getByText('MA(C,3)',{exact:false}).waitFor();
-  await page.getByRole('button',{name:'量化研究'}).click();
+  await page.getByLabel('API 集成工作区').selectOption('量化研究');
   await page.getByRole('button',{name:'运行日线回测'}).click();
   await page.getByText('期末权益 1019 CNY',{exact:false}).waitFor();
   await page.getByRole('button',{name:'复现回测'}).click();
@@ -96,10 +97,11 @@ try {
   assert.deepEqual(prefs.workspace.groups['我的自选'],['INS_SYN_00002']);
   await stop(api); api=null; await startApi();
   await page.reload();
+  await page.getByLabel('API 集成工作区').selectOption('标的池/筛选');
   await page.getByLabel('本地配对码').waitFor();
   await page.getByLabel('本地配对码').fill(code); await page.getByRole('button',{name:'本地授权'}).click();
   await page.getByText('● 已连接',{exact:false}).waitFor();
-  await page.getByRole('button',{name:'量化研究'}).click();
+  await page.getByLabel('API 集成工作区').selectOption('量化研究');
   screens=await fetch('http://127.0.0.1:8785/api/v1/screens',{headers}).then(r=>r.json());
   formulas=await fetch('http://127.0.0.1:8785/api/v1/formulas',{headers}).then(r=>r.json());
   runs=await fetch('http://127.0.0.1:8785/api/v1/research-runs',{headers}).then(r=>r.json());

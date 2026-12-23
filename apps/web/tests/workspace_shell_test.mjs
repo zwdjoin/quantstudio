@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+
+const browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+try {
+  await page.goto(process.env.WEB_URL || 'http://127.0.0.1:5173', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('navigation', { name: '业务导航' }).waitFor();
+  assert.equal(await page.getByRole('navigation', { name: '业务导航' }).getByRole('button').count(), 9);
+  const nav = page.getByRole('navigation', { name: '业务导航' });
+  await nav.getByRole('button', { name: /工作台/ }).click();
+  await page.getByText('市场涨跌分布', { exact: true }).waitFor();
+  await nav.getByRole('button', { name: /策略实验室/ }).click();
+  await page.getByRole('heading', { name: '策略实验室' }).waitFor();
+  await nav.getByRole('button', { name: /数据中心/ }).click();
+  await page.getByRole('heading', { name: '数据中心 · 数据导入与版本' }).waitFor();
+  await nav.getByRole('button', { name: /工作台/ }).click();
+  assert.ok(await page.getByRole('tab', { name: /工作台/ }).count());
+  await page.getByRole('button', { name: '固定策略实验室' }).click();
+  await page.getByRole('button', { name: '切换属性栏' }).click();
+  assert.equal(await page.locator('.workspace-properties').count(), 1);
+  await page.getByRole('button', { name: '切换属性栏' }).click();
+  assert.equal(await page.locator('.workspace-properties').count(), 0);
+  await page.getByRole('button', { name: '切换属性栏' }).click();
+  await page.getByRole('slider', { name: '属性栏宽度' }).fill('280');
+  await page.getByRole('button', { name: '切换底部面板' }).click();
+  await page.getByRole('slider', { name: 'Dock 高度' }).fill('180');
+  const openTabs = await page.getByRole('tab').count();
+  await page.getByRole('button', { name: '取消固定策略实验室' }).click();
+  await page.getByRole('button', { name: '关闭策略实验室' }).click();
+  await page.getByRole('button', { name: /恢复关闭标签/ }).click();
+  assert.equal(await page.getByRole('tab').count(), openTabs);
+  await page.getByRole('button', { name: '切换主题' }).click();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+  await page.reload();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+  assert.equal(await page.locator('.workspace-properties').count(), 1);
+  assert.equal(await page.getByRole('slider', { name: '属性栏宽度' }).inputValue(), '280');
+  assert.equal(await page.getByRole('slider', { name: 'Dock 高度' }).inputValue(), '180');
+  assert.equal(await page.getByRole('tab').count(), openTabs);
+  await page.getByRole('button', { name: '切换主题' }).click();
+  await page.reload();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  assert.deepEqual(errors, []);
+  console.log('dashboard rendering, business navigation, and theme persistence: PASS');
+} finally {
+  await browser.close();
+}

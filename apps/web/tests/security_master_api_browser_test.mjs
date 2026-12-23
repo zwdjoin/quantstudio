@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { chromium } from 'playwright-core';
+
+const cwd = new URL('../', import.meta.url).pathname;
+const server = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', '5184', '--strictPort'], { cwd, stdio: 'ignore' });
+const browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+const version = 'a'.repeat(32);
+const record = (instrumentId, code, name) => ({ instrument_id: instrumentId, issuer_id: 'ISS_SYN_00001', exchange: 'XSHG', market: 'CN', asset_type: 'equity', timezone: 'Asia/Shanghai', listed_on: '2016-01-01', delisted_on: null, status: 'LISTED', aliases: [{ code, name, valid_from: '2016-01-01', valid_to: null }] });
+const barDates = Array.from({ length: 90 }, (_, index) => new Date(Date.UTC(2025, 0, 2 + index)).toISOString().slice(0, 10));
+const barRows = barDates.map((trade_date, index) => ({ instrument_id: 'INS_SYN_00001', period: '1d', trade_date, open: String(50 + index / 10), high: String(51 + index / 10), low: String(49 + index / 10), close: String(50.5 + index / 10), volume: '0', turnover: '0', status: 'TRADING', source: 'fixture-source', currency: 'CNY', quality: 'VALID', event_time: `${trade_date}T07:00:00Z`, available_at: '2024-12-31T00:00:00Z', revision: 1 }));
+let failOnce = true;
+let sessionAuthorized = false;
+const queryCounts = new Map();
+await page.route('http://127.0.0.1:8785/session', async route => { sessionAuthorized = true; await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://127.0.0.1:5184', 'access-control-allow-credentials': 'true' }, body: JSON.stringify({ authenticated: true, expires_seconds: 3600 }) }); });
+await page.route('http://127.0.0.1:8785/api/v1/bars', async route => {
+  const headers = { 'access-control-allow-origin': 'http://127.0.0.1:5184', 'access-control-allow-credentials': 'true', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'Content-Type,Authorization' };
+  if (route.request().method() === 'OPTIONS') { await route.fulfill({ status: 200, headers }); return; }
+  const request = JSON.parse(route.request().postData() || '{}');
+  await route.fulfill({ status: 200, contentType: 'application/json', headers, body: JSON.stringify({ version: request.version, source: 'synthetic-m11', quality: 'VALIDATED_SYNTHETIC', synthetic: true, as_of: request.as_of, price_view: request.price_view, rows: barRows, returned_count: barRows.length, completeness: 'COMPLETE' }) });
+});
+await page.route('http://127.0.0.1:8785/api/v1/calendar?**', async route => {
+  await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://127.0.0.1:5184', 'access-control-allow-credentials': 'true' }, body: JSON.stringify({ version, sessions: Object.fromEntries(barDates.map(date => [date, [['09:30', '15:00']]])), previous: null, next: null }) });
+});
+await page.route('http://127.0.0.1:8785/api/v1/master?**', async route => {
+  const query = new URL(route.request().url()).searchParams.get('search');
+  queryCounts.set(query, (queryCounts.get(query) || 0) + 1);
+  if (query === 'failure' && failOnce) { failOnce = false; await route.fulfill({ status: 401, contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://127.0.0.1:5184', 'access-control-allow-credentials': 'true' }, body: JSON.stringify({ code: 'AUTH_REQUIRED' }) }); return; }
+  if (query === 'auth' && !sessionAuthorized) { await route.fulfill({ status: 401, contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://127.0.0.1:5184', 'access-control-allow-credentials': 'true' }, body: JSON.stringify({ code: 'AUTH_REQUIRED' }) }); return; }
+  const rows = query === 'none' ? [] : query === 'multiple' ? [record('INS_SYN_00001', '600519', '贵州茅台'), record('INS_SYN_00002', '600520', '另一证券')] : [record('INS_SYN_00001', '600519', '贵州茅台')];
+  await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://127.0.0.1:5184', 'access-control-allow-credentials': 'true' }, body: JSON.stringify({ version, rows, offset: 0, limit: 50, total_count: rows.length, returned_count: rows.length, has_more: false, completeness: 'COMPLETE' }) });
+});
+try {
+  let ready = false;
+  for (let attempt = 0; attempt < 80; attempt++) { try { const response = await fetch('http://127.0.0.1:5184'); if (response.ok) { ready = true; break; } } catch {} await new Promise(resolve => setTimeout(resolve, 250)); }
+  assert.ok(ready, 'Vite test server did not start');
+  await page.goto('http://127.0.0.1:5184', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('navigation', { name: '业务导航' }).waitFor();
+  const search = page.getByLabel('Dashboard 证券搜索');
+  await search.fill('600519');
+  await page.getByRole('option', { name: /600519.*贵州茅台/ }).waitFor();
+  await page.getByText('沪市 · DEMO', { exact: true }).waitFor();
+  await page.getByLabel('证券主数据模式').selectOption('api');
+  await search.fill('6'); await search.fill('60'); await search.fill('600519');
+  await page.getByRole('option', { name: /600519.*贵州茅台/ }).waitFor();
+  await new Promise(resolve => setTimeout(resolve, 220));
+  assert.equal(queryCounts.get('600519'), 1, 'debounced API search should make one request for the settled query');
+  assert.equal(queryCounts.has('6') || queryCounts.has('60'), false, 'superseded query requests should be cancelled before dispatch');
+  await page.getByRole('option', { name: /600519.*贵州茅台/ }).waitFor();
+  await page.getByRole('option', { name: /600519.*贵州茅台/ }).click();
+  await page.getByRole('heading', { level: 2, name: /600519.*贵州茅台/ }).waitFor();
+  await page.getByText('INS_SYN_00001', { exact: true }).waitFor();
+  await page.getByText(version, { exact: true }).waitFor();
+  await page.waitForFunction(() => document.querySelectorAll('.prototype-market-chart .market-subchart').length === 4 || Boolean(document.querySelector('.prototype-market-chart .data-status.state-error')), null, { timeout: 10000 });
+  assert.equal(await page.locator('.prototype-market-chart .data-status.state-error').count(), 0, await page.locator('.prototype-market-chart').innerText());
+  await page.getByText('API 主数据 · synthetic validation dataset').waitFor();
+  assert.equal(await page.locator('.prototype-market-chart .market-subchart').count(), 4, 'API bars should populate the existing four-chart workspace');
+  assert.equal(await page.locator('.prototype-market-head').getByText('SYNTHETIC / DEMO · 非真实行情').count(), 0, 'API chart must not use the DEMO market label');
+  await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: /工作台/ }).click();
+  await search.fill('none');
+  await page.getByRole('status').filter({ hasText: '没有匹配证券 · API 主数据' }).waitFor();
+  await search.fill('failure');
+  await page.getByText(/API 搜索失败：AUTH_REQUIRED/).waitFor();
+  await page.getByRole('button', { name: '重试', exact: true }).click();
+  await page.getByRole('option', { name: /600519.*贵州茅台/ }).waitFor();
+  await search.fill('multiple');
+  await page.locator('[aria-label="证券搜索结果"] [role=option]').nth(1).waitFor();
+  assert.equal(await page.locator('[aria-label="证券搜索结果"] [role=option]').count(), 2);
+  await search.fill('auth');
+  await page.getByLabel('API enrollment code').fill('test-only-not-a-real-credential-x');
+  await page.getByRole('button', { name: '授权并重试' }).click();
+  await page.getByRole('option', { name: /600519.*贵州茅台/ }).waitFor();
+  assert.equal(await page.evaluate(() => JSON.stringify(localStorage).includes('test-only-not-a-real-credential')), false, 'enrollment code must not be persisted');
+  const contract = await page.evaluate(async () => {
+    const { createApiSecurityMasterService, createDemoSecurityMasterService } = await import('/src/services/securityMaster.ts');
+    let requested = '';
+    const api = createApiSecurityMasterService({ baseUrl: 'http://contract.test', fetchImpl: async input => { requested = String(input); return new Response(JSON.stringify({ version: 'b'.repeat(32), rows: [{ instrument_id: 'INS_SYN_1', issuer_id: 'ISS_SYN_1', exchange: 'XSHG', market: 'CN', asset_type: 'equity', timezone: 'Asia/Shanghai', listed_on: '2016-01-01', delisted_on: null, status: 'LISTED', aliases: [{ code: '600519', name: '贵州茅台', valid_from: '2016-01-01', valid_to: null }] }], total_count: 1, has_more: false, completeness: 'COMPLETE' }), { status: 200, headers: { 'content-type': 'application/json' } }); } });
+    const result = await api.search({ query: '贵州茅台', on: '2026-12-21', versionId: 'b'.repeat(32), limit: 30 });
+    const cancellation = new AbortController();
+    const cancellable = createApiSecurityMasterService({ fetchImpl: (_input, init) => new Promise((_resolve, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true })) });
+    let cancelled = false; const pending = cancellable.search({ query: 'x', on: '2026-12-21' }, cancellation.signal).catch(error => { cancelled = String(error).includes('取消'); }); setTimeout(() => cancellation.abort(), 5); await pending;
+    const slow = createApiSecurityMasterService({ timeoutMs: 5, fetchImpl: (_input, init) => new Promise((_resolve, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true })) });
+    let timedOut = false; try { await slow.search({ query: 'x', on: '2026-12-21' }); } catch (error) { timedOut = String(error).includes('超时'); }
+    const demo = await createDemoSecurityMasterService().search({ query: '600519', on: '2026-12-21' });
+    return { requested, version: result.version, code: result.records[0].code, synthetic: result.synthetic, source: result.source, cancelled, timedOut, demoSource: demo.source, demoCount: demo.records.length };
+  });
+  assert.match(contract.requested, /on=2026-12-21/);
+  assert.match(contract.requested, /search=%E8%B4%B5%E5%B7%9E%E8%8C%85%E5%8F%B0/);
+  assert.match(contract.requested, /version_id=/);
+  assert.equal(contract.code, '600519'); assert.equal(contract.version, 'b'.repeat(32)); assert.equal(contract.synthetic, true); assert.equal(contract.source, 'API');
+  assert.equal(contract.cancelled, true); assert.equal(contract.timedOut, true); assert.equal(contract.demoSource, 'SYNTHETIC / DEMO'); assert.equal(contract.demoCount, 1);
+  assert.deepEqual(errors, []);
+  console.log('API security master search contract, no-result, 401 retry, multi-result, and Dashboard-to-market context: PASS (synthetic contract fixture; not live backend integration)');
+} finally {
+  await browser.close();
+  server.kill('SIGTERM');
+}

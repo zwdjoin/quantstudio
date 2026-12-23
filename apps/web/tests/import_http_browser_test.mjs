@@ -33,14 +33,12 @@ function spawnGroup(command, args, options) {
 }
 
 async function stop(proc) {
-  if (!proc || proc.exitCode !== null) return;
-  if (process.platform === 'win32') proc.kill('SIGTERM');
+  if (!proc) return;
+  if (process.platform === 'win32') { if (proc.exitCode === null) proc.kill('SIGTERM'); }
   else { try { process.kill(-proc.pid, 'SIGTERM'); } catch {} }
-  await Promise.race([new Promise(resolve => proc.once('close', resolve)), delay(3000)]);
-  if (proc.exitCode === null) {
-    if (process.platform === 'win32') proc.kill('SIGKILL');
-    else { try { process.kill(-proc.pid, 'SIGKILL'); } catch {} }
-  }
+  if (proc.exitCode === null) await Promise.race([new Promise(resolve => proc.once('close', resolve)), delay(3000)]);
+  if (process.platform === 'win32') { if (proc.exitCode === null) proc.kill('SIGKILL'); }
+  else { try { process.kill(-proc.pid, 'SIGKILL'); } catch {} }
 }
 
 async function waitFor(url, expectedStatus, proc, label) {
@@ -107,6 +105,7 @@ try {
   let page = await context.newPage();
   const initialBars = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/bars');
   await page.goto(webUrl);
+  await page.getByLabel('API 集成工作区').selectOption('行情');
   await pair(page);
   const initialBarsResponse = await initialBars;
   assert.equal(initialBarsResponse.status(), 200);
@@ -142,13 +141,14 @@ try {
   });
   assert.deepEqual(savedPreferences.workspace.groups['我的自选'], ['INS_SYN_00000']);
   assert.equal(savedPreferences.workspace.price_view, 'adjusted');
-  await page.getByRole('button', { name: '指标' }).click();
+  await page.getByLabel('API 集成工作区').selectOption('指标');
   await page.getByRole('heading', { name: '技术指标与公式资产 · m04.2' }).waitFor();
   await page.getByRole('button', { name: '计算指标' }).click();
   await page.getByText('数据版本 ' + initialVersion, { exact: false }).waitFor();
   await page.getByText('基准 2024-01-04 复权研究口径', { exact: false }).waitFor();
   assert.match(await page.locator('.indicator-table').innerText(), /2024-01-04[\s\S]*7\.5/);
   await page.getByRole('button', { name: '数据中心' }).click();
+  await page.getByRole('button', { name: 'API 集成页面' }).click();
   await page.getByLabel('选择 JSON 文件').setInputFiles(fixture);
   await page.getByRole('button', { name: '校验并预览' }).click();
   await page.getByText('合成数据 · synthetic-m11 · project-test-only · 原始价格', { exact: false }).waitFor();
@@ -227,12 +227,13 @@ try {
   assert.equal(historicalFacts.version, initialVersion);
   assert.equal(historicalFacts.rows.length, 2);
   assert.ok(historicalFacts.rows.every(row => row.value === '1234.125'));
-  await page.getByRole('button', { name: '基本面' }).click();
+  await page.getByLabel('API 集成工作区').selectOption('基本面');
   await page.getByRole('heading', { name: '基本面事实查询' }).waitFor();
   await page.getByRole('button', { name: '查询基本面' }).click();
   await page.getByText('合成数据 · 2 项', { exact: false }).waitFor();
   assert.match(await page.locator('.fundamentals-table').innerText(), /2023-12-31[\s\S]*1234\.125[\s\S]*CNY \/ CNY_1000/);
-  await page.getByRole('button', { name: '行情' }).click();
+  await page.getByLabel('API 集成工作区').selectOption('行情');
+  await page.waitForFunction(() => window.__PFRT?.connection === 'connected');
   await page.getByLabel('数据版本').selectOption(initialVersion);
   await page.waitForFunction(version => window.__PFRT?.chartVersion === version, initialVersion);
 
@@ -245,6 +246,7 @@ try {
   page = await context.newPage();
   const restartedBarsPromise = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/bars');
   await page.goto(webUrl);
+  await page.getByLabel('API 集成工作区').selectOption('行情');
   await pair(page);
   const restartedBars = await restartedBarsPromise;
   assert.equal(restartedBars.status(), 200);

@@ -89,6 +89,7 @@ try {
 
   await page.goto(url);
   await page.getByRole('button', { name: '数据中心' }).click();
+  await page.getByRole('button', { name: 'API 集成页面' }).click();
   await page.getByLabel('选择 JSON 文件').setInputFiles(file);
   await page.getByRole('button', { name: '校验并预览' }).click();
   await page.getByText('合成数据 · synthetic-m11 · project-test-only · 原始价格', { exact: false }).waitFor();
