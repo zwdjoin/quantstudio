@@ -1,4 +1,6 @@
 import tempfile
+import time
+import threading
 import unittest
 from pathlib import Path
 from pfrt.market.task_queue import TaskQueue
@@ -13,7 +15,10 @@ class QueueTests(unittest.TestCase):
   claimed=self.q.claim(); self.assertEqual(claimed['state'],'running'); self.assertTrue(self.q.heartbeat(task['task_id']))
   self.assertTrue(self.q.finish(task['task_id'],result={'ok':True})); self.assertEqual(self.q.get(task['task_id'])['state'],'succeeded')
  def test_restart_recovers_running_and_cancel(self):
-  task,_=self.q.enqueue('sync',{},'k'); self.q.claim(); self.q=TaskQueue(self.path)
+  q=TaskQueue(self.path,lease_seconds=1)
+  task,_=q.enqueue('sync',{},'k'); q.claim(); self.q=TaskQueue(self.path,lease_seconds=1)
+  self.assertEqual(self.q.get(task['task_id'])['state'],'running')
+  time.sleep(1.05); self.q=TaskQueue(self.path,lease_seconds=1)
   self.assertEqual(self.q.get(task['task_id'])['state'],'queued'); self.assertEqual(self.q.get(task['task_id'])['error_code'],None)
   self.assertTrue(self.q.cancel(task['task_id'])); self.assertEqual(self.q.get(task['task_id'])['state'],'cancelled')
  def test_retry_failure_redacts_and_audits(self):
@@ -29,6 +34,34 @@ class QueueTests(unittest.TestCase):
  def test_bounded_capacity(self):
   q=TaskQueue(self.path,max_pending=1); q.enqueue('sync',{},'one')
   with self.assertRaisesRegex(OverflowError,'QUEUE_FULL'):q.enqueue('sync',{},'two')
+ def test_restart_recovers_running_row_without_lease(self):
+  task,_=self.q.enqueue('sync',{},'missing-lease');self.q.claim()
+  with self.q._db() as db:db.execute("UPDATE tasks SET lease_until=NULL WHERE task_id=?",(task['task_id'],))
+  restarted=TaskQueue(self.path,lease_seconds=10)
+  self.assertEqual(restarted.get(task['task_id'])['state'],'queued')
+  self.assertGreater(restarted.claim()['attempts'],1)
+ def test_manual_retry_is_linked_and_idempotent(self):
+  task,_=self.q.enqueue('sync',{},'manual-retry-source');claim=self.q.claim()
+  self.assertTrue(self.q.finish(task['task_id'],error_code='UPSTREAM_TIMEOUT',attempt=claim['attempts']))
+  first,created=self.q.retry(task['task_id']);second,created_again=self.q.retry(task['task_id'])
+  self.assertTrue(created);self.assertFalse(created_again)
+  self.assertEqual(first['task_id'],second['task_id']);self.assertEqual(first['retry_of'],task['task_id'])
+  self.assertEqual(second['state'],'queued')
+ def test_manual_retry_rejects_user_key_collision(self):
+  task,_=self.q.enqueue('sync',{},'retry-collision-source');claim=self.q.claim()
+  self.assertTrue(self.q.finish(task['task_id'],error_code='UPSTREAM_TIMEOUT',attempt=claim['attempts']))
+  self.q.enqueue('sync',{'other':True},'retry-'+task['task_id'])
+  with self.assertRaisesRegex(ValueError,'RETRY_IDEMPOTENCY_CONFLICT'):self.q.retry(task['task_id'])
+ def test_concurrent_manual_retry_creates_one_child(self):
+  task,_=self.q.enqueue('sync',{},'retry-race-source');claim=self.q.claim()
+  self.assertTrue(self.q.finish(task['task_id'],error_code='UPSTREAM_TIMEOUT',attempt=claim['attempts']))
+  other=TaskQueue(self.path,lease_seconds=10);out=[]
+  threads=[threading.Thread(target=lambda queue=queue:out.append(queue.retry(task['task_id']))) for queue in (self.q,other)]
+  for thread in threads:thread.start()
+  for thread in threads:thread.join(2)
+  self.assertTrue(all(not thread.is_alive() for thread in threads))
+  self.assertEqual(sorted(created for _,created in out),[False,True])
+  self.assertEqual(len({item['task_id'] for item,_ in out}),1)
 
 class TimestampCompatibility(unittest.TestCase):
     def test_queue_timestamp_roundtrip_on_supported_python(self):

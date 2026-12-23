@@ -27,6 +27,9 @@ export default function RawCatalog({api}: {api:(path:string,body?:unknown,method
   const [tasks,setTasks] = useState<any[]>([])
   const [imports,setImports] = useState<any[]>([])
   const [storage,setStorage] = useState<any>()
+  const [worker,setWorker] = useState<any>()
+  const [taskEvents,setTaskEvents] = useState<Record<string,any[]>>({})
+  const [taskKind,setTaskKind] = useState('LOCAL_INCREMENTAL')
   function clear() {
     setSummary(undefined)
     setRows(undefined)
@@ -36,11 +39,18 @@ export default function RawCatalog({api}: {api:(path:string,body?:unknown,method
     setTasks([])
     setImports([])
     setStorage(undefined)
+    setWorker(undefined)
+    setTaskEvents({})
   }
   useEffect(()=>{
     window.addEventListener('pagehide',clear)
     return ()=>window.removeEventListener('pagehide',clear)
   },[])
+  useEffect(()=>{
+    if(!worker?.enabled) return
+    const timer=window.setInterval(()=>void loadTasks(),2000)
+    return ()=>window.clearInterval(timer)
+  },[worker?.enabled])
   const valid = /^(sh|sz|bj)[0-9]{6}$/.test(symbol)
   async function load(sample:boolean) {
     if(busy || (sample && (!summary || !valid))) return
@@ -66,10 +76,14 @@ export default function RawCatalog({api}: {api:(path:string,body?:unknown,method
     }
   }
   async function loadQuality(){if(!summary)return;setError('');try{setQuality(await api('/api/v1/local-day/quality?version='+summary.version))}catch{setError('质量读取失败')}}
-  async function loadTasks(){setError('');try{const value=await api('/api/v1/local-day/tasks');setTasks(value.tasks)}catch{setError('任务列表读取失败')}}
+  async function loadTasks(){setError('');try{const value=await api('/api/v1/local-day/tasks');setTasks(value.tasks);setWorker(value.worker)}catch{setError('任务列表读取失败')}}
   async function loadImports(){setError('');try{const value=await api('/api/v1/local-day/imports');setImports(value.runs)}catch{setError('导入历史读取失败')}}
   async function loadStorage(){setError('');try{setStorage(await api('/api/v1/local-day/storage'))}catch{setError('存储盘点读取失败')}}
   async function cancelTask(id:string){try{await api('/api/v1/local-day/tasks/'+encodeURIComponent(id)+'/cancel',{},'POST');await loadTasks()}catch{setError('任务取消失败')}}
+  async function createTask(){try{const payload=taskKind==='LOCAL_QUALITY'?{}:{mode:taskKind==='LOCAL_FULL'?'full':'incremental'};await api('/api/v1/local-day/tasks',{kind:taskKind,payload,idempotency_key:'ui-'+crypto.randomUUID()},'POST');await loadTasks()}catch{setError('任务创建失败')}}
+  async function retryTask(id:string){try{await api('/api/v1/local-day/tasks/'+encodeURIComponent(id)+'/retry',{},'POST');await loadTasks()}catch{setError('任务重试失败')}}
+  async function loadTaskEvents(id:string){try{const value=await api('/api/v1/local-day/tasks/'+encodeURIComponent(id));setTaskEvents(old=>({...old,[id]:[...value.events,...(value.dataset_events||[])]}))}catch{setError('任务日志读取失败')}}
+  function elapsed(task:any){if(!task.started_at)return '未开始';const start=Date.parse(task.started_at),end=Date.parse(task.finished_at||task.updated_at);return Number.isFinite(start)&&Number.isFinite(end)?`${Math.max(0,Math.round((end-start)/1000))} 秒`:'未知'}
   return <section className="raw-catalog" aria-label="本机原始日线" aria-busy={busy}>
     <h2>通达信原始日线</h2>
     <p>本机只读 · 价格与成交量单位未核验 · 非 PIT，不用于历史时点研究。与合成库分开显示。</p>
@@ -86,8 +100,9 @@ export default function RawCatalog({api}: {api:(path:string,body?:unknown,method
       {quality&&<details open><summary>质量分类 · {quality.unit_status} · PIT {quality.pit_eligible?'允许':'禁止'}</summary><pre>{JSON.stringify(quality.quality,null,2)}</pre></details>}
       {storage&&<details open><summary>本地存储 · {storage.status} · 只读盘点</summary><pre>{JSON.stringify(storage,null,2)}</pre></details>}
       {imports.map(run=><details key={run.run_id}><summary>导入 {run.state} · {run.run_id}</summary><pre>{JSON.stringify(run.events,null,2)}</pre></details>)}
-      <p role="note">任务记录可查询；当前运行分支尚未接入 Worker，暂不接受新的更新任务。</p>
-      {tasks.map(task=><p key={task.task_id}>{task.kind} · {task.state} · {task.attempts} 次尝试 <button onClick={()=>void cancelTask(task.task_id)}>取消</button></p>)}
+      <p role="note">Worker：{worker?.enabled?(worker.running?'运行中':'已启用，未运行'):'未启用'} · 当前版本仅写入隔离 Raw Dataset，不发布 Standard Dataset。</p>
+      {worker?.enabled&&<div className="raw-controls"><label>任务类型 <select value={taskKind} onChange={event=>setTaskKind(event.target.value)}><option value="LOCAL_INCREMENTAL">增量扫描</option><option value="LOCAL_FULL">全量扫描</option><option value="LOCAL_QUALITY">质量检查</option></select></label><button onClick={()=>void createTask()} disabled={!worker.running}>创建任务</button></div>}
+      {tasks.map(task=><article key={task.task_id}><p>{task.kind} · {task.state} · 第 {task.attempts} 代 · 耗时 {elapsed(task)} · {task.error_code||'无错误'}{task.retry_of&&` · 重试自 ${task.retry_of}`}</p><p>开始 {task.started_at||'未开始'} · 结束 {task.finished_at||'执行中'}</p><p>进度：{JSON.stringify(task.progress??{})}</p>{task.result?.version&&<p>关联数据版本：<code>{task.result.version}</code></p>}{task.state==='running'&&<button onClick={()=>void cancelTask(task.task_id)}>取消</button>}{task.state==='failed'&&worker?.enabled&&<button onClick={()=>void retryTask(task.task_id)}>重试</button>}<button onClick={()=>void loadTaskEvents(task.task_id)}>查看执行日志</button>{taskEvents[task.task_id]&&<pre>{JSON.stringify(taskEvents[task.task_id],null,2)}</pre>}</article>)}
       <div className="raw-controls">
         <label>市场与代码 <input autoComplete="off" spellCheck={false} disabled={busy}
           placeholder="如 sh600000" value={symbol} onChange={event=>{

@@ -1,7 +1,7 @@
 """Local TDX raw observations, never eligible for standardized PIT queries."""
 import argparse
 from collections import Counter, defaultdict
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -242,7 +242,7 @@ def ingest(directory, destination, *, task_id=None, execution_id=None, generatio
     if task_id is not None and commit_guard is None:
         raise ValueError('COMMIT_GUARD_REQUIRED')
     if commit_guard is None:
-        commit_guard = lambda: True
+        commit_guard = nullcontext
     if type(generation) is not int or generation < 1:
         raise ValueError('GENERATION')
     execution_id = execution_id or uuid.uuid4().hex
@@ -348,22 +348,22 @@ def _ingest_locked(source, store, root, *, run_id, task_id, execution_id,
                             implementation_version='raw-day-store-v2',
                             standard_dataset_published=False)
             db.execute('BEGIN IMMEDIATE')
-            if cancelled(): raise RuntimeError('TASK_CANCELLED')
-            if not commit_guard(): raise RuntimeError('TASK_COMMIT_REJECTED')
-            for group, part in parts.items():
-                db.execute('INSERT OR IGNORE INTO day_parts VALUES (?,?)',
-                           (part['id'], json.dumps(part)))
-            db.execute('INSERT OR IGNORE INTO day_versions VALUES (?,?)', (version, json.dumps(manifest)))
-            if task_id:
-                db.execute('INSERT OR IGNORE INTO task_publications(task_id,version) VALUES (?,?)', (task_id,version))
-            now=datetime.now(timezone.utc).isoformat()
-            details={'version':version,'records':record_total,'partitions':len(parts),
-                     'standard_dataset_published':False}
-            db.execute('UPDATE day_import_runs SET state=?,updated_at=?,version=?,details=? WHERE run_id=?',
-                       ('PUBLISHED',now,version,json.dumps(details,sort_keys=True),run_id))
-            db.execute('INSERT INTO day_import_events(run_id,task_id,execution_id,generation,worker_id,state,occurred_at,details) VALUES(?,?,?,?,?,?,?,?)',
-                       (run_id,task_id,execution_id,generation,worker_id,'PUBLISHED',now,json.dumps(details,sort_keys=True)))
-            db.commit()
+            with commit_guard():
+                if cancelled(): raise RuntimeError('TASK_CANCELLED')
+                for group, part in parts.items():
+                    db.execute('INSERT OR IGNORE INTO day_parts VALUES (?,?)',
+                               (part['id'], json.dumps(part)))
+                db.execute('INSERT OR IGNORE INTO day_versions VALUES (?,?)', (version, json.dumps(manifest)))
+                if task_id:
+                    db.execute('INSERT OR IGNORE INTO task_publications(task_id,version) VALUES (?,?)', (task_id,version))
+                now=datetime.now(timezone.utc).isoformat()
+                details={'version':version,'records':record_total,'partitions':len(parts),
+                         'standard_dataset_published':False}
+                db.execute('UPDATE day_import_runs SET state=?,updated_at=?,version=?,details=? WHERE run_id=?',
+                           ('PUBLISHED',now,version,json.dumps(details,sort_keys=True),run_id))
+                db.execute('INSERT INTO day_import_events(run_id,task_id,execution_id,generation,worker_id,state,occurred_at,details) VALUES(?,?,?,?,?,?,?,?)',
+                           (run_id,task_id,execution_id,generation,worker_id,'PUBLISHED',now,json.dumps(details,sort_keys=True)))
+                db.commit()
             fsync_dir(store.root)
             progress({'phase':'complete','files_done':len(hashes),'files_total':len(hashes),
                       'partitions_done':len(parts),'partitions_total':len(parts)})

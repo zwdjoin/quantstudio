@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+from contextlib import nullcontext
 import subprocess
 import sys
 import tempfile
@@ -111,8 +112,8 @@ class RawDayStore(unittest.TestCase):
         source = self.root/'single-source'; source.mkdir()
         (source/'sh600100.day').write_bytes(self.row)
         dest = self.root/'single-dest'
-        first = ingest(source, dest, task_id='worker-task-1', execution_id='exec-1', generation=1, worker_id='worker-1', commit_guard=lambda: True)
-        repeated = ingest(source, dest, task_id='worker-task-1', execution_id='exec-2', generation=2, worker_id='worker-2', commit_guard=lambda: True)
+        first = ingest(source, dest, task_id='worker-task-1', execution_id='exec-1', generation=1, worker_id='worker-1', commit_guard=nullcontext)
+        repeated = ingest(source, dest, task_id='worker-task-1', execution_id='exec-2', generation=2, worker_id='worker-2', commit_guard=nullcontext)
         self.assertEqual(first, repeated)
         history = import_history(dest)['runs']
         self.assertEqual(len(history), 1)
@@ -127,9 +128,14 @@ class RawDayStore(unittest.TestCase):
         dest = self.root/'fenced-dest'
         with self.assertRaisesRegex(ValueError, 'COMMIT_GUARD_REQUIRED'):
             ingest(source, dest, task_id='fenced-task')
+        from contextlib import contextmanager
+        @contextmanager
+        def reject():
+            raise RuntimeError('TASK_COMMIT_REJECTED')
+            yield
         with self.assertRaisesRegex(RuntimeError, 'TASK_COMMIT_REJECTED'):
             ingest(source, dest, task_id='fenced-task', execution_id='stale-exec', generation=1,
-                   commit_guard=lambda: False)
+                   commit_guard=reject)
         self.assertEqual(storage_inventory(dest)['versions'], 0)
         self.assertEqual(import_history(dest)['runs'][0]['state'], 'FAILED')
 

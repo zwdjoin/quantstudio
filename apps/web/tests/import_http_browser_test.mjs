@@ -24,8 +24,13 @@ const enrollmentCode = randomBytes(32).toString('hex');
 await mkdir(join(projectRoot, 'work'), { recursive: true });
 const temp = await mkdtemp(join(projectRoot, 'work', 'import-http-'));
 const fixture = join(temp, 'selected.json');
-const localRoot = process.env.PFRT_TEST_LOCAL_DAY_ROOT;
+const syntheticWorkerE2E = process.env.PFRT_TEST_LOCAL_WORKER === '1';
+const workerDataRoot = syntheticWorkerE2E ? await mkdtemp(join(tmpdir(), 'pfrt-worker-http-')) : null;
+const localRoot = syntheticWorkerE2E ? join(workerDataRoot, 'store') : process.env.PFRT_TEST_LOCAL_DAY_ROOT;
+const localSource = syntheticWorkerE2E ? join(workerDataRoot, 'source') : process.env.PFRT_TEST_LOCAL_DAY_SOURCE;
 delete process.env.PFRT_TEST_LOCAL_DAY_ROOT;
+delete process.env.PFRT_TEST_LOCAL_DAY_SOURCE;
+delete process.env.PFRT_TEST_LOCAL_WORKER;
 let browser;
 let web;
 let server;
@@ -60,7 +65,7 @@ async function waitFor(url, expectedStatus, proc, label) {
 }
 
 async function startServer() {
-  const child = spawnGroup(python, ['-m', 'pfrt.market.serve', '--root', temp, '--port', '8785', ...(localRoot ? ['--local-day-root',localRoot] : [])], {
+  const child = spawnGroup(python, ['-m', 'pfrt.market.serve', '--root', temp, '--port', '8785','--web-port',String(webPort), ...(localRoot ? ['--local-day-root',localRoot] : []), ...(syntheticWorkerE2E ? ['--local-day-source',localSource,'--enable-local-worker'] : [])], {
     cwd: projectRoot,
     env: { ...process.env, PYTHONPATH: resolve(projectRoot, 'backend/src'),
       PFRT_NATIVE_TOKEN: nativeToken, PFRT_WEB_ENROLLMENT: enrollmentCode },
@@ -102,6 +107,12 @@ try {
     seed.once('close', resolve);
   });
   assert.equal(seedCode, 0, 'synthetic seed setup failed');
+  if (syntheticWorkerE2E) {
+    const daySeed=spawn(python,[resolve(projectRoot,'backend/tests/market/prepare_worker_http_fixture.py'),workerDataRoot],{
+      cwd:projectRoot,env:{...process.env,PYTHONPATH:resolve(projectRoot,'backend/src')},stdio:'inherit'});
+    const dayCode=await new Promise((resolve,reject)=>{daySeed.once('error',reject);daySeed.once('close',resolve)});
+    assert.equal(dayCode,0,'synthetic local DayStore fixture setup failed');
+  }
   await startServer();
   await startWeb();
   browser = await chromium.launch({ headless: true, executablePath: chromiumPath, args: ['--no-sandbox'] });
@@ -163,6 +174,18 @@ try {
     }
     await raw.getByRole('button',{name:'清除显示'}).click();
     assert.equal(await raw.locator('tbody').count(),0);
+    if (syntheticWorkerE2E) {
+      await raw.getByRole('button',{name:'读取原始目录'}).click();
+      await raw.locator('code').waitFor();
+      await raw.getByRole('button',{name:'后台任务'}).click();
+      await raw.getByLabel('任务类型').selectOption('LOCAL_INCREMENTAL');
+      await raw.getByRole('button',{name:'创建任务'}).click();
+      await raw.getByText(/LOCAL_INCREMENTAL · succeeded/).waitFor({timeout:10000});
+      assert.match(await raw.innerText(),/关联数据版本/);
+      await raw.getByRole('button',{name:'查看执行日志'}).click();
+      await raw.getByText('PUBLISHED').waitFor();
+      console.log('PASS: authenticated Chrome HTTP task creation, real Worker, real LocalDayUpdateHandler and DayStore publication (synthetic only)');
+    }
     console.log('PASS: local raw archive over authenticated HTTP across three markets');
   }
   const catalog = page.getByLabel('资产目录');
@@ -333,5 +356,6 @@ try {
   if (browser) await browser.close();
   await stop(web);
   await stop(server);
+  if (workerDataRoot) await rm(workerDataRoot,{recursive:true,force:true});
   await rm(temp, { recursive: true, force: true });
 }
