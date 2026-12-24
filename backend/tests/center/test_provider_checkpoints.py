@@ -120,3 +120,29 @@ class CheckpointTests(unittest.TestCase):
         worker.run_once()
         self.assertEqual(self.queue.get(ident)['result']['records'],3)
         self.assertEqual(versions(self.dest)['total'],1)
+
+
+def competing_worker(root,gate):
+    root=Path(root)
+    auth=Authorization('csv','project-test-only',('daily',),verified=True,synthetic=True,raw_retention_allowed=True)
+    registry=ProviderRegistry(synthetic=True)
+    registry.register(CsvProvider(root/'source.csv',auth,'daily','1d'),capabilities={('daily','1d')},purposes={'read'})
+    policy=UsagePolicy([UsageEvidence('csv','daily',u,'a'*64,'test','APPROVED') for u in ('read_local','retain_local')])
+    catalog=(registry,policy,{'csv':('CSV',{('daily','1d')})})
+    worker=Worker(TaskQueue(root/'queue.sqlite'),{'PROVIDER_INGEST':ProviderIngestHandler(catalog,root/'store',lambda _:True)},max_attempts=1)
+    gate.wait(timeout=20)
+    worker.run_once()
+
+
+def check_multiprocess(self):
+    import subprocess,sys
+    first=self.submit()
+    second,_=self.queue.enqueue('PROVIDER_INGEST',dict(self.payload,operation_id='second'),'provider-second')
+    runner=Path(__file__).with_name('checkpoint_worker_process.py')
+    subprocess.run([sys.executable,str(runner),str(self.root)],check=True,timeout=60)
+    states=[self.queue.get(i)['state'] for i in (first,second['task_id'])]
+    self.assertEqual(states.count('succeeded'),1)
+    self.assertEqual(versions(self.dest)['total'],1)
+
+
+CheckpointTests.test_multiprocess_competing_workers=check_multiprocess

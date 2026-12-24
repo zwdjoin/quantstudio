@@ -237,7 +237,7 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     <h3>其他本地数据源</h3>
     {!loading&&!providers.length&&<p>尚未注册 CSV 或 SQLite 数据源</p>}
     {providers.map(p=><article key={p.id}><p>{p.id} · {p.type} · {p.health}</p>
-      {p.capabilities.map((c:any)=><p key={c.dataset+c.frequency}>{c.dataset} · {c.frequency} · 本地读取 {c.read_ready?'获准':'未获准'} ·
+      {p.capabilities.map((c:any)=><p key={c.dataset+c.frequency}>{c.dataset} · {c.frequency} · {c.stable_cursor?'支持页级续采':'不支持页级续采'} · 本地读取 {c.read_ready?'获准':'未获准'} ·
         {' '}授权 {Object.entries(c.uses).filter(([,v])=>v).map(([k])=>k).join(', ')||'无'}
         {p.enabled&&c.ingest_ready&&<button onClick={()=>{ingestOperation.current=crypto.randomUUID();setIngestSource({id:p.id,capability:c});setIngestNotice('')}}>创建 Raw 导入</button>}
         {p.enabled&&c.read_ready&&c.uses.display_local&&<button onClick={()=>{previewRequest.current++;setPreviewSource({id:p.id,capability:c});setPreviewPage(undefined);setPreviewError('')}}>预览来源</button>}</p>)}

@@ -230,6 +230,9 @@ try {
       await raw.getByLabel('任务类型').selectOption('LOCAL_INCREMENTAL');
       await raw.getByRole('button',{name:'创建任务'}).click();
       await raw.getByText(/LOCAL_INCREMENTAL · succeeded/).waitFor({timeout:10000});
+      const providerTask=raw.locator('article').filter({hasText:/PROVIDER_INGEST · succeeded/});
+      await providerTask.getByRole('button',{name:'查看检查点与批次'}).click();
+      await providerTask.locator('pre').getByText(/"state": "COMPLETE"/).waitFor();
       assert.match(await raw.innerText(),/关联数据版本/);
       await raw.locator('article').filter({hasText:/LOCAL_INCREMENTAL · succeeded/}).getByRole('button',{name:'查看执行日志'}).click();
       await raw.locator('pre').filter({hasText:'"state": "PUBLISHED"'}).first().waitFor();
