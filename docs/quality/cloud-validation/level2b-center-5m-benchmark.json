@@ -1,0 +1,288 @@
+{
+  "acceptance": {
+    "all_queries_used_center_fetch": true,
+    "all_restore_queries_matched": true,
+    "all_runs_used_synthetic_data": true,
+    "all_three_center_imports_published": true,
+    "formal_database_modified": false
+  },
+  "environment": {
+    "duckdb": "1.4.2",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "pyarrow": "not-installed",
+    "python": "3.12.14"
+  },
+  "git_commit": "d36955eee276560640779461a10ae103fcb580e0",
+  "global_version_id": "c87a8183c84559842809a3dcdf67b4f0",
+  "known_limitations": [
+    "PyArrow was not installed; the Center/Parquet path uses DuckDB and JSON-backed Center writes.",
+    "A reservation left by a crashed publisher can delay package retry until the one-hour lease expires.",
+    "The first 5m attempt failed before global publication on partition-dependent synthetic master identity; it is separately documented and the fix was tested before all three successful runs."
+  ],
+  "package_id": "e649660b86fc0643097211b5",
+  "parameters": {
+    "partition_count": 5,
+    "partition_rows": 1000000,
+    "query_samples_per_run": 20,
+    "rows": 5000000,
+    "version_list_samples_per_run": 20
+  },
+  "runs": [
+    {
+      "artifacts": {
+        "backup": "backup",
+        "center": "center",
+        "package": "package",
+        "restored_center": "restored-center"
+      },
+      "backup_seconds": 0.4538687620006385,
+      "center_catalog_publish_seconds": 0.16348374699737178,
+      "center_global_dedup_seconds": 4.914101745998778,
+      "center_import_total_seconds": 284.9299057669996,
+      "center_parquet_bytes": 57683108,
+      "center_parquet_file_count": 5,
+      "center_partition_write_seconds": 279.68504255100197,
+      "disk_bytes_all_roots": 271074317,
+      "environment": {
+        "duckdb": "1.4.2",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "pyarrow": "not-installed",
+        "python": "3.12.14"
+      },
+      "generation_seconds": 56.69080010399921,
+      "git_commit": "d36955eee276560640779461a10ae103fcb580e0",
+      "global_version_id": "c87a8183c84559842809a3dcdf67b4f0",
+      "idempotent_reimport_seconds": 0.11586207000073045,
+      "max_partition_rows": 1000000,
+      "package_id": "e649660b86fc0643097211b5",
+      "package_parquet_bytes": 28039431,
+      "package_schema_quality_validation_seconds": 5.850409499998932,
+      "parquet_bytes_all_roots": 201088755,
+      "parquet_file_count_all_roots": 20,
+      "partition_count": 5,
+      "peak_rss_kib": 3675520,
+      "query_p50_seconds": 0.152137966500959,
+      "query_p95_seconds": 0.30581969599952574,
+      "query_rows": 1000,
+      "query_samples": 20,
+      "restore_query_matches": true,
+      "restore_seconds": 0.5868245509991539,
+      "result_file": "level2b-center-5m-run-1.json",
+      "rows": 5000000,
+      "seed": 320054,
+      "source_csv_bytes": 762471844,
+      "source_to_center_parquet_ratio": 13.218286434912626,
+      "source_to_package_parquet_ratio": 27.192842964609376,
+      "version_list_p50_seconds": 0.011339989001498907,
+      "version_list_p95_seconds": 0.012615232200005266,
+      "version_list_samples": 20
+    },
+    {
+      "artifacts": {
+        "backup": "backup",
+        "center": "center",
+        "package": "package",
+        "restored_center": "restored-center"
+      },
+      "backup_seconds": 0.4233338689991797,
+      "center_catalog_publish_seconds": 0.15969323000172153,
+      "center_global_dedup_seconds": 5.102231419001328,
+      "center_import_total_seconds": 294.4994218489992,
+      "center_parquet_bytes": 57683108,
+      "center_parquet_file_count": 5,
+      "center_partition_write_seconds": 289.06062518899853,
+      "disk_bytes_all_roots": 271074317,
+      "environment": {
+        "duckdb": "1.4.2",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "pyarrow": "not-installed",
+        "python": "3.12.14"
+      },
+      "generation_seconds": 56.49639377800122,
+      "git_commit": "d36955eee276560640779461a10ae103fcb580e0",
+      "global_version_id": "c87a8183c84559842809a3dcdf67b4f0",
+      "idempotent_reimport_seconds": 0.11404538600254455,
+      "max_partition_rows": 1000000,
+      "package_id": "e649660b86fc0643097211b5",
+      "package_parquet_bytes": 28039431,
+      "package_schema_quality_validation_seconds": 6.116332222001802,
+      "parquet_bytes_all_roots": 201088755,
+      "parquet_file_count_all_roots": 20,
+      "partition_count": 5,
+      "peak_rss_kib": 3681580,
+      "query_p50_seconds": 0.15702210499875946,
+      "query_p95_seconds": 0.2195494731002327,
+      "query_rows": 1000,
+      "query_samples": 20,
+      "restore_query_matches": true,
+      "restore_seconds": 0.5626552579997224,
+      "result_file": "level2b-center-5m-run-2.json",
+      "rows": 5000000,
+      "seed": 320054,
+      "source_csv_bytes": 762471844,
+      "source_to_center_parquet_ratio": 13.218286434912626,
+      "source_to_package_parquet_ratio": 27.192842964609376,
+      "version_list_p50_seconds": 0.01048265499957779,
+      "version_list_p95_seconds": 0.012164363400370349,
+      "version_list_samples": 20
+    },
+    {
+      "artifacts": {
+        "backup": "backup",
+        "center": "center",
+        "package": "package",
+        "restored_center": "restored-center"
+      },
+      "backup_seconds": 0.4336826100006874,
+      "center_catalog_publish_seconds": 0.1583388270009891,
+      "center_global_dedup_seconds": 4.811418503002642,
+      "center_import_total_seconds": 294.40114117199846,
+      "center_parquet_bytes": 57683108,
+      "center_parquet_file_count": 5,
+      "center_partition_write_seconds": 289.27573091500017,
+      "disk_bytes_all_roots": 271074317,
+      "environment": {
+        "duckdb": "1.4.2",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "pyarrow": "not-installed",
+        "python": "3.12.14"
+      },
+      "generation_seconds": 56.22149013700255,
+      "git_commit": "d36955eee276560640779461a10ae103fcb580e0",
+      "global_version_id": "c87a8183c84559842809a3dcdf67b4f0",
+      "idempotent_reimport_seconds": 0.1414714919992548,
+      "max_partition_rows": 1000000,
+      "package_id": "e649660b86fc0643097211b5",
+      "package_parquet_bytes": 28039431,
+      "package_schema_quality_validation_seconds": 5.865737092000927,
+      "parquet_bytes_all_roots": 201088755,
+      "parquet_file_count_all_roots": 20,
+      "partition_count": 5,
+      "peak_rss_kib": 3672924,
+      "query_p50_seconds": 0.15079759750005906,
+      "query_p95_seconds": 0.1929975879002086,
+      "query_rows": 1000,
+      "query_samples": 20,
+      "restore_query_matches": true,
+      "restore_seconds": 0.5293968869991659,
+      "result_file": "level2b-center-5m-run-3.json",
+      "rows": 5000000,
+      "seed": 320054,
+      "source_csv_bytes": 762471844,
+      "source_to_center_parquet_ratio": 13.218286434912626,
+      "source_to_package_parquet_ratio": 27.192842964609376,
+      "version_list_p50_seconds": 0.011814434499683557,
+      "version_list_p95_seconds": 0.05316428844726033,
+      "version_list_samples": 20
+    }
+  ],
+  "scope": "Center-native application-level synthetic 5,000,000-row global version import/query/backup/restore; three independent isolated roots",
+  "seed": 320054,
+  "summary": {
+    "backup_seconds": {
+      "max": 0.4538687620006385,
+      "median": 0.4336826100006874,
+      "min": 0.4233338689991797
+    },
+    "center_catalog_publish_seconds": {
+      "max": 0.16348374699737178,
+      "median": 0.15969323000172153,
+      "min": 0.1583388270009891
+    },
+    "center_global_dedup_seconds": {
+      "max": 5.102231419001328,
+      "median": 4.914101745998778,
+      "min": 4.811418503002642
+    },
+    "center_import_total_seconds": {
+      "max": 294.4994218489992,
+      "median": 294.40114117199846,
+      "min": 284.9299057669996
+    },
+    "center_parquet_bytes": {
+      "max": 57683108,
+      "median": 57683108,
+      "min": 57683108
+    },
+    "center_parquet_file_count": {
+      "max": 5,
+      "median": 5,
+      "min": 5
+    },
+    "center_partition_write_seconds": {
+      "max": 289.27573091500017,
+      "median": 289.06062518899853,
+      "min": 279.68504255100197
+    },
+    "disk_bytes_all_roots": {
+      "max": 271074317,
+      "median": 271074317,
+      "min": 271074317
+    },
+    "generation_seconds": {
+      "max": 56.69080010399921,
+      "median": 56.49639377800122,
+      "min": 56.22149013700255
+    },
+    "idempotent_reimport_seconds": {
+      "max": 0.1414714919992548,
+      "median": 0.11586207000073045,
+      "min": 0.11404538600254455
+    },
+    "package_parquet_bytes": {
+      "max": 28039431,
+      "median": 28039431,
+      "min": 28039431
+    },
+    "package_schema_quality_validation_seconds": {
+      "max": 6.116332222001802,
+      "median": 5.865737092000927,
+      "min": 5.850409499998932
+    },
+    "peak_rss_kib": {
+      "max": 3681580,
+      "median": 3675520,
+      "min": 3672924
+    },
+    "query_p50_seconds": {
+      "max": 0.15702210499875946,
+      "median": 0.152137966500959,
+      "min": 0.15079759750005906
+    },
+    "query_p95_seconds": {
+      "max": 0.30581969599952574,
+      "median": 0.2195494731002327,
+      "min": 0.1929975879002086
+    },
+    "restore_seconds": {
+      "max": 0.5868245509991539,
+      "median": 0.5626552579997224,
+      "min": 0.5293968869991659
+    },
+    "source_csv_bytes": {
+      "max": 762471844,
+      "median": 762471844,
+      "min": 762471844
+    },
+    "source_to_center_parquet_ratio": {
+      "max": 13.218286434912626,
+      "median": 13.218286434912626,
+      "min": 13.218286434912626
+    },
+    "source_to_package_parquet_ratio": {
+      "max": 27.192842964609376,
+      "median": 27.192842964609376,
+      "min": 27.192842964609376
+    },
+    "version_list_p50_seconds": {
+      "max": 0.011814434499683557,
+      "median": 0.011339989001498907,
+      "min": 0.01048265499957779
+    },
+    "version_list_p95_seconds": {
+      "max": 0.05316428844726033,
+      "median": 0.012615232200005266,
+      "min": 0.012164363400370349
+    }
+  }
+}

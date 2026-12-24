@@ -148,5 +148,17 @@
       "self.assertRaisesRegex(ValueError,'FUTURE_FUNCTION_DETECTED:REFX')",
       "self.assertRaisesRegex(ValueError,'NONFINITE_OR_INVALID_INPUT')"
     ]
+  },
+  "test_day_import.DayImport.test_catalog": {
+    "definition_sha256": "1fc6ba9e14492fed5909c0de27b67b82901bc234eb2e9c44ac11027ba8e7c3b4",
+    "min_assertions": 4
+  },
+  "test_day_import.DayImport.test_invalid_never_publishes": {
+    "definition_sha256": "96353cc3c1756a9fbdd79996f7820babd0bac65aa0b68e86e88b13bed1c39699",
+    "min_assertions": 11
+  },
+  "test_day_import.DayImport.test_preview_publish_and_replay": {
+    "definition_sha256": "e9c69b861c5db349067f218f786db80324e9acbc11e6428b61a01ef8063da309",
+    "min_assertions": 17
   }
 }

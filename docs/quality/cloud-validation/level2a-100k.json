@@ -1,0 +1,240 @@
+{
+  "benchmark": "QuantStudio Level 2A Center publication/query",
+  "benchmark_commit": "3a50d59b0ab972d202d0f40678759162e7faa3b0",
+  "environment": {
+    "cpu_count": 3,
+    "duckdb": "1.4.2",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "pyarrow": null,
+    "python": "3.12.14",
+    "rss_units": "bytes (process ru_maxrss)"
+  },
+  "generator_version": "center-scale-v1",
+  "limitations": [
+    "Synthetic data only; results do not represent real financial data acceptance.",
+    "Compression ratio compares exact UTF-8 JSON uncompressed bytes with the package gzip member bytes.",
+    "Recovery, backup and restore use dedicated temporary roots; every copy is queried and version/hash checked."
+  ],
+  "repeats": 3,
+  "results": [
+    {
+      "row_count": 100000,
+      "samples": [
+        {
+          "backup_seconds": 0.13151763300083985,
+          "center_disk_bytes": 3075726,
+          "compressed_package_bytes": 3273790,
+          "compression_ratio": 10.34390354909753,
+          "generation_seconds": 0.2981078950015217,
+          "import_seconds": 6.913420061999204,
+          "multi_security_range_query_seconds": 0.11860040300052788,
+          "package_bytes": 3274489,
+          "package_id": "b327d00be355ca9b98094286",
+          "package_read_seconds": 0.5978710440012946,
+          "package_write_seconds": 1.8539850739998656,
+          "parquet_bytes": 2800378,
+          "parquet_files": 1,
+          "peak_rss_bytes_process": 537034752,
+          "query_rows": 100000,
+          "query_seconds": 0.913218740000957,
+          "recovery_seconds": 0.005511963998287683,
+          "reimport_seconds": 3.1878801660004683,
+          "restore_seconds": 0.013400881000052323,
+          "run": 1,
+          "single_security_query_seconds": 0.03440293899984681,
+          "uncompressed_package_bytes": 33863768,
+          "version": "9d8bf36ee9d047d68d876d143edace01"
+        },
+        {
+          "backup_seconds": 0.1258657320013299,
+          "center_disk_bytes": 3075726,
+          "compressed_package_bytes": 3273790,
+          "compression_ratio": 10.34390354909753,
+          "generation_seconds": 0.2063542280011461,
+          "import_seconds": 6.840892123000231,
+          "multi_security_range_query_seconds": 0.12144208000063372,
+          "package_bytes": 3274489,
+          "package_id": "b327d00be355ca9b98094286",
+          "package_read_seconds": 0.5178057789999002,
+          "package_write_seconds": 1.8946588489998248,
+          "parquet_bytes": 2800378,
+          "parquet_files": 1,
+          "peak_rss_bytes_process": 536178688,
+          "query_rows": 100000,
+          "query_seconds": 0.9283419500006858,
+          "recovery_seconds": 0.004916936999507016,
+          "reimport_seconds": 3.231216549000237,
+          "restore_seconds": 0.011120530998596223,
+          "run": 2,
+          "single_security_query_seconds": 0.035541290000765,
+          "uncompressed_package_bytes": 33863768,
+          "version": "90401597c5594a1ca64a3c9dc0de08d8"
+        },
+        {
+          "backup_seconds": 0.12169477600036771,
+          "center_disk_bytes": 3075726,
+          "compressed_package_bytes": 3273790,
+          "compression_ratio": 10.34390354909753,
+          "generation_seconds": 0.22557054500066442,
+          "import_seconds": 6.942486564999854,
+          "multi_security_range_query_seconds": 0.11560418000044592,
+          "package_bytes": 3274489,
+          "package_id": "b327d00be355ca9b98094286",
+          "package_read_seconds": 0.5262705740005913,
+          "package_write_seconds": 1.8776483700003155,
+          "parquet_bytes": 2800378,
+          "parquet_files": 1,
+          "peak_rss_bytes_process": 536907776,
+          "query_rows": 100000,
+          "query_seconds": 0.9270690489993285,
+          "recovery_seconds": 0.0051274510005896445,
+          "reimport_seconds": 3.283453923999332,
+          "restore_seconds": 0.010959671999444254,
+          "run": 3,
+          "single_security_query_seconds": 0.03410252299909189,
+          "uncompressed_package_bytes": 33863768,
+          "version": "5cfddeda07444aa98458a41632016b8f"
+        }
+      ],
+      "summary": {
+        "backup_seconds": {
+          "max": 0.13151763300083985,
+          "median": 0.1258657320013299,
+          "min": 0.12169477600036771,
+          "p50": 0.1258657320013299,
+          "p95": 0.13095244290088887,
+          "range": 0.00982285700047214
+        },
+        "center_disk_bytes": {
+          "max": 3075726.0,
+          "median": 3075726.0,
+          "min": 3075726.0,
+          "p50": 3075726.0,
+          "p95": 3075726.0,
+          "range": 0.0
+        },
+        "compression_ratio": {
+          "max": 10.34390354909753,
+          "median": 10.34390354909753,
+          "min": 10.34390354909753,
+          "p50": 10.34390354909753,
+          "p95": 10.34390354909753,
+          "range": 0.0
+        },
+        "generation_seconds": {
+          "max": 0.2981078950015217,
+          "median": 0.22557054500066442,
+          "min": 0.2063542280011461,
+          "p50": 0.22557054500066442,
+          "p95": 0.29085416000143594,
+          "range": 0.09175366700037557
+        },
+        "import_seconds": {
+          "max": 6.942486564999854,
+          "median": 6.913420061999204,
+          "min": 6.840892123000231,
+          "p50": 6.913420061999204,
+          "p95": 6.939579914699789,
+          "range": 0.10159444199962309
+        },
+        "multi_security_range_query_seconds": {
+          "max": 0.12144208000063372,
+          "median": 0.11860040300052788,
+          "min": 0.11560418000044592,
+          "p50": 0.11860040300052788,
+          "p95": 0.12115791230062314,
+          "range": 0.005837900000187801
+        },
+        "package_bytes": {
+          "max": 3274489.0,
+          "median": 3274489.0,
+          "min": 3274489.0,
+          "p50": 3274489.0,
+          "p95": 3274489.0,
+          "range": 0.0
+        },
+        "package_read_seconds": {
+          "max": 0.5978710440012946,
+          "median": 0.5262705740005913,
+          "min": 0.5178057789999002,
+          "p50": 0.5262705740005913,
+          "p95": 0.5907109970012243,
+          "range": 0.08006526500139444
+        },
+        "package_write_seconds": {
+          "max": 1.8946588489998248,
+          "median": 1.8776483700003155,
+          "min": 1.8539850739998656,
+          "p50": 1.8776483700003155,
+          "p95": 1.892957801099874,
+          "range": 0.04067377499995928
+        },
+        "parquet_bytes": {
+          "max": 2800378.0,
+          "median": 2800378.0,
+          "min": 2800378.0,
+          "p50": 2800378.0,
+          "p95": 2800378.0,
+          "range": 0.0
+        },
+        "parquet_files": {
+          "max": 1.0,
+          "median": 1.0,
+          "min": 1.0,
+          "p50": 1.0,
+          "p95": 1.0,
+          "range": 0.0
+        },
+        "peak_rss_bytes_process": {
+          "max": 537034752.0,
+          "median": 536907776.0,
+          "min": 536178688.0,
+          "p50": 536907776.0,
+          "p95": 537022054.4,
+          "range": 856064.0
+        },
+        "query_seconds": {
+          "max": 0.9283419500006858,
+          "median": 0.9270690489993285,
+          "min": 0.913218740000957,
+          "p50": 0.9270690489993285,
+          "p95": 0.9282146599005501,
+          "range": 0.015123209999728715
+        },
+        "recovery_seconds": {
+          "max": 0.005511963998287683,
+          "median": 0.0051274510005896445,
+          "min": 0.004916936999507016,
+          "p50": 0.0051274510005896445,
+          "p95": 0.00547351269851788,
+          "range": 0.0005950269987806678
+        },
+        "reimport_seconds": {
+          "max": 3.283453923999332,
+          "median": 3.231216549000237,
+          "min": 3.1878801660004683,
+          "p50": 3.231216549000237,
+          "p95": 3.2782301864994223,
+          "range": 0.09557375799886358
+        },
+        "restore_seconds": {
+          "max": 0.013400881000052323,
+          "median": 0.011120530998596223,
+          "min": 0.010959671999444254,
+          "p50": 0.011120530998596223,
+          "p95": 0.013172845999906712,
+          "range": 0.002441209000608069
+        },
+        "single_security_query_seconds": {
+          "max": 0.035541290000765,
+          "median": 0.03440293899984681,
+          "min": 0.03410252299909189,
+          "p50": 0.03440293899984681,
+          "p95": 0.035427454900673186,
+          "range": 0.0014387670016731136
+        }
+      }
+    }
+  ],
+  "seed": 320032
+}

@@ -253,3 +253,7 @@ Dashboard1440末行内部滚动完整可见、策略仓位上限首屏可见，�
 - UI 工程及交互回归 Passed，指数卡片文字与折线重叠已修复。
 - Dashboard、行情、策略视觉 Pending，保留原型差异。六工作区截图和对照见 [RC 评审](UI_RELEASE_CANDIDATE_REVIEW.md)。
 - Merge Candidate Pending。最新 main 有四处内容冲突，需保留其本地数据中心并进行集成分支回归。
+
+### Merge Candidate
+
+四处冲突已协调，组合构建及 UI 回归通过。UI 合入范围和非阻塞视觉事项见 [合并评审](UI_MERGE_REVIEW.md)。

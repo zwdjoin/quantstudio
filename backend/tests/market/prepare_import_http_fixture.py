@@ -11,6 +11,9 @@ from center_fixture import fixture
 from pfrt.datasets.center import Center
 
 base = fixture()
+if '--day-gap' in sys.argv:
+    base['market_bar'].pop(11)  # CSV gap
+    base['market_bar'].pop(10)  # Third equity, first trading day.
 Center(root / 'data').publish_request(base, 'http-e2e-initial')
 selected = fixture()
 selected['facts'] = []

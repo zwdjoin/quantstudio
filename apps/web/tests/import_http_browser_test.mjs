@@ -25,6 +25,8 @@ const enrollmentCode = randomBytes(32).toString('hex');
 await mkdir(join(projectRoot, 'work'), { recursive: true });
 const temp = await mkdtemp(join(projectRoot, 'work', 'import-http-'));
 const fixture = join(temp, 'selected.json');
+const localRoot = process.env.PFRT_TEST_LOCAL_DAY_ROOT;
+delete process.env.PFRT_TEST_LOCAL_DAY_ROOT;
 let browser;
 let web;
 let server;
@@ -45,7 +47,7 @@ async function stop(proc) {
 async function waitFor(url, expectedStatus, proc, label) {
   let lastStatus = 'no response';
   for (let i = 0; i < 160; i += 1) {
-    if (proc?.exitCode !== null && proc?.exitCode !== undefined) throw new Error(`${label} exited: ${proc.exitCode}`);
+    if (proc?.exitCode !== null && proc?.exitCode !== undefined) { await delay(50); throw new Error(`${label} exited: ${proc.exitCode}; output=${proc?.startupOutput || ''}`); }
     try {
       const response = await fetch(url, { headers: { Origin: webOrigin } });
       lastStatus = response.status;
@@ -57,7 +59,7 @@ async function waitFor(url, expectedStatus, proc, label) {
 }
 
 async function startServer() {
-  const child = spawnGroup(python, ['-m', 'pfrt.market.serve', '--root', temp, '--port', '8785'], {
+  const child = spawnGroup(python, ['-m', 'pfrt.market.serve', '--root', temp, '--port', '8785', ...(localRoot ? ['--local-day-root',localRoot] : [])], {
     cwd: projectRoot,
     env: { ...process.env, PYTHONPATH: resolve(projectRoot, 'backend/src'),
       PFRT_NATIVE_TOKEN: nativeToken, PFRT_WEB_ENROLLMENT: enrollmentCode },
@@ -89,7 +91,7 @@ async function pair(page) {
 try {
   const free = await fetch(`${base}/api/v1/preferences`).then(() => true).catch(() => false);
   assert.equal(free, false, 'port 8785 must be free for the isolated HTTP backend');
-  const seed = spawn(python, [resolve(projectRoot, 'backend/tests/market/prepare_import_http_fixture.py'), temp, fixture], {
+  const seed = spawn(python, [resolve(projectRoot, 'backend/tests/market/prepare_import_http_fixture.py'), temp, fixture, '--day-gap'], {
     cwd: projectRoot,
     env: { ...process.env, PYTHONPATH: resolve(projectRoot, 'backend/src') },
     stdio: 'inherit',
@@ -148,8 +150,24 @@ try {
   await page.getByText('数据版本 ' + initialVersion, { exact: false }).waitFor();
   await page.getByText('基准 2024-01-04 复权研究口径', { exact: false }).waitFor();
   assert.match(await page.locator('.indicator-table').innerText(), /2024-01-04[\s\S]*7\.5/);
-  await page.getByRole('button', { name: '数据中心' }).click();
-  await page.getByRole('button', { name: 'API 集成页面' }).click();
+  await page.getByLabel('API 集成工作区').selectOption('数据中心API');
+  if (localRoot) {
+    const raw = page.getByLabel('本机原始日线');
+    await raw.getByRole('button',{name:'读取原始目录'}).click();
+    await raw.locator('code').waitFor();
+    for (const symbol of ['sh600000','sz000001','bj920001']) {
+      await raw.getByLabel('市场与代码').fill(symbol);
+      await raw.getByRole('button',{name:'查询当前版本样本'}).click();
+      await raw.locator('tbody tr').first().waitFor();
+      assert.equal(await raw.locator('tbody tr').count(),20);
+    }
+    await raw.getByRole('button',{name:'清除显示'}).click();
+    assert.equal(await raw.locator('tbody').count(),0);
+    console.log('PASS: local raw archive over authenticated HTTP across three markets');
+  }
+  const catalog = page.getByLabel('资产目录');
+  await catalog.getByText(initialVersion, {exact:true}).waitFor();
+  assert.match(await catalog.innerText(), /project-test-only/);
   await page.getByLabel('选择 JSON 文件').setInputFiles(fixture);
   await page.getByRole('button', { name: '校验并预览' }).click();
   await page.getByText('合成数据 · synthetic-m11 · project-test-only · 原始价格', { exact: false }).waitFor();
@@ -267,6 +285,52 @@ try {
   await page.getByRole('button', { name: '自选', exact: true }).click();
   assert.equal(await page.locator('.quote-row[data-instrument="INS_SYN_00000"]').count(), 1, 'saved fixed list must render after API and Web restart');
   assert.match(await page.locator('footer').innerText(), new RegExp(receipt.version.slice(0, 12)));
+  await page.getByLabel('API 集成工作区').selectOption('数据中心API');
+  await page.getByLabel('资产目录').getByText(receipt.version,{exact:true}).waitFor();
+  const day = Buffer.alloc(32);
+  [20240102,1000,1100,900,1000].forEach((value,index)=>day.writeUInt32LE(value,4*index));
+  day.writeFloatLE(1000,20);
+  day.writeUInt32LE(100,24);
+  await page.getByLabel('选择 JSON 文件').setInputFiles({name:'shSYN00002.day',mimeType:'application/octet-stream',buffer:day});
+  const available = page.getByLabel('合成可用时间');
+  await available.fill('2024-01-02T07:01:00Z');
+  await page.getByRole('button',{name:'校验并预览'}).click();
+  await page.locator('.preview-table').waitFor();
+  assert.match(await page.locator('.preview-table').innerText(), /INS_SYN_00002[\s\S]*10/);
+  await available.fill('2024-01-02T06:00:00Z');
+  assert.equal(await page.getByRole('button',{name:'确认并发布导入'}).count(),0);
+  await available.fill('2024-01-02T07:01:00Z');
+  await page.getByRole('button',{name:'校验并预览'}).click();
+  const confirmed = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/imports');
+  await page.getByRole('button',{name:'确认并发布导入'}).click();
+  const dayReceipt = await (await confirmed).json();
+  assert.equal(dayReceipt.imported_rows, 1);
+  assert.notEqual(dayReceipt.version, receipt.version);
+  const result = await fetch(`${base}/api/v1/bars`, {
+    method:'POST',
+    headers:{Origin:'tauri://localhost',Authorization:`Bearer ${nativeToken}`,'Content-Type':'application/json'},
+    body:JSON.stringify({instrument_id:'INS_SYN_00002', start:'2024-01-02', end:'2024-01-02',
+      as_of:'2025-01-01T00:00:00Z',price_view:'raw',anchor:'2024-01-02',version:dayReceipt.version})
+  }).then(r=>r.json());
+  assert.equal(result.rows[0].close,'10.00');
+  console.log('PASS: synthetic .day gap publication and query');
+  await page.getByLabel('API 集成工作区').selectOption('数据中心API');
+  const csv = 'instrument_id,trade_date,open,high,low,close,volume,turnover,available_at,revision\nINS_SYN_00002,2024-01-03,10,11,9,10.50,100,1050,2024-01-03T08:00:00Z,1';
+  await page.getByLabel('选择 JSON 文件').setInputFiles({name:'daily.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+  await page.getByRole('button',{name:'校验并预览'}).click();
+  await page.locator('.preview-table').waitFor();
+  assert.match(await page.locator('.preview-table').innerText(), /2024-01-03/);
+  const csvResponse = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/imports');
+  await page.getByRole('button',{name:'确认并发布导入'}).click();
+  const csvReceipt = await (await csvResponse).json();
+  assert.equal(csvReceipt.imported_rows,1);
+  const csvQuery = await fetch(`${base}/api/v1/bars`, {
+    method:'POST', headers:{Origin:'tauri://localhost',Authorization:`Bearer ${nativeToken}`,'Content-Type':'application/json'},
+    body:JSON.stringify({instrument_id:'INS_SYN_00002',start:'2024-01-03',end:'2024-01-03',
+      as_of:'2025-01-01T00:00:00Z',price_view:'raw',anchor:'2024-01-03',version:csvReceipt.version})
+  }).then(r=>r.json());
+  assert.equal(csvQuery.rows[0].close,'10.50');
+  console.log('PASS: synthetic CSV publication and query');
   console.log('PASS: real HTTP import with dropped commit response and idempotent retry, persisted search and fixed watchlist across restart, immutable version history, PIT historical bars and fundamentals, configurable MA/EMA overlays and insufficient-window legend, raw/adjusted MA(3) overlay and MA(C,3) workbench, future-function guard, and API/Web restart persistence');
 } finally {
   if (browser) await browser.close();
