@@ -225,3 +225,7 @@ DataManagementService 统一版本查询及预览/导入传输。保留文件摘
 验证包括 data_qc_contract_test.mjs、隔离合成后端上的 Chrome 数据版本与 QC 元数据查看、导入 HTTP 回归（含摘要、幂等、重启持久化）。生产数据及生产服务联调 Pending。
 
 StrategyService 的 DEMO 仍由原型适配器执行。原型均线策略和固定收益样例与后端受限公式、原始日线账本语义不同，统一结果模型会改变现有演示行为，保留为独立技术债。
+
+## V1.2 集成复核
+
+八个服务边界、跨域 HTTP 测试、生产环境清单和技术债见 [INTEGRATION_V1_2_REVIEW.md](INTEGRATION_V1_2_REVIEW.md)。修复研究配置及运行恢复时 PIT 丢失，补充同一证券和版本的系统测试。生产联调 Pending，UI 视觉验收单独管理。
