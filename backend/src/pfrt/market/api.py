@@ -264,7 +264,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   except (ValueError,TypeError):raise HTTPException(422,'SOURCE_SETTINGS_INVALID') from None
  @app.get('/api/v1/data-center/versions')
  async def data_center_versions(offset:int=Parameter(default=0,ge=0),limit:int=Parameter(default=25,ge=1,le=100)):
-  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  if local_day_root is None:return {'items':[],'total':0,'offset':offset,'limit':limit,'active_version':None}
   def read():
    from pfrt.datasets.center_catalog import versions
    try:return versions(local_day_root,offset=offset,limit=limit)
@@ -275,7 +275,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
  @app.get('/api/v1/data-center/overview')
  async def data_center_overview():
-  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  if local_day_root is None:return {'enabled':False,'dataset_count':0,'raw_dataset_count':0,'version_count':0,'latest':None,'recent_failed_runs':0,'source_count':0}
   def read():
    from pfrt.datasets.center_catalog import versions
    from pfrt.datasets.day_store import import_history
@@ -283,10 +283,10 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
     page=versions(local_day_root,limit=1)
     history=import_history(local_day_root,limit=50)
    except ValueError as exc:
-    if str(exc)=='NO_CATALOG':return {'dataset_count':0,'raw_dataset_count':0,'version_count':0,'latest':None,'recent_failed_runs':0,'source_count':int(local_day_source is not None)}
+    if str(exc)=='NO_CATALOG':return {'enabled':True,'dataset_count':0,'raw_dataset_count':0,'version_count':0,'latest':None,'recent_failed_runs':0,'source_count':int(local_day_source is not None)}
     raise HTTPException(503,'CATALOG_UNAVAILABLE') from None
    except Exception:raise HTTPException(503,'CATALOG_UNAVAILABLE') from None
-   return {'dataset_count':int(bool(page['total'])),'raw_dataset_count':int(bool(page['total'])),
+   return {'enabled':True,'dataset_count':int(bool(page['total'])),'raw_dataset_count':int(bool(page['total'])),
     'active_version':page['active_version'],
     'version_count':page['total'],'latest':page['items'][0] if page['items'] else None,
     'recent_failed_runs':sum(r['state']=='FAILED' for r in history['runs']),
