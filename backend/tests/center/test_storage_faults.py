@@ -161,3 +161,14 @@ day_store.ingest(sys.argv[1],sys.argv[2])
         for i in range(101):queue.enqueue('OTHER',{},'other-'+str(i))
         report=diagnose(self.store,queue)
         self.assertEqual([r['task_id'] for r in report['recent_backup_tasks']],[backup['task_id']])
+
+    def test_digest_cancels_after_first_chunk(self):
+        from pfrt.datasets.store import digest
+        path=self.root/'large-synthetic'
+        path.write_bytes(b'x'*(3*1024*1024))
+        calls=[]
+        def cancel():
+            calls.append(True)
+            if len(calls)==2:raise RuntimeError('CANCELLED_MID_HASH')
+        with self.assertRaisesRegex(RuntimeError,'CANCELLED_MID_HASH'):digest(path,check=cancel)
+        self.assertEqual(len(calls),2)
