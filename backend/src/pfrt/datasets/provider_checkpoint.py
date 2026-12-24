@@ -41,7 +41,7 @@ def _load(db, operation, request_hash, source_hash, *, root=None, deep=True):
     row=db.execute('SELECT state,seal FROM provider_checkpoints WHERE operation_id=?',(operation,)).fetchone()
     if not row:return None
     state=json.loads(row[0])
-    if hashed(state)!=row[1] or state['request_hash']!=request_hash or state['source_sha256']!=source_hash:
+    if hashed(state)!=row[1] or state['request_hash']!=request_hash or hashed(state['request'])!=request_hash or state['source_sha256']!=source_hash:
         raise ValueError('CHECKPOINT_INVALID')
     if not deep:return state
     pages=db.execute('SELECT sequence,version FROM provider_pages WHERE operation_id=? ORDER BY sequence',(operation,)).fetchall()
@@ -155,7 +155,7 @@ def ingest_checkpointed(payload,catalog,destination,context,enabled):
                 raise ValueError('WATERMARK_DISCONTINUITY')
             if payload['mode']=='backfill' and request.end!=(date.fromisoformat(previous['range_start'])-timedelta(days=1)).isoformat():
                 raise ValueError('BACKFILL_DISCONTINUITY')
-            state=dict(request_hash=request_hash,source_sha256=source_hash,scope=scope,sequence=0,records=0,
+            state=dict(request=payload,request_hash=request_hash,source_sha256=source_hash,scope=scope,sequence=0,records=0,
                        cursor=None,last_version=None,state='READING',base_version=head[0] if head else None,
                        created_at=_now(),updated_at=_now(),task_id=context.task_id,generation=context.generation)
         if state['state'] not in ('READING','READY'):raise ValueError('CHECKPOINT_INVALID')
@@ -266,4 +266,4 @@ def checkpoint_report(destination,operation):
         state=json.loads(row[0])
         if hashed(state)!=row[1]:raise ValueError('CHECKPOINT_INVALID')
         pages=[dict(sequence=s,version=v) for s,v in db.execute('SELECT sequence,version FROM provider_pages WHERE operation_id=? ORDER BY sequence',(operation,))]
-        return {k:state.get(k) for k in ('state','sequence','records','last_version','final_version','created_at','updated_at','generation','task_id')} | {'pages':pages}
+        return {k:state.get(k) for k in ('state','request','source_sha256','sequence','records','last_version','final_version','created_at','updated_at','generation','task_id')} | {'pages':pages}
