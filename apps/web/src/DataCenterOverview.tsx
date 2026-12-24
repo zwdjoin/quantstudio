@@ -32,6 +32,7 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   const [backups,setBackups]=useState<any>()
   const [notice,setNotice]=useState('')
   const [storage,setStorage]=useState<any>()
+  const [health,setHealth]=useState<any>()
   const [monitor,setMonitor]=useState<any>()
   const [monitorError,setMonitorError]=useState('')
   useEffect(()=>{
@@ -121,6 +122,10 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
       setNotice('任务已创建 · '+result.task.task_id+'，可在后台任务中查看进度')}
     catch{setError('备份恢复任务创建失败')}
   }
+  async function inspectHealth(){
+    try{setHealth(await api('/api/v1/data-center/storage/health'))}
+    catch{setError('存储健康检查失败')}
+  }
   async function inspectStorage(){
     try{setStorage(await api('/api/v1/local-day/storage'))}catch{setError('存储盘点失败')}
   }
@@ -201,6 +206,11 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
       <span>{offset+1}–{Math.min(offset+pageSize,page.total)} / {page.total}</span>
       <button disabled={loading||offset+pageSize>=page.total} onClick={()=>setOffset(offset+pageSize)}>下一页</button></div>}
     <h3>存储空间</h3><button onClick={()=>void inspectStorage()}>盘点存储</button>
+    <button onClick={()=>void inspectHealth()}>检查存储健康</button>
+    {health&&<section aria-label="存储健康报告"><p>{health.status} · {health.reason||'无异常'} · {health.checked_at}</p>
+      {health.capacity&&<p>磁盘可用 {health.capacity.free_bytes} 字节 · 总计 {health.capacity.total_bytes} 字节</p>}
+      <p>不自动删除分区 · 备份任务范围 {health.history_window||'未知'}</p>
+      {health.recent_backup_tasks?.map((t:any)=><p key={t.task_id}>{t.kind} · {t.state} · {t.error_code||'无错误'} · {t.finished_at||'未结束'}</p>)}</section>}
     {storage&&<p role="status">{storage.status} · 引用分区 {storage.referenced_parts} · 引用字节 {storage.referenced_bytes??'未知'} · 孤儿分区 {storage.orphan_parts} · 缺失 {storage.missing_parts} · 损坏 {storage.corrupt_parts} · 不自动删除</p>}
     <h3>备份与恢复</h3>
     {backups&&!backups.backup_enabled&&<p>本地服务尚未配置独立备份目录</p>}
