@@ -188,7 +188,7 @@ def preview_page(catalog,source,request,*,enabled=lambda source:True):
     finally:pages.close()
 
 
-def audit_preview(path,source,dataset,status,count=0):
+def audit_preview(path,source,dataset,status,count=0,*,operation='DISPLAY_PREVIEW'):
     """Persist metadata-only access evidence before returning a preview."""
     import sqlite3
     import os,stat
@@ -202,7 +202,7 @@ def audit_preview(path,source,dataset,status,count=0):
     with closing(sqlite3.connect(path)) as db,db:
         db.execute('CREATE TABLE IF NOT EXISTS provider_access_events(at TEXT,provider TEXT,dataset TEXT,operation TEXT,status TEXT,records INTEGER)')
         db.execute('INSERT INTO provider_access_events VALUES(?,?,?,?,?,?)',
-                   (stamp,source,dataset,'DISPLAY_PREVIEW',status,count))
+                   (stamp,source,dataset,operation,status,count))
 
 
 def provider_enabled(path,source):
@@ -222,7 +222,7 @@ def set_provider_enabled(path,source,enabled):
     import sqlite3
     from contextlib import closing
     if type(enabled) is not bool:raise ValueError('PROVIDER_SETTING')
-    audit_preview(path,source,'SETTINGS','CHANGE_REQUESTED')
+    audit_preview(path,source,'SETTINGS','CHANGE_REQUESTED',operation='SET_ENABLED')
     with closing(sqlite3.connect(path)) as db,db:
         db.execute('CREATE TABLE IF NOT EXISTS provider_settings(provider TEXT PRIMARY KEY,enabled INTEGER NOT NULL)')
         db.execute('INSERT OR REPLACE INTO provider_settings VALUES(?,?)',(source,int(enabled)))

@@ -356,12 +356,12 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
    try:
     result=check_provider(provider_catalog,source,enabled=lambda s:provider_enabled(path,s))
    except KeyError:
-    audit_preview(path,safe_source,'CONNECTION','NOT_FOUND')
+    audit_preview(path,safe_source,'CONNECTION','NOT_FOUND',operation='CHECK_CONNECTION')
     raise HTTPException(404,'PROVIDER_NOT_FOUND') from None
    except PermissionError:
-    audit_preview(path,safe_source,'CONNECTION','DENIED')
+    audit_preview(path,safe_source,'CONNECTION','DENIED',operation='CHECK_CONNECTION')
     raise HTTPException(403,'PROVIDER_NOT_AUTHORIZED') from None
-   audit_preview(path,safe_source,'CONNECTION',result['status'])
+   audit_preview(path,safe_source,'CONNECTION',result['status'],operation='CHECK_CONNECTION')
    return result
   return JSONResponse(await work(check),headers={'Cache-Control':'no-store'})
  @app.get('/api/v1/data-center/sources')
