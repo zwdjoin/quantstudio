@@ -20,6 +20,12 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   const [qualityReport,setQualityReport]=useState<any>()
   const [qualityError,setQualityError]=useState('')
   const [providerChecks,setProviderChecks]=useState<Record<string,string>>({})
+  const [previewSource,setPreviewSource]=useState<any>()
+  const [previewStart,setPreviewStart]=useState('')
+  const [previewEnd,setPreviewEnd]=useState('')
+  const [previewPage,setPreviewPage]=useState<any>()
+  const [previewError,setPreviewError]=useState('')
+  const previewRequest=useRef(0)
   const [page,setPage]=useState<any>()
   const [offset,setOffset]=useState(0)
   const [revision,setRevision]=useState(0)
@@ -33,6 +39,10 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   const [notice,setNotice]=useState('')
   const [storage,setStorage]=useState<any>()
   const [health,setHealth]=useState<any>()
+  useEffect(()=>{
+    previewRequest.current++;setPreviewSource(undefined);setPreviewPage(undefined);setPreviewError('')
+    return ()=>{previewRequest.current++}
+  },[api,revision])
   const [monitor,setMonitor]=useState<any>()
   const [monitorError,setMonitorError]=useState('')
   useEffect(()=>{
@@ -106,6 +116,16 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     try{setQualityReport(await api('/api/v1/data-center/quality/reports/'+id));setQualityError('')}
     catch{setQualityError('质量报告读取失败')}
   }
+  async function previewProvider(cursor?:string){
+    if(!previewSource)return
+    const c=previewSource.capability
+    const request=++previewRequest.current
+    try{
+      const result=await api('/api/v1/data-center/providers/'+encodeURIComponent(previewSource.id)+'/preview',
+        {dataset:c.dataset,frequency:c.frequency,start:previewStart,end:previewEnd,cursor:cursor||null},'POST')
+      if(request===previewRequest.current){setPreviewPage(result);setPreviewError('')}
+    }catch{if(request===previewRequest.current){setPreviewPage(undefined);setPreviewError('预览失败或用途未获授权')}}
+  }
   async function checkProvider(id:string){
     try{const result=await api('/api/v1/data-center/providers/'+encodeURIComponent(id)+'/check',{},'POST')
       setProviderChecks(old=>({...old,[id]:result.status}))}
@@ -162,9 +182,21 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     {!loading&&!providers.length&&<p>尚未注册 CSV 或 SQLite 数据源</p>}
     {providers.map(p=><article key={p.id}><p>{p.id} · {p.type} · {p.health}</p>
       {p.capabilities.map((c:any)=><p key={c.dataset+c.frequency}>{c.dataset} · {c.frequency} · 本地读取 {c.read_ready?'获准':'未获准'} ·
-        {' '}授权 {Object.entries(c.uses).filter(([,v])=>v).map(([k])=>k).join(', ')||'无'}</p>)}
+        {' '}授权 {Object.entries(c.uses).filter(([,v])=>v).map(([k])=>k).join(', ')||'无'}
+        {c.read_ready&&c.uses.display_local&&<button onClick={()=>{previewRequest.current++;setPreviewSource({id:p.id,capability:c});setPreviewPage(undefined);setPreviewError('')}}>预览来源</button>}</p>)}
       <button disabled={!p.capabilities.every((c:any)=>c.read_ready)} onClick={()=>void checkProvider(p.id)}>检查连接</button>
       {providerChecks[p.id]&&<span role="status"> {providerChecks[p.id]}</span>}</article>)}
+    {previewSource&&<section aria-label="来源只读预览"><h4>来源只读预览 · {previewSource.id}</h4>
+      <form onSubmit={e=>{e.preventDefault();void previewProvider()}}>
+        <label>起始日期 <input type="date" required value={previewStart} onChange={e=>{previewRequest.current++;setPreviewStart(e.target.value);setPreviewPage(undefined)}}/></label>
+        <label>结束日期 <input type="date" required value={previewEnd} onChange={e=>{previewRequest.current++;setPreviewEnd(e.target.value);setPreviewPage(undefined)}}/></label>
+        <button type="submit">读取首批</button>
+        <button type="button" onClick={()=>{previewRequest.current++;setPreviewSource(undefined);setPreviewPage(undefined)}}>关闭预览</button>
+      </form>
+      {previewError&&<p role="alert">{previewError}</p>}
+      {previewPage&&<><pre style={{maxHeight:240,overflow:'auto'}}>{JSON.stringify(previewPage.records,null,2)}</pre>
+        {previewPage.next_cursor&&<button onClick={()=>void previewProvider(previewPage.next_cursor)}>下一批</button>}</>}
+    </section>}
     <h3>交易日历</h3>
     {!calendars.length&&<p>尚无已配置的交易日历证据</p>}
     {!!calendars.length&&<><label>市场与版本 <select value={calendarIndex} onChange={e=>setCalendarIndex(Number(e.target.value))}>

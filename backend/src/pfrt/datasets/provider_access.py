@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import re
+import math
 import threading
 import time
 
@@ -149,3 +150,47 @@ def check_provider(catalog,source):
     except Exception:
         return {'id':source,'status':'UNAVAILABLE'}
     return {'id':source,'status':'AVAILABLE'}
+
+
+def preview_page(catalog,source,request):
+    """Read one explicitly display-authorized page. Never publishes or retains it."""
+    registry,policy,entries=catalog
+    if source not in entries:raise KeyError('PROVIDER_NOT_FOUND')
+    policy.require(source,request.dataset,'display_local')
+    registry.require(source,request.dataset,request.frequency,'read')
+    pages=ProviderAccess(registry,policy,max_pages=1).batches(source,request)
+    try:
+        batch=next(pages,None)
+        if batch is None:return dict(records=[],next_cursor=None,source=source)
+        for row in batch.records:
+            if len(row)>100 or any(not isinstance(k,str) or len(k)>80 or
+                   not (v is None or type(v) in (str,int,float,bool)) or
+                   isinstance(v,str) and len(v)>4096 or
+                   type(v) is float and not math.isfinite(v) for k,v in row.items()):
+                raise ValueError('PROVIDER_PREVIEW_SHAPE')
+        import json
+        result=dict(records=list(batch.records),next_cursor=batch.next_cursor,source=source)
+        if len(json.dumps(result,ensure_ascii=False,allow_nan=False).encode('utf-8'))>1024*1024:
+            raise ValueError('PROVIDER_PREVIEW_LIMIT')
+        policy.require(source,request.dataset,'display_local')
+        policy.require(source,request.dataset,'read_local')
+        registry.require(source,request.dataset,request.frequency,'read')
+        return result
+    finally:pages.close()
+
+
+def audit_preview(path,source,dataset,status,count=0):
+    """Persist metadata-only access evidence before returning a preview."""
+    import sqlite3
+    import os,stat
+    from contextlib import closing
+    fd=os.open(path,os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):raise ValueError('AUDIT_NOT_REGULAR')
+        os.fchmod(fd,0o600)
+    finally:os.close(fd)
+    stamp=datetime.now(timezone.utc).isoformat()
+    with closing(sqlite3.connect(path)) as db,db:
+        db.execute('CREATE TABLE IF NOT EXISTS provider_access_events(at TEXT,provider TEXT,dataset TEXT,operation TEXT,status TEXT,records INTEGER)')
+        db.execute('INSERT INTO provider_access_events VALUES(?,?,?,?,?,?)',
+                   (stamp,source,dataset,'DISPLAY_PREVIEW',status,count))

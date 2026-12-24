@@ -188,6 +188,13 @@ try {
       const provider=overview.locator('article').filter({hasText:'synthetic-csv'});
       await provider.getByRole('button',{name:'检查连接'}).click();
       await provider.getByText('AVAILABLE').waitFor();
+      await provider.getByRole('button',{name:'预览来源'}).click();
+      const preview=overview.getByRole('region',{name:'来源只读预览'});
+      await preview.getByLabel('起始日期').fill('2024-01-01');
+      await preview.getByLabel('结束日期').fill('2024-01-03');
+      await preview.getByRole('button',{name:'读取首批'}).click();
+      await preview.getByText(/SYN/).waitFor();
+      await preview.getByRole('button',{name:'关闭预览'}).click();
       await overview.getByRole('button',{name:'查询交易日期'}).click();
       await overview.getByText('交易日期与时段').waitFor();
       const qualityForm=overview.locator('form').filter({hasText:'生成质量报告'});
