@@ -185,6 +185,9 @@ try {
     if (syntheticWorkerE2E) {
       const overview=raw.getByRole('region',{name:'数据中心总览'});
       await overview.getByText(/Worker 运行中/).waitFor();
+      const provider=overview.locator('article').filter({hasText:'synthetic-csv'});
+      await provider.getByRole('button',{name:'检查连接'}).click();
+      await provider.getByText('AVAILABLE').waitFor();
       await overview.getByText(/通达信本地日线/).waitFor();
       await overview.getByRole('button',{name:'查看版本血缘'}).first().click();
       await overview.getByRole('region',{name:'版本血缘'}).getByText(/来源指纹/).waitFor();

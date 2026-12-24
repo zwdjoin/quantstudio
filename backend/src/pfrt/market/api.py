@@ -140,7 +140,7 @@ class APIBoundary:
   except asyncio.TimeoutError:
    if not started:await reject('REQUEST_DEADLINE',504)
    else:raise
-def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,local_worker_enabled=False,web_origin=WEB,local_backup_root=None,local_restore_root=None,local_source_registry=None):
+def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,local_worker_enabled=False,web_origin=WEB,local_backup_root=None,local_restore_root=None,local_source_registry=None,provider_catalog=None):
  if len(native_token)<32 or len(web_code)<32:raise ValueError('EPHEMERAL_SECRET_LENGTH')
  if local_restore_root is not None and local_backup_root is None:raise ValueError('BACKUP_ROOT_REQUIRED')
  if local_backup_root is not None:
@@ -239,6 +239,20 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
    try:return storage_inventory(local_day_root)
    except Exception:raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
   return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/data-center/providers')
+ async def data_center_providers():
+  if provider_catalog is None:return {'items':[]}
+  from pfrt.datasets.provider_access import describe_providers
+  return JSONResponse({'items':describe_providers(*provider_catalog)},headers={'Cache-Control':'no-store'})
+ @app.post('/api/v1/data-center/providers/{source}/check')
+ async def data_center_provider_check(source:str):
+  if provider_catalog is None:raise HTTPException(404,'PROVIDER_NOT_FOUND')
+  from pfrt.datasets.provider_access import check_provider
+  def check():
+   try:return check_provider(provider_catalog,source)
+   except KeyError:raise HTTPException(404,'PROVIDER_NOT_FOUND') from None
+   except PermissionError:raise HTTPException(403,'PROVIDER_NOT_AUTHORIZED') from None
+  return JSONResponse(await work(check),headers={'Cache-Control':'no-store'})
  @app.get('/api/v1/data-center/sources')
  async def data_center_sources():
   # Only server-configured local sources are visible. Configuration never

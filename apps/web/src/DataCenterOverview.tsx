@@ -6,6 +6,8 @@ const pageSize=10
 export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(version:string)=>void}) {
   const [overview,setOverview]=useState<any>()
   const [sources,setSources]=useState<any[]>([])
+  const [providers,setProviders]=useState<any[]>([])
+  const [providerChecks,setProviderChecks]=useState<Record<string,string>>({})
   const [page,setPage]=useState<any>()
   const [offset,setOffset]=useState(0)
   const [revision,setRevision]=useState(0)
@@ -42,8 +44,8 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     let active=true
     setLoading(true);setError('')
     Promise.all([api('/api/v1/data-center/overview'),api('/api/v1/data-center/sources'),
-      api(`/api/v1/data-center/versions?offset=${offset}&limit=${pageSize}`),api('/api/v1/data-center/backups')])
-      .then(([o,s,p,b])=>{if(active){setOverview(o);setSources(s.items);setPage(p);setBackups(b)}})
+      api(`/api/v1/data-center/versions?offset=${offset}&limit=${pageSize}`),api('/api/v1/data-center/backups'),api('/api/v1/data-center/providers')])
+      .then(([o,s,p,b,c])=>{if(active){setOverview(o);setSources(s.items);setPage(p);setBackups(b);setProviders(c.items)}})
       .catch(()=>{if(active)setError('数据中心读取失败，请检查本地服务')})
       .finally(()=>{if(active)setLoading(false)})
     return ()=>{active=false}
@@ -62,6 +64,11 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   async function compare(version:string){
     try{setDifference(await api(`/api/v1/data-center/compare?before=${version}&after=${overview.latest.version}`))}
     catch{setError('版本比较失败')}
+  }
+  async function checkProvider(id:string){
+    try{const result=await api('/api/v1/data-center/providers/'+encodeURIComponent(id)+'/check',{},'POST')
+      setProviderChecks(old=>({...old,[id]:result.status}))}
+    catch{setProviderChecks(old=>({...old,[id]:'检查失败或未授权'}))}
   }
   async function saveSource(){
     try{await api('/api/v1/data-center/sources/tdx-local',{name:sourceName,accept_new_tasks:acceptTasks},'PUT');setEditing(false);setRevision(r=>r+1)}
@@ -106,6 +113,13 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
       {editing&&<form onSubmit={e=>{e.preventDefault();void saveSource()}}><label>显示名称 <input required maxLength={60} value={sourceName} onChange={e=>setSourceName(e.target.value)}/></label>
         <label><input type="checkbox" checked={acceptTasks} onChange={e=>setAcceptTasks(e.target.checked)}/> 接受新的导入任务</label>
         <p>暂停后拒绝新导入，已排队和执行中的任务不受影响。</p><button type="submit">保存</button><button type="button" onClick={()=>setEditing(false)}>取消</button></form>}</article>)}
+    <h3>其他本地数据源</h3>
+    {!loading&&!providers.length&&<p>尚未注册 CSV 或 SQLite 数据源</p>}
+    {providers.map(p=><article key={p.id}><p>{p.id} · {p.type} · {p.health}</p>
+      {p.capabilities.map((c:any)=><p key={c.dataset+c.frequency}>{c.dataset} · {c.frequency} · 本地读取 {c.read_ready?'获准':'未获准'} ·
+        {' '}授权 {Object.entries(c.uses).filter(([,v])=>v).map(([k])=>k).join(', ')||'无'}</p>)}
+      <button disabled={!p.capabilities.every((c:any)=>c.read_ready)} onClick={()=>void checkProvider(p.id)}>检查连接</button>
+      {providerChecks[p.id]&&<span role="status"> {providerChecks[p.id]}</span>}</article>)}
     <h3>Raw 数据集版本</h3>
     {page&&!page.total&&<p>尚无已提交版本</p>}
     {page?.items.map((v:any)=><article key={v.version}><p><code>{v.version}</code> · {v.records} 条 · {v.partitions} 分区 {v.active&&'· 当前读取版本'}</p>

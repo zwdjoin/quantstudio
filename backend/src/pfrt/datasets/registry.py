@@ -115,7 +115,7 @@ class ProviderRegistry:
             return True
         return False
 
-    def fetch_batches(self, source, request):
+    def fetch_batches(self, source, request, *, cancelled=lambda:False):
         """Retry transient errors before yielding. Legacy fetch is a bounded single page."""
         seen = {request.cursor}
         while True:
@@ -123,7 +123,10 @@ class ProviderRegistry:
             provider = self._entries[source].provider
             for attempt in range(2):
                 try:
-                    if hasattr(provider, "fetch_page"):
+                    if cancelled():raise RuntimeError("PROVIDER_CANCELLED")
+                    if callable(getattr(type(provider), "fetch_page_cancelled", None)):
+                        rows, cursor = provider.fetch_page_cancelled(request,cancelled)
+                    elif hasattr(provider, "fetch_page"):
                         rows, cursor = provider.fetch_page(request)
                     else:
                         if request.cursor is not None or request.instruments:
@@ -131,6 +134,9 @@ class ProviderRegistry:
                         rows = provider.fetch(request.dataset, request.start, request.end)
                         cursor = None
                     break
+                except RuntimeError as exc:
+                    if cancelled():raise RuntimeError("PROVIDER_CANCELLED") from None
+                    raise RuntimeError("PROVIDER_FETCH_FAILED") from None
                 except (TimeoutError, ConnectionError):
                     if attempt:
                         raise RuntimeError("PROVIDER_UNAVAILABLE") from None
