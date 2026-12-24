@@ -1,0 +1,61 @@
+import React, { useEffect, useRef, useState } from 'react';
+import type { StrategyService, BacktestRun, BacktestSummary } from '../services/strategy';
+
+export function StrategyApiWorkbench({ service, version, asOf, instrumentId }: { service: StrategyService; version: string; asOf: string; instrumentId?: string }) {
+  const [definition, setDefinition] = useState({ version, instrumentId: instrumentId || '', start: '2024-01-02', end: '2024-01-08', asOf, formula: 'MA(C,2)', initialCash: '1000', quantity: 10, commissionPerFill: '1' });
+  const [name, setName] = useState('日线研究回测');
+  const [runs, setRuns] = useState<BacktestSummary[]>([]);
+  const [run, setRun] = useState<BacktestRun | null>(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+  const lock = useRef(false);
+  async function refresh() { setRuns(await service.list()); }
+  useEffect(() => { let active = true; const controller = new AbortController(); service.list(controller.signal).then(items => { if (active) setRuns(items); }).catch(e => { if (active) setError(String(e)); }); return () => { active = false; controller.abort(); }; }, [service]);
+  async function action(fn: () => Promise<void>) {
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setError(''); setNotice('');
+    try { await fn(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+    finally { lock.current = false; setBusy(false); }
+  }
+  async function select(id: string) {
+    if (!id) { setRun(null); return; }
+    await action(async () => {
+      const item = await service.get(id); const d = item.definition;
+      setRun(item); setName(item.name);
+      setDefinition({ version: String(d.version), instrumentId: String(d.instrument_id), start: String(d.start), end: String(d.end), asOf: String(d.as_of), formula: String(d.formula), initialCash: String(d.initial_cash), quantity: Number(d.quantity), commissionPerFill: String(d.commission_per_fill) });
+    });
+  }
+  const field = (key: 'version'|'instrumentId'|'start'|'end'|'asOf'|'formula'|'initialCash'|'commissionPerFill', label: string, type = 'text') =>
+    <label>{label}<input aria-label={label} type={type} value={definition[key]} onChange={e => setDefinition(d => ({ ...d, [key]: e.target.value }))}/></label>;
+  const curve = run?.result.equity_curve || [];
+  const values = curve.map(p => p.equity === null ? null : Number(p.equity));
+  const known = values.filter((v): v is number => v !== null && Number.isFinite(v));
+  const min = Math.min(...known), max = Math.max(...known);
+  const points = values.map((v, i) => v === null ? '' : `${i * 100 / Math.max(1, values.length - 1)},${95 - (v - min) * 90 / Math.max(1, max - min)}`).filter(Boolean).join(' ');
+  return <section className="prototype-strategy">
+    <header><div><h2>策略实验室</h2><small>API · 合成日线研究回测 · 单标的 / 原始价格</small></div>
+      <button disabled={busy || !definition.version || !definition.instrumentId} onClick={() => void action(async () => { setRun(await service.run(name, definition)); await refresh(); setNotice('同步运行完成'); })}>运行日线回测</button>
+      <button disabled={busy || !run} onClick={() => void action(async () => { if (!run) return; const r = await service.replay(run.id); setRun(r.replay); await refresh(); setNotice(r.matches_original ? '复现完成，账本结果一致' : '复现结果与原运行不同'); })}>复现回测</button>
+    </header>
+    <div className="strategy-layout">
+      <aside className="strategy-directory"><h3>回测历史</h3><button onClick={() => setRun(null)}>新建运行</button>{runs.map(r => <button key={r.id} onClick={() => void select(r.id)}>{r.name}<small>{r.started_at} · {r.status}</small></button>)}</aside>
+      <main className="strategy-editor">
+        <div className="strategy-meta"><label>运行名称<input value={name} onChange={e => setName(e.target.value)}/></label>{field('version','数据版本')}</div>
+        <div className="strategy-workarea">
+          <section className="code-editor"><div>受限公式 · 收盘与公式比较</div><textarea aria-label="回测公式" value={definition.formula} onChange={e => setDefinition(d => ({ ...d, formula: e.target.value }))}/></section>
+          <aside className="strategy-signals"><h3>执行规则</h3><article>收盘高于公式时产生买入信号</article><article>收盘低于公式时产生卖出信号</article><article>下一交易日开盘成交。固定数量和手续费。</article><article>滑点、公司行为和风控参数尚不支持</article></aside>
+          <aside className="strategy-params"><h3>回测配置</h3>{field('instrumentId','回测标的')}{field('start','开始日期','date')}{field('end','结束日期','date')}{field('asOf','PIT 时点')}{field('initialCash','初始现金')}{field('commissionPerFill','单次手续费')}<label>固定股数<input type="number" min="1" value={definition.quantity} onChange={e => setDefinition(d => ({ ...d, quantity: Number(e.target.value) }))}/></label></aside>
+        </div>
+        {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
+        <div className="strategy-results"><h3>回测结果</h3>{run ? <>
+          <p>{run.status} · {run.result.source} · {run.result.license} · {run.result.quality_status}</p>
+          <p>期末权益 {run.result.equity ?? '未知'} CNY · 现金 {run.result.cash} · 持仓 {run.result.position}</p>
+          <section className="equity-demo"><h3>权益曲线</h3><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points={points}/></svg></section>
+          <h3>成交记录</h3><table><thead><tr><th>日期</th><th>方向</th><th>价格</th><th>数量</th><th>手续费</th></tr></thead><tbody>{run.result.fills.map((f,i) => <tr key={i}><td>{f.fill_date}</td><td>{f.side}</td><td>{f.price}</td><td>{f.quantity}</td><td>{f.commission}</td></tr>)}</tbody></table>
+          <p>{run.result.limitations.join(' · ')}</p>
+        </> : <p>尚无运行结果。策略版本管理、研究关联和独立实验接口尚未提供。</p>}</div>
+      </main>
+    </div>
+  </section>;
+}

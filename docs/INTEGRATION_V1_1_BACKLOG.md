@@ -195,3 +195,17 @@
 
 - Phase 4 ResearchService、研究页面及测试交付：`e682227`（`feat(ui): integrate research workbench service`）。
 - 本 Backlog 的提交 SHA 记录随紧随其后的文档检查点提交。
+
+## Phase 5 — 策略实验室与日线回测
+
+| 能力 | 实际后端边界 |
+|---|---|
+| 策略定义、版本、代码管理 | 未实现独立资源。现有回测定义保存受限公式和参数快照，不执行任意代码。 |
+| 回测执行 | POST /api/v1/backtest-runs 同步执行并写入 SQLite；GET 列表为摘要，GET /{id} 返回完整定义和结果。POST /{id}/replay 重新计算并保存关联快照。 |
+| 模型与数据 | backend/src/pfrt/backtest.py、market/api.py 和 market/configuration.py 实现单标的日线原始价格、固定数量与单次手续费、收盘信号下一交易日开盘成交。版本与 PIT 锁定，检查交易日覆盖和上市范围，拒绝不支持的公司行为。仅 synthetic-m11 / project-test-only 数据。 |
+| 结果 | 权益序列、现金、持仓、成交、订单及未知估值状态。没有独立绩效指标、滑点、组合、任务取消或日志接口。 |
+| 实验与研究关联 | 回测历史为运行快照。独立 Experiment、Research Run 关联字段和策略版本资源未实现。 |
+
+新增 StrategyService API Adapter 与 StrategyApiWorkbench，复用工作区和策略布局。API 模式显示受限公式、版本、PIT、日期、成本、权益和成交，支持历史恢复及复现。DEMO 模式保留原型策略和明确标记的模拟运行。API 错误不回退 DEMO，超时提示先查询历史，避免重复创建。
+
+验证使用本地隔离合成后端。生产服务及许可数据联调保持 Pending。

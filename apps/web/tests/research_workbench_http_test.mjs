@@ -136,5 +136,14 @@ try {
   const apiRuns=await fetch('http://127.0.0.1:8785/api/v1/research-runs',{headers}).then(r=>r.json());
   assert.ok(apiScreens.screens.some(x=>x.name==='ResearchService HTTP 合成筛选'));
   assert.ok(apiRuns.runs.some(x=>x.name==='ResearchService HTTP 合成筛选'&&x.status==='COMPLETED'));
+  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'策略实验室'}).click();
+  await page.getByLabel('数据版本').fill(currentVersion);
+  await page.getByLabel('回测标的').fill('INS_SYN_00001');
+  await page.getByRole('button',{name:'运行日线回测'}).click();
+  await page.getByText(/期末权益 .* CNY/).waitFor();
+  await page.getByRole('button',{name:'复现回测'}).click();
+  await page.getByText('复现完成，账本结果一致').waitFor();
+  const strategyRuns=await fetch('http://127.0.0.1:8785/api/v1/backtest-runs',{headers}).then(r=>r.json());
+  assert.ok(strategyRuns.runs.length>=4);
   console.log('PASS: synthetic-backend real HTTP pool/screen/formula/run/replay, API ResearchService browser save/snapshot against the live test server, and persistence across API restart');
 } finally { if(browser) await browser.close(); await stop(web); await stop(api); await rm(root,{recursive:true,force:true}); }
