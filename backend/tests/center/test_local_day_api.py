@@ -144,6 +144,30 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         status,inventory=await self.get(path='/api/v1/data-center/backups')
         self.assertEqual((status,inventory['items']),(200,[{'id':backup,'verification':'NOT_CHECKED'}]))
 
+    async def test_calendar_quality_report_http_and_history(self):
+        from backend.tests.center.test_calendar_quality import calendar
+        from pfrt.datasets.trading_calendar import CalendarRegistry
+        from pfrt.datasets.quality_evidence import QualityEvidence,QualityEvidenceRegistry
+        calendars=CalendarRegistry([calendar()])
+        evidence=QualityEvidenceRegistry([QualityEvidence(self.version,'synthetic-m11','XSHG','equity',
+            'INS_SYN_00000','e1','SYNTHETIC','a'*64,
+            {'2024-01-02':'ACTIVE','2024-01-03':'SUSPENDED','2024-01-04':'ACTIVE'},'2024-01-04')])
+        self.launch(calendar_catalog=calendars,quality_evidence=evidence,quality_synthetic=True)
+        base='/api/v1/data-center'
+        self.assertEqual((await self.get(path=base+'/calendars'))[1]['items'][0]['market'],'XSHG')
+        status,days=await self.get('start=2024-01-01&end=2024-01-06',path=base+'/calendars/cal/v1')
+        self.assertEqual((status,days['items'][-1]['state']),(200,'UNKNOWN'))
+        body=dict(version=self.version,calendar_id='cal',calendar_version='v1',instrument_id='INS_SYN_00000',
+                  start='2024-01-02',end='2024-01-04',as_of='2024-01-10T00:00:00Z')
+        status,result=await self.get(path=base+'/quality/reports',method='POST',body=body)
+        self.assertEqual(status,200,result)
+        self.assertEqual(result['report']['suspended_days'],1)
+        self.assertEqual(result['report']['coverage'],1)
+        self.assertEqual((await self.get('version='+self.version,path=base+'/quality/reports'))[1]['items'][0]['id'],result['id'])
+        self.assertEqual((await self.get(path=base+'/quality/reports/'+result['id']))[1],result['report'])
+        self.assertEqual((await self.get(path=base+'/quality/reports',token='wrong',method='POST',body=body))[0],401)
+        self.assertEqual((await self.get(path=base+'/quality/reports',method='POST',body=dict(body,instrument_id='bad')))[0],422)
+
     async def test_authorization_and_errors(self):
         self.launch(local_day_root=self.root)
         with patch("pfrt.datasets.day_store.summary", return_value={"version": VERSION}) as summary:

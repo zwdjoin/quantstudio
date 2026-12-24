@@ -188,6 +188,16 @@ try {
       const provider=overview.locator('article').filter({hasText:'synthetic-csv'});
       await provider.getByRole('button',{name:'检查连接'}).click();
       await provider.getByText('AVAILABLE').waitFor();
+      await overview.getByRole('button',{name:'查询交易日期'}).click();
+      await overview.getByText('交易日期与时段').waitFor();
+      const qualityForm=overview.locator('form').filter({hasText:'生成质量报告'});
+      await qualityForm.getByLabel('合成版本').fill(initialVersion);
+      await qualityForm.getByLabel('证券标识').fill('INS_SYN_00000');
+      await qualityForm.getByLabel('开始日期').fill('2024-01-02');
+      await qualityForm.getByLabel('结束日期').fill('2024-01-04');
+      await qualityForm.getByLabel('查询时点').fill('2024-01-10T00:00:00Z');
+      await qualityForm.getByRole('button',{name:'生成质量报告'}).click();
+      await overview.getByRole('region',{name:'日历质量报告'}).getByText(/覆盖 1/).waitFor();
       await overview.getByText(/通达信本地日线/).waitFor();
       await overview.getByRole('button',{name:'查看版本血缘'}).first().click();
       await overview.getByRole('region',{name:'版本血缘'}).getByText(/来源指纹/).waitFor();
