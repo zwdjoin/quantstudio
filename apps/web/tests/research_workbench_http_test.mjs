@@ -145,5 +145,11 @@ try {
   await page.getByText('复现完成，账本结果一致').waitFor();
   const strategyRuns=await fetch('http://127.0.0.1:8785/api/v1/backtest-runs',{headers}).then(r=>r.json());
   assert.ok(strategyRuns.runs.length>=4);
+  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'数据中心'}).click();
+  await page.getByText('质量 VALIDATED_SYNTHETIC · SYNTHETIC').waitFor();
+  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'验证中心'}).click();
+  await page.getByRole('button',{name:'读取质量证据'}).click();
+  await page.getByText('版本元数据证据').waitFor();
+  assert.match(await page.locator('.qc-detail pre').innerText(),/synthetic-m11/);
   console.log('PASS: synthetic-backend real HTTP pool/screen/formula/run/replay, API ResearchService browser save/snapshot against the live test server, and persistence across API restart');
 } finally { if(browser) await browser.close(); await stop(web); await stop(api); await rm(root,{recursive:true,force:true}); }
