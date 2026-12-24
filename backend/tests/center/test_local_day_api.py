@@ -145,10 +145,16 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((status,inventory['items']),(200,[{'id':backup,'verification':'NOT_CHECKED'}]))
 
     async def test_calendar_quality_report_http_and_history(self):
-        from backend.tests.center.test_calendar_quality import calendar
+        from pfrt.datasets.trading_calendar import CalendarEntry,CalendarVersion
+        from pfrt.datasets.standard_model import TradingCalendarDay,TradingSession
+        days=[]
+        for on in ('2024-01-02','2024-01-03','2024-01-04'):
+            session=TradingSession(on+'T09:30:00+08:00',on+'T15:00:00+08:00','Asia/Shanghai','day')
+            days.append(CalendarEntry(TradingCalendarDay('cal','XSHG',on,True,(session,)),'OPEN'))
+        calendar=CalendarVersion('cal','XSHG','equity','v1','synthetic','a'*64,'SYNTHETIC',tuple(days))
         from pfrt.datasets.trading_calendar import CalendarRegistry
         from pfrt.datasets.quality_evidence import QualityEvidence,QualityEvidenceRegistry
-        calendars=CalendarRegistry([calendar()])
+        calendars=CalendarRegistry([calendar])
         evidence=QualityEvidenceRegistry([QualityEvidence(self.version,'synthetic-m11','XSHG','equity',
             'INS_SYN_00000','e1','SYNTHETIC','a'*64,
             {'2024-01-02':'ACTIVE','2024-01-03':'SUSPENDED','2024-01-04':'ACTIVE'},'2024-01-04','2024-01-05T00:00:00Z')])

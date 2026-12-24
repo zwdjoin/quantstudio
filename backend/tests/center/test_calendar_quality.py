@@ -59,7 +59,10 @@ class CalendarQualityTests(unittest.TestCase):
 
     def test_invalid_rows_and_source_conflict(self):
         from pfrt.datasets.calendar_quality import evaluate_source_conflicts
-        from backend.tests.center.test_reconcile import BAR
+        BAR=dict(instrument_id='SYN',period='1d',trade_date='2025-01-02',source='A',
+                 open='10',high='12',low='9',close='11',volume='100',turnover='1050',
+                 status='TRADING',currency='CNY',quality='VALID',revision=1,
+                 event_time='2025-01-02T07:00:00Z',available_at='2025-01-02T07:01:00Z')
         row=dict(instrument_id='WRONG',trade_date='2024-01-02')
         report=self.evaluate([row],calendar())
         self.assertEqual(report['issue_counts']['INSTRUMENT_INVALID'],1)
