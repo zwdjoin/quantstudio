@@ -137,3 +137,56 @@
 - `security_master_api_browser_test.mjs` 增加 Preferences GET/PUT、Facts query 合成路由及 Dashboard 添加/行情移除的共享状态断言；明确点击搜索行的证券选择按钮，避免对含多个操作按钮的行做中心坐标点击。
 - `data_status_browser_test.mjs` 同样改为选择证券操作按钮，并先将测试证券状态归一为未加入，再验证加入，避免依赖浏览器上下文中的原型自选初始状态。
 - `import_http_browser_test.mjs` 在调用 API 基本面查询前显式选择 API 模式；响应断言改为 adapter 输出的 `API · project-test-only`。HTTP 服务仍为该脚本创建的合成测试服务。
+
+## Phase 4 — ResearchService 与研究中心（2026-12-24）
+
+### 后端研究能力契约矩阵（以实际路由、执行代码、SQLite 存储和测试为准）
+
+| 能力/实体 | 契约和结果语义 | 状态 | 证据 |
+|---|---|---|---|
+| A. Screen 条件筛选 | `POST /api/v1/screen`，请求为 `ScreenRequest`：32 位小写 hex `version`、`as_of`、`effective_on`、`price_view`、`anchor`、最多 100 个 `instrument_ids`、AND/OR、1–8 条 `{field,operator,value}`、sort_by、descending。字段为 close/revenue/sma3；同步读取版本化 master/bars/facts，返回筛选行及 source/license/quality/synthetic/coverage、版本和 PIT、条件、缺失策略。 | 已实现且有测试 | `backend/src/pfrt/market/api.py:62-72,311-381`；`backend/src/pfrt/research.py:155`；`backend/tests/research/test_research_api.py`。仅接受当前合成验证数据集。 |
+| B. Screen 配置管理 | `GET/POST /api/v1/screens`、`PUT/DELETE /api/v1/screens/{id}`。POST/PUT body 为 `{name,definition,expected_revision?}`；创建禁止 expected_revision，更新/删除要求当前 revision。名称 1–80 字、大小写不敏感唯一；更新采用 SQLite revision compare-and-swap。配置响应含 id/name/definition/revision/created_at/updated_at，不包含执行结果。 | 已实现且有测试 | `api.py:74-78,383-396`；`backend/src/pfrt/market/configuration.py:80-110`；`backend/tests/research/test_research_api.py` 检查冲突、重启恢复及 revision 递增。 |
+| C. Research Run Snapshot | `POST /api/v1/research-runs` 接收 `{name,definition}`，请求内同步执行 screen 后追加持久化运行记录；返回 UUID、COMPLETED、started_at/completed_at、definition 和完整 result。每次 POST 都是新快照；契约没有幂等键。 | 已实现且有测试 | `api.py:397-408`；`backend/src/pfrt/market/configuration.py:112-151`；`backend/tests/research/test_research_api.py::test_research_run_snapshot_replay_and_restart`。 |
+| D. Research Task | 后端没有独立异步任务资源、排队、取消、进度生命周期或 task 状态查询。同步 Screen/Run 不映射为异步任务。 | 未实现 | 已检查研究路由和测试；没有 task/cancel 端点。前端不显示伪造进度、取消或日志。 |
+| E. Research Result | 筛选结果直接在 `POST /screen` 响应中返回；Run 的结果作为不可变快照一起保存，并随 Run detail 返回。它不是回测结果。 | 已实现且有测试 | `api.py:311-381,402-408`；Research Run API 测试断言结果证券、PIT、synthetic 范围。 |
+| F. 实验历史 | `GET /api/v1/research-runs?limit=1..100&offset=0..10000` 返回摘要分页；`GET /{run_id}` 返回完整快照；重启后 SQLite 可恢复。 | 已实现且有测试 | `api.py:397-400`；`configuration.py:112-151`；研究 API 测试含分页/重启恢复。 |
+| G. 研究池 | `GET /api/v1/pool` 是版本化证券池，不等同研究候选池 CRUD；未发现研究池候选集合独立保存/管理契约。 | 部分实现 | 证券池接口可供范围选择；候选集合持久化未实现。前端暂不伪造研究池管理能力。 |
+| H. 运行日志 | 无独立日志端点或逐条日志持久化。Run 只有开始/完成时间、状态及结果快照。 | 未实现 | 路由与 SQLite Run 模型未发现日志契约。 |
+| I. 结果复现 | `POST /api/v1/research-runs/{id}/replay` 同步用原定义重跑并产生新的 `replay_of` 快照，返回 `matches_original`；它是重新执行，不是重播后台日志。 | 已实现且有测试 | `api.py:408+`、`configuration.py:112-151`、研究 API 测试复现结果一致及持久化。 |
+| J. PIT/版本 | `as_of` 与 `effective_on` 分开传递；Screen 的 facts 查询经 Center 按 `available_at <= as_of` 取可见修订，行情筛选也绑定 version/as_of，adjusted 需要 anchor。财务报告期不替代披露/可用时点。当前允许的版本为 synthetic-m11/project-test-only/VALIDATED_SYNTHETIC。 | 已实现且有测试（合成范围） | `api.py:311-381`、`backend/src/pfrt/datasets/center_model.py`、研究 API PIT 用例。生产数据集和生产联调仍 Pending。 |
+| 认证与错误 | API 复用已存在 Web Cookie / Native Bearer 边界；输入/版本/范围错误由 HTTP 错误返回，更新冲突会失败关闭。无 UI fallback。 | 已实现且有测试 | 市场 API auth middleware、`api.py`、后端研究 API 测试；本轮浏览器 fixture 验证 401 透传及无 DEMO 回退。 |
+
+### 实体边界
+
+- **Screen** 是一次同步条件筛选及其即时响应，不是持久任务。
+- **Saved Screen** 是 ScreeningAssets 中带 revision 的筛选定义配置，不保存结果。
+- **Research Run** 是执行一次同步筛选后保存的 append-only definition/result snapshot。
+- **Research Task**、独立异步进度和日志当前不存在，不由 UI 创造。
+- **Experiment**、研究候选池 CRUD 也没有在此 API 范围实现；不要把 Run 记录命名或呈现为完整实验管理。
+
+### ResearchService 与页面接入
+
+- 新增 `apps/web/src/services/research.ts`：DEMO/API 同一 `ResearchService`；API 通过真实路由映射 snake_case、传递认证、version/as-of/effective date/price view/anchor/证券范围/条件；支持 AbortSignal、15 秒默认 timeout、错误语义和结果上下文校验。API 请求失败不会切换 DEMO。
+- Research Run 列表严格映射后端 summary schema；选择历史后按 ID 加载完整 definition/result。真实页面 HTTP 验证曾暴露 summary 被误当详情的错误，已拆分 `ResearchRunSummary` 与 `ResearchRun` 并加回归。Screen response 校验 transport、`synthetic-m11` 数据源、许可/质量/coverage、版本/PIT、adjustment anchor、条件、证券范围与返回行数。
+- DEMO 只从现有原型证券 Service 取证券，并明确 `SYNTHETIC / DEMO`。现有原型数据没有 MA(3)/revenue 字段，DEMO 条件筛选对此两项按未知不匹配处理，不再推导或编造值。Saved Screens 和 Run snapshots 按 `qs.integration.research.demo.v1` 独立持久化；API 记录不会进入该 DEMO 存储。
+- 新增 `apps/web/src/workspace/ResearchApiWorkbench.tsx`；API 模式在既有 WorkspaceShell/Research Center 路由内展示证券搜索、稳定 instrument ID 范围、数据版本、PIT、有效日期、价格口径/锚点、服务支持的条件、同步执行、筛选结果、配置创建/修订/恢复、Run 创建/历史详情/重跑。运行状态只标记同步完成快照，不展示虚构的异步进度、取消按钮或日志。
+- 修改 `apps/web/src/main.tsx` 将显式 API 模式接入 API Research Workbench；DEMO 模式保留原有原型研究视图和 Adapter，不改变现有页面壳层、图表或金融计算。
+- 配置恢复会回填完整定义，包括版本、PIT 对应日期、证券范围和条件；切换到历史配置时清空与旧定义不匹配的筛选结果，避免用户误认为旧结果已按新配置计算。Research Run 详情恢复定义及持久化结果。
+
+### Phase 4 验证证据
+
+- `npm run build --prefix apps/web`：通过，TypeScript 与 Vite build 通过；仍有既存 >500 kB chunk advisory。
+- `node apps/web/tests/research_service_contract_test.mjs`：通过；真实 Chrome 内测试 API 请求字段、版本/PIT/adjustment anchor、Cookie/Bearer 认证传递、屏幕配置 revision CAS、401 错误隔离、请求 timeout、DEMO 配置/运行刷新持久化、缺失 DEMO 字段不被推导。响应是确定性 synthetic fixture。
+- `node apps/web/tests/research_service_browser_test.mjs`：通过；真实 Chrome/Playwright 交互 API 模式：同步筛选、配置新建与更新、刷新后配置查询/恢复、修改后再保存、Research Run 快照/历史恢复、API 错误与原请求重试、离开后 DEMO 隔离。浏览器 API 响应是明确 synthetic fixture，不是生产后端联调。
+- 研究中心实际 HTTP 后端：`node apps/web/tests/research_workbench_http_test.mjs` 通过（需 `PFRT_PYTHON=/opt/homebrew/bin/python3.11` 和本机 Chrome）；该测试启动隔离临时后端和 synthetic 数据，验证真实 HTTP 认证、pool/screen、旧研究页面及新 API Research Workbench 的真实 Service 请求、配置写入、Run 创建，以及配置/快照服务重启持久化。**这是本地合成后端端到端证据，不是生产数据或生产服务联调。**
+- `apps/web/tests/import_http_browser_test.mjs`：通过（同 Python/Chrome 环境变量）；修复了测试在 `/bars` 响应触发页面导航后延迟读取响应体的时序，保留数据版本/账本/PIT 等原断言。不是为了迁就失败而弱化断言。
+- 证券主数据、行情、Watchlist/Fundamentals、MA/RSI、图表交互、WorkspaceShell、DataStatus、状态矩阵、研究/数据重试、预览 HTTP、页面异常和可视性浏览器测试均通过。
+- 生产 API 联调：**Pending**。独立后端/生产授权和数据未提供；现有后端契约仅接受 project-test-only 合成版本，不宣称真实证券/生产业务验收。
+
+### 尚未实现或验证
+
+1. 异步 Research Task、取消、运行日志：后端接口不存在，保持 unavailable。
+2. 独立研究池候选 CRUD、Experiment 管理：没有对应已核实契约。
+3. API 模式配置错误冲突的实际 SQLite/浏览器 UI 表现：后端和 Service revision contract 有确定性测试，但 UI 对 409 的冲突文案/恢复操作仍可继续专项完善。
+4. 真实生产后端、生产数据、许可及数据版本联调：Pending；上述浏览器与 HTTP 验证均使用合成数据。
+5. Prototype V1.0 原视觉验收状态仍是 Pending，本阶段未修改或提升其状态。

@@ -186,7 +186,7 @@ try {
   assert.equal(await page.getByText(/导入已提交/).count(), 0, 'a dropped receipt must not be shown as a confirmed client result');
 
   const importResponsePromise = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/imports');
-  const nextBarsPromise = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/bars');
+  const nextBarsPromise = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/bars').then(async response => ({ response, data: await response.json() }));
   await page.getByRole('button', { name: '确认并发布导入' }).click();
   const importResponse = await importResponsePromise;
   assert.equal(importResponse.status(), 200);
@@ -200,7 +200,7 @@ try {
   assert.equal(receipt.license, 'project-test-only');
   assert.notEqual(receipt.version, initialVersion);
   const plotted = await nextBarsPromise;
-  const plottedData = await plotted.json();
+  const plottedData = plotted.data;
   assert.equal(plottedData.version, receipt.version);
   assert.equal(plottedData.rows.find(row => row.trade_date === '2024-01-02').close, '11');
   assert.equal(plottedData.rows.find(row => row.trade_date === '2024-01-02').revision, 2);

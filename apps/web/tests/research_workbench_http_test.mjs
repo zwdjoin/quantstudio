@@ -114,5 +114,27 @@ try {
   await page.getByText('复现完成，账本结果一致',{exact:true}).waitFor();
   assert.equal(screens.screens[0].name,'HTTP 合成筛选'); assert.equal(formulas.formulas[0].name,'HTTP MA 三'); assert.equal(runs.count,2);
   const original=runs.runs.find(x=>!x.replay_of); const originalDetail=await fetch(`http://127.0.0.1:8785/api/v1/research-runs/${original.id}`,{headers}).then(r=>r.json()); assert.equal(originalDetail.result.rows[0].instrument_id,'INS_SYN_00002');
-  console.log('PASS: real HTTP pool query, Python read-only client, screening, formula and research snapshot/replay, saved daily backtest selection/replay after API restart, and persistence (synthetic test data)');
+  await page.getByLabel('证券主数据模式').selectOption('api');
+  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'研究中心'}).click();
+  await page.getByRole('heading',{name:'研究中心 · 版本化条件筛选'}).waitFor();
+  const currentVersion=(await fetch('http://127.0.0.1:8785/api/v1/versions?limit=10',{headers}).then(r=>r.json())).versions[0].version;
+  await page.getByLabel('研究数据版本').fill(currentVersion);
+  await page.getByLabel('研究 PIT').waitFor();
+  await page.getByLabel('研究有效日期').fill('2024-01-08');
+  await page.getByLabel('研究证券范围').fill('INS_SYN_00000');
+  await page.getByLabel('阈值').fill('13');
+  await page.getByLabel('配置/快照名称').fill('ResearchService HTTP 合成筛选');
+  await page.getByRole('button',{name:'执行筛选'}).last().click();
+  await page.getByText('筛选结果 （1）').waitFor();
+  assert.equal(await page.locator('.research-api-table tbody tr').count(),1);
+  assert.match(await page.locator('.research-api-context').innerText(),/API.*project-test-only.*VALIDATED_SYNTHETIC.*VERSIONED_SYNTHETIC_DATASET_ONLY/);
+  await page.getByRole('button',{name:'保存筛选配置'}).click();
+  await page.waitForFunction(()=>Array.from(document.querySelector('[aria-label="API 研究配置恢复"]')?.options||[]).some(option=>option.text.includes('ResearchService HTTP 合成筛选'))).catch(async error=>{console.error('ResearchService save UI:',await page.locator('.research-api-workbench').innerText());console.error('ResearchService saved configs:',JSON.stringify(await fetch('http://127.0.0.1:8785/api/v1/screens',{headers}).then(r=>r.json())));throw error;});
+  await page.getByRole('button',{name:'创建研究运行快照'}).click();
+  await page.getByText(/运行 [0-9a-f-]+ · COMPLETED/).waitFor();
+  const apiScreens=await fetch('http://127.0.0.1:8785/api/v1/screens',{headers}).then(r=>r.json());
+  const apiRuns=await fetch('http://127.0.0.1:8785/api/v1/research-runs',{headers}).then(r=>r.json());
+  assert.ok(apiScreens.screens.some(x=>x.name==='ResearchService HTTP 合成筛选'));
+  assert.ok(apiRuns.runs.some(x=>x.name==='ResearchService HTTP 合成筛选'&&x.status==='COMPLETED'));
+  console.log('PASS: synthetic-backend real HTTP pool/screen/formula/run/replay, API ResearchService browser save/snapshot against the live test server, and persistence across API restart');
 } finally { if(browser) await browser.close(); await stop(web); await stop(api); await rm(root,{recursive:true,force:true}); }
