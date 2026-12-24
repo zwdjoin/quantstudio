@@ -4,6 +4,12 @@ from __future__ import annotations
 import re
 import threading
 import uuid
+from datetime import datetime, timezone
+import sys
+try:
+    import resource
+except ImportError:
+    resource=None
 from pfrt.market.execution import CancellationToken, ExecutionContext, ExecutionResult, LeaseLost, TaskCancelled
 from typing import Callable
 
@@ -38,6 +44,17 @@ class Worker:
         self._stop = threading.Event()
         self._gate = threading.Lock()
         self.worker_id=uuid.uuid4().hex
+        self._status_lock=threading.Lock()
+        self._status={'task_id':None,'generation':None,'last_poll_at':None,'last_heartbeat_at':None,'error_code':None}
+
+    def _update_status(self,**fields):
+        with self._status_lock:self._status.update(fields)
+
+    def status(self):
+        with self._status_lock:state=dict(self._status)
+        rss=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if resource else None
+        return dict(state,worker_id=self.worker_id,stopping=self._stop.is_set(),
+                    process_peak_rss_bytes=None if rss is None else rss if sys.platform=='darwin' else rss*1024)
 
     def stop(self):
         self._stop.set()
@@ -49,11 +66,13 @@ class Worker:
         if not self._gate.acquire(blocking=False):
             return None
         try:
+            self._update_status(last_poll_at=datetime.now(timezone.utc).isoformat(),error_code=None)
             task = self.queue.claim()
             if task is None:
                 return None
             ident = task["task_id"]
             attempt = task["attempts"]
+            self._update_status(task_id=ident,generation=attempt,last_heartbeat_at=None)
             task = self.queue.get(ident)
             handler = self.handlers.get(task["kind"])
             if handler is None:
@@ -70,6 +89,7 @@ class Worker:
                         if not self.queue.heartbeat(ident,attempt):
                             lease_lost.set()
                             return
+                        self._update_status(last_heartbeat_at=datetime.now(timezone.utc).isoformat())
                     except Exception:
                         lease_lost.set()
                         return
@@ -128,6 +148,7 @@ class Worker:
                     self.queue.finish(ident, error_code=code, retry_after_seconds=delay,attempt=attempt)
             return ident
         finally:
+            self._update_status(task_id=None,generation=None)
             if 'heartbeat_stop' in locals():
                 heartbeat_stop.set()
                 heartbeat.join(timeout=self.heartbeat_seconds+0.5)
@@ -141,5 +162,9 @@ class Worker:
     def run(self):
         """Run until stop; caller explicitly owns this bounded single-thread loop."""
         while not self._stop.is_set():
-            if self.run_once() is None:
+            try:result=self.run_once()
+            except Exception:
+                self._update_status(error_code='WORKER_POLL_FAILED')
+                result=None
+            if result is None:
                 self._stop.wait(self.poll_seconds)

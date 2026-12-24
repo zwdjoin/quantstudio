@@ -79,6 +79,8 @@ class TaskQueue:
             columns={row[1] for row in db.execute("PRAGMA table_info(tasks)")}
             for column, kind in (("progress","TEXT"),("started_at","TEXT"),("finished_at","TEXT"),("commit_started","INTEGER NOT NULL DEFAULT 0"),("retry_of","TEXT")):
                 if column not in columns: db.execute(f"ALTER TABLE tasks ADD COLUMN {column} {kind}")
+            db.execute("CREATE INDEX IF NOT EXISTS tasks_created_order ON tasks(created_at DESC,task_id DESC)")
+            db.execute("CREATE INDEX IF NOT EXISTS tasks_state_lease ON tasks(state,lease_until)")
             db.execute('BEGIN IMMEDIATE')
             now=_stamp(_now())
             recovered=db.execute("SELECT task_id FROM tasks WHERE state='running' AND (lease_until IS NULL OR lease_until<?)",(now,)).fetchall()
@@ -238,9 +240,16 @@ class TaskQueue:
             if cur.rowcount:db.execute("INSERT INTO task_events(task_id,at,state) VALUES(?,?,?)",(task_id,now,'queued'))
             return cur.rowcount==1
 
-    def list(self, limit=100):
-        if type(limit) is not int or not 1<=limit<=500: raise ValueError("TASK_LIMIT")
-        with closing(self._db()) as db:return [self._public(r) for r in db.execute("SELECT * FROM tasks ORDER BY created_at DESC LIMIT ?",(limit,))]
+    def list(self, limit=100, offset=0):
+        if type(limit) is not int or not 1<=limit<=500 or type(offset) is not int or offset<0: raise ValueError("TASK_LIMIT")
+        with closing(self._db()) as db:return [self._public(r) for r in db.execute("SELECT * FROM tasks ORDER BY created_at DESC,task_id DESC LIMIT ? OFFSET ?",(limit,offset))]
+
+    def statistics(self):
+        with closing(self._db()) as db:
+            db.execute('BEGIN')
+            counts={row[0]:row[1] for row in db.execute('SELECT state,count(*) FROM tasks GROUP BY state')}
+            expired=db.execute("SELECT count(*) FROM tasks WHERE state='running' AND (lease_until IS NULL OR lease_until<?)",(_stamp(_now()),)).fetchone()[0]
+        return {'states':counts,'total':sum(counts.values()),'expired_leases':expired}
 
     def begin_commit(self, task_id, attempt):
         now=_now();stamp=_stamp(now)

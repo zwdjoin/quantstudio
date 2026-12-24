@@ -178,6 +178,7 @@ try {
     assert.equal(await raw.locator('tbody').count(),0);
     if (syntheticWorkerE2E) {
       const overview=raw.getByRole('region',{name:'数据中心总览'});
+      await overview.getByText(/Worker 运行中/).waitFor();
       await overview.getByText(/通达信本地日线/).waitFor();
       await overview.getByRole('button',{name:'查看此版本质量'}).first().click();
       await raw.getByText(/质量报告/).first().waitFor();
