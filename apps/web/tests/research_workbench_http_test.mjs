@@ -1,6 +1,7 @@
+import { browserExecutable } from './browser_executable.mjs';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -12,11 +13,12 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
 const webRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const projectRoot = resolve(webRoot, '../..');
+await mkdir(join(projectRoot, 'work'), { recursive: true });
 const root = await mkdtemp(join(projectRoot, 'work', 'research-http-'));
 const token = 'research-http-native-' + 'n'.repeat(32);
 const code = 'research-http-pair-' + 'w'.repeat(32);
 const webOrigin = 'http://127.0.0.1:5184';
-const browserPath = existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath();
+const browserPath = browserExecutable();
 const python = process.env.PFRT_PYTHON || 'python3';
 let api, web, browser;
 function start(command, args, cwd, env) {
@@ -24,10 +26,10 @@ function start(command, args, cwd, env) {
   child.output = ''; child.stdout.on('data', x => { child.output += x.toString(); }); child.stderr.on('data', x => { child.output += x.toString(); }); return child;
 }
 async function stop(child) {
-  if (!child || child.exitCode !== null) return;
-  if (process.platform === 'win32') child.kill('SIGTERM'); else { try { process.kill(-child.pid, 'SIGTERM'); } catch {} }
-  await Promise.race([new Promise(resolve => child.once('close', resolve)), delay(2000)]);
-  if (child.exitCode === null) { if (process.platform === 'win32') child.kill('SIGKILL'); else { try { process.kill(-child.pid, 'SIGKILL'); } catch {} } }
+  if (!child) return;
+  if (process.platform === 'win32') { if (child.exitCode === null) child.kill('SIGTERM'); } else { try { process.kill(-child.pid, 'SIGTERM'); } catch {} }
+  if (child.exitCode === null) await Promise.race([new Promise(resolve => child.once('close', resolve)), delay(2000)]);
+  if (process.platform === 'win32') { if (child.exitCode === null) child.kill('SIGKILL'); } else { try { process.kill(-child.pid, 'SIGKILL'); } catch {} }
 }
 async function wait(url, status, child) {
   for (let i=0;i<160;i++) { if (child?.exitCode !== null && child?.exitCode !== undefined) throw Error(child.output); try { const r=await fetch(url,{headers:{Origin:'tauri://localhost'}}); if (r.status===status) return; } catch {} await delay(75); }
@@ -47,8 +49,8 @@ try {
   await wait(webOrigin,200,web);
   browser=await chromium.launch({headless:true,executablePath:browserPath,args:['--no-sandbox']});
   const page=await browser.newPage(); await page.goto(webOrigin);
+  await page.getByLabel('API 集成工作区').selectOption('标的池/筛选');
   await page.getByLabel('本地配对码').fill(code); await page.getByRole('button',{name:'本地授权'}).click(); await page.getByText('● 已连接',{exact:false}).waitFor();
-  await page.getByRole('button',{name:'标的池/筛选'}).click();
   await page.getByText('INS_SYN_00000',{exact:false}).first().waitFor();
   await page.getByLabel('标的池日期').fill('2024-01-08');
   await page.getByLabel('筛选名称').fill('HTTP 合成筛选'); await page.getByRole('button',{name:'运行筛选'}).click();
@@ -74,12 +76,12 @@ try {
   await page.getByRole('button',{name:'复现研究运行'}).click();
   await page.getByText('历史研究已复现，结果一致',{exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'加入自选'}).first().isDisabled(),false);
-  await page.getByRole('button',{name:'指标'}).click();
+  await page.getByLabel('API 集成工作区').selectOption('指标');
   await page.getByLabel('公式名称').fill('HTTP MA 三'); await page.getByRole('button',{name:'保存公式'}).click();
   await page.getByRole('button',{name:'应用到行情图表'}).click();
-  await page.getByRole('button',{name:'行情',exact:true}).click();
+  await page.getByLabel('API 集成工作区').selectOption('行情');
   await page.getByLabel('指标图例').getByText('MA(C,3)',{exact:false}).waitFor();
-  await page.getByRole('button',{name:'量化研究'}).click();
+  await page.getByLabel('API 集成工作区').selectOption('量化研究');
   await page.getByRole('button',{name:'运行日线回测'}).click();
   await page.getByText('期末权益 1019 CNY',{exact:false}).waitFor();
   await page.getByRole('button',{name:'复现回测'}).click();
@@ -96,10 +98,11 @@ try {
   assert.deepEqual(prefs.workspace.groups['我的自选'],['INS_SYN_00002']);
   await stop(api); api=null; await startApi();
   await page.reload();
+  await page.getByLabel('API 集成工作区').selectOption('标的池/筛选');
   await page.getByLabel('本地配对码').waitFor();
   await page.getByLabel('本地配对码').fill(code); await page.getByRole('button',{name:'本地授权'}).click();
   await page.getByText('● 已连接',{exact:false}).waitFor();
-  await page.getByRole('button',{name:'量化研究'}).click();
+  await page.getByLabel('API 集成工作区').selectOption('量化研究');
   screens=await fetch('http://127.0.0.1:8785/api/v1/screens',{headers}).then(r=>r.json());
   formulas=await fetch('http://127.0.0.1:8785/api/v1/formulas',{headers}).then(r=>r.json());
   runs=await fetch('http://127.0.0.1:8785/api/v1/research-runs',{headers}).then(r=>r.json());
@@ -112,5 +115,94 @@ try {
   await page.getByText('复现完成，账本结果一致',{exact:true}).waitFor();
   assert.equal(screens.screens[0].name,'HTTP 合成筛选'); assert.equal(formulas.formulas[0].name,'HTTP MA 三'); assert.equal(runs.count,2);
   const original=runs.runs.find(x=>!x.replay_of); const originalDetail=await fetch(`http://127.0.0.1:8785/api/v1/research-runs/${original.id}`,{headers}).then(r=>r.json()); assert.equal(originalDetail.result.rows[0].instrument_id,'INS_SYN_00002');
-  console.log('PASS: real HTTP pool query, Python read-only client, screening, formula and research snapshot/replay, saved daily backtest selection/replay after API restart, and persistence (synthetic test data)');
+  await page.getByLabel('证券主数据模式').selectOption('api');
+  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'研究中心'}).click();
+  await page.getByRole('heading',{name:'研究中心 · 版本化条件筛选'}).waitFor();
+  const currentVersion=(await fetch('http://127.0.0.1:8785/api/v1/versions?limit=10',{headers}).then(r=>r.json())).versions[0].version;
+  const chain=await page.evaluate(async version=>{
+    const {createApiSecurityMasterService}=await import('/src/services/securityMaster.ts');
+    const {createApiWatchlistService}=await import('/src/services/watchlist.ts');
+    const {createApiMarketService}=await import('/src/services/market.ts');
+    const {createApiFundamentalsService}=await import('/src/services/fundamentals.ts');
+    const {createApiResearchService}=await import('/src/services/research.ts');
+    const {createApiStrategyService}=await import('/src/services/strategy.ts');
+    const {createDataManagementService}=await import('/src/services/dataManagement.ts');
+    const {createApiQCService}=await import('/src/services/qc.ts');
+    const master=createApiSecurityMasterService(), watch=createApiWatchlistService({securityMaster:master});
+    const asOf='2025-01-01T00:00:00Z', on='2024-01-08';
+    const found=await master.search({query:'SYN00001',on,versionId:version});
+    const security=found.records.find(r=>r.instrumentId==='INS_SYN_00001');
+    if(!security)throw Error('missing selected security');
+    const id=security.instrumentId;
+    const before=await watch.load();
+    const added=await watch.add(id);
+    const bars=await createApiMarketService().getBars({instrumentId:id,version,asOf,start:'2024-01-02',end:on,priceView:'raw',anchor:on,period:'1d'});
+    const facts=await createApiFundamentalsService().query({instrumentId:id,version,asOf});
+    const research=createApiResearchService();
+    const definition={version,asOf,effectiveOn:on,priceView:'raw',anchor:on,instrumentIds:[id],combine:'AND',conditions:[{field:'close',operator:'gt',value:'0'}],sortBy:'code',descending:false};
+    const saved=await research.saveScreen('系统集成筛选',definition);
+    const restored=(await research.listScreens()).find(x=>x.id===saved.id);
+    const run=await research.createRun('系统集成研究',definition);
+    const detail=await research.getRun(run.id);
+    const strategy=createApiStrategyService();
+    const backtest=await strategy.run('系统集成回测',{version,instrumentId:id,start:'2024-01-02',end:on,asOf,formula:'MA(C,2)',initialCash:'1000',quantity:10,commissionPerFill:'1'});
+    const replay=await strategy.replay(backtest.id);
+    const data=createDataManagementService(), evidence=await createApiQCService(data).inspect(version);
+    const controller=new AbortController(); controller.abort();
+    let cancelled=false, invalidVersionRejected=false;
+    try { await master.search({query:'SYN00001',on,versionId:version},controller.signal); } catch { cancelled=true; }
+    try { await createApiFundamentalsService().query({instrumentId:id,version:'f'.repeat(32),asOf}); } catch { invalidVersionRejected=true; }
+    if(!before.groups[before.group]?.includes(id))await watch.remove(id);
+    return {security,masterVersion:found.version,added,bars,facts,restored,detail,backtest,replay,evidence,cancelled,invalidVersionRejected};
+  },currentVersion);
+  assert.equal(chain.masterVersion,currentVersion);
+  assert.equal(chain.added.items.find(x=>x.instrumentId===chain.security.instrumentId)?.exchange,chain.security.exchange);
+  assert.equal(chain.bars.version,currentVersion);
+  assert.ok(chain.bars.bars.every(x=>x.instrumentId===chain.security.instrumentId));
+  assert.equal(chain.facts.version,currentVersion);
+  assert.ok(chain.facts.rows.every(x=>x.instrumentId===chain.security.instrumentId && Date.parse(x.availableAt)<=Date.parse('2025-01-01T00:00:00Z')));
+  assert.equal(chain.restored.definition.version,currentVersion);
+  assert.equal(chain.detail.result.rows[0].instrumentId,chain.security.instrumentId);
+  assert.equal(chain.backtest.result.instrument_id,chain.security.instrumentId);
+  assert.equal(chain.backtest.result.version,currentVersion);
+  assert.equal(chain.replay.matches_original,true);
+  assert.equal(chain.evidence.version.version,currentVersion);
+  assert.equal(chain.cancelled,true);
+  assert.equal(chain.invalidVersionRejected,true);
+  assert.equal(chain.detail.definition.asOf,'2025-01-01T00:00:00Z');
+  assert.equal(Date.parse(chain.backtest.result.as_of),Date.parse(chain.detail.definition.asOf));
+  await page.getByLabel('研究数据版本').fill(currentVersion);
+  await page.getByLabel('研究 PIT').waitFor();
+  await page.getByLabel('研究有效日期').fill('2024-01-08');
+  await page.getByLabel('研究证券范围').fill('INS_SYN_00000');
+  await page.getByLabel('阈值').fill('13');
+  await page.getByLabel('配置/快照名称').fill('ResearchService HTTP 合成筛选');
+  await page.getByRole('button',{name:'执行筛选'}).last().click();
+  await page.getByText('筛选结果 （1）').waitFor();
+  assert.equal(await page.locator('.research-api-table tbody tr').count(),1);
+  assert.match(await page.locator('.research-api-context').innerText(),/API.*project-test-only.*VALIDATED_SYNTHETIC.*VERSIONED_SYNTHETIC_DATASET_ONLY/);
+  await page.getByRole('button',{name:'保存筛选配置'}).click();
+  await page.waitForFunction(()=>Array.from(document.querySelector('[aria-label="API 研究配置恢复"]')?.options||[]).some(option=>option.text.includes('ResearchService HTTP 合成筛选'))).catch(async error=>{console.error('ResearchService save UI:',await page.locator('.research-api-workbench').innerText());console.error('ResearchService saved configs:',JSON.stringify(await fetch('http://127.0.0.1:8785/api/v1/screens',{headers}).then(r=>r.json())));throw error;});
+  await page.getByRole('button',{name:'创建研究运行快照'}).click();
+  await page.getByText(/运行 [0-9a-f-]+ · COMPLETED/).waitFor();
+  const apiScreens=await fetch('http://127.0.0.1:8785/api/v1/screens',{headers}).then(r=>r.json());
+  const apiRuns=await fetch('http://127.0.0.1:8785/api/v1/research-runs',{headers}).then(r=>r.json());
+  assert.ok(apiScreens.screens.some(x=>x.name==='ResearchService HTTP 合成筛选'));
+  assert.ok(apiRuns.runs.some(x=>x.name==='ResearchService HTTP 合成筛选'&&x.status==='COMPLETED'));
+  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'策略实验室'}).click();
+  await page.getByLabel('数据版本').fill(currentVersion);
+  await page.getByLabel('回测标的').fill('INS_SYN_00001');
+  await page.getByRole('button',{name:'运行日线回测'}).click();
+  await page.getByText(/期末权益 .* CNY/).waitFor();
+  await page.getByRole('button',{name:'复现回测'}).click();
+  await page.getByText('复现完成，账本结果一致').waitFor();
+  const strategyRuns=await fetch('http://127.0.0.1:8785/api/v1/backtest-runs',{headers}).then(r=>r.json());
+  assert.ok(strategyRuns.runs.length>=4);
+  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'数据中心'}).click();
+  await page.getByText('质量 VALIDATED_SYNTHETIC · SYNTHETIC').waitFor();
+  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'验证中心'}).click();
+  await page.getByRole('button',{name:'读取质量证据'}).click();
+  await page.getByText('版本元数据证据').waitFor();
+  assert.match(await page.locator('.qc-detail pre').innerText(),/synthetic-m11/);
+  console.log('PASS: synthetic-backend real HTTP pool/screen/formula/run/replay, API ResearchService browser save/snapshot against the live test server, and persistence across API restart');
 } finally { if(browser) await browser.close(); await stop(web); await stop(api); await rm(root,{recursive:true,force:true}); }
