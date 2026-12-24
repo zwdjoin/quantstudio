@@ -6,6 +6,7 @@ import shutil
 import sqlite3
 import tempfile
 import argparse
+from contextlib import nullcontext
 
 from .catalog import external_root
 from .day_store import _store_lock, manifest_at, verified_path
@@ -15,7 +16,7 @@ from .store import fsync_dir
 def _store_root(value):
     path = external_root(value)
     root = path if (path/'catalog.sqlite').is_file() else path/'tdx-raw'
-    if root.is_symlink() or not (root/'catalog.sqlite').is_file():
+    if root.is_symlink() or (root/'catalog.sqlite').is_symlink() or not (root/'catalog.sqlite').is_file():
         raise ValueError('NO_CATALOG')
     return root
 
@@ -83,7 +84,7 @@ def _copy_referenced_parts(source, target):
     return len(references)
 
 
-def backup(source, destination):
+def backup(source, destination, *, before_publish=nullcontext):
     src = _store_root(source)
     dst = external_root(destination) / 'tdx-raw'
     if dst.exists() or dst in src.parents or src in dst.parents:
@@ -107,15 +108,16 @@ def backup(source, destination):
                 raise ValueError('BACKUP_VERIFY_MISMATCH')
             fsync_dir(stage/'versions')
             fsync_dir(stage)
-            os.rename(stage, dst)
-            fsync_dir(dst.parent)
+            with before_publish():
+                os.rename(stage, dst)
+                fsync_dir(dst.parent)
         except BaseException:
             shutil.rmtree(stage, ignore_errors=True)
             raise
     return dict(destination=str(dst.parent.parent), **report)
 
 
-def restore(backup_directory, destination):
+def restore(backup_directory, destination, *, before_publish=nullcontext):
     src = _store_root(backup_directory)
     dst = external_root(destination)
     dst = dst/'tdx-raw'
@@ -136,8 +138,9 @@ def restore(backup_directory, destination):
             raise ValueError('RESTORE_VERIFY_MISMATCH')
         fsync_dir(stage/'versions')
         fsync_dir(stage)
-        os.rename(stage, dst)
-        fsync_dir(dst.parent)
+        with before_publish():
+            os.rename(stage, dst)
+            fsync_dir(dst.parent)
     except BaseException:
         shutil.rmtree(stage, ignore_errors=True)
         raise

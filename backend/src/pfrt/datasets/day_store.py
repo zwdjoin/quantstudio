@@ -30,6 +30,8 @@ CATALOG_DDL = (
     'CREATE TABLE IF NOT EXISTS day_versions(version TEXT PRIMARY KEY, manifest TEXT)',
     'CREATE TABLE IF NOT EXISTS day_parts(id TEXT PRIMARY KEY, metadata TEXT)',
     'CREATE TABLE IF NOT EXISTS task_publications(task_id TEXT PRIMARY KEY, version TEXT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS day_active_version(id INTEGER PRIMARY KEY CHECK(id=1), version TEXT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS day_version_events(event_id INTEGER PRIMARY KEY AUTOINCREMENT, version TEXT NOT NULL, task_id TEXT, action TEXT NOT NULL, at TEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS day_import_runs(run_id TEXT PRIMARY KEY, task_id TEXT, execution_id TEXT NOT NULL, generation INTEGER, worker_id TEXT, state TEXT NOT NULL, started_at TEXT NOT NULL, updated_at TEXT NOT NULL, source_fingerprint TEXT, version TEXT, details TEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS day_import_events(event_id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT NOT NULL, task_id TEXT, execution_id TEXT NOT NULL, generation INTEGER, worker_id TEXT, state TEXT NOT NULL, occurred_at TEXT NOT NULL, details TEXT NOT NULL)',
 )
@@ -354,6 +356,9 @@ def _ingest_locked(source, store, root, *, run_id, task_id, execution_id,
                     db.execute('INSERT OR IGNORE INTO day_parts VALUES (?,?)',
                                (part['id'], json.dumps(part)))
                 db.execute('INSERT OR IGNORE INTO day_versions VALUES (?,?)', (version, json.dumps(manifest)))
+                db.execute('INSERT OR REPLACE INTO day_active_version VALUES(1,?)',(version,))
+                db.execute('INSERT INTO day_version_events(version,task_id,action,at) VALUES(?,?,?,?)',
+                           (version,task_id,'PUBLISHED',datetime.now(timezone.utc).isoformat()))
                 if task_id:
                     db.execute('INSERT OR IGNORE INTO task_publications(task_id,version) VALUES (?,?)', (task_id,version))
                 now=datetime.now(timezone.utc).isoformat()
@@ -398,6 +403,9 @@ def manifest_at(directory, version=None):
     if root.is_symlink() or catalog.is_symlink() or not catalog.is_file():
         raise ValueError('NO_CATALOG')
     with _store_lock(root), closing(sqlite3.connect(catalog.as_uri()+'?mode=ro', uri=True)) as db:
+        if version is None and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='day_active_version'").fetchone():
+            active=db.execute('SELECT version FROM day_active_version WHERE id=1').fetchone()
+            if active:version=active[0]
         row = db.execute('SELECT manifest FROM day_versions WHERE ? IS NULL OR version=? '
                          'ORDER BY rowid DESC LIMIT 1', (version, version)).fetchone()
         if not row:
@@ -458,6 +466,7 @@ def storage_inventory(directory):
             'referenced_parts': len(references),
             'orphan_parts': len(orphan_ids),
             'orphan_bytes': sum(files[x][0] for x in orphan_ids),
+            'referenced_bytes': sum(files[x][0] for x in set(references) & set(files)),
             'missing_parts': len(missing),
             'corrupt_parts': len(corrupt),
             'unexpected_entries': unexpected,

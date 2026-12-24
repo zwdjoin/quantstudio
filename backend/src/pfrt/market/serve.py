@@ -9,9 +9,14 @@ def main():
  p.add_argument('--local-day-root',type=Path,help='External Raw Day Store directory; read-only UI unless local Worker is explicitly enabled')
  p.add_argument('--local-day-source',type=Path,help='Explicitly authorize local Raw Day source directory for Worker imports')
  p.add_argument('--enable-local-worker',action='store_true',help='Start the local DayStore Worker; off by default')
+ p.add_argument('--local-backup-root',type=Path,help='Authorize an independent local backup directory')
+ p.add_argument('--local-restore-root',type=Path,help='Authorize independent new restore directories')
+ p.add_argument('--local-source-authorization',type=Path,help='Trusted local Raw usage authorization JSON')
  a=p.parse_args()
  token=os.environ.get('PFRT_NATIVE_TOKEN','');code=os.environ.get('PFRT_WEB_ENROLLMENT','')
  if len(token)<32 or len(code)<32:raise SystemExit('Runtime session credentials required; do not place them in source or logs')
  if a.enable_local_worker and (a.local_day_source is None or a.local_day_root is None):raise SystemExit('--enable-local-worker requires --local-day-source and --local-day-root')
- app=create_market_app(a.root/'data',a.version,a.root/'preferences.sqlite',token,code,a.port,local_day_root=a.local_day_root,local_day_source=a.local_day_source,local_worker_enabled=a.enable_local_worker,web_origin='http://127.0.0.1:'+str(a.web_port));uvicorn.run(app,host='127.0.0.1',port=a.port,access_log=False)
+ from pfrt.datasets.local_source_policy import load_registry
+ registry=load_registry(a.local_source_authorization) if a.local_source_authorization else None
+ app=create_market_app(a.root/'data',a.version,a.root/'preferences.sqlite',token,code,a.port,local_day_root=a.local_day_root,local_day_source=a.local_day_source,local_worker_enabled=a.enable_local_worker,local_backup_root=a.local_backup_root,local_restore_root=a.local_restore_root,local_source_registry=registry,web_origin='http://127.0.0.1:'+str(a.web_port));uvicorn.run(app,host='127.0.0.1',port=a.port,access_log=False)
 if __name__=='__main__':main()

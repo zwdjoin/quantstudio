@@ -140,8 +140,13 @@ class APIBoundary:
   except asyncio.TimeoutError:
    if not started:await reject('REQUEST_DEADLINE',504)
    else:raise
-def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,local_worker_enabled=False,web_origin=WEB):
+def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,local_worker_enabled=False,web_origin=WEB,local_backup_root=None,local_restore_root=None,local_source_registry=None):
  if len(native_token)<32 or len(web_code)<32:raise ValueError('EPHEMERAL_SECRET_LENGTH')
+ if local_restore_root is not None and local_backup_root is None:raise ValueError('BACKUP_ROOT_REQUIRED')
+ if local_backup_root is not None:
+  from pfrt.datasets.center_backup import separate_roots
+  if local_day_root is None:raise ValueError('LOCAL_DAY_ROOT_REQUIRED')
+  separate_roots(local_day_root,local_day_source,local_backup_root,local_restore_root)
  if not isinstance(web_origin,str) or not re.fullmatch(r'http://127\.0\.0\.1:[0-9]{1,5}',web_origin):raise ValueError('WEB_ORIGIN')
  center=Center(root)
  version=version or center.latest_version()
@@ -234,6 +239,79 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
    try:return storage_inventory(local_day_root)
    except Exception:raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
   return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/data-center/sources')
+ async def data_center_sources():
+  # Only server-configured local sources are visible. Configuration never
+  # grants provider licenses or accepts paths from the browser.
+  if local_day_root is None:return {'items':[]}
+  source=Path(local_day_source) if local_day_source is not None else None
+  settings=await work(task_queue.source_settings)
+  from pfrt.datasets.local_source_policy import require_raw
+  try:grant=require_raw(local_source_registry);authorized=True
+  except PermissionError:grant=None;authorized=False
+  return {'items':[{'id':'tdx-local','name':settings['display_name'],'type':'LOCAL_TDX_DAY',
+   'configured':source is not None,'available':bool(source and not source.is_symlink() and source.is_dir()),
+   'accept_new_tasks':settings['accept_new_tasks'],'updated_at':settings['updated_at'],
+   'worker_enabled':app.state.local_worker_enabled,'authorization':('SYNTHETIC_RAW_SCOPE' if grant.synthetic else 'VERIFIED_RAW_SCOPE') if authorized else 'UNVERIFIED',
+   'capabilities':(['RAW_IMPORT'] if source and authorized else [])+['RAW_QUALITY'],'standard_publication':False}]}
+ @app.put('/api/v1/data-center/sources/tdx-local')
+ async def update_data_center_source(request:Request):
+  if task_queue is None or local_day_source is None:raise HTTPException(403,'LOCAL_SOURCE_DISABLED')
+  try:
+   body=await request.json()
+   if not isinstance(body,dict) or set(body)!={'name','accept_new_tasks'}:raise ValueError()
+   return await work(lambda:task_queue.update_source_settings(body['name'],body['accept_new_tasks']))
+  except (ValueError,TypeError):raise HTTPException(422,'SOURCE_SETTINGS_INVALID') from None
+ @app.get('/api/v1/data-center/versions')
+ async def data_center_versions(offset:int=Parameter(default=0,ge=0),limit:int=Parameter(default=25,ge=1,le=100)):
+  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  def read():
+   from pfrt.datasets.center_catalog import versions
+   try:return versions(local_day_root,offset=offset,limit=limit)
+   except ValueError as exc:
+    if str(exc)=='NO_CATALOG':return {'items':[],'total':0,'offset':offset,'limit':limit}
+    raise HTTPException(503,'CATALOG_UNAVAILABLE') from None
+   except Exception:raise HTTPException(503,'CATALOG_UNAVAILABLE') from None
+  return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/data-center/overview')
+ async def data_center_overview():
+  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  def read():
+   from pfrt.datasets.center_catalog import versions
+   from pfrt.datasets.day_store import import_history
+   try:
+    page=versions(local_day_root,limit=1)
+    history=import_history(local_day_root,limit=50)
+   except ValueError as exc:
+    if str(exc)=='NO_CATALOG':return {'dataset_count':0,'raw_dataset_count':0,'version_count':0,'latest':None,'recent_failed_runs':0,'source_count':int(local_day_source is not None)}
+    raise HTTPException(503,'CATALOG_UNAVAILABLE') from None
+   except Exception:raise HTTPException(503,'CATALOG_UNAVAILABLE') from None
+   return {'dataset_count':int(bool(page['total'])),'raw_dataset_count':int(bool(page['total'])),
+    'active_version':page['active_version'],
+    'version_count':page['total'],'latest':page['items'][0] if page['items'] else None,
+    'recent_failed_runs':sum(r['state']=='FAILED' for r in history['runs']),
+    'source_count':int(local_day_source is not None)}
+  return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/data-center/compare')
+ async def data_center_compare(before:str,after:str):
+  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  if not all(re.fullmatch('[a-f0-9]{64}',v) for v in (before,after)):
+   raise HTTPException(422,'CATALOG_QUERY_INVALID')
+  def read():
+   from pfrt.datasets.center_catalog import compare
+   try:return compare(local_day_root,before,after)
+   except ValueError as exc:
+    if str(exc)=='NO_VERSION':raise HTTPException(404,'CATALOG_VERSION_NOT_FOUND') from None
+    raise HTTPException(503,'CATALOG_UNAVAILABLE') from None
+   except Exception:raise HTTPException(503,'CATALOG_UNAVAILABLE') from None
+  return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/data-center/backups')
+ async def data_center_backups():
+  from pfrt.datasets.center_backup import inventory
+  try:result=await work(lambda:inventory(local_backup_root))
+  except Exception:raise HTTPException(503,'BACKUP_INVENTORY_UNAVAILABLE') from None
+  return dict(result,backup_enabled=local_backup_root is not None,restore_enabled=local_restore_root is not None,
+              worker_enabled=app.state.local_worker_enabled)
  if local_day_root is not None:
   from pfrt.market.task_queue import TaskQueue
   task_queue=TaskQueue(Path(preferences).with_name('local-day-tasks.sqlite'))
@@ -244,9 +322,17 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  app.state.local_worker_thread=None
  if local_worker_enabled:
   from pfrt.market.worker import Worker
-  from pfrt.datasets.update_handler import LocalDayUpdateHandler,LocalQualityHandler
-  app.state.local_worker=Worker(task_queue,{'LOCAL_FULL':LocalDayUpdateHandler(local_day_source,local_day_root),
-   'LOCAL_INCREMENTAL':LocalDayUpdateHandler(local_day_source,local_day_root),'LOCAL_QUALITY':LocalQualityHandler(local_day_root)})
+  from pfrt.datasets.update_handler import LocalDayUpdateHandler,LocalQualityHandler,LocalActivationHandler
+  from pfrt.datasets.local_source_policy import require_raw
+  authorize=lambda:require_raw(local_source_registry)
+  app.state.local_worker=Worker(task_queue,{'LOCAL_FULL':LocalDayUpdateHandler(local_day_source,local_day_root,authorize=authorize),
+   'LOCAL_INCREMENTAL':LocalDayUpdateHandler(local_day_source,local_day_root,authorize=authorize),'LOCAL_QUALITY':LocalQualityHandler(local_day_root),
+   'LOCAL_ACTIVATE':LocalActivationHandler(local_day_root,authorize)})
+  if local_backup_root is not None:
+   from pfrt.datasets.center_backup import LocalBackupHandler
+   app.state.local_worker.handlers['LOCAL_BACKUP']=LocalBackupHandler(local_day_root,local_backup_root,local_restore_root)
+   if local_restore_root is not None:
+    app.state.local_worker.handlers['LOCAL_RESTORE']=LocalBackupHandler(local_day_root,local_backup_root,local_restore_root,restore=True)
  @app.on_event('startup')
  async def start_local_worker():
   worker=app.state.local_worker
@@ -288,10 +374,18 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   if not isinstance(payload,dict) or set(payload)!={'kind','payload','idempotency_key'}:
    raise HTTPException(422,'TASK_REQUEST_INVALID')
   kind,body=payload.get('kind'),payload.get('payload')
+  if kind in ('LOCAL_FULL','LOCAL_INCREMENTAL','LOCAL_ACTIVATE'):
+   from pfrt.datasets.local_source_policy import require_raw
+   try:require_raw(local_source_registry)
+   except PermissionError:raise HTTPException(403,'SOURCE_NOT_AUTHORIZED') from None
   allowed={'LOCAL_FULL':{'mode':'full'},'LOCAL_INCREMENTAL':{'mode':'incremental'},'LOCAL_QUALITY':{}}
+  if local_backup_root is not None:allowed['LOCAL_BACKUP']={}
   if not isinstance(kind,str) or kind not in allowed or not isinstance(body,dict) or (kind!='LOCAL_QUALITY' and body!=allowed[kind]) or (kind=='LOCAL_QUALITY' and (set(body)-{'version'} or (body.get('version') is not None and (not isinstance(body['version'],str) or not re.fullmatch(r'[a-f0-9]{64}',body['version']))))):
-   raise HTTPException(422,'TASK_REQUEST_INVALID')
+   if not ((kind=='LOCAL_RESTORE' and local_restore_root is not None and isinstance(body,dict) and set(body)=={'backup_id'} and isinstance(body['backup_id'],str) and re.fullmatch('[a-f0-9]{32}',body['backup_id'])) or
+           (kind=='LOCAL_ACTIVATE' and isinstance(body,dict) and set(body)=={'version','expected_active_version'} and all(isinstance(v,str) and re.fullmatch('[a-f0-9]{64}',v) for v in body.values()))):
+    raise HTTPException(422,'TASK_REQUEST_INVALID')
   try:task,created=await work(lambda:task_queue.enqueue(payload['kind'],payload['payload'],payload['idempotency_key']))
+  except PermissionError:raise HTTPException(409,'SOURCE_DISABLED') from None
   except (ValueError,OverflowError):raise HTTPException(422,'TASK_REQUEST_INVALID') from None
   return {'task':task,'created':created}
  @app.post('/api/v1/local-day/tasks/{task_id}/cancel')
@@ -302,7 +396,13 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  async def local_day_retry(task_id:str):
   if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
   if not app.state.local_worker_enabled:raise HTTPException(409,'LOCAL_WORKER_DISABLED')
+  previous=await work(lambda:task_queue.get(task_id))
+  if previous and previous['kind'] in ('LOCAL_FULL','LOCAL_INCREMENTAL','LOCAL_ACTIVATE'):
+   from pfrt.datasets.local_source_policy import require_raw
+   try:require_raw(local_source_registry)
+   except PermissionError:raise HTTPException(403,'SOURCE_NOT_AUTHORIZED') from None
   try:task,created=await work(lambda:task_queue.retry(task_id))
+  except PermissionError:raise HTTPException(409,'SOURCE_DISABLED') from None
   except ValueError:raise HTTPException(409,'TASK_NOT_RETRYABLE') from None
   except OverflowError:raise HTTPException(429,'QUEUE_FULL') from None
   return {'task':task,'created':created}

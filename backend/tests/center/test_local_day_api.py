@@ -26,6 +26,11 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         self.version = Center(self.root / "data").publish_request(fixture(), "fixture")
 
     def launch(self, **kwargs):
+        if kwargs.get('local_worker_enabled') and 'local_source_registry' not in kwargs:
+            from pfrt.datasets.local_source_policy import registry_for
+            from pfrt.datasets.provider import Authorization
+            kwargs['local_source_registry']=registry_for(Authorization('tdx-local','project-test-only',('tdx-raw-day',),
+                verified=True,synthetic=True,raw_retention_allowed=True))
         self.app = create_market_app(self.root / "data", self.version, self.root / "prefs.sqlite",
                                      TOKEN, "w" * 32, **kwargs)
         self.addAsyncCleanup(self.app.router.shutdown)
@@ -39,7 +44,7 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         async def send(event):
             events.append(event)
 
-        await self.app(dict(type="http", method=method, path=BASE + (path or ("/sample" if "symbol=" in query else "/quality" if "version=" in query else "")),
+        await self.app(dict(type="http", method=method, path=path if path and path.startswith('/api/') else BASE + (path or ("/sample" if "symbol=" in query else "/quality" if "version=" in query else "")),
                             query_string=query.encode(), headers=[
                                 (b"host", b"127.0.0.1:8785"), (b"origin", NATIVE.encode()),
                                 (b"authorization", ("Bearer " + token).encode()), (b"content-type",b"application/json")]), receive, send)
@@ -48,6 +53,80 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
     async def test_default_disabled(self):
         self.launch()
         self.assertEqual((await self.get())[0], 403)
+
+    async def test_center_catalog_reads_committed_versions_and_bounds_pages(self):
+        from pfrt.datasets.day_store import DAY, ingest
+        source=self.root/'source';source.mkdir()
+        (source/'sh600000.day').write_bytes(DAY.pack(20240102,100,120,90,110,110.,100,0))
+        destination=self.root/'raw-store'
+        result=ingest(source,destination)
+        self.launch(local_day_root=destination,local_day_source=source)
+        base='/api/v1/data-center'
+        self.assertEqual((await self.get(path=base+'/overview',token='wrong'))[0],401)
+        status,overview=await self.get(path=base+'/overview')
+        self.assertEqual((status,overview['version_count'],overview['latest']['version']),(200,1,result['version']))
+        status,page=await self.get('offset=1&limit=1',path=base+'/versions')
+        self.assertEqual((status,page['total'],page['items']),(200,1,[]))
+        self.assertEqual((await self.get('limit=101',path=base+'/versions'))[0],422)
+        status,sources=await self.get(path=base+'/sources')
+        self.assertEqual((status,sources['items'][0]['id']),(200,'tdx-local'))
+        self.assertNotIn(str(source),json.dumps(sources))
+        (source/'sh600000.day').write_bytes(DAY.pack(20240103,110,130,100,120,120.,200,0))
+        second=ingest(source,destination)['version']
+        status,diff=await self.get('before='+result['version']+'&after='+second,path=base+'/compare')
+        self.assertEqual((status,diff['added_partitions'],diff['removed_partitions']),(200,1,1))
+        self.assertEqual((await self.get('before=bad&after='+second,path=base+'/compare'))[0],422)
+
+    async def test_source_settings_gate_new_imports_and_persist(self):
+        source=self.root/'source';source.mkdir()
+        self.launch(local_day_root=self.root/'store',local_day_source=source,local_worker_enabled=True)
+        path='/api/v1/data-center/sources/tdx-local'
+        status,value=await self.get(path=path,method='PUT',body={'name':'本地测试','accept_new_tasks':False})
+        self.assertEqual((status,value['accept_new_tasks']),(200,False))
+        payload={'kind':'LOCAL_INCREMENTAL','payload':{'mode':'incremental'},'idempotency_key':'disabled-source'}
+        self.assertEqual((await self.get(path='/tasks',method='POST',body=payload))[0],409)
+        status,sources=await self.get(path='/api/v1/data-center/sources')
+        self.assertEqual((status,sources['items'][0]['name']),(200,'本地测试'))
+        self.assertEqual((await self.get(path=path,method='PUT',body={'name':'x','accept_new_tasks':'yes'}))[0],422)
+
+    async def test_source_without_valid_usage_grant_is_denied(self):
+        from pfrt.datasets.local_source_policy import registry_for
+        from pfrt.datasets.provider import Authorization
+        source=self.root/'source';source.mkdir()
+        grant=Authorization('tdx-local','project-test-only',('tdx-raw-day',),verified=True,synthetic=True,
+                            raw_retention_allowed=True,expires_at='2000-01-01T00:00:00Z')
+        self.launch(local_day_root=self.root/'store',local_day_source=source,local_worker_enabled=True,
+                    local_source_registry=registry_for(grant))
+        status,value=await self.get(path='/api/v1/data-center/sources')
+        self.assertEqual((status,value['items'][0]['authorization']),(200,'UNVERIFIED'))
+        payload={'kind':'LOCAL_INCREMENTAL','payload':{'mode':'incremental'},'idempotency_key':'expired-grant'}
+        self.assertEqual((await self.get(path='/tasks',method='POST',body=payload))[0],403)
+
+    async def test_backup_restore_tasks_use_independent_destinations(self):
+        from pfrt.datasets.day_store import DAY,ingest,summary
+        source=self.root/'source';source.mkdir()
+        (source/'sh600000.day').write_bytes(DAY.pack(20240102,100,120,90,110,110.,100,0))
+        store=self.root/'store';version=ingest(source,store)['version']
+        backups=self.root/'backups';restores=self.root/'restores'
+        self.launch(local_day_root=store,local_day_source=source,local_worker_enabled=True,
+                    local_backup_root=backups,local_restore_root=restores)
+        await self.app.router.startup()
+        async def execute(kind,body,key):
+            status,created=await self.get(path='/tasks',method='POST',body={'kind':kind,'payload':body,'idempotency_key':key})
+            self.assertEqual(status,200,created)
+            ident=created['task']['task_id']
+            for _ in range(200):
+                _,detail=await self.get(path='/tasks/'+ident)
+                if detail['task']['state'] in ('succeeded','failed'):break
+                await asyncio.sleep(.05)
+            self.assertEqual(detail['task']['state'],'succeeded',detail)
+            return ident
+        backup=await execute('LOCAL_BACKUP',{},'backup-test')
+        restore=await execute('LOCAL_RESTORE',{'backup_id':backup},'restore-test')
+        self.assertEqual(summary(restores/restore)['version'],version)
+        self.assertEqual(summary(store)['version'],version)
+        status,inventory=await self.get(path='/api/v1/data-center/backups')
+        self.assertEqual((status,inventory['items']),(200,[{'id':backup,'verification':'NOT_CHECKED'}]))
 
     async def test_authorization_and_errors(self):
         self.launch(local_day_root=self.root)

@@ -101,7 +101,7 @@ class Worker:
                     return ident
                 if value.status!='succeeded':
                     code=value.code if isinstance(value.code,str) and _CODES.fullmatch(value.code) else 'HANDLER_FAILED'
-                    if task["attempts"] >= self.max_attempts:
+                    if not value.retryable or task["attempts"] >= self.max_attempts:
                         self.queue.finish(ident,error_code=code,attempt=attempt)
                     else:
                         delay=min(self.retry_cap_seconds,self.retry_base_seconds*(2 ** max(0,task["attempts"])))

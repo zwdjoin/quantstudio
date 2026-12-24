@@ -4,7 +4,7 @@ import{createChart,CandlestickSeries,HistogramSeries,LineSeries,type IChartApi}f
 import{useReactTable,getCoreRowModel,getSortedRowModel,getFilteredRowModel,flexRender,type SortingState}from'@tanstack/react-table';import{useVirtualizer}from'@tanstack/react-virtual';import './style.css';
 import type{Workspace,Bars}from'../../../packages/contracts/market';
 const RawCatalog=React.lazy(()=>import('./RawCatalog'))
-const BASE='http://127.0.0.1:8785';const native=(window as any).__TAURI__;let bearer='';
+const BASE='http://127.0.0.1:'+String(import.meta.env.VITE_PFRT_API_PORT||8785);const native=(window as any).__TAURI__;let bearer='';
 async function api(path:string,body?:unknown,method?:string,signal?:AbortSignal){const response=await fetch(BASE+path,{cache:path.startsWith('/api/v1/local-day')?'no-store':'default',method:method||(body?'POST':'GET'),credentials:'include',headers:{...(bearer?{Authorization:'Bearer '+bearer}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:signal||AbortSignal.timeout(15000)});if(!response.ok)throw Error('HTTP '+response.status+' '+await response.text());return response.json()}
 type Config=Required<Workspace>;
 function stableJSON(value:any):string{if(Array.isArray(value))return '['+value.map(stableJSON).join(',')+']';if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(key=>JSON.stringify(key)+':'+stableJSON(value[key])).join(',')+'}';return JSON.stringify(value)??'null'}
