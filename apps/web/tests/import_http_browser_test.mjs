@@ -173,7 +173,7 @@ try {
   if (localRoot) {
     const raw = page.getByLabel('本机原始日线');
     await raw.getByRole('button',{name:'读取原始目录'}).click();
-    await raw.locator('code').waitFor();
+    await raw.locator('code').first().waitFor();
     for (const symbol of ['sh600000','sz000001','bj920001']) {
       await raw.getByLabel('市场与代码').fill(symbol);
       await raw.getByRole('button',{name:'查询当前版本样本'}).click();
@@ -186,10 +186,12 @@ try {
       const overview=raw.getByRole('region',{name:'数据中心总览'});
       await overview.getByText(/Worker 运行中/).waitFor();
       await overview.getByText(/通达信本地日线/).waitFor();
+      await overview.getByRole('button',{name:'查看版本血缘'}).first().click();
+      await overview.getByRole('region',{name:'版本血缘'}).getByText(/来源指纹/).waitFor();
       await overview.getByRole('button',{name:'查看此版本质量'}).first().click();
       await raw.getByText(/质量报告/).first().waitFor();
       await raw.getByRole('button',{name:'读取原始目录'}).click();
-      await raw.locator('code').waitFor();
+      await raw.locator('code').first().waitFor();
       await raw.getByRole('button',{name:'后台任务'}).click();
       await raw.getByLabel('任务类型').selectOption('LOCAL_INCREMENTAL');
       await raw.getByRole('button',{name:'创建任务'}).click();

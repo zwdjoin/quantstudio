@@ -79,6 +79,19 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         status,diff=await self.get('before='+result['version']+'&after='+second,path=base+'/compare')
         self.assertEqual((status,diff['added_partitions'],diff['removed_partitions']),(200,1,1))
         self.assertEqual((await self.get('before=bad&after='+second,path=base+'/compare'))[0],422)
+        status,detail=await self.get(path=base+'/versions/'+result['version']+'/lineage')
+        self.assertEqual((status,detail['source_fingerprint']),(200,result['version']))
+        self.assertFalse(detail['pit_eligible'])
+        self.assertEqual(detail['import_run_count'],1)
+        self.assertNotIn(str(source),json.dumps(detail))
+        self.assertNotIn('sh600000',json.dumps(detail))
+        self.assertEqual((await self.get(path=base+'/versions/'+'f'*64+'/lineage'))[0],404)
+        self.assertEqual((await self.get(path=base+'/versions/bad/lineage'))[0],422)
+        self.assertEqual((await self.get(path=base+'/versions/'+result['version']+'/lineage',token='wrong'))[0],401)
+        status,other=await self.get(path=base+'/versions/'+second+'/lineage')
+        self.assertEqual((status,other['source_fingerprint']),(200,second))
+        self.assertNotEqual(detail['source_fingerprint'],other['source_fingerprint'])
+
 
     async def test_source_settings_gate_new_imports_and_persist(self):
         source=self.root/'source';source.mkdir()
