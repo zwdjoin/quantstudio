@@ -159,6 +159,10 @@ def ingest_checkpointed(payload,catalog,destination,context,enabled):
                        cursor=None,last_version=None,state='READING',base_version=head[0] if head else None,
                        created_at=_now(),updated_at=_now(),task_id=context.task_id,generation=context.generation)
         if state['state'] not in ('READING','READY'):raise ValueError('CHECKPOINT_INVALID')
+    if state['sequence']:
+        with closing(sqlite3.connect((root/'catalog.sqlite').as_uri()+'?mode=ro',uri=True)) as reader:
+            if _load(reader,operation,request_hash,source_hash,root=root)!=state:
+                raise ValueError('CHECKPOINT_CONFLICT')
     if state['state']=='READING':
         remaining=replace(request,cursor=state['cursor'])
         access=ProviderAccess(catalog[0],catalog[1],min_interval=0.05,max_pages=1000-state['sequence'],enabled=enabled)

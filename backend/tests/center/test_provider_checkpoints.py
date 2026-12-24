@@ -83,6 +83,7 @@ class CheckpointTests(unittest.TestCase):
         child,_=self.queue.retry(ident)
         worker=self.worker(CsvProvider(self.source,self.auth,'daily','1d'));worker.run_once()
         self.assertEqual(self.queue.get(child['task_id'])['state'],'failed')
+        self.assertEqual(checkpoint_report(self.dest,'operation')['sequence'],1)
         self.assertEqual(versions(self.dest)['total'],0)
 
     def test_cancel_keeps_checkpoint_and_explicit_resume(self):
