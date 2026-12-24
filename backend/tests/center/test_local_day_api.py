@@ -173,6 +173,14 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         with sqlite3.connect(audit) as db:
             self.assertEqual(db.execute('SELECT provider,dataset,status,records FROM provider_access_events ORDER BY rowid').fetchall(),
                              [('csv','other','DENIED',0),('csv','daily','SUCCESS',1)])
+        settings='/api/v1/data-center/providers/csv/settings'
+        self.assertEqual((await self.get(path=settings,method='PUT',body={'enabled':False}))[0],200)
+        self.assertEqual((await self.get(path=endpoint,method='POST',body=body))[0],403)
+        self.assertFalse((await self.get(path='/api/v1/data-center/providers'))[1]['items'][0]['enabled'])
+        self.assertEqual((await self.get(path=settings,method='PUT',body={'enabled':'true'}))[0],422)
+        self.assertEqual((await self.get(path=settings,method='PUT',body={'enabled':True}))[0],200)
+        self.assertEqual((await self.get(path=endpoint,method='POST',body=body))[0],200)
+
 
     async def test_calendar_quality_report_http_and_history(self):
         from pfrt.datasets.trading_calendar import CalendarEntry,CalendarVersion

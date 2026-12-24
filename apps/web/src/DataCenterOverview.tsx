@@ -126,6 +126,12 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
       if(request===previewRequest.current){setPreviewPage(result);setPreviewError('')}
     }catch{if(request===previewRequest.current){setPreviewPage(undefined);setPreviewError('预览失败或用途未获授权')}}
   }
+  async function toggleProvider(id:string,enabled:boolean){
+    if(!window.confirm(enabled?'启用此来源的本地访问？':'暂停此来源的本地访问？'))return
+    try{await api('/api/v1/data-center/providers/'+encodeURIComponent(id)+'/settings',{enabled},'PUT')
+      previewRequest.current++;setPreviewSource(undefined);setPreviewPage(undefined);setRevision(r=>r+1)}
+    catch{setError('数据源状态保存失败')}
+  }
   async function checkProvider(id:string){
     try{const result=await api('/api/v1/data-center/providers/'+encodeURIComponent(id)+'/check',{},'POST')
       setProviderChecks(old=>({...old,[id]:result.status}))}
@@ -183,8 +189,9 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     {providers.map(p=><article key={p.id}><p>{p.id} · {p.type} · {p.health}</p>
       {p.capabilities.map((c:any)=><p key={c.dataset+c.frequency}>{c.dataset} · {c.frequency} · 本地读取 {c.read_ready?'获准':'未获准'} ·
         {' '}授权 {Object.entries(c.uses).filter(([,v])=>v).map(([k])=>k).join(', ')||'无'}
-        {c.read_ready&&c.uses.display_local&&<button onClick={()=>{previewRequest.current++;setPreviewSource({id:p.id,capability:c});setPreviewPage(undefined);setPreviewError('')}}>预览来源</button>}</p>)}
-      <button disabled={!p.capabilities.every((c:any)=>c.read_ready)} onClick={()=>void checkProvider(p.id)}>检查连接</button>
+        {p.enabled&&c.read_ready&&c.uses.display_local&&<button onClick={()=>{previewRequest.current++;setPreviewSource({id:p.id,capability:c});setPreviewPage(undefined);setPreviewError('')}}>预览来源</button>}</p>)}
+      <button onClick={()=>void toggleProvider(p.id,!p.enabled)}>{p.enabled?'暂停来源':'启用来源'}</button>
+      <button disabled={!p.enabled||!p.capabilities.every((c:any)=>c.read_ready)} onClick={()=>void checkProvider(p.id)}>检查连接</button>
       {providerChecks[p.id]&&<span role="status"> {providerChecks[p.id]}</span>}</article>)}
     {previewSource&&<section aria-label="来源只读预览"><h4>来源只读预览 · {previewSource.id}</h4>
       <form onSubmit={e=>{e.preventDefault();void previewProvider()}}>

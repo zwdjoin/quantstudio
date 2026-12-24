@@ -51,12 +51,13 @@ class UsagePolicy:
 
 class ProviderAccess:
     """Bounded, cooperative access to the existing registry. Logs contain metadata only."""
-    def __init__(self,registry,policy,*,min_interval=0.0,max_pages=1000,log=lambda event:None):
+    def __init__(self,registry,policy,*,min_interval=0.0,max_pages=1000,log=lambda event:None,enabled=lambda source:True):
         if min_interval<0 or type(max_pages) is not int or max_pages<1:raise ValueError('ACCESS_LIMIT')
         self.registry=registry;self.policy=policy;self.interval=min_interval;self.max_pages=max_pages
-        self.log=log;self._lock=threading.Lock();self._next=0.0
+        self.log=log;self.enabled=enabled;self._lock=threading.Lock();self._next=0.0
 
     def batches(self,source,request,*,cancelled=lambda:False):
+        if not self.enabled(source):raise PermissionError('PROVIDER_DISABLED')
         self.policy.require(source,request.dataset,'read_local')
         iterator=iter(self.registry.fetch_batches(source,request,cancelled=cancelled))
         for _ in range(self.max_pages):
@@ -66,9 +67,11 @@ class ProviderAccess:
                     time.sleep(min(.05,max(0,self._next-time.monotonic())))
                 self._next=time.monotonic()+self.interval
             if cancelled():raise RuntimeError('PROVIDER_CANCELLED')
+            if not self.enabled(source):raise PermissionError('PROVIDER_DISABLED')
             self.policy.require(source,request.dataset,'read_local')
             try:batch=next(iterator)
             except StopIteration:return
+            if not self.enabled(source):raise PermissionError('PROVIDER_DISABLED')
             self.log({'provider':source,'dataset':request.dataset,'records':len(batch.records),'event':'PAGE_READ'})
             yield batch
             if batch.next_cursor is None:return
@@ -122,9 +125,10 @@ def describe_providers(registry,policy,entries):
     return result
 
 
-def check_provider(catalog,source):
+def check_provider(catalog,source,enabled=lambda source:True):
     registry,policy,entries=catalog
     if source not in entries:raise KeyError('PROVIDER_NOT_FOUND')
+    if not enabled(source):raise PermissionError('PROVIDER_DISABLED')
     _,capabilities=entries[source]
     for dataset,frequency in capabilities:
         registry.require(source,dataset,frequency,'read')
@@ -149,16 +153,20 @@ def check_provider(catalog,source):
         provider.check()
     except Exception:
         return {'id':source,'status':'UNAVAILABLE'}
+    if not enabled(source):raise PermissionError('PROVIDER_DISABLED')
+    for dataset,frequency in capabilities:
+        registry.require(source,dataset,frequency,'read')
+        policy.require(source,dataset,'read_local')
     return {'id':source,'status':'AVAILABLE'}
 
 
-def preview_page(catalog,source,request):
+def preview_page(catalog,source,request,*,enabled=lambda source:True):
     """Read one explicitly display-authorized page. Never publishes or retains it."""
     registry,policy,entries=catalog
     if source not in entries:raise KeyError('PROVIDER_NOT_FOUND')
     policy.require(source,request.dataset,'display_local')
     registry.require(source,request.dataset,request.frequency,'read')
-    pages=ProviderAccess(registry,policy,max_pages=1).batches(source,request)
+    pages=ProviderAccess(registry,policy,max_pages=1,enabled=enabled).batches(source,request)
     try:
         batch=next(pages,None)
         if batch is None:return dict(records=[],next_cursor=None,source=source)
@@ -172,6 +180,7 @@ def preview_page(catalog,source,request):
         result=dict(records=list(batch.records),next_cursor=batch.next_cursor,source=source)
         if len(json.dumps(result,ensure_ascii=False,allow_nan=False).encode('utf-8'))>1024*1024:
             raise ValueError('PROVIDER_PREVIEW_LIMIT')
+        if not enabled(source):raise PermissionError('PROVIDER_DISABLED')
         policy.require(source,request.dataset,'display_local')
         policy.require(source,request.dataset,'read_local')
         registry.require(source,request.dataset,request.frequency,'read')
@@ -194,3 +203,29 @@ def audit_preview(path,source,dataset,status,count=0):
         db.execute('CREATE TABLE IF NOT EXISTS provider_access_events(at TEXT,provider TEXT,dataset TEXT,operation TEXT,status TEXT,records INTEGER)')
         db.execute('INSERT INTO provider_access_events VALUES(?,?,?,?,?,?)',
                    (stamp,source,dataset,'DISPLAY_PREVIEW',status,count))
+
+
+def provider_enabled(path,source):
+    """Local operator switch; absence never grants a usage permission."""
+    import sqlite3
+    from contextlib import closing
+    from pathlib import Path
+    if not Path(path).exists():return True
+    with closing(sqlite3.connect(path)) as db:
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='provider_settings'").fetchone():
+            return True
+        row=db.execute('SELECT enabled FROM provider_settings WHERE provider=?',(source,)).fetchone()
+        return bool(row[0]) if row else True
+
+
+def set_provider_enabled(path,source,enabled):
+    import sqlite3
+    from contextlib import closing
+    if type(enabled) is not bool:raise ValueError('PROVIDER_SETTING')
+    audit_preview(path,source,'SETTINGS','CHANGE_REQUESTED')
+    with closing(sqlite3.connect(path)) as db,db:
+        db.execute('CREATE TABLE IF NOT EXISTS provider_settings(provider TEXT PRIMARY KEY,enabled INTEGER NOT NULL)')
+        db.execute('INSERT OR REPLACE INTO provider_settings VALUES(?,?)',(source,int(enabled)))
+        db.execute('INSERT INTO provider_access_events VALUES(?,?,?,?,?,?)',
+                   (datetime.now(timezone.utc).isoformat(),source,'SETTINGS','SET_ENABLED',
+                    'ENABLED' if enabled else 'DISABLED',0))

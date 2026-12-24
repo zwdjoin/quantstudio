@@ -195,6 +195,12 @@ try {
       await preview.getByRole('button',{name:'读取首批'}).click();
       await preview.getByText(/SYN/).waitFor();
       await preview.getByRole('button',{name:'关闭预览'}).click();
+      page.once('dialog',dialog=>dialog.accept());
+      await provider.getByRole('button',{name:'暂停来源'}).click();
+      await provider.getByRole('button',{name:'启用来源'}).waitFor();
+      page.once('dialog',dialog=>dialog.accept());
+      await provider.getByRole('button',{name:'启用来源'}).click();
+      await provider.getByRole('button',{name:'暂停来源'}).waitFor();
       await overview.getByRole('button',{name:'查询交易日期'}).click();
       await overview.getByText('交易日期与时段').waitFor();
       const qualityForm=overview.locator('form').filter({hasText:'生成质量报告'});

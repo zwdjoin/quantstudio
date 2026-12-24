@@ -128,3 +128,13 @@ class ProviderAccessTests(unittest.TestCase):
         display=UsageEvidence('csv','daily','display_local','b'*64,'operator','APPROVED')
         with self.assertRaisesRegex(ValueError,'PREVIEW_LIMIT'):
             preview_page((registry,UsagePolicy(self.evidence+[display]),self.entries),'csv',replace(REQUEST,batch_size=100))
+
+    def test_disable_during_check_or_between_pages(self):
+        checks=iter((True,False))
+        with self.assertRaises(PermissionError):
+            check_provider((self.registry,self.policy,self.entries),'csv',enabled=lambda _:next(checks))
+        state=[True]
+        access=ProviderAccess(self.registry,self.policy,enabled=lambda _:state[0])
+        pages=access.batches('csv',REQUEST)
+        next(pages);state[0]=False
+        with self.assertRaises(PermissionError):next(pages)
