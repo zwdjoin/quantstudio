@@ -75,6 +75,7 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     <button disabled={loading} onClick={()=>setRevision(r=>r+1)}>刷新数据中心</button>
     {loading&&<p role="status">正在读取数据中心…</p>}
     {error&&<p role="alert">{error}</p>}
+    {overview?.enabled===false&&<p>本地 Raw 数据目录尚未启用</p>}
     {overview&&<dl>{([['数据源',overview.source_count],['数据集',overview.dataset_count],
       ['Raw 数据集',overview.raw_dataset_count],['版本',overview.version_count],['近期失败导入',overview.recent_failed_runs]] as const)
       .map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}

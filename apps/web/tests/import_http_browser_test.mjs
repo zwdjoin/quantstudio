@@ -240,7 +240,7 @@ try {
     });
   });
   await page.getByRole('button', { name: '确认并发布导入' }).click();
-  await page.getByRole('alert').waitFor();
+  await page.locator('.preview-error').waitFor();
   assert.equal(committedWithoutAck.input_sha256, selectedHash);
   assert.equal(await page.getByText(/导入已提交/).count(), 0, 'a dropped receipt must not be shown as a confirmed client result');
 

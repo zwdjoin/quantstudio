@@ -53,6 +53,9 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
     async def test_default_disabled(self):
         self.launch()
         self.assertEqual((await self.get())[0], 403)
+        status,value=await self.get(path='/api/v1/data-center/overview')
+        self.assertEqual((status,value['enabled']),(200,False))
+        self.assertEqual((await self.get(path='/api/v1/data-center/versions'))[1]['items'],[])
 
     async def test_center_catalog_reads_committed_versions_and_bounds_pages(self):
         from pfrt.datasets.day_store import DAY, ingest
