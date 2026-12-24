@@ -205,7 +205,16 @@ try {
   assert.equal(await page.getByText(/导入已提交/).count(), 0, 'a dropped receipt must not be shown as a confirmed client result');
 
   const importResponsePromise = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/imports');
-  const nextBarsPromise = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/bars').then(async response => ({ response, data: await response.json() }));
+  // Capture the real response before the import-triggered navigation can
+  // discard Chromium's response body.
+  let resolveNextBars;
+  const nextBarsPromise = new Promise(resolve => { resolveNextBars = resolve; });
+  await page.route(`${base}/api/v1/bars`, async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    await route.fulfill({ response });
+    resolveNextBars({ data });
+  });
   await page.getByRole('button', { name: '确认并发布导入' }).click();
   const importResponse = await importResponsePromise;
   assert.equal(importResponse.status(), 200);
