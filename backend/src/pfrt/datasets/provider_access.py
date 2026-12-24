@@ -115,10 +115,13 @@ def describe_providers(registry,policy,entries):
         scopes=[]
         for dataset,frequency in sorted(capabilities):
             try:
-                registry.require(source,dataset,frequency,'read')
+                grant=registry.require(source,dataset,frequency,'read')
                 ready=policy.allowed(source,dataset,'read_local')
             except PermissionError:ready=False
             scopes.append({'dataset':dataset,'frequency':frequency,'read_ready':ready,
+                           'ingest_ready':ready and grant.raw_retention_allowed is True and policy.allowed(source,dataset,'retain_local')
+                           and callable(getattr(registry._entries[source].provider,'verify_complete',None))
+                           and callable(getattr(registry._entries[source].provider,'source_fingerprint',None)),
                            'uses':{use:ready and policy.allowed(source,dataset,use) for use in sorted(USES)}})
         result.append({'id':source,'type':kind,'capabilities':scopes,
                        'health':'CONFIGURED' if registry.health(source) and any(s['read_ready'] for s in scopes) else 'BLOCKED'})

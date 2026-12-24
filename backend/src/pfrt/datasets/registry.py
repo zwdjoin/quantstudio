@@ -115,6 +115,24 @@ class ProviderRegistry:
             return True
         return False
 
+    def source_fingerprint(self,source,request,cancelled):
+        self.require(source,request.dataset,request.frequency,'read')
+        fingerprint=getattr(self._entries[source].provider,'source_fingerprint',None)
+        if not callable(fingerprint):raise ValueError('PROVIDER_FINGERPRINT_UNSUPPORTED')
+        result=fingerprint(cancelled)
+        import re
+        if not isinstance(result,str) or not re.fullmatch('[a-f0-9]{64}',result):
+            raise ValueError('PROVIDER_FINGERPRINT')
+        self.require(source,request.dataset,request.frequency,'read')
+        return result
+
+    def confirm_complete(self,source,request,records_seen,cancelled):
+        self.require(source,request.dataset,request.frequency,'read')
+        verify=getattr(self._entries[source].provider,'verify_complete',None)
+        if not callable(verify):raise ValueError('PROVIDER_COMPLETENESS_UNSUPPORTED')
+        if verify(request,records_seen,cancelled) is not True:raise ValueError('PROVIDER_INCOMPLETE')
+        self.require(source,request.dataset,request.frequency,'read')
+
     def fetch_batches(self, source, request, *, cancelled=lambda:False):
         """Retry transient errors before yielding. Legacy fetch is a bounded single page."""
         seen = {request.cursor}
@@ -147,6 +165,7 @@ class ProviderRegistry:
             self.require(source, request.dataset, request.frequency, "read")
             if not isinstance(rows, (tuple, list)) or len(rows) > request.batch_size:
                 raise ValueError("PAGE_SIZE")
+            if not rows and cursor is not None:raise ValueError('PAGE_EMPTY_NONTERMINAL')
             if cursor is not None and (not isinstance(cursor, str) or not cursor or cursor in seen):
                 raise ValueError("PAGE_CURSOR")
             for row in rows:

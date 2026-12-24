@@ -20,11 +20,11 @@ a=parser.parse_args()
 grant=Authorization('tdx-local','project-test-only',('tdx-raw-day',),verified=True,synthetic=True,raw_retention_allowed=True)
 csv_path=a.root/'synthetic-provider.csv'
 if not csv_path.exists():csv_path.write_text('instrument_id,trade_date,close\nSYN,2024-01-02,10\n')
-provider_auth=Authorization('synthetic-csv','project-test-only',('daily',),verified=True,synthetic=True)
+provider_auth=Authorization('synthetic-csv','project-test-only',('daily',),verified=True,synthetic=True,raw_retention_allowed=True)
 registry=ProviderRegistry(synthetic=True)
 registry.register(CsvProvider(csv_path.resolve(),provider_auth,'daily','1d'),capabilities={('daily','1d')},purposes={'read'})
 policy=UsagePolicy([UsageEvidence('synthetic-csv','daily',use,'a'*64,'test-operator','APPROVED')
-                    for use in ('read_local','display_local')])
+                    for use in ('read_local','retain_local','display_local')])
 catalog=(registry,policy,{'synthetic-csv':('CSV',{('daily','1d')})})
 from pfrt.datasets.center import Center
 from pfrt.datasets.trading_calendar import CalendarEntry,CalendarVersion,CalendarRegistry

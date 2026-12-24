@@ -36,6 +36,16 @@ def _validated(root,check=lambda:None):
             for part in manifest['parts'].values():
                 check();verified_path(root, part,check=check)
             versions.append(manifest['summary'])
+        if 'provider_raw_versions' in tables:
+            from .provider_ingestion import hashed
+            for version,text in db.execute('SELECT version,manifest FROM provider_raw_versions'):
+                manifest=json.loads(text)
+                content={k:v for k,v in manifest.items() if k!='summary'}
+                if hashed(content)!=version or manifest['summary']['version']!=version:
+                    raise ValueError('MANIFEST_VERSION')
+                for part in manifest['parts']:
+                    check();verified_path(root,part,check=check)
+                versions.append(manifest['summary'])
         if not versions:
             raise ValueError('NO_VERSION')
         known={v['version'] for v in versions}
@@ -73,8 +83,12 @@ def _manifests(root):
 
 def _part_references(root):
     references = {}
-    for _, manifest in _manifests(root):
-        for part in manifest['parts'].values():
+    manifests=[m['parts'].values() for _,m in _manifests(root)]
+    with sqlite3.connect((root/'catalog.sqlite').as_uri()+'?mode=ro',uri=True) as db:
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='provider_raw_versions'").fetchone():
+            manifests.extend(json.loads(row[0])['parts'] for row in db.execute('SELECT manifest FROM provider_raw_versions'))
+    for parts in manifests:
+        for part in parts:
             ident, checksum = part['id'], part['checksum']
             if ident in references and references[ident] != checksum:
                 raise ValueError('PARTITION_REFERENCE_CONFLICT')

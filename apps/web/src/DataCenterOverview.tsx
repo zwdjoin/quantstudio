@@ -20,6 +20,17 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   const [qualityReport,setQualityReport]=useState<any>()
   const [qualityError,setQualityError]=useState('')
   const [providerChecks,setProviderChecks]=useState<Record<string,string>>({})
+  const [ingestSource,setIngestSource]=useState<any>()
+  const [ingestStart,setIngestStart]=useState('')
+  const [ingestEnd,setIngestEnd]=useState('')
+  const [ingestInstruments,setIngestInstruments]=useState('')
+  const [ingestMode,setIngestMode]=useState('full')
+  const [ingestNotice,setIngestNotice]=useState('')
+  const [ingestTask,setIngestTask]=useState('')
+  const ingestOperation=useRef('')
+  const ingestPending=useRef(false)
+  const [rawVersions,setRawVersions]=useState<any[]>([])
+  const [rawLineage,setRawLineage]=useState<any>()
   const [previewSource,setPreviewSource]=useState<any>()
   const [previewStart,setPreviewStart]=useState('')
   const [previewEnd,setPreviewEnd]=useState('')
@@ -116,6 +127,45 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     try{setQualityReport(await api('/api/v1/data-center/quality/reports/'+id));setQualityError('')}
     catch{setQualityError('质量报告读取失败')}
   }
+  useEffect(()=>{
+    let active=true
+    api('/api/v1/data-center/provider-versions').then(v=>{if(active)setRawVersions(v.items)}).catch(()=>{})
+    return ()=>{active=false}
+  },[api,revision,ingestNotice])
+  useEffect(()=>{
+    if(!ingestTask)return
+    let active=true
+    let timer:number|undefined
+    const poll=async()=>{
+      try{
+        const value=await api('/api/v1/local-day/tasks/'+encodeURIComponent(ingestTask))
+        if(!active)return
+        setIngestNotice('任务 '+ingestTask+' · '+value.task.state+' · '+JSON.stringify(value.task.progress||{}))
+        if(['succeeded','failed','cancelled'].includes(value.task.state)){
+          const versions=await api('/api/v1/data-center/provider-versions')
+          if(active){setRawVersions(versions.items);setIngestTask('')}
+          return
+        }
+      }catch{if(!active)return}
+      if(active)timer=window.setTimeout(()=>void poll(),1000)
+    }
+    void poll()
+    return ()=>{active=false;window.clearTimeout(timer)}
+  },[api,ingestTask])
+  async function createProviderImport(){
+    if(!ingestSource||ingestPending.current||!window.confirm('确认创建本地 Raw 导入任务？未知字段将保持隔离。'))return
+    ingestPending.current=true
+    try {
+      const result=await api('/api/v1/data-center/provider-imports',{
+        provider:ingestSource.id,dataset:ingestSource.capability.dataset,frequency:ingestSource.capability.frequency,
+        instruments:ingestInstruments.split(',').map(s=>s.trim()).filter(Boolean),
+        start:ingestStart,end:ingestEnd,mode:ingestMode,batch_size:1000,operation_id:ingestOperation.current
+      },'POST')
+      setIngestTask(result.task.task_id)
+      setIngestNotice('任务已创建：'+result.task.task_id+'，可在任务列表查看进度')
+      setIngestSource(undefined)
+    }catch{setIngestNotice('创建失败，请检查授权、范围和 Worker 状态')}finally{ingestPending.current=false}
+  }
   async function previewProvider(cursor?:string){
     if(!previewSource)return
     const c=previewSource.capability
@@ -189,10 +239,30 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     {providers.map(p=><article key={p.id}><p>{p.id} · {p.type} · {p.health}</p>
       {p.capabilities.map((c:any)=><p key={c.dataset+c.frequency}>{c.dataset} · {c.frequency} · 本地读取 {c.read_ready?'获准':'未获准'} ·
         {' '}授权 {Object.entries(c.uses).filter(([,v])=>v).map(([k])=>k).join(', ')||'无'}
+        {p.enabled&&c.ingest_ready&&<button onClick={()=>{ingestOperation.current=crypto.randomUUID();setIngestSource({id:p.id,capability:c});setIngestNotice('')}}>创建 Raw 导入</button>}
         {p.enabled&&c.read_ready&&c.uses.display_local&&<button onClick={()=>{previewRequest.current++;setPreviewSource({id:p.id,capability:c});setPreviewPage(undefined);setPreviewError('')}}>预览来源</button>}</p>)}
       <button onClick={()=>void toggleProvider(p.id,!p.enabled)}>{p.enabled?'暂停来源':'启用来源'}</button>
       <button disabled={!p.enabled||!p.capabilities.every((c:any)=>c.read_ready)} onClick={()=>void checkProvider(p.id)}>检查连接</button>
       {providerChecks[p.id]&&<span role="status"> {providerChecks[p.id]}</span>}</article>)}
+    {ingestSource&&<section aria-label="Raw 导入任务">
+      <h4>创建本地 Raw 导入 · {ingestSource.id} · {ingestSource.capability.dataset}</h4>
+      <p>仅保存原始字段，授权由服务端再次核验。首次使用全量，后续使用连续范围。</p>
+      <form onSubmit={e=>{e.preventDefault();void createProviderImport()}}>
+        <label>起始日期 <input type="date" required value={ingestStart} onChange={e=>setIngestStart(e.target.value)}/></label>
+        <label>结束日期 <input type="date" required value={ingestEnd} onChange={e=>setIngestEnd(e.target.value)}/></label>
+        <label>证券标识（逗号分隔，留空表示全部） <input value={ingestInstruments} onChange={e=>setIngestInstruments(e.target.value)}/></label>
+        <label>任务类型 <select value={ingestMode} onChange={e=>setIngestMode(e.target.value)}>
+          <option value="full">全量</option><option value="incremental">增量</option><option value="backfill">历史补缺</option>
+        </select></label>
+        <button type="submit">确认创建导入</button><button type="button" onClick={()=>setIngestSource(undefined)}>取消</button>
+      </form>
+    </section>}
+    {ingestNotice&&<p role="status">{ingestNotice}</p>}
+    <h3>Provider Raw 版本</h3>
+    {!rawVersions.length&&<p>暂无 Provider Raw 版本</p>}
+    {rawVersions.map(v=><p key={v.version}>{v.provider} · {v.dataset} · {v.records} 条 · 水位 {v.watermark} · <code>{v.version}</code>
+      <button onClick={()=>void api('/api/v1/data-center/provider-versions/'+v.version+'/lineage').then(setRawLineage).catch(()=>setIngestNotice('血缘读取失败'))}>查看 Raw 血缘</button></p>)}
+    {rawLineage&&<section aria-label="Raw 血缘"><pre style={{maxHeight:240,overflow:'auto'}}>{JSON.stringify(rawLineage,null,2)}</pre></section>}
     {previewSource&&<section aria-label="来源只读预览"><h4>来源只读预览 · {previewSource.id}</h4>
       <form onSubmit={e=>{e.preventDefault();void previewProvider()}}>
         <label>起始日期 <input type="date" required value={previewStart} onChange={e=>{previewRequest.current++;setPreviewStart(e.target.value);setPreviewPage(undefined)}}/></label>
