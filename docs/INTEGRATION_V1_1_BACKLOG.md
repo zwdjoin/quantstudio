@@ -190,3 +190,8 @@
 3. API 模式配置错误冲突的实际 SQLite/浏览器 UI 表现：后端和 Service revision contract 有确定性测试，但 UI 对 409 的冲突文案/恢复操作仍可继续专项完善。
 4. 真实生产后端、生产数据、许可及数据版本联调：Pending；上述浏览器与 HTTP 验证均使用合成数据。
 5. Prototype V1.0 原视觉验收状态仍是 Pending，本阶段未修改或提升其状态。
+
+### Git 检查点
+
+- Phase 4 ResearchService、研究页面及测试交付：`e682227`（`feat(ui): integrate research workbench service`）。
+- 本 Backlog 的提交 SHA 记录随紧随其后的文档检查点提交。
