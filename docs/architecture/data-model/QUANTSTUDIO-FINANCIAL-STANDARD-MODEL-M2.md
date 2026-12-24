@@ -43,7 +43,7 @@ erDiagram
 | TradingCalendarDay | calendar/market/date、交易日标志、sessions、exception_code | 每个 session 使用带偏移的时间戳和显式时区。特殊开市/休市有异常标识。完整节假日来源、跨午夜/竞价会话约定仍待确认。 |
 | DailyBar | instrument/date, OHLC, volume, amount, currency, 三个 Unit, provenance | OHLC Decimal；必须满足 `low <= min(open,close) <= max(open,close) <= high`。不得隐含成交量/金额单位。 |
 | IntradayBar | 区间起止、频率秒数、complete、IANA timezone、bar | 边界为左闭右开 `[start,end)`，时间必须带时区且 offset 与 zone 一致；频率与区间长度一致，证券与 bar 一致。该边界是 M2 契约约定，待按研究使用方复核。 |
-| CorporateAction | action_id, instrument, type, announcement/record/ex/effective/pay/available, revision, value, provenance | 现金分红、送股、转增、配股、拆股、合股等使用显式类型；记录日、除权日、生效日和付款日可分别留存。各市场具体日期关系和计算公式待确认。 |
+| CorporateAction | action_id, instrument, type, announced/event/available/revised times, record/ex/effective/pay dates, revision, ratio + ratio_semantics, cash/currency/subscription_price, provenance | 记录日、除权日、生效日、付款日和时间分别留存。`ratio_semantics`区分 rights/bonus/split 口径；旧缺失语义记录可读，但 `calculation_terms_explicit` 为 false，严格计算 fail closed。`available_at` 独立作为 PIT 可用时刻；市场日期关系仍待证据。 |
 | FinancialStatement | instrument, period start/end, statement/scope/accounting, currency/unit/value, event/published/available, revision | 报告期不是披露/可用时间。`available_at` 未知时不具 PIT 资格。币种单位不从字段名推断。 |
 | DataSource | source_id, source_type, authorization_state, capabilities | 授权状态与数据质量独立；未核实、过期或撤销来源不得自动晋升。 |
 | DataSourceCapability | source, market/type/dataset 范围、历史起止、更新频率、授权范围 | 描述声明能力；声明不能替代实际授权凭证/权限核验。 |
@@ -51,7 +51,7 @@ erDiagram
 | DataProvenance | source/source_record/batch/raw schema/transform/ingested/raw locator | locator 只接受 `raw://batch/<opaque-id>`，且 repr 不显示 locator；拒绝本机路径/凭据形状。受限原始内容不得写入云端。 |
 | ObservationRevision | logical_key, revision, 事件/可用/接收/修订时间, valid interval, value, units, quality, provenance | 追加式记录；历史版本不覆盖。所有事件时间和已知时间为带时区时间。 |
 | Adjudication | logical_key, as_of, candidates, selected source, state, reason, rule_version | 冲突/隔离/未决态禁止写 selected source。裁决必须可复算并引用规则版本。 |
-| AdjustmentFactor | instrument, effective date, basis date, mode, factor, method_version, source | 前/后复权是有基准日及方法版本的派生值；原始未复权行情只读保留。 |
+| AdjustmentFactor | instrument, effective date, basis date, mode, factor, method_version, source, input_revision_ids, precision, rounding_mode | 复权因子是可追溯派生值，记录计算方法、输入修订、精度和舍入。M2.1 的 `synthetic-terp-v1` 仅是合成内部政策，不是市场/供应商公式；原始未复权行情只读保留。 |
 
 ## 4. 单位与精度
 

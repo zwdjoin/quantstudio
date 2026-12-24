@@ -558,17 +558,28 @@ class CorporateAction:
     record_date: str | None = None
     ex_date: str | None = None
     pay_date: str | None = None
+    event_time: str | None = None
+    revised_at: str | None = None
+    ratio_semantics: str | None = None
+    subscription_price: Decimal | None = None
+    rights_ratio: Decimal | None = None
 
     def __post_init__(self) -> None:
         _id(self.action_id, "ACTION")
         _id(self.instrument_id, "INSTRUMENT")
-        if self.action_type not in {"CASH_DIVIDEND", "BONUS", "CAPITALIZATION", "RIGHTS_ISSUE", "SPLIT", "REVERSE_SPLIT", "OTHER"}:
+        if self.action_type not in {"CASH_DIVIDEND", "BONUS", "CAPITALIZATION", "RIGHTS_ISSUE", "SPLIT", "REVERSE_SPLIT", "COMBINED", "OTHER"}:
             raise ValueError("ACTION_TYPE")
         _time(self.announced_at, "ANNOUNCED_AT")
         announced = _time(self.announced_at, "ANNOUNCED_AT")
         available = _time(self.available_at, "AVAILABLE_AT", required=False)
         if available is not None and available < announced:
             raise ValueError("ACTION_PIT_ORDER")
+        event_time = _time(self.event_time, "EVENT_TIME", required=False)
+        revised_at = _time(self.revised_at, "REVISED_AT", required=False)
+        if revised_at is not None and revised_at < announced:
+            raise ValueError("ACTION_REVISION_BEFORE_ANNOUNCEMENT")
+        if revised_at is not None and available is not None and available < revised_at:
+            raise ValueError("ACTION_AVAILABLE_BEFORE_REVISION")
         _date(self.effective_date, "EFFECTIVE")
         for field_name, value in (("RECORD", self.record_date), ("EX", self.ex_date), ("PAY", self.pay_date)):
             if value is not None:
@@ -579,18 +590,77 @@ class CorporateAction:
             raise ValueError("ACTION_CASH")
         if self.ratio is not None and (type(self.ratio) is not Decimal or not self.ratio.is_finite() or self.ratio <= 0):
             raise ValueError("ACTION_RATIO")
-        if self.action_type in {"SPLIT", "REVERSE_SPLIT", "BONUS", "CAPITALIZATION", "RIGHTS_ISSUE"} and self.ratio is None:
+        if self.rights_ratio is not None and (type(self.rights_ratio) is not Decimal or not self.rights_ratio.is_finite() or self.rights_ratio < 0):
+            raise ValueError("ACTION_RIGHTS_RATIO")
+        if self.action_type != "COMBINED" and self.rights_ratio is not None:
+            raise ValueError("ACTION_RIGHTS_RATIO_UNEXPECTED")
+        if self.action_type in {"SPLIT", "REVERSE_SPLIT", "BONUS", "CAPITALIZATION", "RIGHTS_ISSUE", "COMBINED"} and self.ratio is None:
             raise ValueError("ACTION_RATIO_REQUIRED")
+        expected_ratio_semantics = {
+            "RIGHTS_ISSUE": "RIGHTS_PER_OLD_SHARE",
+            "BONUS": "ADDITIONAL_SHARES_PER_OLD_SHARE",
+            "CAPITALIZATION": "ADDITIONAL_SHARES_PER_OLD_SHARE",
+            "SPLIT": "POST_EVENT_SHARES_PER_OLD_SHARE",
+            "REVERSE_SPLIT": "POST_EVENT_SHARES_PER_OLD_SHARE",
+            "COMBINED": "POST_EVENT_SHARES_PER_OLD_SHARE",
+        }.get(self.action_type)
+        if self.ratio_semantics is not None and expected_ratio_semantics is not None and self.ratio_semantics != expected_ratio_semantics:
+            raise ValueError("ACTION_RATIO_SEMANTICS_REQUIRED")
+        if expected_ratio_semantics is None and self.ratio_semantics is not None:
+            raise ValueError("ACTION_RATIO_SEMANTICS_UNEXPECTED")
         if self.action_type == "CASH_DIVIDEND" and (self.cash_per_share is None or not self.currency):
             raise ValueError("ACTION_CASH_REQUIRED")
         if self.action_type == "CASH_DIVIDEND" and self.ratio not in (None, Decimal("1")):
             raise ValueError("ACTION_CONTRADICTORY_FIELDS")
         if self.action_type in {"SPLIT", "REVERSE_SPLIT", "BONUS", "CAPITALIZATION", "RIGHTS_ISSUE"} and self.cash_per_share not in (None, Decimal("0")):
             raise ValueError("ACTION_CONTRADICTORY_FIELDS")
+        if self.action_type == "SPLIT" and self.ratio is not None and self.ratio <= 1:
+            raise ValueError("SPLIT_RATIO_RANGE")
+        if self.action_type == "REVERSE_SPLIT" and self.ratio is not None and self.ratio >= 1:
+            raise ValueError("REVERSE_SPLIT_RATIO_RANGE")
+        if self.action_type == "RIGHTS_ISSUE":
+            if self.subscription_price is not None and (type(self.subscription_price) is not Decimal or not self.subscription_price.is_finite() or self.subscription_price < 0):
+                raise ValueError("ACTION_SUBSCRIPTION_PRICE")
+            if self.subscription_price is not None and not self.currency:
+                raise ValueError("ACTION_SUBSCRIPTION_CURRENCY_REQUIRED")
+        elif self.action_type == "COMBINED":
+            has_rights = self.rights_ratio not in (None, Decimal("0"))
+            if has_rights and (self.subscription_price is None or type(self.subscription_price) is not Decimal
+                               or not self.subscription_price.is_finite() or self.subscription_price < 0
+                               or not self.currency):
+                raise ValueError("ACTION_SUBSCRIPTION_PRICE_REQUIRED")
+            if not has_rights and self.subscription_price is not None:
+                raise ValueError("ACTION_SUBSCRIPTION_WITHOUT_RIGHTS")
+            if self.cash_per_share not in (None, Decimal("0")) and not self.currency:
+                raise ValueError("ACTION_CURRENCY_REQUIRED")
+        elif self.subscription_price is not None:
+            raise ValueError("ACTION_SUBSCRIPTION_PRICE_UNEXPECTED")
         if self.currency is not None and not re.fullmatch(r"[A-Z]{3}", self.currency):
             raise ValueError("ACTION_CURRENCY")
         if not isinstance(self.provenance, DataProvenance):
             raise ValueError("ACTION_PROVENANCE_REQUIRED")
+
+    @property
+    def calculation_terms_explicit(self) -> bool:
+        """Legacy records remain readable; strict calculation requires explicit ratio semantics."""
+        expected = {
+            "RIGHTS_ISSUE": "RIGHTS_PER_OLD_SHARE",
+            "BONUS": "ADDITIONAL_SHARES_PER_OLD_SHARE",
+            "CAPITALIZATION": "ADDITIONAL_SHARES_PER_OLD_SHARE",
+            "SPLIT": "POST_EVENT_SHARES_PER_OLD_SHARE",
+            "REVERSE_SPLIT": "POST_EVENT_SHARES_PER_OLD_SHARE",
+            "COMBINED": "POST_EVENT_SHARES_PER_OLD_SHARE",
+        }.get(self.action_type)
+        if expected is None:
+            return self.action_type == "CASH_DIVIDEND" and self.cash_per_share is not None and self.currency is not None
+        if self.action_type == "COMBINED":
+            has_cash = self.cash_per_share not in (None, Decimal("0"))
+            has_rights = self.rights_ratio not in (None, Decimal("0"))
+            has_share_change = self.ratio != Decimal("1")
+            return (has_cash or has_rights or has_share_change) and self.ratio_semantics == expected and (not (has_cash or has_rights) or self.currency is not None) and (not has_rights or self.subscription_price is not None)
+        if self.ratio_semantics != expected:
+            return False
+        return self.action_type != "RIGHTS_ISSUE" or (self.subscription_price is not None and self.currency is not None)
 
 
 @dataclass(frozen=True)
@@ -603,6 +673,8 @@ class AdjustmentFactor:
     method_version: str
     source_id: str
     input_revision_ids: tuple[str, ...]
+    precision: int = 8
+    rounding_mode: str = "ROUND_HALF_EVEN"
 
     def __post_init__(self) -> None:
         _id(self.instrument_id, "INSTRUMENT")
@@ -610,6 +682,10 @@ class AdjustmentFactor:
         _date(self.basis_date, "BASIS")
         if self.mode not in {"FORWARD", "BACKWARD"} or type(self.factor) is not Decimal or not self.factor.is_finite() or self.factor <= 0:
             raise ValueError("ADJUSTMENT_FACTOR")
+        if type(self.precision) is not int or not 0 <= self.precision <= 18:
+            raise ValueError("ADJUSTMENT_PRECISION")
+        if self.rounding_mode not in {"ROUND_HALF_EVEN", "ROUND_HALF_UP"}:
+            raise ValueError("ADJUSTMENT_ROUNDING")
         _id(self.method_version, "METHOD")
         _id(self.source_id, "SOURCE")
         if not self.input_revision_ids:

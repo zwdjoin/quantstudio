@@ -112,7 +112,7 @@ class StandardModelContracts(unittest.TestCase):
         self.assertEqual(pit_select_actions([a, revised], as_of="2025-01-04T00:00:00Z"), [a])
         self.assertEqual(pit_select_actions([a, revised], as_of="2025-01-06T00:00:00Z"), [revised])
         with self.assertRaisesRegex(ValueError, "PIT_UNKNOWN_AVAILABLE_AT"):
-            pit_select_actions([CorporateAction("ACT_U", "INS_A", "SPLIT", "2025-01-03T09:00:00Z", "2025-01-10", None, 1, provenance(), ratio=Decimal("2"))], as_of="2025-01-06T00:00:00Z")
+            pit_select_actions([CorporateAction("ACT_U", "INS_A", "SPLIT", "2025-01-03T09:00:00Z", "2025-01-10", None, 1, provenance(), ratio=Decimal("2"), ratio_semantics="POST_EVENT_SHARES_PER_OLD_SHARE")], as_of="2025-01-06T00:00:00Z")
         with self.assertRaisesRegex(ValueError, "ACTION_PIT_ORDER"):
             CorporateAction("ACT_2", "INS_A", "SPLIT", "2025-01-03T09:00:00Z", "2025-01-10", "2025-01-03T08:00:00Z", 1, provenance=provenance())
         with self.assertRaisesRegex(ValueError, "ACTION_RATIO_REQUIRED"):
@@ -122,9 +122,48 @@ class StandardModelContracts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ACTION_CONTRADICTORY_FIELDS"):
             CorporateAction("ACT_5", "INS_A", "CASH_DIVIDEND", "2025-01-03T09:00:00Z", "2025-01-10", None, 1, provenance(), Decimal("0.2"), Decimal("0.5"), "CNY")
 
+    def test_13a_corporate_action_times_and_ratio_meanings_are_explicit(self):
+        rights = CorporateAction("ACT_RIGHTS", "INS_A", "RIGHTS_ISSUE", "2025-01-02T09:00:00Z",
+            "2025-02-01", "2025-01-02T09:01:00Z", 1, provenance(), ratio=Decimal("0.25"),
+            currency="CNY", event_time="2025-02-01T01:30:00Z", revised_at="2025-01-02T09:00:30Z",
+            ratio_semantics="RIGHTS_PER_OLD_SHARE", subscription_price=Decimal("60"))
+        self.assertNotEqual(rights.event_time, rights.announced_at)
+        self.assertNotEqual(rights.available_at, rights.revised_at)
+        for kind, ratio, semantics in (
+            ("BONUS", Decimal("0.5"), "ADDITIONAL_SHARES_PER_OLD_SHARE"),
+            ("CAPITALIZATION", Decimal("0.2"), "ADDITIONAL_SHARES_PER_OLD_SHARE"),
+            ("SPLIT", Decimal("2"), "POST_EVENT_SHARES_PER_OLD_SHARE"),
+            ("REVERSE_SPLIT", Decimal("0.5"), "POST_EVENT_SHARES_PER_OLD_SHARE"),
+        ):
+            with self.subTest(kind=kind):
+                action = CorporateAction(f"ACT_{kind}", "INS_A", kind, "2025-01-02T09:00:00Z",
+                    "2025-02-01", "2025-01-02T09:01:00Z", 1, provenance(), ratio=ratio,
+                    ratio_semantics=semantics)
+                self.assertEqual(action.ratio_semantics, semantics)
+        ambiguous = CorporateAction("ACT_AMBIG", "INS_A", "SPLIT", "2025-01-02T09:00:00Z", "2025-02-01",
+            "2025-01-02T09:01:00Z", 1, provenance(), ratio=Decimal("2"))
+        self.assertFalse(ambiguous.calculation_terms_explicit)
+        missing_rights_terms = CorporateAction("ACT_NO_PRICE", "INS_A", "RIGHTS_ISSUE", "2025-01-02T09:00:00Z", "2025-02-01",
+            "2025-01-02T09:01:00Z", 1, provenance(), ratio=Decimal("0.25"),
+            ratio_semantics="RIGHTS_PER_OLD_SHARE")
+        self.assertFalse(missing_rights_terms.calculation_terms_explicit)
+        with self.assertRaisesRegex(ValueError, "ACTION_RATIO_SEMANTICS_REQUIRED"):
+            CorporateAction("ACT_BAD_SEMANTICS", "INS_A", "SPLIT", "2025-01-02T09:00:00Z", "2025-02-01",
+                "2025-01-02T09:01:00Z", 1, provenance(), ratio=Decimal("2"),
+                ratio_semantics="RIGHTS_PER_OLD_SHARE")
+        with self.assertRaisesRegex(ValueError, "ACTION_AVAILABLE_BEFORE_REVISION"):
+            CorporateAction("ACT_TIME", "INS_A", "CASH_DIVIDEND", "2025-01-02T09:00:00Z", "2025-02-01",
+                "2025-01-02T09:00:30Z", 2, provenance(), cash_per_share=Decimal("1"), currency="CNY",
+                revised_at="2025-01-02T09:00:45Z")
+
     def test_14_adjustment_factor_pins_basis_and_method_version(self):
         f = AdjustmentFactor("INS_A", "2025-01-10", "2025-01-10", "FORWARD", Decimal("1.25"), "factor-v1", "SYN_A", ("REV_1",))
         self.assertEqual(f.basis_date, "2025-01-10")
+        self.assertEqual((f.precision, f.rounding_mode), (8, "ROUND_HALF_EVEN"))
+        with self.assertRaisesRegex(ValueError, "ADJUSTMENT_PRECISION"):
+            AdjustmentFactor("INS_A", "2025-01-10", "2025-01-10", "FORWARD", Decimal("1.25"), "factor-v1", "SYN_A", ("REV_1",), precision=19)
+        with self.assertRaisesRegex(ValueError, "ADJUSTMENT_ROUNDING"):
+            AdjustmentFactor("INS_A", "2025-01-10", "2025-01-10", "FORWARD", Decimal("1.25"), "factor-v1", "SYN_A", ("REV_1",), rounding_mode="UNKNOWN")
 
     def test_15_multiple_source_observations_are_retained_separately(self):
         rows = [revision(1, "2025-01-02T10:00:00Z", key="BAR_X", source="SYN_A"), revision(1, "2025-01-02T10:00:00Z", value="11", key="BAR_X", source="SYN_B")]
