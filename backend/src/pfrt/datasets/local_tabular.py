@@ -22,6 +22,7 @@ def _identity(path):
 
 
 class _StableSource:
+    stable_cursor=True
     def _init_path(self,path):
         self.path=_regular(path)
         self.identity=_identity(self.path)
@@ -71,24 +72,35 @@ class CsvProvider(_StableSource):
 
     def fetch_page_cancelled(self,request,cancelled):
         self.scope(request)
-        offset=int(request.cursor or '0')
-        if offset<0:raise ValueError('CURSOR')
         self.check()
         fd=os.open(self.path,os.O_RDONLY|os.O_NOFOLLOW)
         with os.fdopen(fd,encoding='utf-8-sig',newline='') as f:
             st=os.fstat(f.fileno())
             if (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns)!=self.identity:raise ValueError('SOURCE_CHANGED')
-            reader=csv.DictReader(f,strict=True)
+            # readline preserves tell()/seek() cookies even for quoted multiline records.
+            lines=iter(f.readline,'')
+            reader=csv.DictReader(lines,strict=True)
             if not reader.fieldnames or not {'trade_date','instrument_id'}<=set(reader.fieldnames):
                 raise ValueError('CSV_HEADER')
-            result=[];position=0
+            legacy_offset=0
+            if request.cursor:
+                if request.cursor.startswith('b:'):
+                    offset=int(request.cursor[2:])
+                    if offset<0:raise ValueError('CURSOR')
+                    f.seek(offset)
+                else:
+                    # Existing preview cursors used row offsets.
+                    legacy_offset=int(request.cursor)
+                    if legacy_offset<0:raise ValueError('CURSOR')
+            result=[]
             for position,row in enumerate(reader,1):
                 if cancelled():raise RuntimeError('PROVIDER_CANCELLED')
-                if position<=offset:continue
+                if position<=legacy_offset:continue
                 if _select(row,request):result.append(row)
                 if len(result)==request.batch_size:
+                    cursor='b:'+str(f.tell())
                     self.check()
-                    return result,str(position)
+                    return result,cursor
         self.check()
         return result,None
 

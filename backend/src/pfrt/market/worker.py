@@ -104,6 +104,14 @@ class Worker:
                         yield
                 finally:
                     committing.clear()
+            @contextmanager
+            def fenced_checkpoint():
+                committing.set()
+                try:
+                    with self.queue.commit_fence(ident,attempt,final=False):
+                        yield
+                finally:
+                    committing.clear()
             try:
                 payload = task["payload"]
                 context=ExecutionContext(
@@ -111,7 +119,7 @@ class Worker:
                     cancellation_token=CancellationToken(lambda:self._cancelled(ident,lease_lost)),
                     lease_guard=lambda:self.queue.lease_valid(ident,attempt),
                     progress_reporter=lambda value:self.queue.set_progress(ident,value,attempt),
-                    commit_guard=fenced_commit)
+                    commit_guard=fenced_commit,checkpoint_guard=fenced_checkpoint)
                 value = handler.execute(payload,context)
                 if not isinstance(value,ExecutionResult):
                     raise TypeError("HANDLER_RESULT_REQUIRED")
