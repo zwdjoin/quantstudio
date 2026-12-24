@@ -25,6 +25,6 @@ def diagnose(root,queue=None):
     history=[]
     if queue is not None:
         history=[{k:t.get(k) for k in ('task_id','kind','state','started_at','finished_at','error_code')}
-                 for t in queue.list(100) if t['kind'] in ('LOCAL_BACKUP','LOCAL_RESTORE')]
+                 for t in queue.list(100,kinds=('LOCAL_BACKUP','LOCAL_RESTORE'))]
     return dict(status=status,reason=reason,checked_at=checked,capacity=capacity,inventory=inventory,
-                recent_backup_tasks=history,history_window='LATEST_100_TASKS',automatic_deletion=False)
+                recent_backup_tasks=history,history_window='LATEST_100_BACKUP_RESTORE_TASKS',automatic_deletion=False)

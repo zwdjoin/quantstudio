@@ -22,7 +22,7 @@ def _store_root(value):
     return root
 
 
-def _validated(root):
+def _validated(root,check=lambda:None):
     with sqlite3.connect((root/'catalog.sqlite').as_uri()+'?mode=ro', uri=True) as db:
         integrity = db.execute('PRAGMA integrity_check').fetchone()[0]
         if integrity != 'ok':
@@ -34,7 +34,7 @@ def _validated(root):
             if manifest['summary']['version'] != version:
                 raise ValueError('MANIFEST_VERSION')
             for part in manifest['parts'].values():
-                verified_path(root, part)
+                check();verified_path(root, part,check=check)
             versions.append(manifest['summary'])
         if not versions:
             raise ValueError('NO_VERSION')
@@ -95,7 +95,7 @@ def _copy_referenced_parts(source, target, check=lambda:None):
     references = _part_references(source)
     for ident, checksum in references.items():
         check()
-        path = verified_path(source, {'id': ident, 'checksum': checksum})
+        path = verified_path(source, {'id': ident, 'checksum': checksum},check=check)
         copied = target/(ident+'.parquet')
         with path.open('rb') as src, copied.open('xb') as dst:
             os.fchmod(dst.fileno(),0o600)
@@ -116,7 +116,7 @@ def backup(source, destination, *, before_publish=nullcontext, check=lambda:None
         raise ValueError('DESTINATION_MUST_BE_NEW_AND_INDEPENDENT')
     dst.parent.mkdir(parents=True, exist_ok=True)
     with _store_lock(src):
-        report = _validated(src)
+        report = _validated(src,check=check)
         _require_space(src,dst.parent)
         stage = Path(tempfile.mkdtemp(prefix='.tdx-backup-', dir=dst.parent))
         try:
@@ -130,7 +130,7 @@ def backup(source, destination, *, before_publish=nullcontext, check=lambda:None
             if (stage/'writer.lock').exists():
                 raise ValueError('BACKUP_LOCK_UNEXPECTED')
             (stage/'writer.lock').touch(mode=0o600)
-            copied = _validated(stage)
+            copied = _validated(stage,check=check)
             if copied != report:
                 raise ValueError('BACKUP_VERIFY_MISMATCH')
             fsync_dir(stage/'versions')
@@ -154,7 +154,7 @@ def restore(backup_directory, destination, *, before_publish=nullcontext, check=
     stage = Path(tempfile.mkdtemp(prefix='.tdx-restore-', dir=dst.parent))
     try:
         with _store_lock(src):
-            report = _validated(src)
+            report = _validated(src,check=check)
             _require_space(src,dst.parent)
             _copy_referenced_parts(src, stage/'versions', check)
             with closing(sqlite3.connect((src/'catalog.sqlite').as_uri()+'?mode=ro', uri=True)) as db, closing(sqlite3.connect(stage/'catalog.sqlite')) as out:
@@ -162,7 +162,7 @@ def restore(backup_directory, destination, *, before_publish=nullcontext, check=
             os.chmod(stage/'catalog.sqlite', 0o600)
             with (stage/'catalog.sqlite').open('rb') as catalog_file:os.fsync(catalog_file.fileno())
         (stage/'writer.lock').touch(mode=0o600)
-        restored = _validated(stage)
+        restored = _validated(stage,check=check)
         if restored != report:
             raise ValueError('RESTORE_VERIFY_MISMATCH')
         fsync_dir(stage/'versions')

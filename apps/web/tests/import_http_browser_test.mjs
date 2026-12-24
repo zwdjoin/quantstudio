@@ -221,6 +221,8 @@ try {
       page.once('dialog',dialog=>dialog.accept());
       await overview.getByRole('button',{name:'恢复到独立目录'}).first().click();
       await raw.getByText(/LOCAL_RESTORE · succeeded/).waitFor({timeout:15000});
+      await overview.getByRole('button',{name:'检查存储健康'}).click();
+      await overview.getByRole('region',{name:'存储健康报告'}).getByText(/CLEAN/).waitFor();
       console.log('PASS: Data Center catalog, quality, Worker backup and independent restore over HTTP');
       console.log('PASS: authenticated Chrome HTTP task creation, real Worker, real LocalDayUpdateHandler and DayStore publication (synthetic only)');
     }

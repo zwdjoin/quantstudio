@@ -1,7 +1,8 @@
 """Destructive fault injection is confined to synthetic temporary stores."""
 from contextlib import contextmanager
 import errno
-import multiprocessing
+import subprocess
+import sys
 import os
 from pathlib import Path
 import sqlite3
@@ -11,22 +12,6 @@ from unittest.mock import patch
 
 from pfrt.datasets import day_backup
 from pfrt.datasets.day_store import DAY, ingest, sample, summary, storage_inventory
-
-
-def crash_after_partition(source,store):
-    from pfrt.datasets import day_store
-    original=day_store.materialize
-    def crash(*args,**kwargs):
-        original(*args,**kwargs)
-        os._exit(23)
-    day_store.materialize=crash
-    day_store.ingest(source,store)
-
-
-def crash_after_claim(path):
-    from pfrt.market.task_queue import TaskQueue
-    TaskQueue(path).claim()
-    os._exit(24)
 
 
 class StorageFaultTests(unittest.TestCase):
@@ -97,10 +82,17 @@ class StorageFaultTests(unittest.TestCase):
 
     def test_process_crash_after_partition_then_reuses_orphan(self):
         source=self.root/'source';store=self.root/'crash-store'
-        child=multiprocessing.get_context('spawn').Process(target=crash_after_partition,args=(source,store))
-        child.start();child.join(20)
-        self.assertFalse(child.is_alive())
-        self.assertEqual(child.exitcode,23)
+        code="""import os,sys
+from pfrt.datasets import day_store
+original=day_store.materialize
+def crash(*args,**kwargs):
+    original(*args,**kwargs)
+    os._exit(23)
+day_store.materialize=crash
+day_store.ingest(sys.argv[1],sys.argv[2])
+"""
+        child=subprocess.run([sys.executable,'-c',code,str(source),str(store)],timeout=20)
+        self.assertEqual(child.returncode,23)
         inventory=storage_inventory(store)
         self.assertEqual((inventory['orphan_parts'],inventory['automatic_deletion']),(1,False))
         recovered=ingest(source,store)
@@ -114,9 +106,9 @@ class StorageFaultTests(unittest.TestCase):
         path=self.root/'tasks.sqlite'
         queue=TaskQueue(path,lease_seconds=60)
         task,_=queue.enqueue('test',{},'crash')
-        child=multiprocessing.get_context('spawn').Process(target=crash_after_claim,args=(path,))
-        child.start();child.join(20)
-        self.assertFalse(child.is_alive());self.assertEqual(child.exitcode,24)
+        code="import os,sys; from pfrt.market.task_queue import TaskQueue; TaskQueue(sys.argv[1]).claim(); os._exit(24)"
+        child=subprocess.run([sys.executable,'-c',code,str(path)],timeout=20)
+        self.assertEqual(child.returncode,24)
         restarted=TaskQueue(path,lease_seconds=60)
         self.assertIsNone(restarted.claim())
         with sqlite3.connect(path) as db:
@@ -150,3 +142,22 @@ class StorageFaultTests(unittest.TestCase):
             day_backup.backup(self.store,self.backup,check=cancel)
         self.assertTrue(calls)
         self.assertFalse((self.backup/'tdx-raw').exists())
+
+    def test_hash_check_can_cancel_before_copy(self):
+        calls=[]
+        def cancel():
+            calls.append(True)
+            raise RuntimeError('CANCELLED_DURING_HASH')
+        with self.assertRaisesRegex(RuntimeError,'CANCELLED_DURING_HASH'):
+            day_backup.backup(self.store,self.backup,check=cancel)
+        self.assertTrue(calls)
+        self.assertFalse((self.backup/'tdx-raw').exists())
+
+    def test_health_filters_backup_tasks_before_limit(self):
+        from pfrt.market.task_queue import TaskQueue
+        from pfrt.datasets.storage_health import diagnose
+        queue=TaskQueue(self.root/'queue.sqlite',max_pending=200)
+        backup,_=queue.enqueue('LOCAL_BACKUP',{},'backup')
+        for i in range(101):queue.enqueue('OTHER',{},'other-'+str(i))
+        report=diagnose(self.store,queue)
+        self.assertEqual([r['task_id'] for r in report['recent_backup_tasks']],[backup['task_id']])

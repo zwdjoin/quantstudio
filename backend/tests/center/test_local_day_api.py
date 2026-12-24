@@ -141,6 +141,10 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         restore=await execute('LOCAL_RESTORE',{'backup_id':backup},'restore-test')
         self.assertEqual(summary(restores/restore)['version'],version)
         self.assertEqual(summary(store)['version'],version)
+        status,health=await self.get(path='/api/v1/data-center/storage/health')
+        self.assertEqual((status,health['status'],health['automatic_deletion']),(200,'CLEAN',False))
+        self.assertTrue(any(t['kind']=='LOCAL_RESTORE' for t in health['recent_backup_tasks']))
+        self.assertEqual((await self.get(path='/api/v1/data-center/storage/health',token='wrong'))[0],401)
         status,inventory=await self.get(path='/api/v1/data-center/backups')
         self.assertEqual((status,inventory['items']),(200,[{'id':backup,'verification':'NOT_CHECKED'}]))
 
