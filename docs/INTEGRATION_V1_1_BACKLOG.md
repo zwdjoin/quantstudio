@@ -229,3 +229,7 @@ StrategyService 的 DEMO 仍由原型适配器执行。原型均线策略和固�
 ## V1.2 集成复核
 
 八个服务边界、跨域 HTTP 测试、生产环境清单和技术债见 [INTEGRATION_V1_2_REVIEW.md](INTEGRATION_V1_2_REVIEW.md)。修复研究配置及运行恢复时 PIT 丢失，补充同一证券和版本的系统测试。生产联调 Pending，UI 视觉验收单独管理。
+
+## V1.3 Production Integration Readiness
+
+生产联调 Pending。运行目录、Native 凭证和 Web Enrollment 未配置，8785 未监听。现有 API 只接受合成测试许可数据。就绪探针、逐项验收状态及后端缺口见 [V1.3 Review](INTEGRATION_V1_3_REVIEW.md)。隔离合成后端的 HTTP 和 Chrome 回归通过。
