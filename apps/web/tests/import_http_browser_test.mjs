@@ -1,3 +1,4 @@
+import { browserExecutable } from './browser_executable.mjs';
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -18,7 +19,7 @@ const webPort = Number(process.env.IMPORT_WEB_PORT || 5184);
 const webUrl = `http://127.0.0.1:${webPort}/`;
 const webOrigin = new URL(webUrl).origin;
 const python = process.env.PFRT_PYTHON || 'python3';
-const chromiumPath = process.env.CHROMIUM_EXECUTABLE || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath());
+const chromiumPath = browserExecutable();
 const nativeToken = randomBytes(32).toString('hex');
 const enrollmentCode = randomBytes(32).toString('hex');
 await mkdir(join(projectRoot, 'work'), { recursive: true });

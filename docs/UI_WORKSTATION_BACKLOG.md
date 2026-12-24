@@ -247,3 +247,9 @@ Dashboard1440末行内部滚动完整可见、策略仓位上限首屏可见，�
 - 新增 `test:market:service` Chrome/Playwright 合成契约测试，覆盖映射、daily-only、日历缺日/版本不匹配、重复/乱序/非法 OHLC、零量、暂停、空结果、复权、认证失败、timeout/cancel 与 DEMO adapter。`security_master_api_browser_test.mjs` 补充主数据选择后 bars 请求、四图和 API 来源验证。
 - `npm run build --prefix apps/web`、`npm run test:market:service --prefix apps/web`、`npm run test:security-master:api --prefix apps/web`、MA/RSI 数据专项通过。图表交互回归首次因等待已不存在的 `RSI(14) · DEMO` 精确标题超时，已把测试改为等待实际 `.rsi-subchart` 和第四子图后重跑；最终结果见本轮验证记录。
 - 真实 API 联调 Pending：8785 服务未启动，缺少授权凭证和有效运行数据根目录；且已核实的 bars handler 只服务合成测试数据，不属于真实行情源。Prototype V1.0 的视觉 Pending 状态保持不变。
+
+## 2026-12-24 Release Candidate 复核
+
+- UI 工程及交互回归 Passed，指数卡片文字与折线重叠已修复。
+- Dashboard、行情、策略视觉 Pending，保留原型差异。六工作区截图和对照见 [RC 评审](UI_RELEASE_CANDIDATE_REVIEW.md)。
+- Merge Candidate Pending。最新 main 有四处内容冲突，需保留其本地数据中心并进行集成分支回归。

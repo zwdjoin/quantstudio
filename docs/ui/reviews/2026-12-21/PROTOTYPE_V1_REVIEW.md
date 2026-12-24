@@ -381,3 +381,7 @@ Dashboard：全局 Shell 标签带从 y=60 开始，高 34 px；其后原型式 
 ### 最后代码回归
 
 最新页面结构/品牌 CSS 变更后通过 `npm run build --prefix apps/web`；`workspace_shell_test.mjs`、`shell_geometry_test.mjs`、DataStatus、initial retry、错误态、状态矩阵、DEMO 页面流程、图表 Resize/同步、MA/RSI、Dashboard 可见性、preview、24 张截图和两项 HTTP 浏览器测试通过。HTTP 测试使用 Python 3.11 和本地合成测试数据/服务，不宣称真实后端联调。三板已在本次截图后重建并查看；`git diff --check` 通过。Vite bundle 约 561.5 kB，保留既有 >500 kB 警告。
+
+## 2026-12-24 Release Candidate 复核
+
+Chrome 四模式截图及对照板见 [本轮证据](../2026-12-24/)。指数卡片已将价格、涨跌与折线分行。三核心页仍有原型密度及 Shell 占用差异，视觉保持 Pending。工程与交互通过，主线试合并有冲突，详见 [RC 评审](../../../UI_RELEASE_CANDIDATE_REVIEW.md)。
