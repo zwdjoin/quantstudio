@@ -1,7 +1,7 @@
 """Scoped operator-reviewed security status and source watermark evidence."""
 from dataclasses import dataclass
 import re
-from .model import day
+from .model import day,utc
 
 
 @dataclass(frozen=True)
@@ -16,9 +16,11 @@ class QualityEvidence:
     sha256: str
     instrument_days: dict
     observed_through: str
+    available_at: str
 
     def __post_init__(self):
         day(self.observed_through)
+        utc(self.available_at)
         if self.status not in ('OFFICIAL_VERIFIED','SYNTHETIC','UNKNOWN'):
             raise ValueError('QUALITY_EVIDENCE_STATUS')
         if not isinstance(self.sha256,str) or not re.fullmatch('[a-f0-9]{64}',self.sha256):

@@ -9,7 +9,7 @@ RULE_VERSION='daily-quality-v1'
 
 
 def evaluate_daily(rows, *, dataset_version, source, market, asset_type, start, end,
-                   calendar, instrument_id, instrument_status, observed_through, checked_at,
+                   calendar, instrument_id, instrument_status, observed_through, checked_at, as_of,
                    status_evidence=None, watermark_evidence=None, synthetic=False):
     """Status is keyed by date for one instrument: ACTIVE, SUSPENDED or UNKNOWN.
 
@@ -18,6 +18,7 @@ def evaluate_daily(rows, *, dataset_version, source, market, asset_type, start, 
     accepted only in explicitly synthetic evaluations.
     """
     day(start);day(end);day(observed_through);utc(checked_at)
+    cutoff=datetime.fromisoformat(utc(as_of))
     a,b=date.fromisoformat(start),date.fromisoformat(end)
     if b<a or (b-a).days>3660:raise ValueError('QUALITY_RANGE')
     if not dataset_version or not source:raise ValueError('QUALITY_PROVENANCE')
@@ -68,6 +69,8 @@ def evaluate_daily(rows, *, dataset_version, source, market, asset_type, start, 
         entry=calendar.lookup(on) if trusted else None
         if entry is None:unknown+=1;continue
         if not entry.day.is_trading_day:continue
+        close=max(datetime.fromisoformat(s.end.replace('Z','+00:00')) for s in entry.day.sessions)
+        if close>cutoff:pending+=1;continue
         status=instrument_status.get(on,'UNKNOWN') if status_verified else 'UNKNOWN'
         if status=='SUSPENDED':suspended+=1;continue
         if status!='ACTIVE':unknown+=1;continue
@@ -76,7 +79,7 @@ def evaluate_daily(rows, *, dataset_version, source, market, asset_type, start, 
         expected+=1
         if seen[on]:present+=1
         else:issue('MISSING_TRADING_DAY',on)
-    return dict(rule_version=RULE_VERSION,dataset_version=dataset_version,source=source,checked_at=checked_at,
+    return dict(rule_version=RULE_VERSION,dataset_version=dataset_version,source=source,checked_at=checked_at,as_of=as_of,
                 status_evidence=status_evidence,watermark_evidence=watermark_evidence,
                 calendar_version=calendar.version if trusted else None,calendar_status='EVIDENCED' if trusted else 'UNDETERMINED',
                 expected=expected,present=present,coverage=present/expected if expected else None,

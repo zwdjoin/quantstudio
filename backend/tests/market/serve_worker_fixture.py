@@ -38,7 +38,7 @@ for n in range(5):
     days.append(CalendarEntry(TradingCalendarDay('fixture-cal','XSHG',on,True,sessions),'OPEN'))
 calendars=CalendarRegistry([CalendarVersion('fixture-cal','XSHG','equity','v1','synthetic','a'*64,'SYNTHETIC',tuple(days))])
 evidence=QualityEvidenceRegistry([QualityEvidence(version,'synthetic-m11','XSHG','equity','INS_SYN_00000',
-    'fixture-v1','SYNTHETIC','a'*64,{d.day.trading_date:'ACTIVE' for d in days},'2024-01-06')])
+    'fixture-v1','SYNTHETIC','a'*64,{d.day.trading_date:'ACTIVE' for d in days},'2024-01-06','2024-01-07T00:00:00Z')])
 app=create_market_app(a.root/'data',None,a.root/'preferences.sqlite',os.environ['PFRT_NATIVE_TOKEN'],
     os.environ['PFRT_WEB_ENROLLMENT'],a.port,local_day_root=a.local_day_root,local_day_source=a.local_day_source,
     local_worker_enabled=True,local_source_registry=registry_for(grant),local_backup_root=a.local_backup_root,

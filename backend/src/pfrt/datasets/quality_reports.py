@@ -6,6 +6,7 @@ import json
 import sqlite3
 from .calendar_quality import evaluate_daily
 from .center import Query
+from .model import utc
 
 
 class QualityReports:
@@ -50,7 +51,7 @@ def run_synthetic_report(center,store,calendars,evidence,request,*,allow_synthet
     if instrument is None or (instrument['exchange'],instrument['asset_type'])!=(cal.market,cal.asset_type):
         raise ValueError('QUALITY_INSTRUMENT_SCOPE')
     e=evidence.get(request['version'],manifest['source'],cal.market,cal.asset_type,request['instrument_id']) if evidence else None
-    usable=e is not None and (e.status=='OFFICIAL_VERIFIED' or allow_synthetic and e.status=='SYNTHETIC')
+    usable=e is not None and utc(e.available_at)<=utc(request['as_of']) and (e.status=='OFFICIAL_VERIFIED' or allow_synthetic and e.status=='SYNTHETIC')
     query=Query(version=request['version'],dataset='market_bar',as_of=request['as_of'],
                 instruments=[request['instrument_id']],start=request['start'],end=request['end'],limit=10000)
     rows=center.fetch(query,strict=True)
@@ -58,7 +59,7 @@ def run_synthetic_report(center,store,calendars,evidence,request,*,allow_synthet
         asset_type=cal.asset_type,start=request['start'],end=request['end'],calendar=cal,
         instrument_id=request['instrument_id'],instrument_status=e.instrument_days if usable else {},
         observed_through=e.observed_through if usable else request['start'],
-        checked_at=datetime.now(timezone.utc).isoformat(),status_evidence=e.sha256 if usable else None,
+        checked_at=datetime.now(timezone.utc).isoformat(),as_of=request['as_of'],status_evidence=e.sha256 if usable else None,
         watermark_evidence=e.sha256 if usable else None,synthetic=allow_synthetic)
     report['evidence_version']=e.version if usable else None
     report['calendar_evidence']=cal.evidence_sha256 if report['calendar_status']=='EVIDENCED' else None

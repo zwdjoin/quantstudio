@@ -151,7 +151,7 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         calendars=CalendarRegistry([calendar()])
         evidence=QualityEvidenceRegistry([QualityEvidence(self.version,'synthetic-m11','XSHG','equity',
             'INS_SYN_00000','e1','SYNTHETIC','a'*64,
-            {'2024-01-02':'ACTIVE','2024-01-03':'SUSPENDED','2024-01-04':'ACTIVE'},'2024-01-04')])
+            {'2024-01-02':'ACTIVE','2024-01-03':'SUSPENDED','2024-01-04':'ACTIVE'},'2024-01-04','2024-01-05T00:00:00Z')])
         self.launch(calendar_catalog=calendars,quality_evidence=evidence,quality_synthetic=True)
         base='/api/v1/data-center'
         self.assertEqual((await self.get(path=base+'/calendars'))[1]['items'][0]['market'],'XSHG')

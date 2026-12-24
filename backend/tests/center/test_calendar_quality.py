@@ -21,7 +21,7 @@ class CalendarQualityTests(unittest.TestCase):
             start='2024-01-01',end='2024-01-06',calendar=cal,instrument_id='SYN',
             instrument_status={'2024-01-02':'ACTIVE','2024-01-03':'SUSPENDED',
                                '2024-01-04':'ACTIVE','2024-01-05':'ACTIVE'},
-            observed_through='2024-01-04',checked_at='2024-01-06T00:00:00Z',synthetic=synthetic)
+            observed_through='2024-01-04',checked_at='2024-01-06T00:00:00Z',as_of='2024-01-06T00:00:00Z',synthetic=synthetic)
 
     def test_coverage_suspension_pending_and_unknown(self):
         row=dict(instrument_id='SYN',trade_date='2024-01-02',open='10',high='12',low='9',close='11',
@@ -52,7 +52,7 @@ class CalendarQualityTests(unittest.TestCase):
         report=evaluate_daily([],dataset_version='v',source='s',market='XSHG',asset_type='equity',
             start='2024-01-02',end='2024-01-04',calendar=calendar(status='OFFICIAL_VERIFIED'),
             instrument_id='SYN',instrument_status={'2024-01-02':'ACTIVE','2024-01-03':'SUSPENDED'},
-            observed_through='2024-01-04',checked_at='2024-01-05T00:00:00Z')
+            observed_through='2024-01-04',checked_at='2024-01-05T00:00:00Z',as_of='2024-01-05T00:00:00Z')
         self.assertIsNone(report['coverage'])
         self.assertEqual(report['undetermined_days'],3)
         self.assertNotIn('MISSING_TRADING_DAY',report['issue_counts'])
@@ -71,3 +71,12 @@ class CalendarQualityTests(unittest.TestCase):
             as_of='2025-01-03T00:00:00Z',priority=['A','B'],dataset_version='v',
             checked_at='2025-01-03T00:00:00Z')
         self.assertEqual(conflicts[0]['sources'],['A','B'])
+
+    def test_as_of_before_close_does_not_report_future_missing(self):
+        report=evaluate_daily([],dataset_version='v',source='s',market='XSHG',asset_type='equity',
+            start='2024-01-02',end='2024-01-04',calendar=calendar(),instrument_id='SYN',
+            instrument_status={d:'ACTIVE' for d in ('2024-01-02','2024-01-03','2024-01-04')},
+            observed_through='2024-01-04',checked_at='2024-01-05T00:00:00Z',
+            as_of='2024-01-03T14:00:00+08:00',synthetic=True)
+        self.assertEqual(report['issue_counts'],{'MISSING_TRADING_DAY':1})
+        self.assertEqual((report['expected'],report['not_updated_days']),(1,2))
