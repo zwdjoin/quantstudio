@@ -81,3 +81,5 @@ TDX Adapter 保持 NOT_ADMITTED。M2.11 优先取得版本化供应商格式与�
 - `git diff --check`
 
 复审为独立只读技术审查，正式 GitHub Review 和 CI 状态另行核实。无数据库迁移。新校验器只用于合成契约验证，尚未连接生产查询或开放数据发布。
+
+第二切片的供应商 API 证据、授权矩阵与归档信任边界见 [供应商证据与历史可信度](SUPPLIER_EVIDENCE_AND_ARCHIVE.md)。

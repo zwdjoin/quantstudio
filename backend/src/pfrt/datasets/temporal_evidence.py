@@ -3,7 +3,7 @@
 Receipts must come from a trusted capture/archive process. This check does not
 authenticate their external contents or grant publication/PIT admission.
 """
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date
 from collections.abc import Mapping
 import hashlib
@@ -29,6 +29,18 @@ class TimingReceipt:
     evidence_id: str
     record_sha256: str
     source_revision_time: str | None = None
+
+
+def receipt_fingerprint(receipt, *, scope_timezone):
+    """Digest of the archived attestation envelope, including its claimed times.
+
+    Computing this digest locally is not evidence. It must match an independently
+    verified artifact pinned in the trusted registry before validation succeeds.
+    """
+    payload = dict(schema="pit-archive-attestation-v1", scope_timezone=scope_timezone,
+                   receipt=asdict(receipt))
+    data = json.dumps(payload, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
+    return hashlib.sha256(data.encode('utf-8')).hexdigest()
 
 
 def revision_fingerprint(row):
@@ -71,6 +83,7 @@ def validate_revision_timing(rows, receipts, *, provider_id, dataset_id,
             raise ValueError('PIT_RECEIPT_DUPLICATE')
         by_key[key] = receipt
     histories = {}
+    attestations = []
     for row in rows:
         key = (row.logical_key, row.revision)
         receipt = by_key.pop(key, None)
@@ -81,8 +94,9 @@ def validate_revision_timing(rows, receipts, *, provider_id, dataset_id,
                 or row.provenance.source_id != provider_id
                 or receipt.source_record_id != row.provenance.source_record_id):
             raise ValueError('PIT_RECEIPT_SCOPE')
-        if not isinstance(receipt.record_sha256, str) or not hmac.compare_digest(
-                revision_fingerprint(row), receipt.record_sha256):
+        if (not isinstance(receipt.record_sha256, str) or len(receipt.record_sha256) != 64
+                or any(c not in '0123456789abcdef' for c in receipt.record_sha256)
+                or not hmac.compare_digest(revision_fingerprint(row), receipt.record_sha256)):
             raise ValueError('PIT_RECEIPT_CONTENT')
         published = _time(receipt.source_publish_time, 'SOURCE_PUBLISH_TIME')
         available = _time(receipt.available_time, 'AVAILABLE_TIME')
@@ -106,6 +120,7 @@ def validate_revision_timing(rows, receipts, *, provider_id, dataset_id,
                 or available > ingested):
             raise ValueError('PIT_RECEIPT_TIME')
         histories.setdefault(row.logical_key, []).append((row.revision, available, published, revised))
+        attestations.append(receipt)
     if by_key:
         raise ValueError('PIT_RECEIPT_UNUSED')
     if not histories:
@@ -117,3 +132,14 @@ def validate_revision_timing(rows, receipts, *, provider_id, dataset_id,
         if any(a[1] >= b[1] or a[2] >= b[2] or b[3] is None or b[3] <= a[2]
                for a, b in zip(history, history[1:])):
             raise ValueError('PIT_REVISION_ORDER')
+
+    # Registry entries must be independently reviewed and pinned outside this
+    # process. A caller-generated hash alone cannot establish historical time.
+    for receipt in attestations:
+        evidence = registry[receipt.evidence_id]
+        digest = evidence.get('retrieved_sha256')
+        if (evidence.get('source_type') != 'independent_archive_attestation'
+                or not isinstance(digest, str) or len(digest) != 64
+                or any(c not in '0123456789abcdef' for c in digest)
+                or not hmac.compare_digest(digest, receipt_fingerprint(receipt, scope_timezone=scope_timezone))):
+            raise ValueError('PIT_ARCHIVE_ATTESTATION_REQUIRED')

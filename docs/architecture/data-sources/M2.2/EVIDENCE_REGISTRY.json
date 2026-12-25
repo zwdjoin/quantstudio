@@ -660,6 +660,54 @@
       "scope": "SZSE notice dated 2025-12-22 specifies 2026 holiday closures and reopening dates. Planned dates only; not a full exceptional-closure history.",
       "evidence_level": "VERIFIED_OFFICIAL",
       "applicability": []
+    },
+    {
+      "evidence_id": "M210.TDX.TQ.GETMARKETDATA",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "vendor_api_documentation",
+      "url": "https://help.tdx.com.cn/quant/docs/markdown/mindoc-1ctuhthaq5qmg/mindoc-1h10g60jt68sc.html",
+      "final_url": "https://help.tdx.com.cn/quant/docs/markdown/mindoc-1ctuhthaq5qmg/mindoc-1h10g60jt68sc.html",
+      "retrieved_sha256": "1deffc3010584a3d28e9804d81dc41ac4f8ba4240196c5387eccb4cf398af174",
+      "retrieved_at": "2026-12-25",
+      "scope": "TdxQuant get_market_data API documents OHLC yuan, volume smallest unit (shares or contracts), amount ten-thousand yuan, and adjustment options. API return contract only; not the .day binary format.",
+      "evidence_level": "VERIFIED_PUBLIC",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M210.TDX.TQ.EXAMPLE",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "vendor_api_example",
+      "url": "https://help.tdx.com.cn/quant/docs/markdown/gzh0122inweixinwenz/gzh20260122wzlz.html",
+      "final_url": "https://help.tdx.com.cn/quant/docs/markdown/gzh0122inweixinwenz/gzh20260122wzlz.html",
+      "retrieved_sha256": "617e615f444993e86451719bdb4a880c1468b5def515d6b23c6a384526975a31",
+      "retrieved_at": "2026-12-25",
+      "scope": "TQ strategy example describes volume in lots and amount in ten-thousand yuan. Example scope differs from API reference; no .day unit inference.",
+      "evidence_level": "VERIFIED_PUBLIC",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M210.TDX.TQ.VERSION",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "vendor_version_notes",
+      "url": "https://help.tdx.com.cn/quant/docs/markdown/mindoc-1cfsjkbf8f3is/TdxQuantVersion.html",
+      "final_url": "https://help.tdx.com.cn/quant/docs/markdown/mindoc-1cfsjkbf8f3is/TdxQuantVersion.html",
+      "retrieved_sha256": "973c9c51f94443910f5e933f5e08a0c2defcc5cf01347247184063443ec610b8",
+      "retrieved_at": "2026-12-25",
+      "scope": "TdxQuant release notes include client versions and corrections to adjustment factors and precision. Not a historical row-revision archive or .day file version specification.",
+      "evidence_level": "VERIFIED_PUBLIC",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M210.TDX.COPYRIGHT.NOTICE",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "vendor_public_notice",
+      "url": "https://www.tdx.com.cn/article/93.html",
+      "final_url": "https://www.tdx.com.cn/article/93.html",
+      "retrieved_sha256": "04dbe9b06e28957c07a92167fd73aef20a13dbe36fe1a8eb2dc5be4f6424dcd4",
+      "retrieved_at": "2026-12-25",
+      "scope": "Vendor copyright notice cautions against unauthorized copying and redistribution. It does not grant a dataset-specific local retention, automated access, research, commercial or redistribution license.",
+      "evidence_level": "VERIFIED_PUBLIC",
+      "applicability": []
     }
   ]
 }
