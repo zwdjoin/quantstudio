@@ -77,7 +77,11 @@ class ConsistencyRecoveryTests(unittest.TestCase):
         self.assertEqual(queue.get(task["task_id"])["state"], "queued")
         retried = queue.claim()
         self.assertEqual(retried["attempts"], 2)
-        # A new queue instance represents process restart and requeues in-flight work.
+        # Process restart does not revoke an unexpired lease. Model the crash
+        # recovery contract by advancing the persisted lease deadline before
+        # constructing the replacement queue; startup then reclaims this work.
+        with queue._db() as db:
+            db.execute("UPDATE tasks SET lease_until='2000-01-01T00:00:00Z' WHERE task_id=?", (task["task_id"],))
         queue = TaskQueue(path)
         self.assertEqual(queue.get(task["task_id"])["state"], "queued")
         running = queue.claim()

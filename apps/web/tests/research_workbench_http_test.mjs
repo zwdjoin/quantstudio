@@ -16,7 +16,7 @@ const root = await mkdtemp(join(projectRoot, 'work', 'research-http-'));
 const token = 'research-http-native-' + 'n'.repeat(32);
 const code = 'research-http-pair-' + 'w'.repeat(32);
 const webOrigin = 'http://127.0.0.1:5184';
-const browserPath = existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath();
+const browserPath = process.env.CHROMIUM_EXECUTABLE || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath());
 const python = process.env.PFRT_PYTHON || 'python3';
 let api, web, browser;
 function start(command, args, cwd, env) {
