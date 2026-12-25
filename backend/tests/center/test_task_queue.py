@@ -2,6 +2,7 @@ import tempfile
 import time
 import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from pfrt.market.task_queue import TaskQueue
 
@@ -62,6 +63,30 @@ class QueueTests(unittest.TestCase):
   self.assertTrue(all(not thread.is_alive() for thread in threads))
   self.assertEqual(sorted(created for _,created in out),[False,True])
   self.assertEqual(len({item['task_id'] for item,_ in out}),1)
+ def test_concurrent_enqueue_across_queue_instances_is_idempotent(self):
+  queues=[TaskQueue(self.path,lease_seconds=10) for _ in range(8)]
+  barrier=threading.Barrier(len(queues))
+  def submit(queue):
+   barrier.wait(timeout=10)
+   return queue.enqueue('sync',{'scope':'all'},'concurrent-submit')
+  with ThreadPoolExecutor(max_workers=len(queues)) as pool:
+   results=list(pool.map(submit,queues))
+  self.assertEqual(sum(created for _,created in results),1)
+  self.assertEqual(len({task['task_id'] for task,_ in results}),1)
+  with self.assertRaisesRegex(ValueError,'IDEMPOTENCY_CONFLICT'):
+   queues[0].enqueue('sync',{'scope':'other'},'concurrent-submit')
+ def test_capacity_is_enforced_across_queue_instances(self):
+  queues=[TaskQueue(self.path,max_pending=1) for _ in range(2)]
+  barrier=threading.Barrier(2)
+  def submit(index):
+   barrier.wait(timeout=10)
+   try:
+    return queues[index].enqueue('sync',{},'capacity-'+str(index))[1]
+   except OverflowError:
+    return False
+  with ThreadPoolExecutor(max_workers=2) as pool:
+   results=list(pool.map(submit,range(2)))
+  self.assertEqual(sorted(results),[False,True])
 
 class TimestampCompatibility(unittest.TestCase):
     def test_queue_timestamp_roundtrip_on_supported_python(self):
