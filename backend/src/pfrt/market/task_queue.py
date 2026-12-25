@@ -96,6 +96,8 @@ class TaskQueue:
         if len(encoded.encode()) > self.max_payload_bytes: raise ValueError("PAYLOAD_LIMIT")
         now = _stamp(_now()); ident = uuid.uuid4().hex
         with self._lock, self._db() as db:
+            # Serialize the lookup, capacity check and insert across queue instances.
+            db.execute("BEGIN IMMEDIATE")
             previous = db.execute("SELECT * FROM tasks WHERE idempotency_key=?", (idempotency_key,)).fetchone()
             if previous:
                 if previous["kind"] != kind or previous["payload"] != encoded: raise ValueError("IDEMPOTENCY_CONFLICT")
