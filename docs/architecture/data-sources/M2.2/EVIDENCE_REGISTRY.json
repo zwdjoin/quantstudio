@@ -627,6 +627,39 @@
       "scope": "SZSE Trading Rules (2026 revision), published 2026-04-24 and effective 2026-07-06. For covered auction trading it states Mon-Fri, except statutory holidays and exchange-announced closures; auction times match the cited rule. It does not enumerate complete historical holiday/temporary-closure history or grant data-use rights.",
       "evidence_level": "VERIFIED_OFFICIAL",
       "applicability": []
+    },
+    {
+      "evidence_id": "M210.TDX.DAILY.DOWNLOAD",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "vendor_download_page",
+      "url": "https://www.tdx.com.cn/article/vipdata.html",
+      "final_url": "https://www.tdx.com.cn/article/vipdata.html",
+      "retrieved_sha256": "81ea9b0fe868761cdade3644b6df847331ed28426ed07280b8964f71c3774b5c",
+      "scope": "Vendor describes a PC after-hours daily download package and market coverage. No normative binary layout, field units or reuse grant established.",
+      "evidence_level": "VERIFIED_PUBLIC",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M210.SSE.CALENDAR.2026.NOTICE",
+      "status": "VERIFIED_OFFICIAL",
+      "source_type": "official_exchange_holiday_notice",
+      "url": "https://www.sse.com.cn/disclosure/dealinstruc/closed/c/c_20251222_10802510.shtml",
+      "final_url": "https://www.sse.com.cn/disclosure/dealinstruc/closed/c/c_20251222_10802510.shtml",
+      "retrieved_sha256": "d0b16de104403a2b5cd468ce41ee2fa9a4375e41dc98ae2cc578100969b110bf",
+      "scope": "SSE published 2026 holiday closures on 2025-12-22. Planned dates only; subsequent exceptional notices must be checked.",
+      "evidence_level": "VERIFIED_OFFICIAL",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M210.SZSE.CALENDAR.2026.NOTICE",
+      "status": "VERIFIED_OFFICIAL",
+      "source_type": "official_exchange_holiday_notice",
+      "url": "https://investor.szse.cn/disclosure/notice/general/t20251222_618087.html",
+      "final_url": "https://investor.szse.cn/disclosure/notice/general/t20251222_618087.html",
+      "retrieved_sha256": "1656d8708d5faed33c7588538639d96128f39fdface02cfa6eb66d796c40f14e",
+      "scope": "SZSE notice dated 2025-12-22 specifies 2026 holiday closures and reopening dates. Planned dates only; not a full exceptional-closure history.",
+      "evidence_level": "VERIFIED_OFFICIAL",
+      "applicability": []
     }
   ]
 }
