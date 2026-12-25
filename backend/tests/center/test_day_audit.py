@@ -1,8 +1,10 @@
 import tempfile
+import json
+import os
 import unittest
 from pathlib import Path
 
-from pfrt.datasets.day_audit import audit
+from pfrt.datasets.day_audit import audit, build_report, save_report
 from pfrt.datasets.tdx import DAY
 
 
@@ -25,6 +27,33 @@ class DayAudit(unittest.TestCase):
             records=3, nonzero_tail=2, malformed_files=1, amount_errors=1,
             zero_activity=1, date_errors=1, ohlc_errors=1))
         self.assertEqual(source.read_bytes(), self.raw + broken)
+
+    def test_duplicate_date_is_reported_without_assuming_missing_sessions(self):
+        folder = self.root / 'sh' / 'lday'
+        folder.mkdir(parents=True)
+        duplicate = DAY.pack(20240229, 100, 120, 90, 105, 105., 100, 0)
+        (folder/'sh000001.day').write_bytes(duplicate + duplicate)
+        report = build_report(self.root)
+        counts = report['structural_checks']['counts']
+        self.assertEqual(counts['duplicate_dates'], 1)
+        self.assertEqual(counts['date_errors'], 1)
+        self.assertEqual(report['quality_follow_up']['missing_sessions'], 'UNKNOWN')
+        self.assertEqual(report['field_assessment']['volume']['status'], 'UNKNOWN')
+        self.assertFalse(report['privacy']['contains_instrument_identifiers'])
+        self.assertFalse(report['privacy']['contains_prices_or_raw_records'])
+        self.assertTrue(report['privacy']['aggregated_counts_may_fingerprint_source'])
+
+    def test_save_report_is_private_non_overwriting_and_outside_source(self):
+        report = build_report(self.root)
+        with tempfile.TemporaryDirectory() as parent:
+            output = Path(parent) / 'audit.json'
+            save_report(report, output, self.root)
+            self.assertEqual(json.loads(output.read_text())['scope'], 'local-read-only-aggregate')
+            self.assertEqual(os.stat(output).st_mode & 0o777, 0o600)
+            with self.assertRaises(FileExistsError):
+                save_report(report, output, self.root)
+            with self.assertRaisesRegex(ValueError, 'REPORT_MUST_BE_OUTSIDE_SOURCE'):
+                save_report(report, self.root / 'audit.json', self.root)
 
     def test_duplicate_aliases_and_escape(self):
         source = self.root/'sh000001.day'

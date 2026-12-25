@@ -161,7 +161,14 @@
             },
             "calendar": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [
+                "M23.SSE.RULES.2026",
+                "M23.SZSE.RULES.2026",
+                "M23.SSE.CALENDAR.2024.NOTICE",
+                "M23.SSE.CALENDAR.2025.NOTICE",
+                "M23.SSE.CALENDAR.2026.NOTICE"
+              ],
+              "notes": "Partial first-party rule/annual-notice evidence only; full history, temporary closure list and instrument-effective calendar remain pending. SSE notices do not establish SZSE dates."
             },
             "field_semantics": {
               "status": "VERIFIED_PROVIDER_SPECIFIC",
@@ -179,7 +186,8 @@
             },
             "pit_availability": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [],
+              "notes": "No evidence in this registry establishes per-row historical available_at and revision history. Unknown remains ineligible for strict PIT."
             },
             "quality_rules": {
               "status": "PENDING",
@@ -374,7 +382,9 @@
       "adapter_readiness": "NOT_ADMITTED",
       "evidence_references": [
         "M22.TDX.HELP.PORTAL",
-        "M22.TDX.PROJECT.SYNTHETIC.CONTRACT"
+        "M22.TDX.PROJECT.SYNTHETIC.CONTRACT",
+        "M23.TDX.VENDOR.PORTAL",
+        "M23.TDX.DOWNLOAD.CENTER"
       ],
       "datasets": [
         {
@@ -422,7 +432,14 @@
             },
             "calendar": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [
+                "M23.SSE.RULES.2026",
+                "M23.SZSE.RULES.2026",
+                "M23.SSE.CALENDAR.2024.NOTICE",
+                "M23.SSE.CALENDAR.2025.NOTICE",
+                "M23.SSE.CALENDAR.2026.NOTICE"
+              ],
+              "notes": "Partial first-party rule/annual-notice evidence only; full history, temporary closure list and instrument-effective calendar remain pending. SSE notices do not establish SZSE dates."
             },
             "field_semantics": {
               "status": "INTERNAL_TESTED",
@@ -440,7 +457,8 @@
             },
             "pit_availability": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [],
+              "notes": "No evidence in this registry establishes per-row historical available_at and revision history. Unknown remains ineligible for strict PIT."
             },
             "quality_rules": {
               "status": "PENDING",
@@ -644,7 +662,8 @@
       "availability": "UNKNOWN",
       "adapter_readiness": "NOT_ADMITTED",
       "evidence_references": [
-        "M22.TDX.HELP.PORTAL"
+        "M22.TDX.HELP.PORTAL",
+        "M23.TONGHUASHUN.PORTAL"
       ],
       "datasets": [
         {
@@ -688,7 +707,14 @@
             },
             "calendar": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [
+                "M23.SSE.RULES.2026",
+                "M23.SZSE.RULES.2026",
+                "M23.SSE.CALENDAR.2024.NOTICE",
+                "M23.SSE.CALENDAR.2025.NOTICE",
+                "M23.SSE.CALENDAR.2026.NOTICE"
+              ],
+              "notes": "Partial first-party rule/annual-notice evidence only; full history, temporary closure list and instrument-effective calendar remain pending. SSE notices do not establish SZSE dates."
             },
             "field_semantics": {
               "status": "PENDING",
@@ -704,7 +730,8 @@
             },
             "pit_availability": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [],
+              "notes": "No evidence in this registry establishes per-row historical available_at and revision history. Unknown remains ineligible for strict PIT."
             },
             "quality_rules": {
               "status": "PENDING",
@@ -919,7 +946,14 @@
             },
             "calendar": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [
+                "M23.SSE.RULES.2026",
+                "M23.SZSE.RULES.2026",
+                "M23.SSE.CALENDAR.2024.NOTICE",
+                "M23.SSE.CALENDAR.2025.NOTICE",
+                "M23.SSE.CALENDAR.2026.NOTICE"
+              ],
+              "notes": "Partial first-party rule/annual-notice evidence only; full history, temporary closure list and instrument-effective calendar remain pending. SSE notices do not establish SZSE dates."
             },
             "field_semantics": {
               "status": "PENDING",
@@ -935,7 +969,8 @@
             },
             "pit_availability": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [],
+              "notes": "No evidence in this registry establishes per-row historical available_at and revision history. Unknown remains ineligible for strict PIT."
             },
             "quality_rules": {
               "status": "PENDING",
@@ -1142,7 +1177,14 @@
             },
             "calendar": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [
+                "M23.SSE.RULES.2026",
+                "M23.SZSE.RULES.2026",
+                "M23.SSE.CALENDAR.2024.NOTICE",
+                "M23.SSE.CALENDAR.2025.NOTICE",
+                "M23.SSE.CALENDAR.2026.NOTICE"
+              ],
+              "notes": "Partial first-party rule/annual-notice evidence only; full history, temporary closure list and instrument-effective calendar remain pending. SSE notices do not establish SZSE dates."
             },
             "field_semantics": {
               "status": "PENDING",
@@ -1158,7 +1200,8 @@
             },
             "pit_availability": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [],
+              "notes": "No evidence in this registry establishes per-row historical available_at and revision history. Unknown remains ineligible for strict PIT."
             },
             "quality_rules": {
               "status": "PENDING",
@@ -1363,7 +1406,14 @@
             },
             "calendar": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [
+                "M23.SSE.RULES.2026",
+                "M23.SZSE.RULES.2026",
+                "M23.SSE.CALENDAR.2024.NOTICE",
+                "M23.SSE.CALENDAR.2025.NOTICE",
+                "M23.SSE.CALENDAR.2026.NOTICE"
+              ],
+              "notes": "Partial first-party rule/annual-notice evidence only; full history, temporary closure list and instrument-effective calendar remain pending. SSE notices do not establish SZSE dates."
             },
             "field_semantics": {
               "status": "PENDING",
@@ -1379,7 +1429,8 @@
             },
             "pit_availability": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [],
+              "notes": "No evidence in this registry establishes per-row historical available_at and revision history. Unknown remains ineligible for strict PIT."
             },
             "quality_rules": {
               "status": "PENDING",
@@ -1586,7 +1637,14 @@
             },
             "calendar": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [
+                "M23.SSE.RULES.2026",
+                "M23.SZSE.RULES.2026",
+                "M23.SSE.CALENDAR.2024.NOTICE",
+                "M23.SSE.CALENDAR.2025.NOTICE",
+                "M23.SSE.CALENDAR.2026.NOTICE"
+              ],
+              "notes": "Partial first-party rule/annual-notice evidence only; full history, temporary closure list and instrument-effective calendar remain pending. SSE notices do not establish SZSE dates."
             },
             "field_semantics": {
               "status": "PENDING",
@@ -1602,7 +1660,8 @@
             },
             "pit_availability": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [],
+              "notes": "No evidence in this registry establishes per-row historical available_at and revision history. Unknown remains ineligible for strict PIT."
             },
             "quality_rules": {
               "status": "PENDING",
@@ -1809,7 +1868,14 @@
             },
             "calendar": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [
+                "M23.SSE.RULES.2026",
+                "M23.SZSE.RULES.2026",
+                "M23.SSE.CALENDAR.2024.NOTICE",
+                "M23.SSE.CALENDAR.2025.NOTICE",
+                "M23.SSE.CALENDAR.2026.NOTICE"
+              ],
+              "notes": "Partial first-party rule/annual-notice evidence only; full history, temporary closure list and instrument-effective calendar remain pending. SSE notices do not establish SZSE dates."
             },
             "field_semantics": {
               "status": "PENDING",
@@ -1825,7 +1891,8 @@
             },
             "pit_availability": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [],
+              "notes": "No evidence in this registry establishes per-row historical available_at and revision history. Unknown remains ineligible for strict PIT."
             },
             "quality_rules": {
               "status": "PENDING",
@@ -2032,7 +2099,14 @@
             },
             "calendar": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [
+                "M23.SSE.RULES.2026",
+                "M23.SZSE.RULES.2026",
+                "M23.SSE.CALENDAR.2024.NOTICE",
+                "M23.SSE.CALENDAR.2025.NOTICE",
+                "M23.SSE.CALENDAR.2026.NOTICE"
+              ],
+              "notes": "Partial first-party rule/annual-notice evidence only; full history, temporary closure list and instrument-effective calendar remain pending. SSE notices do not establish SZSE dates."
             },
             "field_semantics": {
               "status": "PENDING",
@@ -2048,7 +2122,8 @@
             },
             "pit_availability": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [],
+              "notes": "No evidence in this registry establishes per-row historical available_at and revision history. Unknown remains ineligible for strict PIT."
             },
             "quality_rules": {
               "status": "PENDING",
@@ -2258,7 +2333,14 @@
             },
             "calendar": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [
+                "M23.SSE.RULES.2026",
+                "M23.SZSE.RULES.2026",
+                "M23.SSE.CALENDAR.2024.NOTICE",
+                "M23.SSE.CALENDAR.2025.NOTICE",
+                "M23.SSE.CALENDAR.2026.NOTICE"
+              ],
+              "notes": "Partial first-party rule/annual-notice evidence only; full history, temporary closure list and instrument-effective calendar remain pending. SSE notices do not establish SZSE dates."
             },
             "field_semantics": {
               "status": "PENDING",
@@ -2274,7 +2356,8 @@
             },
             "pit_availability": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [],
+              "notes": "No evidence in this registry establishes per-row historical available_at and revision history. Unknown remains ineligible for strict PIT."
             },
             "quality_rules": {
               "status": "PENDING",
@@ -2484,7 +2567,14 @@
             },
             "calendar": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [
+                "M23.SSE.RULES.2026",
+                "M23.SZSE.RULES.2026",
+                "M23.SSE.CALENDAR.2024.NOTICE",
+                "M23.SSE.CALENDAR.2025.NOTICE",
+                "M23.SSE.CALENDAR.2026.NOTICE"
+              ],
+              "notes": "Partial first-party rule/annual-notice evidence only; full history, temporary closure list and instrument-effective calendar remain pending. SSE notices do not establish SZSE dates."
             },
             "field_semantics": {
               "status": "PENDING",
@@ -2500,7 +2590,8 @@
             },
             "pit_availability": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [],
+              "notes": "No evidence in this registry establishes per-row historical available_at and revision history. Unknown remains ineligible for strict PIT."
             },
             "quality_rules": {
               "status": "PENDING",
@@ -2707,7 +2798,14 @@
             },
             "calendar": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [
+                "M23.SSE.RULES.2026",
+                "M23.SZSE.RULES.2026",
+                "M23.SSE.CALENDAR.2024.NOTICE",
+                "M23.SSE.CALENDAR.2025.NOTICE",
+                "M23.SSE.CALENDAR.2026.NOTICE"
+              ],
+              "notes": "Partial first-party rule/annual-notice evidence only; full history, temporary closure list and instrument-effective calendar remain pending. SSE notices do not establish SZSE dates."
             },
             "field_semantics": {
               "status": "PENDING",
@@ -2723,7 +2821,8 @@
             },
             "pit_availability": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [],
+              "notes": "No evidence in this registry establishes per-row historical available_at and revision history. Unknown remains ineligible for strict PIT."
             },
             "quality_rules": {
               "status": "PENDING",
@@ -2930,7 +3029,14 @@
             },
             "calendar": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [
+                "M23.SSE.RULES.2026",
+                "M23.SZSE.RULES.2026",
+                "M23.SSE.CALENDAR.2024.NOTICE",
+                "M23.SSE.CALENDAR.2025.NOTICE",
+                "M23.SSE.CALENDAR.2026.NOTICE"
+              ],
+              "notes": "Partial first-party rule/annual-notice evidence only; full history, temporary closure list and instrument-effective calendar remain pending. SSE notices do not establish SZSE dates."
             },
             "field_semantics": {
               "status": "PENDING",
@@ -2946,7 +3052,8 @@
             },
             "pit_availability": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [],
+              "notes": "No evidence in this registry establishes per-row historical available_at and revision history. Unknown remains ineligible for strict PIT."
             },
             "quality_rules": {
               "status": "PENDING",
@@ -3153,7 +3260,14 @@
             },
             "calendar": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [
+                "M23.SSE.RULES.2026",
+                "M23.SZSE.RULES.2026",
+                "M23.SSE.CALENDAR.2024.NOTICE",
+                "M23.SSE.CALENDAR.2025.NOTICE",
+                "M23.SSE.CALENDAR.2026.NOTICE"
+              ],
+              "notes": "Partial first-party rule/annual-notice evidence only; full history, temporary closure list and instrument-effective calendar remain pending. SSE notices do not establish SZSE dates."
             },
             "field_semantics": {
               "status": "PENDING",
@@ -3169,7 +3283,8 @@
             },
             "pit_availability": {
               "status": "PENDING",
-              "evidence_ids": []
+              "evidence_ids": [],
+              "notes": "No evidence in this registry establishes per-row historical available_at and revision history. Unknown remains ineligible for strict PIT."
             },
             "quality_rules": {
               "status": "PENDING",

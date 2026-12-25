@@ -1,5 +1,7 @@
 # M2.2 domestic source evidence and A-share adapter admission
 
+> M2.3 extends the shared Evidence Registry/Capability Matrix and the existing local read-only audit contract. See [`../M2.3/README.md`](../M2.3/README.md) for the current evidence-closure result. M2.2 claims below remain scoped to their original evidence and are not promoted by M2.3.
+
 **Scope:** public technical/licensing material, existing project contracts, and deterministic synthetic tests. No live data API, account, token, real `.day` record, database, backup, real-data-derived sample or local user data was used.
 
 ## Current verified result
