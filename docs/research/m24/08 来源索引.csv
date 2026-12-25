@@ -1,0 +1,26 @@
+﻿代号,第一方文件或定位,公开地址,本次响应 SHA256（动态页可能变化）
+tx,TdxQuant简介,https://help.tdx.com.cn/quant/,cc9bae872376b22a03bd62fe864b56f8c32de0df5e76e46cb4f2dd5d635ffb2e
+mx,TQ范围,https://help.tdx.com.cn/quant/docs/markdown/mindoc-1ctuhthaq5qmg,5273f276750d62793e4d18297689d7d96b657b19130b359c40c2e6c202aa7d65
+ta,AI积分协议,https://help.tdx.com.cn/quant/docs/markdown/mindoc-1hp49ff1nkrus.html,2a18977b39bc65b8d626ad12d8b844dc01aabba7e486d10a03eebf87f032a5ce
+th,iFinD首页,https://quantapi.51ifind.com/,73cf84df8504329c62883beba547d189ea34f89848059d7f9a015d6123fbd673
+ix,Python示例,https://quantapi.51ifind.com/gwstatic/static/ds_web/quantapi-web/example.html,66bd8abe2a2b3e0f59caf50824ea1a01beab830a193a8001879ccc9de6f50c48
+em,Choice首页,https://quantapi.eastmoney.com/,3ee4628b649003fd2fa7f7600fffceea0513605b92eafd80c91e2ed992db97a8
+aq,AK行情文档,https://akshare.akfamily.xyz/data/stock/stock_quote.html,0a97634566dd43084f294b374b0cd96537e59b0f1f3e04f5bb6ac832d318ac2b
+ar,AK项目说明,https://raw.githubusercontent.com/akfamily/akshare/main/README.md,291a1067d0c2421a1b848c790f744252e96ce24cb577f2df617dd752e9dcf43c
+tu,daily,https://tushare.pro/document/2?doc_id=27,cd28ac04d115de941e4113f37d165ee08dc70be05f88f200ca5485c7785fedc6
+ti,income,https://tushare.pro/document/2?doc_id=33,22cf5ccf460b7fffe674c98b699dff9e4b9512a2ca5a89f997ca6b4e49844f66
+tf,forecast,https://tushare.pro/document/2?doc_id=45,990713c82ea276bd3c329711a616f627506e45a75f47fcfd39c50b0d747db11c
+tp,express,https://tushare.pro/document/2?doc_id=46,badc1b2165df8685446fc3ee04f87a056a6fde5ef57eb9412ed9aab266d9dd05
+tdv,dividend,https://tushare.pro/document/2?doc_id=103,12a47d1a185e56878833181013260403132b158dca825a5f85e75dba6ae2c708
+bp,BaoStock包说明,https://pypi.org/project/baostock/,ed52eed23e030cca5be7d18799d05fe1031b834f825cdffaa36155778589a358
+h6,沪交易规则2026,https://english.sse.com.cn/start/sserules/stocks/trading/c/10825757/files/d263e3a87f37436ca2f8e5bcfc4ff001.pdf,bfada9c5b9900d794d23d067ffa4d7e04130f14a6ae57a0d56b0db661984a518
+z6,深交易规则2026,https://www.szse.cn/English/rules/siteRule/P020260708406221548360.pdf,9361881e506748a78fde5bffd2a8aa04ad6939b32c6af0101693708efa8e47c8
+z3,深交易规则2023,https://www.szse.cn/English/rules/siteRule/P020240911598586572526.pdf,04c686174a38edcdd8240be67e377f37000f0e7570628403cacb77c0fb7b9003
+sh,沪日历2024及2025,https://english.sse.com.cn/start/trading/schedule/,04d2fd1faf8cc722b647201cafd8b7e891343f04e8f67a0dcd7ed18db6fb7ada
+ss,沪休市2026,https://www.sse.com.cn/disclosure/dealinstruc/closed/,4ff874e9b6cea5bed551ca7b02786ccb80f1ac130b1ec4c20db044fa4b5e5e0b
+zc,深休市2026,https://www.szse.cn/English/services/trading/calendar/index.html,48c57690e9f7226693f54659c841d1180b597557db117a1d29d7ab6fceee0a70
+leg,沪法律声明,https://www.sse.com.cn/home/legal/,8a6f72400a45e0bd267d185cc84aa985a083883464888c252037362e78ac8f6a
+wi,指标API,https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation,baac906095f79f920ffe6c1ef322a630ffab8c2bcc9034a7a59c36e5a4b99045
+wd,WDI目录,https://datacatalog.worldbank.org/search/dataset/0037712/world-development-indicators,41c950dd8e69996fbe625b6581d749cf5b6eaff73d4a26f51635e95eb71b6bf3
+bd,中国GDP元数据,https://data.worldbank.org/indicator/NY.GDP.MKTP.CD?locations=CN,fd30227aff8e03a5a654a97a6cf8666ce638b8faaf616fddc85ff68338901ddf
+cc,CC署名4.0摘要,https://creativecommons.org/licenses/by/4.0/,51184d12e66fee459bd7bab458a469200b1a6ebac1f4aba85c1e1a7e8bfb3da0
