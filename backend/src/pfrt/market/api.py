@@ -507,6 +507,15 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   except PermissionError:raise HTTPException(403,'PROVIDER_NOT_AUTHORIZED') from None
   except (ValueError,TypeError,KeyError,OverflowError):raise HTTPException(422,'PROVIDER_IMPORT_INVALID') from None
   return {'task':task,'created':created}
+ @app.get('/api/v1/data-center/provider-checkpoints/{operation}')
+ async def provider_checkpoint(operation:str):
+  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  from pfrt.datasets.provider_checkpoint import checkpoint_report
+  def read():
+   try:return checkpoint_report(local_day_root,operation)
+   except ValueError:raise HTTPException(422,'CHECKPOINT_INVALID') from None
+   except Exception:raise HTTPException(503,'CHECKPOINT_UNAVAILABLE') from None
+  return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
  @app.get('/api/v1/data-center/provider-versions')
  async def provider_versions(limit:int=Parameter(default=50,ge=1,le=200),offset:int=Parameter(default=0,ge=0,le=1000000)):
   if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
@@ -574,6 +583,14 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   except PermissionError:raise HTTPException(409,'SOURCE_DISABLED') from None
   except (ValueError,OverflowError):raise HTTPException(422,'TASK_REQUEST_INVALID') from None
   return {'task':task,'created':created}
+ @app.post('/api/v1/local-day/tasks/{task_id}/pause')
+ async def pause_task(task_id:str):
+  if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  return {'paused':await work(lambda:task_queue.pause(task_id))}
+ @app.post('/api/v1/local-day/tasks/{task_id}/resume')
+ async def resume_task(task_id:str):
+  if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  return {'resumed':await work(lambda:task_queue.resume(task_id))}
  @app.post('/api/v1/local-day/tasks/{task_id}/cancel')
  async def local_day_cancel(task_id:str):
   if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')

@@ -119,6 +119,7 @@ def describe_providers(registry,policy,entries):
                 ready=policy.allowed(source,dataset,'read_local')
             except PermissionError:ready=False
             scopes.append({'dataset':dataset,'frequency':frequency,'read_ready':ready,
+                           'stable_cursor':getattr(registry._entries[source].provider,'stable_cursor',False) is True,
                            'ingest_ready':ready and grant.raw_retention_allowed is True and policy.allowed(source,dataset,'retain_local')
                            and callable(getattr(registry._entries[source].provider,'verify_complete',None))
                            and callable(getattr(registry._entries[source].provider,'source_fingerprint',None)),

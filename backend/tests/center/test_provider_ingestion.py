@@ -119,6 +119,7 @@ def check_crash_replay(tmp):
     task=q.claim()
     result=ingest(payload,catalog,dest,context_for(q,task),lambda _:True)
     # Simulate death after durable publication but before queue completion.
+    (tmp/'source.csv').write_text('source changed after publication\n')
     with closing(sqlite3.connect(q.path)) as db,db:
         db.execute("UPDATE tasks SET lease_until='2000-01-01T00:00:00.000000Z' WHERE task_id=?",(task['task_id'],))
     Worker(q,{'PROVIDER_INGEST':ProviderIngestHandler(catalog,dest,lambda _:True)}).run_once()

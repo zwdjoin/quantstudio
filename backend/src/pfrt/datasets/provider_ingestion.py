@@ -215,6 +215,20 @@ def _ingest_legacy(payload, catalog, destination, context, enabled):
 
 
 def ingest(payload,catalog,destination,context,enabled):
+    # A committed task can recover its receipt without rereading a changed or
+    # revoked source. This path performs no new data access or publication.
+    root=external_root(destination)/'tdx-raw'
+    catalog_path=root/'catalog.sqlite'
+    if root.is_symlink() or catalog_path.is_symlink():raise ValueError('CATALOG_SYMLINK')
+    if catalog_path.is_file():
+        with _store_lock(root), closing(sqlite3.connect(catalog_path.as_uri()+'?mode=ro',uri=True)) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='provider_raw_tasks'").fetchone():
+                row=db.execute('SELECT v.manifest FROM provider_raw_tasks t JOIN provider_raw_versions v ON v.version=t.version WHERE t.task_id=?',(context.task_id,)).fetchone()
+                if row:
+                    manifest=json.loads(row[0])
+                    normalized=dict(payload,instruments=sorted(payload['instruments']))
+                    if manifest.get('request')!=normalized:raise ValueError('RECEIPT_SCOPE')
+                    return manifest['summary']
     normalized,_=validate(payload,catalog,enabled)
     provider=catalog[0]._entries[normalized['provider']].provider
     if getattr(provider,'stable_cursor',False) is True:
