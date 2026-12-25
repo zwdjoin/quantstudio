@@ -343,23 +343,26 @@ def check_staged(inputs, rows):
         if h.hexdigest()!=row['sha256']: raise ValueError('STAGED_HASH')
 
 
-def _execute(run, *, acknowledge=False, batch_limit=None):
+def _execute(run, *, acknowledge=False, grant_path=None, batch_limit=None):
     """Run sequential batches. A failed or leased batch is never marked successful."""
     if acknowledge is not True: raise PermissionError('LOCAL_RAW_CONSENT_REQUIRED')
     from pfrt.market.task_queue import TaskQueue
     from pfrt.market.worker import Worker
     from .update_handler import LocalDayUpdateHandler
-    from .local_source_policy import registry_for, require_raw
-    from .provider import Authorization
+    from .local_source_policy import load_scoped_registry, require_raw
     from .store import digest
     run = private_dir(run)
     with closing(db_open(run)) as db:
         meta = dict(db.execute('SELECT key,value FROM meta'))
         if meta.get('complete') != 'true': raise ValueError('INCOMPLETE_INVENTORY')
         source = external_root(meta['source'])
+        load_scoped_registry(grant_path, source)
         batches = db.execute("SELECT * FROM batches WHERE state!='SUCCEEDED' ORDER BY id").fetchall()
         if not db.execute('SELECT count(*) FROM batches').fetchone()[0]:
             raise ValueError('PLAN_REQUIRED')
+        if batches and batches[0]['id'] != 0:
+            if not meta.get('source_rechecked_at'):
+                raise ValueError('FIRST_BATCH_VERIFICATION_REQUIRED')
         if batch_limit is not None:
             if type(batch_limit) is not int or batch_limit < 1: raise ValueError('BATCH_LIMIT')
             batches = batches[:batch_limit]
@@ -382,6 +385,7 @@ def _execute(run, *, acknowledge=False, batch_limit=None):
                 if any(p.name not in expected_names for p in inputs.iterdir()):
                     raise ValueError('STAGED_SCOPE')
                 for row in rows:
+                    load_scoped_registry(grant_path, source)
                     target = inputs/(row['symbol']+'.day')
                     if target.exists():
                         check_source(source,row)
@@ -392,15 +396,10 @@ def _execute(run, *, acknowledge=False, batch_limit=None):
                         fd, name = tempfile.mkstemp(prefix='.copy-',dir=folder)
                         os.close(fd); tmp = Path(name); tmp.unlink()
                         copy_checked(source,row['relative'],tmp,row['sha256'],row['size'],row['identity'])
+                        load_scoped_registry(grant_path, source)
                         os.link(tmp,target); tmp.unlink()
-                grant = Authorization('tdx-local','local-user-raw-only',('tdx-raw-day',),
-                    verified=True,synthetic=False,evidence_sha256=hashlib.sha256(
-                        json.dumps([meta['run_id'],'local-raw-backup-restore',i,
-                                    [(r['relative'],r['sha256']) for r in rows]],sort_keys=True).encode()).hexdigest(),
-                    approved_by='local-user',raw_retention_allowed=True)
-                registry = registry_for(grant)
                 def authorize():
-                    require_raw(registry)
+                    require_raw(load_scoped_registry(grant_path, source))
                     check_staged(inputs,rows)
                     for row in rows:
                         check_source(source,row)
@@ -439,13 +438,13 @@ def plan(run,batch_size=1024):
     with run_lock(run) as run: return _plan(run,batch_size)
 
 
-def execute(run, *, acknowledge=False,batch_limit=None):
+def execute(run, *, acknowledge=False,grant_path=None,batch_limit=None):
     with run_lock(run) as run:
-        return _execute(run,acknowledge=acknowledge,batch_limit=batch_limit)
+        return _execute(run,acknowledge=acknowledge,grant_path=grant_path,batch_limit=batch_limit)
 
 
-def verify(run):
-    with run_lock(run) as run: return _verify(run)
+def verify(run, *, grant_path=None):
+    with run_lock(run) as run: return _verify(run,grant_path=grant_path)
 
 
 def summary(run):
@@ -482,13 +481,18 @@ def summary(run):
                     size_distribution=dict(db.execute("SELECT CASE WHEN size=0 THEN 'empty' WHEN size<1024 THEN 'under_1KiB' WHEN size<1048576 THEN 'under_1MiB' ELSE 'at_least_1MiB' END,count(*) FROM files WHERE size IS NOT NULL GROUP BY 1")))
 
 
-def _verify(run):
+def _verify(run, *, grant_path=None):
     """Back up and restore each successful batch into fresh independent stores."""
     import duckdb
     from .day_backup import backup, restore, _validated
+    from .local_source_policy import load_scoped_registry
     from .day_store import COLUMNS, storage_inventory
     run = private_dir(run)
     with closing(db_open(run)) as db:
+        source=external_root(dict(db.execute('SELECT key,value FROM meta'))['source'])
+        def check_grant():
+            load_scoped_registry(grant_path,source)
+        check_grant()
         batches = db.execute("SELECT * FROM batches WHERE state='SUCCEEDED' ORDER BY id").fetchall()
         if not batches: raise ValueError('NO_SUCCESSFUL_BATCH')
         db.execute("DELETE FROM meta WHERE key='source_rechecked_at'");db.commit()
@@ -499,8 +503,8 @@ def _verify(run):
         for batch in batches:
             i = batch['id']; folder = run / ('batch-%06d' % i)
             store, saved, restored = folder/'store', folder/'backup', folder/'restored'
-            if not (saved/'tdx-raw').exists(): backup(store, saved)
-            if not (restored/'tdx-raw').exists(): restore(saved, restored)
+            if not (saved/'tdx-raw').exists(): backup(store, saved, check=check_grant)
+            if not (restored/'tdx-raw').exists(): restore(saved, restored, check=check_grant)
             original_root, manifest = manifest_at(store,batch['version'])
             backup_root = saved/'tdx-raw'
             restored_root, restored_manifest = manifest_at(restored,batch['version'])
@@ -610,10 +614,13 @@ def main():
     p=commands.add_parser('plan');p.add_argument('run');p.add_argument('--batch-size',type=int,default=1024)
     p=commands.add_parser('execute');p.add_argument('run')
     p.add_argument('--acknowledge-local-raw-backup',action='store_true')
+    p.add_argument('--local-grant',required=True)
     p.add_argument('--batch-limit',type=int)
     for name in ('summary','verify','report','quality'):
         p=commands.add_parser(name);p.add_argument('run')
-        if name=='verify':p.add_argument('--acknowledge-local-raw-backup',action='store_true')
+        if name=='verify':
+            p.add_argument('--acknowledge-local-raw-backup',action='store_true')
+            p.add_argument('--local-grant',required=True)
         if name=='quality':p.add_argument('--acknowledge-read-only',action='store_true')
     args=parser.parse_args()
     try:
@@ -625,17 +632,17 @@ def main():
             run=private_dir(Path(args.run))
             if args.command=='plan':plan(run,args.batch_size);result=summary(run)
             elif args.command=='execute':
-                result=execute(run,acknowledge=args.acknowledge_local_raw_backup,batch_limit=args.batch_limit)
+                result=execute(run,acknowledge=args.acknowledge_local_raw_backup,grant_path=args.local_grant,batch_limit=args.batch_limit)
             elif args.command=='verify':
                 if not args.acknowledge_local_raw_backup:raise PermissionError('LOCAL_RAW_CONSENT_REQUIRED')
-                result=verify(run)
+                result=verify(run,grant_path=args.local_grant)
             elif args.command=='report':save_summary(run);result={}
             elif args.command=='quality':quality_review(run,acknowledge=args.acknowledge_read_only);result={}
             else:result=summary(run)
         # Output only an opaque run name and completion indication. Detailed counts stay local.
         print(json.dumps(dict(ok=True,complete=result.get('complete',False),
                               **({'run':result['run']} if 'run' in result else {}))))
-    except (OSError,ValueError,RuntimeError,sqlite3.Error,PermissionError) as exc:
+    except (OSError,ValueError,RuntimeError,sqlite3.Error,KeyError,TypeError) as exc:
         print(json.dumps(dict(ok=False,error=type(exc).__name__)))
         raise SystemExit(2)
 

@@ -10,9 +10,11 @@
 
 1. `python -m pfrt.datasets.tdx_bulk inventory --source SOURCE --output-root PRIVATE_ROOT --acknowledge-read-only`
 2. `python -m pfrt.datasets.tdx_bulk plan RUN --batch-size 1024`
-3. `python -m pfrt.datasets.tdx_bulk execute RUN --batch-limit 1 --acknowledge-local-raw-backup`
-4. `python -m pfrt.datasets.tdx_bulk verify RUN --acknowledge-local-raw-backup`
-5. 首批验证成功后执行 `execute RUN --acknowledge-local-raw-backup`，再执行 `quality RUN --acknowledge-read-only`、`verify RUN --acknowledge-local-raw-backup`、`report RUN`。
+3. `python -m pfrt.datasets.tdx_bulk execute RUN --local-grant PRIVATE_GRANT --batch-limit 1 --acknowledge-local-raw-backup`
+4. `python -m pfrt.datasets.tdx_bulk verify RUN --local-grant PRIVATE_GRANT --acknowledge-local-raw-backup`
+5. 首批验证成功后执行 `execute RUN --local-grant PRIVATE_GRANT --acknowledge-local-raw-backup`，再执行 `quality RUN --acknowledge-read-only`、`verify RUN --local-grant PRIVATE_GRANT --acknowledge-local-raw-backup`、`report RUN`。
+
+PRIVATE_GRANT 必须是操作员在仓库外创建的 0600 普通文件，JSON 包含绝对路径 `source_root` 和 `authorization` 对象。后者使用 Authorization 字段，包括 provider_id、license_id、datasets、verified、synthetic、evidence_sha256、approved_by、raw_retention_allowed 和适用的 expires_at。证据必须由操作员核实，禁止根据文件哈希或命令行确认自行生成授权。授权仅适用于绑定的源目录，执行前和提交前均检查用途许可。
 
 RUN 是上一步返回的私有运行目录。每批独立保存不可变版本、任务队列和源副本。任务失败可重新执行同一 RUN，过期租约由现有队列恢复。首批未完成备份恢复验证时不能扩展到后续批次。操作使用独占锁，拒绝链接及非普通文件。工具不会删除源文件或清理历史版本。中断可能留下私有暂存文件，须人工检查，禁止自动删除。
 

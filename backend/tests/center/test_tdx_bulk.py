@@ -16,6 +16,13 @@ class BulkTests(unittest.TestCase):
         self.root=Path(self.tmp.name).resolve()
         self.source=self.root/'input';self.source.mkdir()
         self.output=self.root/'private';self.output.mkdir(mode=0o700)
+        import json
+        self.grant=self.root/'operator-grant.json'
+        self.grant.write_text(json.dumps(dict(source_root=str(self.source),authorization=dict(
+            provider_id='tdx-local',license_id='synthetic-fixture-license',datasets=['tdx-raw-day'],
+            verified=True,synthetic=False,evidence_sha256='a'*64,approved_by='test-operator',
+            raw_retention_allowed=True))))
+        self.grant.chmod(0o600)
         self.row=DAY.pack(20240102,100,120,90,110,10.0,20,0)
 
     def test_inventory_resume_and_restore(self):
@@ -29,17 +36,17 @@ class BulkTests(unittest.TestCase):
         self.assertEqual(result['records'],6)
         bulk.plan(run,2)
         with self.assertRaises(PermissionError):bulk.execute(run)
-        first=bulk.execute(run,acknowledge=True,batch_limit=1)
+        first=bulk.execute(run,acknowledge=True,grant_path=self.grant,batch_limit=1)
         self.assertEqual(first['batches'],{'SUCCEEDED':1,'PLANNED':1})
         with self.assertRaisesRegex(ValueError,'FIRST_BATCH_VERIFICATION_REQUIRED'):
-            bulk.execute(run,acknowledge=True)
-        bulk.verify(run)
-        final=bulk.execute(run,acknowledge=True)
+            bulk.execute(run,acknowledge=True,grant_path=self.grant)
+        bulk.verify(run,grant_path=self.grant)
+        final=bulk.execute(run,acknowledge=True,grant_path=self.grant)
         self.assertEqual(final['files'],{'IMPORTED':6,'UNALIGNED':1,'SYMLINK':1})
         self.assertEqual(final['versions'],2)
-        self.assertEqual(bulk.execute(run,acknowledge=True),final)
-        bulk.verify(run)
-        bulk.verify(run)
+        self.assertEqual(bulk.execute(run,acknowledge=True,grant_path=self.grant),final)
+        bulk.verify(run,grant_path=self.grant)
+        bulk.verify(run,grant_path=self.grant)
         with closing(bulk.db_open(run)) as db:
             self.assertEqual(db.execute("SELECT count(*) FROM verifications WHERE state='PASS'").fetchone()[0],2)
             self.assertEqual(db.execute("SELECT count(*) FROM files WHERE status='IMPORTED' AND task_id IS NOT NULL AND version IS NOT NULL").fetchone()[0],6)
@@ -53,7 +60,7 @@ class BulkTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'RUN_BUSY'):bulk.plan(run)
         source.write_bytes(self.row+b'x')
         with self.assertRaisesRegex(ValueError,'SOURCE_CHANGED'):
-            bulk.execute(run,acknowledge=True)
+            bulk.execute(run,acknowledge=True,grant_path=self.grant)
         self.assertEqual(bulk.summary(run)['batches'],{'FAILED':1})
         self.assertEqual(bulk.summary(run)['versions'],0)
 
@@ -79,10 +86,10 @@ class BulkTests(unittest.TestCase):
     def test_linked_output_and_source_snapshot_change(self):
         (self.source/'sh600000.day').write_bytes(self.row)
         run=bulk.inventory(self.source,self.output);bulk.plan(run)
-        bulk.execute(run,acknowledge=True)
-        bulk.verify(run)
+        bulk.execute(run,acknowledge=True,grant_path=self.grant)
+        bulk.verify(run,grant_path=self.grant)
         (self.source/'sz000001.day').write_bytes(self.row)
-        with self.assertRaisesRegex(ValueError,'SOURCE_INVENTORY_CHANGED'):bulk.verify(run)
+        with self.assertRaisesRegex(ValueError,'SOURCE_INVENTORY_CHANGED'):bulk.verify(run,grant_path=self.grant)
         self.assertFalse(bulk.summary(run)['complete'])
         (run/'linked').symlink_to(self.source,target_is_directory=True)
         with self.assertRaisesRegex(ValueError,'UNSAFE_OUTPUT_ENTRY'):bulk.plan(run)
@@ -145,9 +152,9 @@ class BulkTests(unittest.TestCase):
     def test_source_root_link_invalidates_previous_quality(self):
         (self.source/'sh600000.day').write_bytes(self.row)
         run=bulk.inventory(self.source,self.output)
-        bulk.plan(run);bulk.execute(run,acknowledge=True)
+        bulk.plan(run);bulk.execute(run,acknowledge=True,grant_path=self.grant)
         bulk.quality_review(run,acknowledge=True)
-        self.assertTrue(bulk.verify(run)['complete'])
+        self.assertTrue(bulk.verify(run,grant_path=self.grant)['complete'])
         moved=self.root/'moved';self.source.rename(moved)
         self.source.symlink_to(moved,target_is_directory=True)
         with self.assertRaises(ValueError):bulk.quality_review(run,acknowledge=True)
@@ -162,8 +169,53 @@ class BulkTests(unittest.TestCase):
         with closing(bulk.db_open(run)) as db:
             self.assertEqual(db.execute('SELECT relative FROM files').fetchone()[0],name)
         bulk.plan(run)
-        result=bulk.execute(run,acknowledge=True)
+        result=bulk.execute(run,acknowledge=True,grant_path=self.grant)
         self.assertEqual(result['files'],{'IMPORTED':1})
         bulk.quality_review(run,acknowledge=True)
-        self.assertTrue(bulk.verify(run)['complete'])
+        self.assertTrue(bulk.verify(run,grant_path=self.grant)['complete'])
         self.assertEqual(original.read_bytes(),self.row)
+
+    def test_execution_requires_private_scoped_operator_grant(self):
+        import json
+        (self.source/'sh600000.day').write_bytes(self.row)
+        run=bulk.inventory(self.source,self.output);bulk.plan(run)
+        with self.assertRaises(PermissionError):
+            bulk.execute(run,acknowledge=True)
+        self.grant.chmod(0o644)
+        with self.assertRaises(PermissionError):
+            bulk.execute(run,acknowledge=True,grant_path=self.grant)
+        self.grant.chmod(0o600)
+        config=json.loads(self.grant.read_text())
+        config['source_root']=str(self.root/'other')
+        self.grant.write_text(json.dumps(config))
+        with self.assertRaisesRegex(PermissionError,'LOCAL_SOURCE_SCOPE'):
+            bulk.execute(run,acknowledge=True,grant_path=self.grant)
+        config['source_root']=str(self.source)
+        config['authorization']['raw_retention_allowed']=False
+        self.grant.write_text(json.dumps(config))
+        with self.assertRaises(PermissionError):
+            bulk.execute(run,acknowledge=True,grant_path=self.grant)
+        self.assertEqual(bulk.summary(run)['versions'],0)
+
+    def test_failed_source_recheck_cannot_unlock_later_batches(self):
+        for i in range(6):
+            (self.source/('sh%06d.day'%(600000+i))).write_bytes(self.row)
+        run=bulk.inventory(self.source,self.output);bulk.plan(run,2)
+        bulk.execute(run,acknowledge=True,grant_path=self.grant,batch_limit=1)
+        (self.source/'sz000001.day').write_bytes(self.row)
+        with self.assertRaisesRegex(ValueError,'SOURCE_INVENTORY_CHANGED'):
+            bulk.verify(run,grant_path=self.grant)
+        with self.assertRaisesRegex(ValueError,'FIRST_BATCH_VERIFICATION_REQUIRED'):
+            bulk.execute(run,acknowledge=True,grant_path=self.grant)
+
+    def test_backup_requires_current_scoped_grant(self):
+        import json
+        (self.source/'sh600000.day').write_bytes(self.row)
+        run=bulk.inventory(self.source,self.output);bulk.plan(run)
+        bulk.execute(run,acknowledge=True,grant_path=self.grant)
+        with self.assertRaises(PermissionError):bulk.verify(run)
+        config=json.loads(self.grant.read_text())
+        config['authorization']['expires_at']='2000-01-01T00:00:00+00:00'
+        self.grant.write_text(json.dumps(config))
+        with self.assertRaises(PermissionError):bulk.verify(run,grant_path=self.grant)
+        self.assertFalse((run/'batch-000000'/'backup').exists())
