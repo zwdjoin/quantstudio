@@ -388,11 +388,11 @@ def _ingest_locked(source, store, root, *, run_id, task_id, execution_id,
             raise
 
 
-def verified_path(root, part):
+def verified_path(root, part, check=lambda:None):
     if not re.fullmatch('[a-f0-9]{64}', part['id']):
         raise ValueError('PARTITION_ID')
     path = root/'versions'/(part['id']+'.parquet')
-    if path.parent.is_symlink() or path.is_symlink() or digest(path) != part['checksum']:
+    if path.parent.is_symlink() or path.is_symlink() or digest(path,check=check) != part['checksum']:
         raise ValueError('PARTITION_INTEGRITY')
     return path
 

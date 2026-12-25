@@ -59,6 +59,9 @@ class LocalBackupHandler:
                         return ExecutionResult('failed',code='BACKUP_REPLAY_CONFLICT')
         else:
             operation=day_backup.restore if self.restore else day_backup.backup
-            result=operation(source,destination,before_publish=context.before_commit)
+            def check():
+                context.cancellation_token.raise_if_cancelled()
+                context.check_lease()
+            result=operation(source,destination,before_publish=context.before_commit,check=check)
         return ExecutionResult('succeeded',{'artifact_id':context.task_id,'versions':result['versions'],
             'version':result['latest']['version'],'operation':'RESTORE' if self.restore else 'BACKUP'})

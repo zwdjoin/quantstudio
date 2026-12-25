@@ -240,9 +240,15 @@ class TaskQueue:
             if cur.rowcount:db.execute("INSERT INTO task_events(task_id,at,state) VALUES(?,?,?)",(task_id,now,'queued'))
             return cur.rowcount==1
 
-    def list(self, limit=100, offset=0):
+    def list(self, limit=100, offset=0, *, kinds=None):
         if type(limit) is not int or not 1<=limit<=500 or type(offset) is not int or offset<0: raise ValueError("TASK_LIMIT")
-        with closing(self._db()) as db:return [self._public(r) for r in db.execute("SELECT * FROM tasks ORDER BY created_at DESC,task_id DESC LIMIT ? OFFSET ?",(limit,offset))]
+        if kinds is not None and (not isinstance(kinds,tuple) or not kinds or
+                any(not isinstance(k,str) or not _ID.fullmatch(k) for k in kinds)):
+            raise ValueError("TASK_KIND")
+        where=" WHERE kind IN ("+','.join('?' for _ in kinds)+")" if kinds else ""
+        args=tuple(kinds or ())+(limit,offset)
+        with closing(self._db()) as db:return [self._public(r) for r in db.execute(
+            "SELECT * FROM tasks"+where+" ORDER BY created_at DESC,task_id DESC LIMIT ? OFFSET ?",args)]
 
     def statistics(self):
         with closing(self._db()) as db:

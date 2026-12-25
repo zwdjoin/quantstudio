@@ -240,6 +240,12 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
    try:return import_history(local_day_root,limit)
    except Exception:raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
   return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/data-center/storage/health')
+ async def data_center_storage_health():
+  if local_day_root is None:return {'status':'DISABLED','automatic_deletion':False}
+  from pfrt.datasets.storage_health import diagnose
+  return JSONResponse(await work(lambda:diagnose(local_day_root,task_queue),timeout=request_seconds),
+                      headers={'Cache-Control':'no-store'})
  @app.get('/api/v1/local-day/storage')
  async def local_day_storage():
   if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')

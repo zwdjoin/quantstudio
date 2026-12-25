@@ -9,10 +9,11 @@ CATALOG_DDL=(
  'create table if not exists refs(owner text,version text,primary key(owner,version),foreign key(version) references snapshots(id))',
  'create table if not exists visible_versions(version text primary key,kind text not null,created_at text not null default current_timestamp)',
 )
-def digest(p):
+def digest(p,check=lambda:None):
  h=hashlib.sha256()
  with os.fdopen(os.open(p,os.O_RDONLY|getattr(os,'O_NOFOLLOW',0)),'rb') as f:
-  for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
+  for b in iter(lambda:f.read(1024*1024),b''):
+   check();h.update(b)
  return h.hexdigest()
 def fsync_dir(p):
  if os.name=='nt':raise OSError('WINDOWS_DURABILITY_NOT_VERIFIED')
