@@ -3,7 +3,7 @@ from dataclasses import replace
 import unittest
 
 from pfrt.datasets.standard_model import DataProvenance, ObservationRevision, Unit
-from pfrt.datasets.temporal_evidence import TimingReceipt, revision_fingerprint, validate_revision_timing
+from pfrt.datasets.temporal_evidence import TimingReceipt, receipt_fingerprint, revision_fingerprint, validate_revision_timing
 
 
 class TemporalEvidenceTests(unittest.TestCase):
@@ -25,6 +25,19 @@ class TemporalEvidenceTests(unittest.TestCase):
         self.receipt = TimingReceipt("SYN", "daily", "v1", "BAR", 1, "REC1",
                                      "2025-01-02T15:30:00+08:00",
                                      self.available, self.ingest, "SYN.TIMING", revision_fingerprint(self.row))
+        self.pin(self.receipt, "UTC")
+
+    def pin(self, receipt, timezone):
+        # Synthetic stand-in for an independently reviewed archive registry.
+        import copy
+        entries = self.registry["evidence"]
+        entry = next((e for e in entries if e["evidence_id"] == receipt.evidence_id), None)
+        if entry is None:
+            entry = copy.deepcopy(entries[0])
+            entry["evidence_id"] = receipt.evidence_id
+            entries.append(entry)
+        entry["source_type"] = "independent_archive_attestation"
+        entry["retrieved_sha256"] = receipt_fingerprint(receipt, scope_timezone=timezone)
 
     def validate(self, rows=None, receipts=None):
         return validate_revision_timing(
@@ -34,7 +47,9 @@ class TemporalEvidenceTests(unittest.TestCase):
             evidence_registry=self.registry, evaluation_date="2025-01-03", scope_timezone="UTC")
 
     def test_scoped_receipt_and_timezone_equivalence(self):
-        self.validate(receipts=[replace(self.receipt, available_time="2025-01-02T08:00:00Z")])
+        equivalent = replace(self.receipt, available_time="2025-01-02T08:00:00Z")
+        self.pin(equivalent, "UTC")
+        self.validate(receipts=[equivalent])
 
     def test_missing_mismatched_and_future_receipts_fail_closed(self):
         for receipts in ([], [replace(self.receipt, dataset_version="v2")],
@@ -131,6 +146,7 @@ class TemporalEvidenceTests(unittest.TestCase):
         self.scope["effective_from"] = "2025-01-02"
         args = dict(provider_id="SYN", dataset_id="daily", dataset_version="v1",
                     evidence_registry=self.registry, evaluation_date="2025-01-03")
+        self.pin(receipt, "Asia/Shanghai")
         validate_revision_timing([row], [receipt], scope_timezone="Asia/Shanghai", **args)
         with self.assertRaisesRegex(ValueError, "PIT_RECEIPT_EVIDENCE"):
             validate_revision_timing([row], [receipt], scope_timezone="UTC", **args)
@@ -148,6 +164,8 @@ class TemporalEvidenceTests(unittest.TestCase):
             self.validate(rows=[self.row, row], receipts=[self.receipt, receipt])
         valid = replace(receipt, source_publish_time="2025-01-02T17:00:00+08:00",
                         source_revision_time="2025-01-02T16:30:00+08:00")
+        valid = replace(valid, evidence_id="SYN.TIMING.2")
+        self.pin(valid, "UTC")
         self.validate(rows=[self.row, row], receipts=[self.receipt, valid])
 
     def test_revision_time_must_be_within_evidence_scope(self):
@@ -156,3 +174,27 @@ class TemporalEvidenceTests(unittest.TestCase):
                           source_revision_time="2024-12-31T23:00:00+08:00")
         with self.assertRaisesRegex(ValueError, "PIT_RECEIPT_EVIDENCE"):
             self.validate(rows=[row], receipts=[receipt])
+
+    def test_self_generated_receipt_cannot_replace_pinned_archive(self):
+        altered = replace(self.row, value={"close": "999"})
+        forged = replace(self.receipt, record_sha256=revision_fingerprint(altered))
+        with self.assertRaisesRegex(ValueError, "PIT_ARCHIVE_ATTESTATION_REQUIRED"):
+            self.validate(rows=[altered], receipts=[forged])
+
+    def test_generic_scoped_evidence_is_not_archive_attestation(self):
+        self.registry["evidence"][0]["source_type"] = "vendor_product_portal"
+        with self.assertRaisesRegex(ValueError, "PIT_ARCHIVE_ATTESTATION_REQUIRED"):
+            self.validate()
+
+    def test_malformed_digest_and_missing_archive_pin_fail_closed(self):
+        for digest in ("", "z"*64, "非"*64):
+            with self.subTest(digest=digest), self.assertRaisesRegex(ValueError, "PIT_RECEIPT_CONTENT"):
+                self.validate(receipts=[replace(self.receipt, record_sha256=digest)])
+        del self.registry["evidence"][0]["retrieved_sha256"]
+        with self.assertRaisesRegex(ValueError, "PIT_ARCHIVE_ATTESTATION_REQUIRED"):
+            self.validate()
+
+    def test_rewritten_time_with_same_record_cannot_reuse_archive_pin(self):
+        forged = replace(self.receipt, source_publish_time="2025-01-02T15:45:00+08:00")
+        with self.assertRaisesRegex(ValueError, "PIT_ARCHIVE_ATTESTATION_REQUIRED"):
+            self.validate(receipts=[forged])
