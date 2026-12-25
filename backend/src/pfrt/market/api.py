@@ -98,13 +98,13 @@ class BacktestRunCreate(BaseModel):
  name:str=Field(min_length=1,max_length=80)
  definition:BacktestDefinition
 class APIBoundary:
- def __init__(self,app,native_token,web_code,port,request_seconds=15):self.request_seconds=request_seconds;self.app=app;self.native_token=native_token;self.web_code=web_code;self.port=port;self.sessions={};self.login_used=False
+ def __init__(self,app,native_token,web_code,port,request_seconds=15,web_origin=WEB):self.request_seconds=request_seconds;self.app=app;self.native_token=native_token;self.web_code=web_code;self.port=port;self.web_origin=web_origin;self.sessions={};self.login_used=False
  async def __call__(self,scope,receive,send):
   if scope['type']!='http':await self.app(scope,receive,send);return
   headers=dict(scope['headers']);origin=headers.get(b'origin',b'').decode();host=headers.get(b'host',b'').decode();path=scope['path']
   async def reject(code,status):await JSONResponse({'code':code},status)(scope,receive,send)
   if host!='127.0.0.1:'+str(self.port):await reject('HOST_DENIED',403);return
-  if origin not in [WEB,NATIVE]:await reject('ORIGIN_DENIED',403);return
+  if origin not in [self.web_origin,NATIVE]:await reject('ORIGIN_DENIED',403);return
   if scope['method']=='OPTIONS':await self.app(scope,receive,send);return
   deadline=time.monotonic()+self.request_seconds
   messages=[];size=0
@@ -117,7 +117,7 @@ class APIBoundary:
    messages.append(m)
    if not m.get('more_body'):break
   async def replay():return messages.pop(0) if messages else {'type':'http.disconnect'}
-  if path=='/session' and scope['method']=='POST' and origin==WEB:
+  if path=='/session' and scope['method']=='POST' and origin==self.web_origin:
    import json
    try:body=Login.model_validate_json(b''.join(m.get('body',b'') for m in messages))
    except Exception:await reject('LOGIN_SCHEMA',422);return
@@ -125,7 +125,7 @@ class APIBoundary:
    self.login_used=True;token=secrets.token_urlsafe(32);self.sessions[token]=time.monotonic()+3600;response=JSONResponse({'authenticated':True,'expires_seconds':3600});response.set_cookie('pfrt_session',token,httponly=True,samesite='strict',max_age=3600);await response(scope,replay,send);return
   valid=False
   if origin==NATIVE:valid=hmac.compare_digest(headers.get(b'authorization',b'').decode(),'Bearer '+self.native_token)
-  if origin==WEB:
+  if origin==self.web_origin:
    from http.cookies import SimpleCookie
    cookie=SimpleCookie();cookie.load(headers.get(b'cookie',b'').decode());session=cookie.get('pfrt_session');valid=bool(session and self.sessions.get(session.value,0)>time.monotonic())
   if not valid:await reject('AUTH_REQUIRED',401);return
@@ -140,8 +140,9 @@ class APIBoundary:
   except asyncio.TimeoutError:
    if not started:await reject('REQUEST_DEADLINE',504)
    else:raise
-def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None):
+def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,local_worker_enabled=False,web_origin=WEB):
  if len(native_token)<32 or len(web_code)<32:raise ValueError('EPHEMERAL_SECRET_LENGTH')
+ if not isinstance(web_origin,str) or not re.fullmatch(r'http://127\.0\.0\.1:[0-9]{1,5}',web_origin):raise ValueError('WEB_ORIGIN')
  center=Center(root)
  version=version or center.latest_version()
  manifest=center.verify(version,strict=True)
@@ -159,8 +160,8 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  active={'version':version,'manifest':manifest,'master':master}
  app.state.center=center
  app.state.active_version=version
- app.add_middleware(APIBoundary,native_token=native_token,web_code=web_code,port=port,request_seconds=request_seconds)
- app.add_middleware(CORSMiddleware,allow_origins=[WEB,NATIVE],allow_credentials=True,allow_methods=['GET','POST','PUT','DELETE'],allow_headers=['Authorization','Content-Type','X-As-Of'])
+ app.add_middleware(APIBoundary,native_token=native_token,web_code=web_code,port=port,request_seconds=request_seconds,web_origin=web_origin)
+ app.add_middleware(CORSMiddleware,allow_origins=[web_origin,NATIVE],allow_credentials=True,allow_methods=['GET','POST','PUT','DELETE'],allow_headers=['Authorization','Content-Type','X-As-Of'])
  def snapshot():
   # Another Center instance may publish or roll back while this app is alive.
   # Resolve the durable active pointer for each request; refresh the cached
@@ -217,20 +218,78 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   if not re.fullmatch(r'(sh|sz|bj)[0-9]{6}',symbol) or not re.fullmatch(r'[a-f0-9]{64}',version):
    raise HTTPException(422,'LOCAL_DAY_QUERY_INVALID')
   return await local_day_read(version,symbol)
+ @app.get('/api/v1/local-day/imports')
+ async def local_day_imports(limit:int=Parameter(default=50,ge=1,le=200)):
+  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  def read():
+   from pfrt.datasets.day_store import import_history
+   try:return import_history(local_day_root,limit)
+   except Exception:raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
+  return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/local-day/storage')
+ async def local_day_storage():
+  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  def read():
+   from pfrt.datasets.day_store import storage_inventory
+   try:return storage_inventory(local_day_root)
+   except Exception:raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
+  return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
  if local_day_root is not None:
   from pfrt.market.task_queue import TaskQueue
   task_queue=TaskQueue(Path(preferences).with_name('local-day-tasks.sqlite'))
  else: task_queue=None
+ if local_worker_enabled and (task_queue is None or local_day_source is None):raise ValueError('LOCAL_WORKER_REQUIRES_SOURCE_AND_STORE')
+ app.state.local_worker_enabled=bool(local_worker_enabled)
+ app.state.local_worker=None
+ app.state.local_worker_thread=None
+ if local_worker_enabled:
+  from pfrt.market.worker import Worker
+  from pfrt.datasets.update_handler import LocalDayUpdateHandler,LocalQualityHandler
+  app.state.local_worker=Worker(task_queue,{'LOCAL_FULL':LocalDayUpdateHandler(local_day_source,local_day_root),
+   'LOCAL_INCREMENTAL':LocalDayUpdateHandler(local_day_source,local_day_root),'LOCAL_QUALITY':LocalQualityHandler(local_day_root)})
+ @app.on_event('startup')
+ async def start_local_worker():
+  worker=app.state.local_worker
+  if worker is not None and app.state.local_worker_thread is None:
+   thread=threading.Thread(target=worker.run,name='pfrt-local-day-worker',daemon=False)
+   app.state.local_worker_thread=thread;thread.start()
  @app.get('/api/v1/local-day/tasks')
  async def local_day_tasks(limit:int=Parameter(default=50,ge=1,le=200)):
   if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
-  return {'tasks':await work(lambda:task_queue.list(limit))}
+  return {'tasks':await work(lambda:task_queue.list(limit)),
+          'worker':{'enabled':app.state.local_worker_enabled,
+                    'running':bool(app.state.local_worker_thread and app.state.local_worker_thread.is_alive()),
+                    'worker_id':app.state.local_worker.worker_id if app.state.local_worker else None}}
+ @app.get('/api/v1/local-day/tasks/{task_id}')
+ async def local_day_task(task_id:str):
+  if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  task=await work(lambda:task_queue.get(task_id))
+  if task is None:raise HTTPException(404,'TASK_NOT_FOUND')
+  queue_events=await work(lambda:task_queue.events(task_id))
+  def dataset_events():
+   if task['state'] in ('queued','running'):return []
+   from pfrt.datasets.day_store import import_history
+   try:history=import_history(local_day_root,limit=200)
+   except ValueError as exc:
+    if str(exc)=='NO_CATALOG':return []
+    raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
+   except Exception:
+    raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
+   return [{'run_id':run['run_id'],'execution_id':run['execution_id'],'generation':run['generation'],
+            'worker_id':run['worker_id'],'state':event['state'],'occurred_at':event['occurred_at'],
+            'details':event['details']} for run in history['runs'] if run['task_id']==task_id for event in run['events']]
+  return {'task':task,'events':queue_events,'dataset_events':await work(dataset_events)}
  @app.post('/api/v1/local-day/tasks')
  async def local_day_enqueue(request:Request):
   if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  if not app.state.local_worker_enabled:raise HTTPException(409,'LOCAL_WORKER_DISABLED')
   try:payload=await request.json()
   except Exception:raise HTTPException(422,'TASK_REQUEST_INVALID') from None
   if not isinstance(payload,dict) or set(payload)!={'kind','payload','idempotency_key'}:
+   raise HTTPException(422,'TASK_REQUEST_INVALID')
+  kind,body=payload.get('kind'),payload.get('payload')
+  allowed={'LOCAL_FULL':{'mode':'full'},'LOCAL_INCREMENTAL':{'mode':'incremental'},'LOCAL_QUALITY':{}}
+  if not isinstance(kind,str) or kind not in allowed or not isinstance(body,dict) or (kind!='LOCAL_QUALITY' and body!=allowed[kind]) or (kind=='LOCAL_QUALITY' and (set(body)-{'version'} or (body.get('version') is not None and (not isinstance(body['version'],str) or not re.fullmatch(r'[a-f0-9]{64}',body['version']))))):
    raise HTTPException(422,'TASK_REQUEST_INVALID')
   try:task,created=await work(lambda:task_queue.enqueue(payload['kind'],payload['payload'],payload['idempotency_key']))
   except (ValueError,OverflowError):raise HTTPException(422,'TASK_REQUEST_INVALID') from None
@@ -239,6 +298,14 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  async def local_day_cancel(task_id:str):
   if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
   return {'cancelled':await work(lambda:task_queue.cancel(task_id))}
+ @app.post('/api/v1/local-day/tasks/{task_id}/retry')
+ async def local_day_retry(task_id:str):
+  if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  if not app.state.local_worker_enabled:raise HTTPException(409,'LOCAL_WORKER_DISABLED')
+  try:task,created=await work(lambda:task_queue.retry(task_id))
+  except ValueError:raise HTTPException(409,'TASK_NOT_RETRYABLE') from None
+  except OverflowError:raise HTTPException(429,'QUEUE_FULL') from None
+  return {'task':task,'created':created}
  @app.get('/api/v1/bootstrap',response_model=BootstrapResponse)
  async def bootstrap(as_of:str):
   utc(as_of)
@@ -534,5 +601,9 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  @app.put('/api/v1/preferences',response_model=PreferenceResponse)
  async def save(body:Save):return await work(lambda:prefs.save(body.workspace,body.expected_revision))
  @app.on_event('shutdown')
- async def close():pool.shutdown(wait=True)
+ async def close():
+  worker=app.state.local_worker;thread=app.state.local_worker_thread
+  if worker is not None and thread is not None:
+   worker.stop();thread.join();app.state.local_worker_thread=None
+  pool.shutdown(wait=True)
  return app
