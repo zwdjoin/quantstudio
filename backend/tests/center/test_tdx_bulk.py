@@ -219,3 +219,17 @@ class BulkTests(unittest.TestCase):
         self.grant.write_text(json.dumps(config))
         with self.assertRaises(PermissionError):bulk.verify(run,grant_path=self.grant)
         self.assertFalse((run/'batch-000000'/'backup').exists())
+
+    def test_failed_staging_removes_only_its_temporary_copy(self):
+        from unittest.mock import patch
+        (self.source/'sh600000.day').write_bytes(self.row)
+        run=bulk.inventory(self.source,self.output);bulk.plan(run)
+        def interrupted(source,relative,target,*args):
+            target.write_bytes(b'partial')
+            raise OSError('interrupted')
+        with patch.object(bulk,'copy_checked',side_effect=interrupted):
+            with self.assertRaises(OSError):
+                bulk.execute(run,acknowledge=True,grant_path=self.grant)
+        self.assertEqual(list((run/'batch-000000').glob('.copy-*')),[])
+        self.assertEqual((self.source/'sh600000.day').read_bytes(),self.row)
+        self.assertEqual(bulk.summary(run)['versions'],0)

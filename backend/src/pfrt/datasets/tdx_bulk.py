@@ -395,9 +395,12 @@ def _execute(run, *, acknowledge=False, grant_path=None, batch_limit=None):
                         # Copy to a unique private staging name; publish without replacement.
                         fd, name = tempfile.mkstemp(prefix='.copy-',dir=folder)
                         os.close(fd); tmp = Path(name); tmp.unlink()
-                        copy_checked(source,row['relative'],tmp,row['sha256'],row['size'],row['identity'])
-                        load_scoped_registry(grant_path, source)
-                        os.link(tmp,target); tmp.unlink()
+                        try:
+                            copy_checked(source,row['relative'],tmp,row['sha256'],row['size'],row['identity'])
+                            load_scoped_registry(grant_path, source)
+                            os.link(tmp,target)
+                        finally:
+                            tmp.unlink(missing_ok=True)
                 def authorize():
                     require_raw(load_scoped_registry(grant_path, source))
                     check_staged(inputs,rows)
