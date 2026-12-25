@@ -7,6 +7,18 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   const [overview,setOverview]=useState<any>()
   const [sources,setSources]=useState<any[]>([])
   const [providers,setProviders]=useState<any[]>([])
+  const [calendars,setCalendars]=useState<any[]>([])
+  const [calendarIndex,setCalendarIndex]=useState(0)
+  const [calendarDays,setCalendarDays]=useState<any[]>()
+  const [calendarError,setCalendarError]=useState('')
+  const [qualityVersion,setQualityVersion]=useState('')
+  const [qualityInstrument,setQualityInstrument]=useState('')
+  const [qualityStart,setQualityStart]=useState('')
+  const [qualityEnd,setQualityEnd]=useState('')
+  const [qualityAsOf,setQualityAsOf]=useState('')
+  const [qualityReports,setQualityReports]=useState<any[]>([])
+  const [qualityReport,setQualityReport]=useState<any>()
+  const [qualityError,setQualityError]=useState('')
   const [providerChecks,setProviderChecks]=useState<Record<string,string>>({})
   const [page,setPage]=useState<any>()
   const [offset,setOffset]=useState(0)
@@ -44,8 +56,8 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     let active=true
     setLoading(true);setError('')
     Promise.all([api('/api/v1/data-center/overview'),api('/api/v1/data-center/sources'),
-      api(`/api/v1/data-center/versions?offset=${offset}&limit=${pageSize}`),api('/api/v1/data-center/backups'),api('/api/v1/data-center/providers')])
-      .then(([o,s,p,b,c])=>{if(active){setOverview(o);setSources(s.items);setPage(p);setBackups(b);setProviders(c.items)}})
+      api(`/api/v1/data-center/versions?offset=${offset}&limit=${pageSize}`),api('/api/v1/data-center/backups'),api('/api/v1/data-center/providers'),api('/api/v1/data-center/calendars')])
+      .then(([o,s,p,b,c,k])=>{if(active){setOverview(o);setSources(s.items);setPage(p);setBackups(b);setProviders(c.items);setCalendars(k.items)}})
       .catch(()=>{if(active)setError('数据中心读取失败，请检查本地服务')})
       .finally(()=>{if(active)setLoading(false)})
     return ()=>{active=false}
@@ -64,6 +76,34 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   async function compare(version:string){
     try{setDifference(await api(`/api/v1/data-center/compare?before=${version}&after=${overview.latest.version}`))}
     catch{setError('版本比较失败')}
+  }
+  const calendarRequest=useRef(0)
+  useEffect(()=>{calendarRequest.current++;setCalendarDays(undefined);setCalendarError('')
+    return ()=>{calendarRequest.current++}
+  },[calendarIndex,api,revision])
+  async function loadCalendar(){
+    const c=calendars[calendarIndex]
+    if(!c)return
+    const request=++calendarRequest.current
+    try{const result=await api('/api/v1/data-center/calendars/'+encodeURIComponent(c.calendar_id)+'/'+encodeURIComponent(c.version)+
+      '?start='+c.start+'&end='+c.end)
+      if(request===calendarRequest.current){setCalendarDays(result.items);setCalendarError('')}}
+    catch{if(request===calendarRequest.current)setCalendarError('日历查询失败')}
+  }
+  async function runQuality(){
+    const c=calendars[calendarIndex]
+    if(!c)return
+    try{
+      const result=await api('/api/v1/data-center/quality/reports',{version:qualityVersion,instrument_id:qualityInstrument,
+        start:qualityStart,end:qualityEnd,as_of:qualityAsOf,calendar_id:c.calendar_id,calendar_version:c.version},'POST')
+      setQualityReport(result.report);setQualityError('')
+      const history=await api('/api/v1/data-center/quality/reports?version='+qualityVersion)
+      setQualityReports(history.items)
+    }catch{setQualityError('质量检查失败，请核对合成数据版本、证券和日期范围')}
+  }
+  async function openQuality(id:string){
+    try{setQualityReport(await api('/api/v1/data-center/quality/reports/'+id));setQualityError('')}
+    catch{setQualityError('质量报告读取失败')}
   }
   async function checkProvider(id:string){
     try{const result=await api('/api/v1/data-center/providers/'+encodeURIComponent(id)+'/check',{},'POST')
@@ -120,6 +160,29 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
         {' '}授权 {Object.entries(c.uses).filter(([,v])=>v).map(([k])=>k).join(', ')||'无'}</p>)}
       <button disabled={!p.capabilities.every((c:any)=>c.read_ready)} onClick={()=>void checkProvider(p.id)}>检查连接</button>
       {providerChecks[p.id]&&<span role="status"> {providerChecks[p.id]}</span>}</article>)}
+    <h3>交易日历</h3>
+    {!calendars.length&&<p>尚无已配置的交易日历证据</p>}
+    {!!calendars.length&&<><label>市场与版本 <select value={calendarIndex} onChange={e=>setCalendarIndex(Number(e.target.value))}>
+      {calendars.map((c,i)=><option key={c.calendar_id+c.version} value={i}>{c.market} · {c.version} · {c.asset_type}</option>)}</select></label>
+      <p>覆盖 {calendars[calendarIndex]?.start} 至 {calendars[calendarIndex]?.end} · 证据 {calendars[calendarIndex]?.evidence_status}</p>
+      <button onClick={()=>void loadCalendar()}>查询交易日期</button></>}
+    {calendarError&&<p role="alert">{calendarError}</p>}
+    {calendarDays&&<details open><summary>交易日期与时段</summary><div style={{maxHeight:240,overflow:'auto'}}>
+      {calendarDays.map(d=><p key={d.date}>{d.date} · {d.state} · {d.sessions.map((s:any)=>s.start+' – '+s.end).join(', ')}</p>)}</div></details>}
+    <h3>日历质量检查</h3>
+    <p>仅支持已验证的合成 Center 版本。Raw 未核验字段不参与正式质量判定。</p>
+    {!!calendars.length&&<form onSubmit={e=>{e.preventDefault();void runQuality()}}>
+      <label>合成版本 <input required pattern="[a-f0-9]{32}" value={qualityVersion} onChange={e=>setQualityVersion(e.target.value)}/></label>
+      <label>证券标识 <input required value={qualityInstrument} onChange={e=>setQualityInstrument(e.target.value)}/></label>
+      <label>开始日期 <input required type="date" value={qualityStart} onChange={e=>setQualityStart(e.target.value)}/></label>
+      <label>结束日期 <input required type="date" value={qualityEnd} onChange={e=>setQualityEnd(e.target.value)}/></label>
+      <label>查询时点 <input required placeholder="2024-01-10T00:00:00Z" value={qualityAsOf} onChange={e=>setQualityAsOf(e.target.value)}/></label>
+      <button type="submit">生成质量报告</button></form>}
+    {qualityError&&<p role="alert">{qualityError}</p>}
+    {qualityReport&&<section aria-label="日历质量报告"><p>{qualityReport.dataset_version} · {qualityReport.calendar_status} · 覆盖 {qualityReport.coverage??'无法判定'}</p>
+      <p>缺失 {qualityReport.issue_counts?.MISSING_TRADING_DAY??0} · 待更新 {qualityReport.not_updated_days} · 无法判定 {qualityReport.undetermined_days}</p>
+      <p>规则 {qualityReport.rule_version} · {qualityReport.checked_at}</p></section>}
+    {qualityReports.map(r=><button key={r.id} onClick={()=>void openQuality(r.id)}>查看报告 {r.checked_at}</button>)}
     <h3>Raw 数据集版本</h3>
     {page&&!page.total&&<p>尚无已提交版本</p>}
     {page?.items.map((v:any)=><article key={v.version}><p><code>{v.version}</code> · {v.records} 条 · {v.partitions} 分区 {v.active&&'· 当前读取版本'}</p>

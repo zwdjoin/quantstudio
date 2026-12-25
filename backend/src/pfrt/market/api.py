@@ -17,6 +17,15 @@ from .configuration import Preferences,Workspace,FormulaAssets,ScreeningAssets,R
 from pfrt.backtest import simulate_single_asset
 from .contracts import BootstrapResponse,BarsResponse,QueryResponse,MasterResponse,CalendarResponse,PreferenceResponse
 WEB='http://127.0.0.1:5184';NATIVE='tauri://localhost'
+class QualityRequest(BaseModel):
+ model_config=ConfigDict(extra='forbid')
+ version:str=Field(pattern=r'^[a-f0-9]{32}$')
+ calendar_id:str=Field(min_length=1,max_length=80,pattern=r'^[A-Za-z0-9_-]+$')
+ calendar_version:str=Field(min_length=1,max_length=80,pattern=r'^[A-Za-z0-9_-]+$')
+ instrument_id:str=Field(min_length=1,max_length=80,pattern=r'^[A-Za-z0-9_-]+$')
+ start:str
+ end:str
+ as_of:str
 class Login(BaseModel):
  model_config=ConfigDict(extra='forbid')
  enrollment_code:str=Field(min_length=32,max_length=128)
@@ -140,7 +149,7 @@ class APIBoundary:
   except asyncio.TimeoutError:
    if not started:await reject('REQUEST_DEADLINE',504)
    else:raise
-def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,local_worker_enabled=False,web_origin=WEB,local_backup_root=None,local_restore_root=None,local_source_registry=None,provider_catalog=None):
+def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,local_worker_enabled=False,web_origin=WEB,local_backup_root=None,local_restore_root=None,local_source_registry=None,provider_catalog=None,calendar_catalog=None,quality_evidence=None,quality_synthetic=False):
  if len(native_token)<32 or len(web_code)<32:raise ValueError('EPHEMERAL_SECRET_LENGTH')
  if local_restore_root is not None and local_backup_root is None:raise ValueError('BACKUP_ROOT_REQUIRED')
  if local_backup_root is not None:
@@ -239,6 +248,43 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
    try:return storage_inventory(local_day_root)
    except Exception:raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
   return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
+ @app.post('/api/v1/data-center/quality/reports')
+ async def create_quality_report(body:QualityRequest):
+  from pfrt.datasets.quality_reports import QualityReports,run_synthetic_report
+  def run():
+   try:return run_synthetic_report(center,QualityReports(Path(root)/'quality-reports.sqlite'),
+     calendar_catalog,quality_evidence,body.model_dump(),allow_synthetic=quality_synthetic)
+   except (ValueError,TypeError,KeyError):raise HTTPException(422,'QUALITY_REQUEST_INVALID') from None
+   except Exception:raise HTTPException(503,'QUALITY_UNAVAILABLE') from None
+  return JSONResponse(await work(run),headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/data-center/quality/reports')
+ async def list_quality_reports(version:str,limit:int=Parameter(default=25,ge=1,le=100)):
+  if not re.fullmatch('[a-f0-9]{32}',version):raise HTTPException(422,'QUALITY_QUERY_INVALID')
+  from pfrt.datasets.quality_reports import QualityReports
+  def read():
+   try:return QualityReports(Path(root)/'quality-reports.sqlite').list(version,limit)
+   except Exception:raise HTTPException(503,'QUALITY_UNAVAILABLE') from None
+  return JSONResponse({'items':await work(read)},headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/data-center/quality/reports/{ident}')
+ async def get_quality_report(ident:str):
+  if not re.fullmatch('[a-f0-9]{64}',ident):raise HTTPException(422,'QUALITY_QUERY_INVALID')
+  from pfrt.datasets.quality_reports import QualityReports
+  def read():
+   try:return QualityReports(Path(root)/'quality-reports.sqlite').get(ident)
+   except Exception:raise HTTPException(503,'QUALITY_UNAVAILABLE') from None
+  result=await work(read)
+  if result is None:raise HTTPException(404,'QUALITY_REPORT_NOT_FOUND')
+  return JSONResponse(result,headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/data-center/calendars')
+ async def data_center_calendars():
+  return JSONResponse({'items':calendar_catalog.summaries() if calendar_catalog else []},headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/data-center/calendars/{calendar_id}/{version}')
+ async def data_center_calendar_days(calendar_id:str,version:str,start:str,end:str):
+  if calendar_catalog is None:raise HTTPException(404,'CALENDAR_NOT_FOUND')
+  try:rows=calendar_catalog.query(calendar_id,version,start,end)
+  except (ValueError,TypeError):raise HTTPException(422,'CALENDAR_QUERY_INVALID') from None
+  if rows is None:raise HTTPException(404,'CALENDAR_NOT_FOUND')
+  return JSONResponse({'items':rows},headers={'Cache-Control':'no-store'})
  @app.get('/api/v1/data-center/providers')
  async def data_center_providers():
   if provider_catalog is None:return {'items':[]}
