@@ -1,7 +1,7 @@
 # Local Mac Codex handoff — M2.3 cloud closeout
 
-**Snapshot date:** 2026-12-22  
-**Repository:** `zwdjoin/quantstudio`  
+**Snapshot date:** 2026-12-22
+**Repository:** `zwdjoin/quantstudio`
 **Purpose:** continue the M2.3 evidence work only on the authorized local Mac; this document contains no real market records, instrument lists, database information, credentials, or local data statistics.
 
 ## Git and PR state
@@ -64,4 +64,3 @@ The tool verifies file structure and basic record relations only. It does **not*
 4. Update the Evidence Registry only for evidence that satisfies its scope and source requirements. Leave unavailable rights, calendar intervals, units and historical availability UNKNOWN/PENDING.
 5. Reassess PR #60 CI and the first Adapter gate. Do not start production Adapter work while licensing, units, calendar and PIT requirements remain unmet.
 6. Ask the user only for a supplier agreement/entitlement or other external permission if a remaining blocker requires it. Never purchase or sign an agreement independently.
-

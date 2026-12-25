@@ -1,3 +1,4 @@
+import { browserExecutable } from './browser_executable.mjs';
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -18,7 +19,7 @@ const webPort = Number(process.env.IMPORT_WEB_PORT || 5184);
 const webUrl = `http://127.0.0.1:${webPort}/`;
 const webOrigin = new URL(webUrl).origin;
 const python = process.env.PFRT_PYTHON || 'python3';
-const chromiumPath = process.env.CHROMIUM_EXECUTABLE || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath());
+const chromiumPath = browserExecutable();
 const nativeToken = randomBytes(32).toString('hex');
 const enrollmentCode = randomBytes(32).toString('hex');
 await mkdir(join(projectRoot, 'work'), { recursive: true });
@@ -35,14 +36,12 @@ function spawnGroup(command, args, options) {
 }
 
 async function stop(proc) {
-  if (!proc || proc.exitCode !== null) return;
-  if (process.platform === 'win32') proc.kill('SIGTERM');
+  if (!proc) return;
+  if (process.platform === 'win32') { if (proc.exitCode === null) proc.kill('SIGTERM'); }
   else { try { process.kill(-proc.pid, 'SIGTERM'); } catch {} }
-  await Promise.race([new Promise(resolve => proc.once('close', resolve)), delay(3000)]);
-  if (proc.exitCode === null) {
-    if (process.platform === 'win32') proc.kill('SIGKILL');
-    else { try { process.kill(-proc.pid, 'SIGKILL'); } catch {} }
-  }
+  if (proc.exitCode === null) await Promise.race([new Promise(resolve => proc.once('close', resolve)), delay(3000)]);
+  if (process.platform === 'win32') { if (proc.exitCode === null) proc.kill('SIGKILL'); }
+  else { try { process.kill(-proc.pid, 'SIGKILL'); } catch {} }
 }
 
 async function waitFor(url, expectedStatus, proc, label) {
@@ -109,6 +108,7 @@ try {
   let page = await context.newPage();
   const initialBars = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/bars');
   await page.goto(webUrl);
+  await page.getByLabel('API 集成工作区').selectOption('行情');
   await pair(page);
   const initialBarsResponse = await initialBars;
   assert.equal(initialBarsResponse.status(), 200);
@@ -144,13 +144,13 @@ try {
   });
   assert.deepEqual(savedPreferences.workspace.groups['我的自选'], ['INS_SYN_00000']);
   assert.equal(savedPreferences.workspace.price_view, 'adjusted');
-  await page.getByRole('button', { name: '指标' }).click();
+  await page.getByLabel('API 集成工作区').selectOption('指标');
   await page.getByRole('heading', { name: '技术指标与公式资产 · m04.2' }).waitFor();
   await page.getByRole('button', { name: '计算指标' }).click();
   await page.getByText('数据版本 ' + initialVersion, { exact: false }).waitFor();
   await page.getByText('基准 2024-01-04 复权研究口径', { exact: false }).waitFor();
   assert.match(await page.locator('.indicator-table').innerText(), /2024-01-04[\s\S]*7\.5/);
-  await page.getByRole('button', { name: '数据中心' }).click();
+  await page.getByLabel('API 集成工作区').selectOption('数据中心API');
   if (localRoot) {
     const raw = page.getByLabel('本机原始日线');
     await raw.getByRole('button',{name:'读取原始目录'}).click();
@@ -205,7 +205,16 @@ try {
   assert.equal(await page.getByText(/导入已提交/).count(), 0, 'a dropped receipt must not be shown as a confirmed client result');
 
   const importResponsePromise = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/imports');
-  const nextBarsPromise = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/bars');
+  // Capture the real response before the import-triggered navigation can
+  // discard Chromium's response body.
+  let resolveNextBars;
+  const nextBarsPromise = new Promise(resolve => { resolveNextBars = resolve; });
+  await page.route(`${base}/api/v1/bars`, async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    await route.fulfill({ response });
+    resolveNextBars({ data });
+  });
   await page.getByRole('button', { name: '确认并发布导入' }).click();
   const importResponse = await importResponsePromise;
   assert.equal(importResponse.status(), 200);
@@ -219,7 +228,7 @@ try {
   assert.equal(receipt.license, 'project-test-only');
   assert.notEqual(receipt.version, initialVersion);
   const plotted = await nextBarsPromise;
-  const plottedData = await plotted.json();
+  const plottedData = plotted.data;
   assert.equal(plottedData.version, receipt.version);
   assert.equal(plottedData.rows.find(row => row.trade_date === '2024-01-02').close, '11');
   assert.equal(plottedData.rows.find(row => row.trade_date === '2024-01-02').revision, 2);
@@ -246,12 +255,14 @@ try {
   assert.equal(historicalFacts.version, initialVersion);
   assert.equal(historicalFacts.rows.length, 2);
   assert.ok(historicalFacts.rows.every(row => row.value === '1234.125'));
-  await page.getByRole('button', { name: '基本面' }).click();
+  await page.getByLabel('证券主数据模式').selectOption('api');
+  await page.getByLabel('API 集成工作区').selectOption('基本面');
   await page.getByRole('heading', { name: '基本面事实查询' }).waitFor();
   await page.getByRole('button', { name: '查询基本面' }).click();
-  await page.getByText('合成数据 · 2 项', { exact: false }).waitFor();
+  await page.getByText('API · project-test-only · 2 项', { exact: false }).waitFor();
   assert.match(await page.locator('.fundamentals-table').innerText(), /2023-12-31[\s\S]*1234\.125[\s\S]*CNY \/ CNY_1000/);
-  await page.getByRole('button', { name: '行情' }).click();
+  await page.getByLabel('API 集成工作区').selectOption('行情');
+  await page.waitForFunction(() => window.__PFRT?.connection === 'connected');
   await page.getByLabel('数据版本').selectOption(initialVersion);
   await page.waitForFunction(version => window.__PFRT?.chartVersion === version, initialVersion);
 
@@ -264,6 +275,7 @@ try {
   page = await context.newPage();
   const restartedBarsPromise = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/bars');
   await page.goto(webUrl);
+  await page.getByLabel('API 集成工作区').selectOption('行情');
   await pair(page);
   const restartedBars = await restartedBarsPromise;
   assert.equal(restartedBars.status(), 200);
@@ -282,7 +294,7 @@ try {
   await page.getByRole('button', { name: '自选', exact: true }).click();
   assert.equal(await page.locator('.quote-row[data-instrument="INS_SYN_00000"]').count(), 1, 'saved fixed list must render after API and Web restart');
   assert.match(await page.locator('footer').innerText(), new RegExp(receipt.version.slice(0, 12)));
-  await page.getByRole('button', { name: '数据中心' }).click();
+  await page.getByLabel('API 集成工作区').selectOption('数据中心API');
   await page.getByLabel('资产目录').getByText(receipt.version,{exact:true}).waitFor();
   const day = Buffer.alloc(32);
   [20240102,1000,1100,900,1000].forEach((value,index)=>day.writeUInt32LE(value,4*index));
@@ -311,7 +323,7 @@ try {
   }).then(r=>r.json());
   assert.equal(result.rows[0].close,'10.00');
   console.log('PASS: synthetic .day gap publication and query');
-  await page.getByRole('button',{name:'数据中心'}).click();
+  await page.getByLabel('API 集成工作区').selectOption('数据中心API');
   const csv = 'instrument_id,trade_date,open,high,low,close,volume,turnover,available_at,revision\nINS_SYN_00002,2024-01-03,10,11,9,10.50,100,1050,2024-01-03T08:00:00Z,1';
   await page.getByLabel('选择 JSON 文件').setInputFiles({name:'daily.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
   await page.getByRole('button',{name:'校验并预览'}).click();
