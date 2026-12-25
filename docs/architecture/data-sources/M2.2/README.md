@@ -30,7 +30,7 @@ Run the structural admission check:
 PYTHONPATH=backend/src python -m pfrt.datasets.admission docs/architecture/data-sources/M2.2/provider-capability-matrix.json --evidence-registry docs/architecture/data-sources/M2.2/EVIDENCE_REGISTRY.json
 ```
 
-This tool resolves every verified claim against the evidence registry, validates declared evidence metadata and computes gates. It does not validate a license, contact a provider, inspect local files, or prove a real-data Adapter works.
+The checker requires Evidence Registry schema v2 with structured evidence applicability and matches claims to exact Provider/Dataset/Field/Capability/Gate/Usage, evidence level and effective date. Provider usage is an upper bound; each Dataset must explicitly declare a narrower or equal authorization. Synthetic E2E assertions include test records, test version, result and scope. Matrix and single-Dataset evaluation use the same calculation path. The checker does not validate a contract, contact a provider, inspect local files or prove a real-data Adapter works.
 
 ## Historical local TDX work
 
