@@ -311,7 +311,13 @@ try {
   assert.equal(receipt.quality_status, 'VALIDATED_SYNTHETIC');
   assert.equal(receipt.license, 'project-test-only');
   assert.notEqual(receipt.version, initialVersion);
-  const plotted = await nextBarsPromise;
+  let nextBarsTimer;
+  const plotted = await Promise.race([
+    nextBarsPromise,
+    new Promise((_, reject) => {
+      nextBarsTimer = setTimeout(() => reject(new Error('Timed out waiting for post-import bars')), 20000);
+    }),
+  ]).finally(() => clearTimeout(nextBarsTimer));
   const plottedData = plotted.data;
   assert.equal(plottedData.version, receipt.version);
   assert.equal(plottedData.rows.find(row => row.trade_date === '2024-01-02').close, '11');
