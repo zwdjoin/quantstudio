@@ -292,6 +292,18 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
     'recent_failed_runs':sum(r['state']=='FAILED' for r in history['runs']),
     'source_count':int(local_day_source is not None)}
   return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/data-center/versions/{version}/lineage')
+ async def data_center_lineage(version:str):
+  if not re.fullmatch('[a-f0-9]{64}',version):raise HTTPException(422,'CATALOG_QUERY_INVALID')
+  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  def read():
+   from pfrt.datasets.center_catalog import lineage
+   try:return lineage(local_day_root,version)
+   except ValueError as exc:
+    if str(exc)=='NO_VERSION':raise HTTPException(404,'CATALOG_VERSION_NOT_FOUND') from None
+    raise HTTPException(503,'CATALOG_UNAVAILABLE') from None
+   except Exception:raise HTTPException(503,'CATALOG_UNAVAILABLE') from None
+  return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
  @app.get('/api/v1/data-center/compare')
  async def data_center_compare(before:str,after:str):
   if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')

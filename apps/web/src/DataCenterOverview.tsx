@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react'
+import {useEffect, useState, useRef} from 'react'
 
 type Api = (path:string,body?:unknown,method?:string)=>Promise<any>
 const pageSize=10
@@ -10,6 +10,8 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   const [offset,setOffset]=useState(0)
   const [revision,setRevision]=useState(0)
   const [difference,setDifference]=useState<any>()
+  const [lineage,setLineage]=useState<any>()
+  const lineageRequest=useRef(0)
   const [editing,setEditing]=useState(false)
   const [sourceName,setSourceName]=useState('')
   const [acceptTasks,setAcceptTasks]=useState(false)
@@ -46,6 +48,17 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
       .finally(()=>{if(active)setLoading(false)})
     return ()=>{active=false}
   },[api,offset,revision])
+  useEffect(()=>{
+    lineageRequest.current++
+    setLineage(undefined)
+    return ()=>{lineageRequest.current++}
+  },[api,offset,revision])
+  async function showLineage(version:string){
+    const request=++lineageRequest.current
+    setLineage(undefined)
+    try{const value=await api('/api/v1/data-center/versions/'+version+'/lineage');if(request===lineageRequest.current)setLineage(value)}
+    catch{if(request===lineageRequest.current)setError('版本血缘读取失败')}
+  }
   async function compare(version:string){
     try{setDifference(await api(`/api/v1/data-center/compare?before=${version}&after=${overview.latest.version}`))}
     catch{setError('版本比较失败')}
@@ -98,9 +111,14 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     {page?.items.map((v:any)=><article key={v.version}><p><code>{v.version}</code> · {v.records} 条 · {v.partitions} 分区 {v.active&&'· 当前读取版本'}</p>
       <p>导入时间 {v.ingested_at||'未知'} · 关联任务 {v.task_ids.length?v.task_ids.join(', '):'无'}</p>
       <button onClick={()=>onQuality(v.version)}>查看此版本质量</button>
+      <button onClick={()=>void showLineage(v.version)}>查看版本血缘</button>
       {!v.active&&backups?.worker_enabled&&<button onClick={()=>void activate(v.version)}>切换读取版本</button>}
       {!!v.events?.length&&<details><summary>版本操作记录</summary>{v.events.map((e:any,i:number)=><p key={i}>{e.action} · {e.at} · {e.task_id||'直接导入'}</p>)}</details>}
       {overview?.latest&&v.version!==overview.latest.version&&<button onClick={()=>void compare(v.version)}>与最新版本比较</button>}</article>)}
+    {lineage&&<section aria-label="版本血缘"><h4>版本血缘</h4><p><code>{lineage.version}</code> · {lineage.implementation_version||'解析版本未知'}</p>
+      <p>来源指纹 {lineage.source_fingerprint||'未知'} · 单位 {lineage.unit_status} · 严格 PIT 不可用</p>
+      <p>质量 {JSON.stringify(lineage.quality)} · 导入记录 {lineage.import_run_count}</p>
+      {lineage.import_runs.map((r:any)=><p key={r.run_id}>{r.state} · {r.started_at} · 任务 {r.task_id||'直接导入'} · 代次 {r.generation??'未知'}</p>)}</section>}
     {difference&&<p role="status">分区新增 {difference.added_partitions} · 移除 {difference.removed_partitions} · 复用 {difference.shared_partitions} · 记录变化 {difference.record_delta}</p>}
     {page&&page.total>0&&<div className="raw-controls"><button disabled={loading||offset===0} onClick={()=>setOffset(Math.max(0,offset-pageSize))}>上一页</button>
       <span>{offset+1}–{Math.min(offset+pageSize,page.total)} / {page.total}</span>

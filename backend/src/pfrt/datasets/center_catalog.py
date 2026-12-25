@@ -94,3 +94,34 @@ def activate(directory, version, expected_active_version, context, authorize):
             db.commit()
         fsync_dir(root)
     return {'version':version}
+
+
+def lineage(directory, version):
+    """Return bounded, path-free provenance for a committed Raw version."""
+    if not isinstance(version,str) or not re.fullmatch('[a-f0-9]{64}',version):
+        raise ValueError('VERSION_INVALID')
+    root=external_root(directory)/'tdx-raw'
+    catalog=root/'catalog.sqlite'
+    if root.is_symlink() or catalog.is_symlink() or not catalog.is_file():
+        raise ValueError('NO_CATALOG')
+    with _store_lock(root), closing(sqlite3.connect(catalog.as_uri()+'?mode=ro',uri=True)) as db:
+        db.row_factory=sqlite3.Row
+        db.execute('BEGIN')
+        row=db.execute('SELECT manifest FROM day_versions WHERE version=?',(version,)).fetchone()
+        if not row:raise ValueError('NO_VERSION')
+        manifest=json.loads(row[0])
+        if manifest['summary']['version']!=version:raise ValueError('MANIFEST_VERSION')
+        tables={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        runs=[]
+        total=0
+        if 'day_import_runs' in tables:
+            total=db.execute('SELECT count(*) FROM day_import_runs WHERE version=?',(version,)).fetchone()[0]
+            runs=[dict(r) for r in db.execute(
+                'SELECT run_id,task_id,execution_id,generation,state,started_at,updated_at '
+                'FROM day_import_runs WHERE version=? ORDER BY started_at DESC,run_id DESC LIMIT 50',(version,))]
+        return dict(version=version,dataset_id='tdx-raw-day',
+                    source_fingerprint=manifest.get('source_fingerprint'),
+                    implementation_version=manifest.get('implementation_version'),
+                    ingested_at=manifest.get('ingested_at'),quality=manifest['summary']['quality'],
+                    import_runs=runs,import_run_count=total,unit_status='UNVERIFIED',
+                    pit_eligible=False,standard_published=False)
