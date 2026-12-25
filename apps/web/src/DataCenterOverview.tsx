@@ -16,6 +16,24 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   const [backups,setBackups]=useState<any>()
   const [notice,setNotice]=useState('')
   const [storage,setStorage]=useState<any>()
+  const [monitor,setMonitor]=useState<any>()
+  const [monitorError,setMonitorError]=useState('')
+  useEffect(()=>{
+    let active=true
+    let timer:number|undefined
+    const refresh=async()=>{
+      try {
+        const value=await api('/api/v1/data-center/worker')
+        if(!active)return
+        setMonitor(value);setMonitorError('')
+        if(value.configured)timer=window.setTimeout(()=>void refresh(),3000)
+      } catch {
+        if(active){setMonitorError('Worker 状态读取失败');timer=window.setTimeout(()=>void refresh(),3000)}
+      }
+    }
+    void refresh()
+    return ()=>{active=false;window.clearTimeout(timer)}
+  },[api])
   const [error,setError]=useState('')
   const [loading,setLoading]=useState(true)
   useEffect(()=>{
@@ -61,6 +79,13 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     {overview&&<dl>{([['数据源',overview.source_count],['数据集',overview.dataset_count],
       ['Raw 数据集',overview.raw_dataset_count],['版本',overview.version_count],['近期失败导入',overview.recent_failed_runs]] as const)
       .map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+    <h3>Worker 监控</h3>
+    {monitorError&&<p role="alert">{monitorError}</p>}
+    {monitor&&<div><p>Worker {monitor.running?'运行中':monitor.enabled?'已启用，未运行':'未启用'} · 队列 {monitor.queue.total} 个任务</p>
+      <p>状态 {Object.entries(monitor.queue.states).map(([state,count])=>`${state} ${count}`).join(' · ')||'空'} · 过期租约 {monitor.queue.expired_leases}</p>
+      {monitor.worker&&<><p>执行任务 {monitor.worker.task_id||'空闲'} · 代次 {monitor.worker.generation??'无'}</p>
+        <p>最近轮询 {monitor.worker.last_poll_at||'未知'} · 最近续租 {monitor.worker.last_heartbeat_at||'未知'}</p>
+        <p>服务进程峰值内存 {monitor.worker.process_peak_rss_bytes==null?'未知':`${(monitor.worker.process_peak_rss_bytes/1048576).toFixed(1)} MiB`} · {monitor.worker.error_code||'无轮询错误'}</p></>}</div>}
     <h3>数据源</h3>
     {!loading&&!error&&!sources.length&&<p>尚未配置数据源</p>}
     {sources.map(s=><article key={s.id}><p>{s.name} · {s.type} · {s.available?'可访问':'不可访问'} · {s.authorization} · Worker {s.worker_enabled?'启用':'停用'} · {s.accept_new_tasks?'接受新任务':'暂停新任务'}</p>

@@ -164,6 +164,12 @@ try {
   await page.getByText('基准 2024-01-04 复权研究口径', { exact: false }).waitFor();
   assert.match(await page.locator('.indicator-table').innerText(), /2024-01-04[\s\S]*7\.5/);
   await page.getByLabel('API 集成工作区').selectOption('数据中心API');
+  if (!localRoot) {
+    const overview=page.getByRole('region',{name:'数据中心总览'});
+    await overview.getByText('本地 Raw 数据目录尚未启用').waitFor();
+    await overview.getByText(/Worker 未启用/).waitFor();
+    assert.equal(await overview.getByRole('alert').count(),0);
+  }
   if (localRoot) {
     const raw = page.getByLabel('本机原始日线');
     await raw.getByRole('button',{name:'读取原始目录'}).click();
@@ -178,6 +184,7 @@ try {
     assert.equal(await raw.locator('tbody').count(),0);
     if (syntheticWorkerE2E) {
       const overview=raw.getByRole('region',{name:'数据中心总览'});
+      await overview.getByText(/Worker 运行中/).waitFor();
       await overview.getByText(/通达信本地日线/).waitFor();
       await overview.getByRole('button',{name:'查看此版本质量'}).first().click();
       await raw.getByText(/质量报告/).first().waitFor();

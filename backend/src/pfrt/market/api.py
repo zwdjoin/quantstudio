@@ -340,12 +340,18 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
    thread=threading.Thread(target=worker.run,name='pfrt-local-day-worker',daemon=False)
    app.state.local_worker_thread=thread;thread.start()
  @app.get('/api/v1/local-day/tasks')
- async def local_day_tasks(limit:int=Parameter(default=50,ge=1,le=200)):
+ async def local_day_tasks(limit:int=Parameter(default=50,ge=1,le=200),offset:int=Parameter(default=0,ge=0,le=1000000)):
   if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
-  return {'tasks':await work(lambda:task_queue.list(limit)),
+  return {'tasks':await work(lambda:task_queue.list(limit,offset)),
           'worker':{'enabled':app.state.local_worker_enabled,
                     'running':bool(app.state.local_worker_thread and app.state.local_worker_thread.is_alive()),
                     'worker_id':app.state.local_worker.worker_id if app.state.local_worker else None}}
+ @app.get('/api/v1/data-center/worker')
+ async def data_center_worker():
+  if task_queue is None:return {'configured':False,'enabled':False,'running':False,'worker':None,'queue':{'states':{},'total':0,'expired_leases':0}}
+  worker=app.state.local_worker;thread=app.state.local_worker_thread
+  return JSONResponse({'configured':True,'enabled':app.state.local_worker_enabled,'running':bool(thread and thread.is_alive()),
+   'worker':worker.status() if worker else None,'queue':await work(task_queue.statistics)},headers={'Cache-Control':'no-store'})
  @app.get('/api/v1/local-day/tasks/{task_id}')
  async def local_day_task(task_id:str):
   if task_queue is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
