@@ -468,7 +468,30 @@
               "status": "INTERNAL_TESTED",
               "evidence_ids": [
                 "M22.TDX.PROJECT.SYNTHETIC.CONTRACT"
-              ]
+              ],
+              "test_evidence": {
+                "test_records": [
+                  "backend/tests/market/test_day_import.py::DayImport.test_preview_publish_and_replay",
+                  "backend/tests/center/test_admission.py::TDXMappingContracts.test_synthetic_raw_values_are_retained_without_assumed_units_or_pit"
+                ],
+                "test_version": "M2.2-synthetic-e2e-v1",
+                "test_result": "PASS",
+                "scope": {
+                  "provider_id": "tdx-local",
+                  "dataset_id": "cn.a_share.daily_bars",
+                  "capability": "synthetic_e2e",
+                  "gate": "synthetic_e2e",
+                  "fields": [
+                    "trading_date",
+                    "open",
+                    "high",
+                    "low",
+                    "close",
+                    "volume",
+                    "amount"
+                  ]
+                }
+              }
             },
             "local_real_acceptance_plan": {
               "status": "VERIFIED_PUBLIC",
@@ -826,8 +849,8 @@
       "allowed_usage": {
         "status": "VERIFIED_PROVIDER_SPECIFIC",
         "values": [
-          "research_interface_access (as described by project)",
-          "software_use_under_MIT_code_license"
+          "research_interface_access",
+          "software_use_under_mit_code_license"
         ],
         "evidence_ids": [
           "M22.AKSHARE.INTRO",
