@@ -6,12 +6,12 @@ asserted by this local operator consent.
 """
 import argparse
 from collections import Counter
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import stat
 import sys
 import tempfile
@@ -30,9 +30,54 @@ from pfrt.market.task_queue import TaskQueue
 from pfrt.market.worker import Worker
 
 
+@contextmanager
+def source_stream(root,path):
+    """Open a regular file beneath the authorized root without following links."""
+    relative=path.relative_to(root)
+    if not relative.parts or '..' in relative.parts:raise ValueError('SOURCE_SCOPE')
+    directory=os.open(root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+    try:
+        for part in relative.parts[:-1]:
+            child=os.open(part,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=directory)
+            os.close(directory);directory=child
+        fd=os.open(relative.name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=directory)
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            os.close(fd);raise ValueError('SOURCE_NOT_REGULAR')
+        with os.fdopen(fd,'rb') as stream:yield stream
+    finally:
+        os.close(directory)
+
+
+def copy_bounded(stream,target,size):
+    remaining=size
+    while remaining:
+        chunk=stream.read(min(1024*1024,remaining))
+        if not chunk:raise ValueError('SOURCE_CHANGED')
+        target.write(chunk);remaining-=len(chunk)
+    if stream.read(1):raise ValueError('SOURCE_CHANGED')
+
+
+def source_digest(root,path,size):
+    h=hashlib.sha256()
+    with source_stream(root,path) as stream:
+        before=os.fstat(stream.fileno())
+        if before.st_size!=size:raise ValueError('SOURCE_CHANGED')
+        remaining=size
+        while remaining:
+            chunk=stream.read(min(1024*1024,remaining))
+            if not chunk:raise ValueError('SOURCE_CHANGED')
+            h.update(chunk);remaining-=len(chunk)
+        if stream.read(1):raise ValueError('SOURCE_CHANGED')
+        after=os.fstat(stream.fileno())
+    identity=lambda s:(s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+    if identity(before)!=identity(after):raise ValueError('SOURCE_CHANGED')
+    return h.hexdigest()
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--source',required=True)
+    p.add_argument('--source-file',required=True,help='explicit authorized .day file within source')
     p.add_argument('--prior-receipt',required=True)
     p.add_argument('--output-root',required=True)
     p.add_argument('--acknowledge-local-raw-backup',action='store_true')
@@ -47,19 +92,23 @@ def main():
         raise ValueError('PRIOR_SCOPE')
     expected=receipt['input_sha256'];size=receipt['input_size_bytes']
     if len(expected)!=64 or type(size) is not int:raise ValueError('PRIOR_SCOPE')
+    selected=Path(a.source_file)
+    if not selected.is_absolute() or selected.is_symlink():raise ValueError('SOURCE_SCOPE')
+    if source not in selected.parents:raise ValueError('SOURCE_SCOPE')
     matches=[]
     for symbol,path in discover(source,Counter()):
-        if path.stat().st_size==size and digest(path)==expected:matches.append((symbol,path))
+        if path==selected:matches.append((symbol,path))
     if len(matches)!=1:raise ValueError('SOURCE_MATCH')
     symbol,path=matches[0]
-    before=path.stat()
+    with source_stream(source,path) as src:before=os.fstat(src.fileno())
+    if before.st_size!=size or source_digest(source,path,size)!=expected:raise ValueError('SOURCE_MATCH')
     out.mkdir(parents=True,exist_ok=True)
     run=Path(tempfile.mkdtemp(prefix='m292-raw-validation-',dir=out))
     inputs=run/'source';inputs.mkdir(mode=0o700)
     dest=inputs/path.name
-    with os.fdopen(os.open(path,os.O_RDONLY|os.O_NOFOLLOW),'rb') as src, dest.open('xb') as target:
+    with source_stream(source,path) as src, dest.open('xb') as target:
         os.fchmod(target.fileno(),0o600)
-        shutil.copyfileobj(src,target)
+        copy_bounded(src,target,size)
         target.flush();os.fsync(target.fileno())
     if digest(dest)!=expected:raise ValueError('SOURCE_CHANGED')
     audit=analyze(inputs)
@@ -76,7 +125,7 @@ def main():
     registry=registry_for(grant)
     def authorize():
         require_raw(registry)
-        if digest(path)!=expected or digest(dest)!=expected:raise PermissionError('SOURCE_CHANGED')
+        if source_digest(source,path,size)!=expected or digest(dest)!=expected:raise PermissionError('SOURCE_CHANGED')
     q=TaskQueue(run/'tasks.sqlite')
     task,_=q.enqueue('LOCAL_FULL',{'mode':'full'},'raw-validation-'+uuid.uuid4().hex)
     worker=Worker(q,{'LOCAL_FULL':LocalDayUpdateHandler(inputs,run/'raw-store',authorize=authorize)},max_attempts=1)
@@ -106,9 +155,9 @@ def main():
     restored_hash=hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()
     restored_count=len(rows);del rows
     restored_query=fingerprint_query(run/'restored')
-    after=path.stat()
+    with source_stream(source,path) as src:after=os.fstat(src.fileno())
     unchanged=(before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns,before.st_ctime_ns)==(
-        after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns) and digest(path)==expected
+        after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns) and source_digest(source,path,size)==expected
     if not unchanged or not count or query_hash!=restored_hash or count!=restored_count or original_query!=restored_query:
         raise ValueError('VALIDATION_MISMATCH')
     _,manifest=manifest_at(run/'raw-store',version)
@@ -122,7 +171,7 @@ def main():
     output=run/'receipt.json'
     fd=os.open(output,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
     with os.fdopen(fd,'w') as f:json.dump(report,f,indent=2);f.flush();os.fsync(f.fileno())
-    print(json.dumps(dict(validated=True,receipt=str(output))))
+    print(json.dumps(dict(validated=True,receipt=str(output.relative_to(out)))))
 
 
 if __name__=='__main__':

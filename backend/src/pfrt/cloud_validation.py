@@ -225,11 +225,13 @@ def _validate_sqlite_schema(root: Path) -> dict:
             actual_fk = actual.execute("pragma foreign_key_list('refs')").fetchall()
         with sqlite3.connect(":memory:") as db:
             db.executescript(ddl)
-            tables = {r[0] for r in db.execute("select name from sqlite_master where type='table'")}
+            tables = {r[0] for r in db.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%'")}
             # Center now adds global-version control tables to the shared Store
             # catalog. Validate the stable runtime Store/Day schema tables here;
             # Center lifecycle tables are covered by the Center contract tests.
-            expected = {"snapshots", "refs", "visible_versions", "day_versions", "day_parts"}
+            expected = {"snapshots", "refs", "visible_versions", "day_versions", "day_parts",
+                        "day_active_version", "day_import_events", "day_import_runs",
+                        "day_version_events", "task_publications"}
             if tables != expected:
                 raise ValueError("SQLITE_SCHEMA_MISMATCH")
             for name, rows in actual_schema.items():

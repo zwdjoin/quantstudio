@@ -83,10 +83,22 @@ class TaskQueue:
             db.execute("CREATE INDEX IF NOT EXISTS tasks_state_lease ON tasks(state,lease_until)")
             db.execute('BEGIN IMMEDIATE')
             now=_stamp(_now())
-            recovered=db.execute("SELECT task_id FROM tasks WHERE state='running' AND (lease_until IS NULL OR lease_until<?)",(now,)).fetchall()
-            db.execute("UPDATE tasks SET state='queued',lease_until=NULL,commit_started=0,updated_at=? WHERE state='running' AND (lease_until IS NULL OR lease_until<?)",(now,now))
-            for row in recovered:
-                db.execute("INSERT INTO task_events(task_id,at,state,code) VALUES(?,?,?,?)",(row[0],now,'queued','RECOVERED_ON_RESTART'))
+            self._recover_expired(db, now, 'RECOVERED_ON_RESTART')
+
+    @staticmethod
+    def _recover_expired(db, stamp, code):
+        """Called under BEGIN IMMEDIATE; never reclaim an active commit fence."""
+        rows=db.execute("""SELECT task_id,state,cancel_requested FROM tasks
+                           WHERE (state='running' AND (lease_until IS NULL OR lease_until<?))
+                              OR (state IN ('queued','paused') AND cancel_requested=1)""",(stamp,)).fetchall()
+        for row in rows:
+            state='cancelled' if row['cancel_requested'] else 'queued'
+            db.execute("""UPDATE tasks SET state=?,lease_until=NULL,commit_started=0,updated_at=?,
+                          finished_at=CASE WHEN ?='cancelled' THEN ? ELSE NULL END
+                          WHERE task_id=? AND state=?""",
+                       (state,stamp,state,stamp,row['task_id'],row['state']))
+            db.execute("INSERT INTO task_events(task_id,at,state,code) VALUES(?,?,?,?)",
+                       (row['task_id'],stamp,state,'USER_CANCELLED' if state=='cancelled' else code))
 
     def _db(self):
         db = sqlite3.connect(self.path, timeout=10, isolation_level="IMMEDIATE")
@@ -160,12 +172,8 @@ class TaskQueue:
             # Timestamp after obtaining the cross-process write lock; computing
             # it before a blocked BEGIN can incorrectly preserve an expired lease.
             now = _now(); stamp = _stamp(now)
-            expired=db.execute("SELECT task_id FROM tasks WHERE state='running' AND (lease_until IS NULL OR lease_until<?)",(stamp,)).fetchall()
-            for item in expired:
-                db.execute("UPDATE tasks SET state='queued',lease_until=NULL,commit_started=0,updated_at=? WHERE task_id=? AND state='running'",(stamp,item[0]))
-                db.execute("INSERT INTO task_events(task_id,at,state,code) VALUES(?,?,?,?)",(item[0],stamp,'queued','LEASE_EXPIRED'))
-            row = db.execute("SELECT task_id FROM tasks WHERE state='queued' AND cancel_requested=0 ORDER BY created_at,task_id LIMIT 1").fetchone()
-            if row and _parse(db.execute("SELECT next_attempt_at FROM tasks WHERE task_id=?",(row[0],)).fetchone()[0]) > now: row=None
+            self._recover_expired(db, stamp, 'LEASE_EXPIRED')
+            row = db.execute("SELECT task_id FROM tasks WHERE state='queued' AND cancel_requested=0 AND next_attempt_at<=? ORDER BY created_at,task_id LIMIT 1",(stamp,)).fetchone()
             if not row: db.commit(); return None
             ident=row[0]; until=_stamp(now+timedelta(seconds=self.lease_seconds))
             db.execute("UPDATE tasks SET state='running',attempts=attempts+1,lease_until=?,updated_at=?,started_at=COALESCE(started_at,?) WHERE task_id=? AND state='queued'",(until,stamp,stamp,ident))
