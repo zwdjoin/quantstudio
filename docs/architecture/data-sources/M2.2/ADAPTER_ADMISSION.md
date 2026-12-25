@@ -27,13 +27,19 @@
 
 ## 准入规则
 
-`pfrt.datasets.admission` 从 JSON 能力矩阵读取 gate 状态和 evidence IDs，并将所有已验证状态引用解析到 Evidence Registry；缺失或未知 ID 会 fail closed：
+`pfrt.datasets.admission` 从 JSON 能力矩阵读取 Gate、字段和授权声明，并按 Evidence Registry schema v2 中的结构化 `applicability` 逐项核验证据。每个可用证据声明必须匹配 Provider、Dataset、Field（或明确为 Provider/Dataset 级）、Capability、Gate、Usage、最低证据级别和生效日期范围。Evidence ID 存在本身不代表它支持该声明；证据过期、等级不足、范围不匹配或引用缺失都 fail closed。
+
+授权策略明确采用**Provider 上限、Dataset 显式授予**：Provider `allowed_usage.values` 是最大权限集合；每个 Dataset 的 `source_authorization.allowed_uses` 必须显式给出，且是 Provider 集合的子集。不从 Provider 向 Dataset 隐式继承许可。两层任一缺失、无效或不能覆盖 Dataset `required_uses` 时，该 Dataset 不准入，publishable/strict PIT 列表为空。数组必须是已知用途枚举的字符串数组；字典、null、重复值和未知用途均拒绝。
+
+`synthetic_e2e` 的 `INTERNAL_TESTED` 状态还必须带具名测试记录、测试版本、`PASS` 结果和 Provider/Dataset/Capability/Gate/Field 范围，并由相同范围的内部证据记录支持。仅改状态字符串不能声明测试通过。
+
+`evaluate_matrix()` 与 `evaluate_dataset()` 共用同一验证和准入计算路径。无效输入时 CLI 输出固定 `ADMISSION_VALIDATION_FAILED` 并返回非零，不回显输入路径或运行环境路径。规则为：
 
 - `ADMITTED`: 所有 required gates 都有范围正确的官方/provider evidence，并且 required fields 的语义、单位、精度和 PIT 都通过；来源授权覆盖 matrix 的 required uses。
 - `CONDITIONALLY_ADMITTED`: 来源/授权/Instrument/raw provenance 四项已通过，但只有部分 field 的语义、单位和精度有证据。输出只列明可标准化字段；strict PIT 字段还要求全局和字段级可用时间证据。
 - `NOT_ADMITTED`: 核心门禁缺失、用途未获授权，或没有字段可安全标准化。UNKNOWN/PENDING fields 不得出现在 publishable/strict PIT lists。
 
-工具只检查版本化元数据与引用，不认证合同或提供法律意见。有人为录入一个 `VERIFIED_*` 状态必须指向 registry evidence ID；通过工具不等于真实 Adapter 已验收。
+工具只检查版本化元数据与范围声明，不认证合同或提供法律意见。有人为录入一个 `VERIFIED_*` 状态必须指向 registry evidence ID 且证据声明范围匹配；通过工具不等于真实 Adapter 已验收。
 
 ## Current machine result
 
