@@ -45,6 +45,8 @@ try {
   const page = await browser.newPage();
   let directoryRequests = 0;
   let sampleRequests = 0;
+let importHistoryRequests = 0;
+let storageRequests = 0;
   const version = 'c'.repeat(64);
   let exactUploadVerified = false;
   await page.route('http://127.0.0.1:8785/**', async route => {
@@ -59,6 +61,14 @@ try {
       sampleRequests++;
       assert.equal(new URL(request.url()).search, '?symbol=sh000000&version='+version);
       return route.fulfill({json:{rows:[{trade_date:20240102,open_raw:100,high_raw:110,low_raw:90,close_raw:105,volume_raw:12345}]}});
+    }
+    if (path === '/api/v1/local-day/imports') {
+      importHistoryRequests++;
+      return route.fulfill({json:{runs:[{run_id:'run-test',state:'PUBLISHED',events:[{state:'RECEIVED'},{state:'PARSED'},{state:'QUARANTINED'},{state:'VALIDATED'},{state:'PUBLISHED'}]}]}});
+    }
+    if (path === '/api/v1/local-day/storage') {
+      storageRequests++;
+      return route.fulfill({json:{status:'CLEAN',referenced_parts:1,orphan_parts:0,automatic_deletion:false}});
     }
     if (path === '/api/v1/preferences') {
       return route.fulfill({ json: { revision: 0, workspace: null } });
@@ -110,6 +120,12 @@ try {
   await raw.getByText(/服务未开启/).waitFor();
   await raw.getByText('读取原始目录').click();
   await raw.getByText(version).waitFor();
+  await raw.getByRole('button',{name:'导入历史'}).click();
+  await raw.getByText('导入 PUBLISHED · run-test').waitFor();
+  await raw.getByRole('button',{name:'存储盘点'}).click();
+  await raw.getByText('本地存储 · CLEAN · 只读盘点').waitFor();
+  assert.equal(importHistoryRequests,1);
+  assert.equal(storageRequests,1);
   const query = raw.getByText('查询当前版本样本');
   const input = raw.getByLabel('市场与代码');
   await input.fill('../invalid');
@@ -130,7 +146,7 @@ try {
   assert.match(await page.locator('.preview-table').innerText(), /INS_SYN_00000/);
   await page.locator('#preview-chart').waitFor();
   assert.equal(await page.getByLabel('预览标的').inputValue(), 'INS_SYN_00000');
-  console.log('PASS: selected bytes only; returned SHA-256 verified; synthetic preview and chart rendered (mock API)');
+  console.log('PASS: selected bytes only; returned SHA-256 verified; synthetic preview, Raw Dataset lifecycle and storage UI rendered (mock API)');
 } finally {
   if (browser) await browser.close();
   if (vite.pid && vite.exitCode === null) {

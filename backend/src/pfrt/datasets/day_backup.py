@@ -1,5 +1,4 @@
 """Verified, non-destructive backups for the local raw TDX store."""
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -9,7 +8,7 @@ import tempfile
 import argparse
 
 from .catalog import external_root
-from .day_store import manifest_at, verified_path
+from .day_store import _store_lock, manifest_at, verified_path
 from .store import fsync_dir
 
 
@@ -44,20 +43,11 @@ def preview(source, destination):
     dst = dst/'tdx-raw'
     if dst.exists() or dst in src.parents or src in dst.parents:
         raise ValueError('DESTINATION_MUST_BE_NEW_AND_INDEPENDENT')
-    lock_path=src/'writer.lock'
-    if lock_path.exists():
-        lock_file=open(lock_path,'rb')
-    else:
-        lock_file=None
-    try:
-        if lock_file:
-            fcntl.flock(lock_file, fcntl.LOCK_SH)
+    with _store_lock(src):
         result = _validated(src)
-    finally:
-        if lock_file: lock_file.close()
-    required = (src/'catalog.sqlite').stat().st_size + sum(
-        (src/'versions'/f"{part['id']}.parquet").stat().st_size
-        for _, manifest in _manifests(src) for part in manifest['parts'].values())
+        references = _part_references(src)
+        required = (src/'catalog.sqlite').stat().st_size + sum(
+            (src/'versions'/(ident+'.parquet')).stat().st_size for ident in references)
     parent=dst.parent
     while not parent.exists() and parent!=parent.parent:
         parent=parent.parent
@@ -71,27 +61,44 @@ def _manifests(root):
                     db.execute('SELECT version,manifest FROM day_versions ORDER BY rowid'))
 
 
+def _part_references(root):
+    references = {}
+    for _, manifest in _manifests(root):
+        for part in manifest['parts'].values():
+            ident, checksum = part['id'], part['checksum']
+            if ident in references and references[ident] != checksum:
+                raise ValueError('PARTITION_REFERENCE_CONFLICT')
+            references[ident] = checksum
+    return references
+
+
+def _copy_referenced_parts(source, target):
+    target.mkdir(mode=0o700)
+    references = _part_references(source)
+    for ident, checksum in references.items():
+        path = verified_path(source, {'id': ident, 'checksum': checksum})
+        copied = target/(ident+'.parquet')
+        shutil.copy2(path, copied)
+        os.chmod(copied, 0o600)
+    return len(references)
+
+
 def backup(source, destination):
     src = _store_root(source)
     dst = external_root(destination) / 'tdx-raw'
     if dst.exists() or dst in src.parents or src in dst.parents:
         raise ValueError('DESTINATION_MUST_BE_NEW_AND_INDEPENDENT')
     dst.parent.mkdir(parents=True, exist_ok=True)
-    lock_path=src/'writer.lock'
-    if lock_path.exists():
-        lock_file=open(lock_path,'rb')
-    else:
-        lock_file=None
-    with (lock_file or open(src/'catalog.sqlite','rb')) as lock:
-        fcntl.flock(lock, fcntl.LOCK_SH)
+    with _store_lock(src):
         report = _validated(src)
         stage = Path(tempfile.mkdtemp(prefix='.tdx-backup-', dir=dst.parent))
         try:
-            shutil.copytree(src/'versions', stage/'versions', copy_function=shutil.copy2)
+            _copy_referenced_parts(src, stage/'versions')
             with sqlite3.connect(src/'catalog.sqlite') as db, sqlite3.connect(stage/'catalog.sqlite') as out:
                 db.backup(out)
                 if out.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
                     raise ValueError('BACKUP_CATALOG_INTEGRITY')
+            os.chmod(stage/'catalog.sqlite', 0o600)
             if (stage/'writer.lock').exists():
                 raise ValueError('BACKUP_LOCK_UNEXPECTED')
             (stage/'writer.lock').touch(mode=0o600)
@@ -114,13 +121,15 @@ def restore(backup_directory, destination):
     dst = dst/'tdx-raw'
     if dst.exists() or dst in src.parents or src in dst.parents:
         raise ValueError('DESTINATION_MUST_BE_NEW_AND_INDEPENDENT')
-    report = _validated(src)
     dst.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix='.tdx-restore-', dir=dst.parent))
     try:
-        shutil.copytree(src/'versions', stage/'versions', copy_function=shutil.copy2)
-        with sqlite3.connect((src/'catalog.sqlite').as_uri()+'?mode=ro', uri=True) as db, sqlite3.connect(stage/'catalog.sqlite') as out:
-            db.backup(out)
+        with _store_lock(src):
+            report = _validated(src)
+            _copy_referenced_parts(src, stage/'versions')
+            with sqlite3.connect((src/'catalog.sqlite').as_uri()+'?mode=ro', uri=True) as db, sqlite3.connect(stage/'catalog.sqlite') as out:
+                db.backup(out)
+            os.chmod(stage/'catalog.sqlite', 0o600)
         (stage/'writer.lock').touch(mode=0o600)
         restored = _validated(stage)
         if restored != report:

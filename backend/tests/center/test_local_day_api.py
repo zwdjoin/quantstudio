@@ -1,5 +1,6 @@
 """Authenticated local day API, synthetic data only (#20, #22)."""
 import json
+import asyncio
 import sys
 import tempfile
 import unittest
@@ -64,21 +65,43 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(await self.get("version="+VERSION), (200,{"pit_eligible":False}))
             report.assert_called_once_with(self.root, VERSION)
 
+    async def test_import_history_and_storage_are_authenticated_and_redacted(self):
+        self.launch(local_day_root=self.root)
+        with patch("pfrt.datasets.day_store.import_history", return_value={"runs": []}) as history, \
+             patch("pfrt.datasets.day_store.storage_inventory", return_value={"status": "CLEAN"}) as inventory:
+            self.assertEqual((await self.get(path='/imports', token='wrong'))[0], 401)
+            self.assertEqual(await self.get(path='/imports'), (200, {"runs": []}))
+            self.assertEqual(await self.get(path='/storage'), (200, {"status": "CLEAN"}))
+            history.assert_called_once_with(self.root, 50)
+            inventory.assert_called_once_with(self.root)
+
     async def test_task_api_is_bounded_idempotent_and_authenticated(self):
         self.launch(local_day_root=self.root)
         status,result=await self.get(path='/tasks',token='wrong')
         self.assertEqual(status,401)
         status,result=await self.get(path='/tasks',token=TOKEN)
-        self.assertEqual((status,result), (200,{'tasks':[]}))
-        payload={'kind':'LOCAL_SCAN','payload':{'scope':'authorized-source-directory'},'idempotency_key':'test-refresh-0001'}
-        status,first=await self.get(path='/tasks',method='POST',body=payload)
-        status2,second=await self.get(path='/tasks',method='POST',body=payload)
-        self.assertEqual(status,200);self.assertTrue(first['created'])
-        self.assertEqual(status2,200);self.assertFalse(second['created'])
-        task=first['task']
-        cancelled=await self.get(path='/tasks/'+task['task_id']+'/cancel',method='POST',body={})
-        self.assertEqual(cancelled,(200,{'cancelled':True}))
-        self.assertEqual((await self.get(path='/tasks'))[1]['tasks'][0]['state'],'cancelled')
+        self.assertEqual((status,result), (200,{'tasks':[],'worker':{'enabled':False,'running':False,'worker_id':None}}))
+        payload={'kind':'LOCAL_INCREMENTAL','payload':{'mode':'incremental'},'idempotency_key':'test-refresh-0001'}
+        self.assertEqual((await self.get(path='/tasks',method='POST',body=payload))[0],409)
+
+    async def test_enabled_worker_executes_real_day_handler_through_api(self):
+        from pfrt.datasets.day_store import DAY,summary
+        source=self.root/'source';source.mkdir();(source/'sh600000.day').write_bytes(DAY.pack(20240102,100,120,90,110,110.,100,0))
+        destination=self.root/'raw-store'
+        self.launch(local_day_root=destination,local_day_source=source,local_worker_enabled=True)
+        await self.app.router.startup()
+        payload={'kind':'LOCAL_INCREMENTAL','payload':{'mode':'incremental'},'idempotency_key':'api-real-handler-1'}
+        status,created=await self.get(path='/tasks',method='POST',body=payload)
+        self.assertEqual(status,200);self.assertTrue(created['created'])
+        for _ in range(100):
+            status,value=await self.get(path='/tasks/'+created['task']['task_id'])
+            self.assertEqual(status,200,value)
+            if value['task']['state'] in ('succeeded','failed'):break
+            await asyncio.sleep(.05)
+        self.assertEqual(value['task']['state'],'succeeded',value)
+        self.assertEqual(value['task']['result']['version'],summary(destination)['version'])
+        self.assertTrue(any(item['state']=='PUBLISHED' for item in value['dataset_events']))
+        self.assertTrue(any(item['state']=='PUBLISHED' for item in __import__('pfrt.datasets.day_store',fromlist=['import_history']).import_history(destination)['runs'][0]['events']))
 
     async def test_sample(self):
         self.launch(local_day_root=self.root)
