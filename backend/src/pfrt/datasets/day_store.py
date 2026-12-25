@@ -426,6 +426,11 @@ def storage_inventory(directory):
             manifests = [json.loads(row[0]) for row in
                          db.execute('SELECT manifest FROM day_versions ORDER BY rowid')]
             registered = {row[0] for row in db.execute('SELECT id FROM day_parts')}
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='provider_raw_versions'").fetchone():
+                for row in db.execute('SELECT manifest FROM provider_raw_versions'):
+                    raw=json.loads(row[0])
+                    manifests.append({'parts':{p['id']:p for p in raw['parts']}})
+                    registered.update(p['id'] for p in raw['parts'])
         references = {}
         for manifest in manifests:
             for part in manifest.get('parts', {}).values():

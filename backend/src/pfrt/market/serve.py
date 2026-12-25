@@ -18,7 +18,7 @@ def main():
  a=p.parse_args()
  token=os.environ.get('PFRT_NATIVE_TOKEN','');code=os.environ.get('PFRT_WEB_ENROLLMENT','')
  if len(token)<32 or len(code)<32:raise SystemExit('Runtime session credentials required; do not place them in source or logs')
- if a.enable_local_worker and (a.local_day_source is None or a.local_day_root is None):raise SystemExit('--enable-local-worker requires --local-day-source and --local-day-root')
+ if a.enable_local_worker and (a.local_day_root is None or (a.local_day_source is None and a.local_provider_config is None)):raise SystemExit('--enable-local-worker requires --local-day-root and a source or provider config')
  from pfrt.datasets.local_source_policy import load_registry
  from pfrt.datasets.provider_access import load_local_providers
  from pfrt.datasets.trading_calendar import load_calendars

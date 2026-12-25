@@ -29,6 +29,15 @@ class _StableSource:
     def check(self):
         if _identity(self.path)!=self.identity:raise ValueError('SOURCE_CHANGED')
 
+    def source_fingerprint(self,cancelled):
+        from .store import digest
+        def check_cancelled():
+            if cancelled():raise RuntimeError('PROVIDER_CANCELLED')
+        self.check()
+        value=digest(self.path,check=check_cancelled)
+        self.check()
+        return value
+
 
 def _select(row,request):
     date=day(row['trade_date'])
@@ -44,6 +53,18 @@ class CsvProvider(_StableSource):
     def scope(self,request):
         if (request.dataset,request.frequency)!=(self.dataset,self.frequency):
             raise ValueError('SOURCE_SCOPE')
+
+    def verify_complete(self,request,records_seen,cancelled):
+        self.scope(request);self.check()
+        fd=os.open(self.path,os.O_RDONLY|os.O_NOFOLLOW)
+        with os.fdopen(fd,encoding='utf-8-sig',newline='') as f:
+            reader=csv.DictReader(f,strict=True)
+            count=0
+            for row in reader:
+                if cancelled():raise RuntimeError('PROVIDER_CANCELLED')
+                if _select(row,request):count+=1
+        self.check()
+        return count==records_seen
 
     def fetch_page(self,request):
         return self.fetch_page_cancelled(request,lambda:False)
@@ -86,6 +107,19 @@ class SqliteProvider(_StableSource):
         super().check()
         if any(Path(str(self.path)+suffix).exists() for suffix in ('-wal','-journal')):
             raise ValueError('SOURCE_ACTIVE_JOURNAL')
+
+    def verify_complete(self,request,records_seen,cancelled):
+        self.scope(request);self.check()
+        clauses=['trade_date>=?','trade_date<=?'];args=[request.start,request.end]
+        if request.instruments:
+            clauses.append('instrument_id IN ('+','.join('?' for _ in request.instruments)+')')
+            args.extend(request.instruments)
+        with closing(sqlite3.connect(self.path.as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+            validate_table(db)
+            db.set_progress_handler(lambda:1 if cancelled() else 0,1000)
+            count=db.execute('SELECT count(*) FROM bars WHERE '+' AND '.join(clauses),args).fetchone()[0]
+        self.check()
+        return count==records_seen
 
     def fetch_page(self,request):
         return self.fetch_page_cancelled(request,lambda:False)

@@ -453,7 +453,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   from pfrt.market.task_queue import TaskQueue
   task_queue=TaskQueue(Path(preferences).with_name('local-day-tasks.sqlite'))
  else: task_queue=None
- if local_worker_enabled and (task_queue is None or local_day_source is None):raise ValueError('LOCAL_WORKER_REQUIRES_SOURCE_AND_STORE')
+ if local_worker_enabled and (task_queue is None or (local_day_source is None and provider_catalog is None)):raise ValueError('LOCAL_WORKER_REQUIRES_SOURCE_AND_STORE')
  app.state.local_worker_enabled=bool(local_worker_enabled)
  app.state.local_worker=None
  app.state.local_worker_thread=None
@@ -462,9 +462,20 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   from pfrt.datasets.update_handler import LocalDayUpdateHandler,LocalQualityHandler,LocalActivationHandler
   from pfrt.datasets.local_source_policy import require_raw
   authorize=lambda:require_raw(local_source_registry)
-  app.state.local_worker=Worker(task_queue,{'LOCAL_FULL':LocalDayUpdateHandler(local_day_source,local_day_root,authorize=authorize),
-   'LOCAL_INCREMENTAL':LocalDayUpdateHandler(local_day_source,local_day_root,authorize=authorize),'LOCAL_QUALITY':LocalQualityHandler(local_day_root),
-   'LOCAL_ACTIVATE':LocalActivationHandler(local_day_root,authorize)})
+  handlers={}
+  if local_day_source is not None:
+   handlers.update({'LOCAL_FULL':LocalDayUpdateHandler(local_day_source,local_day_root,authorize=authorize),
+    'LOCAL_INCREMENTAL':LocalDayUpdateHandler(local_day_source,local_day_root,authorize=authorize),
+    'LOCAL_QUALITY':LocalQualityHandler(local_day_root),'LOCAL_ACTIVATE':LocalActivationHandler(local_day_root,authorize)})
+  if provider_catalog is not None:
+   from pfrt.datasets.provider_ingestion import ProviderIngestHandler
+   from pfrt.datasets.provider_access import provider_enabled
+   handlers['PROVIDER_INGEST']=ProviderIngestHandler(provider_catalog,local_day_root,lambda s:provider_enabled(Path(root)/'provider-audit.sqlite',s))
+  app.state.local_worker=Worker(task_queue,handlers)
+  if provider_catalog is not None:
+   from pfrt.datasets.provider_ingestion import ProviderIngestHandler
+   from pfrt.datasets.provider_access import provider_enabled
+   app.state.local_worker.handlers['PROVIDER_INGEST']=ProviderIngestHandler(provider_catalog,local_day_root,lambda s:provider_enabled(Path(root)/'provider-audit.sqlite',s))
   if local_backup_root is not None:
    from pfrt.datasets.center_backup import LocalBackupHandler
    app.state.local_worker.handlers['LOCAL_BACKUP']=LocalBackupHandler(local_day_root,local_backup_root,local_restore_root)
@@ -483,6 +494,37 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
           'worker':{'enabled':app.state.local_worker_enabled,
                     'running':bool(app.state.local_worker_thread and app.state.local_worker_thread.is_alive()),
                     'worker_id':app.state.local_worker.worker_id if app.state.local_worker else None}}
+ @app.post('/api/v1/data-center/provider-imports')
+ async def provider_import(request:Request):
+  if task_queue is None or not app.state.local_worker_enabled or provider_catalog is None:
+   raise HTTPException(409,'PROVIDER_IMPORT_DISABLED')
+  from pfrt.datasets.provider_ingestion import validate,hashed
+  from pfrt.datasets.provider_access import provider_enabled
+  try:
+   body=await request.json()
+   normalized,_=await work(lambda:validate(body,provider_catalog,lambda s:provider_enabled(Path(root)/'provider-audit.sqlite',s)))
+   task,created=await work(lambda:task_queue.enqueue('PROVIDER_INGEST',normalized,'provider-'+normalized['operation_id']))
+  except PermissionError:raise HTTPException(403,'PROVIDER_NOT_AUTHORIZED') from None
+  except (ValueError,TypeError,KeyError,OverflowError):raise HTTPException(422,'PROVIDER_IMPORT_INVALID') from None
+  return {'task':task,'created':created}
+ @app.get('/api/v1/data-center/provider-versions')
+ async def provider_versions(limit:int=Parameter(default=50,ge=1,le=200),offset:int=Parameter(default=0,ge=0,le=1000000)):
+  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  from pfrt.datasets.provider_ingestion import versions
+  def read():
+   try:return versions(local_day_root,limit,offset)
+   except Exception:raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
+  return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/data-center/provider-versions/{version}/lineage')
+ async def provider_lineage(version:str):
+  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  from pfrt.datasets.provider_ingestion import lineage
+  if not re.fullmatch('[a-f0-9]{64}',version):raise HTTPException(422,'VERSION_INVALID')
+  def read():
+   try:return lineage(local_day_root,version)
+   except ValueError:raise HTTPException(404,'VERSION_NOT_FOUND') from None
+   except Exception:raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
+  return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
  @app.get('/api/v1/data-center/worker')
  async def data_center_worker():
   if task_queue is None:return {'configured':False,'enabled':False,'running':False,'worker':None,'queue':{'states':{},'total':0,'expired_leases':0}}
@@ -517,6 +559,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   if not isinstance(payload,dict) or set(payload)!={'kind','payload','idempotency_key'}:
    raise HTTPException(422,'TASK_REQUEST_INVALID')
   kind,body=payload.get('kind'),payload.get('payload')
+  if kind in ('LOCAL_FULL','LOCAL_INCREMENTAL','LOCAL_ACTIVATE','LOCAL_QUALITY') and local_day_source is None:raise HTTPException(409,'LOCAL_SOURCE_DISABLED')
   if kind in ('LOCAL_FULL','LOCAL_INCREMENTAL','LOCAL_ACTIVATE'):
    from pfrt.datasets.local_source_policy import require_raw
    try:require_raw(local_source_registry)
@@ -544,6 +587,12 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
    from pfrt.datasets.local_source_policy import require_raw
    try:require_raw(local_source_registry)
    except PermissionError:raise HTTPException(403,'SOURCE_NOT_AUTHORIZED') from None
+  if previous and previous['kind']=='PROVIDER_INGEST':
+   from pfrt.datasets.provider_ingestion import validate
+   from pfrt.datasets.provider_access import provider_enabled
+   try:await work(lambda:validate(previous['payload'],provider_catalog,lambda s:provider_enabled(Path(root)/'provider-audit.sqlite',s)))
+   except PermissionError:raise HTTPException(403,'PROVIDER_NOT_AUTHORIZED') from None
+   except (ValueError,TypeError,KeyError):raise HTTPException(422,'PROVIDER_IMPORT_INVALID') from None
   try:task,created=await work(lambda:task_queue.retry(task_id))
   except PermissionError:raise HTTPException(409,'SOURCE_DISABLED') from None
   except ValueError:raise HTTPException(409,'TASK_NOT_RETRYABLE') from None

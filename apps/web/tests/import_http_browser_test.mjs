@@ -195,6 +195,14 @@ try {
       await preview.getByRole('button',{name:'读取首批'}).click();
       await preview.getByText(/SYN/).waitFor();
       await preview.getByRole('button',{name:'关闭预览'}).click();
+      await provider.getByRole('button',{name:'创建 Raw 导入'}).click();
+      const ingest=overview.getByRole('region',{name:'Raw 导入任务'});
+      await ingest.getByLabel('起始日期').fill('2024-01-01');
+      await ingest.getByLabel('结束日期').fill('2024-01-03');
+      page.once('dialog',dialog=>dialog.accept());
+      await ingest.getByRole('button',{name:'确认创建导入'}).click();
+      await overview.getByText(/任务 .*succeeded/).waitFor({timeout:30000});
+      await overview.getByText(/synthetic-csv · daily · 1 条/).waitFor();
       page.once('dialog',dialog=>dialog.accept());
       await provider.getByRole('button',{name:'暂停来源'}).click();
       await provider.getByRole('button',{name:'启用来源'}).waitFor();
@@ -223,7 +231,7 @@ try {
       await raw.getByRole('button',{name:'创建任务'}).click();
       await raw.getByText(/LOCAL_INCREMENTAL · succeeded/).waitFor({timeout:10000});
       assert.match(await raw.innerText(),/关联数据版本/);
-      await raw.getByRole('button',{name:'查看执行日志'}).click();
+      await raw.locator('article').filter({hasText:/LOCAL_INCREMENTAL · succeeded/}).getByRole('button',{name:'查看执行日志'}).click();
       await raw.locator('pre').filter({hasText:'"state": "PUBLISHED"'}).first().waitFor();
       page.once('dialog',dialog=>dialog.accept());
       await overview.getByRole('button',{name:'创建备份任务'}).click();
