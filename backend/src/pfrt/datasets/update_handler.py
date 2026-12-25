@@ -1,5 +1,7 @@
 """Worker handlers for local Raw Dataset updates; no Standard Dataset publication."""
 from pathlib import Path
+from dataclasses import replace
+from contextlib import contextmanager
 
 from pfrt.market.execution import ExecutionResult, LeaseLost, TaskCancelled
 
@@ -12,11 +14,22 @@ class LocalDayUpdateHandler:
 
     KINDS = frozenset({'LOCAL_FULL', 'LOCAL_INCREMENTAL'})
 
-    def __init__(self, source, destination):
+    def __init__(self, source, destination, *, authorize=None):
         self.source = Path(source)
         self.destination = Path(destination)
+        self.authorize = authorize
 
     def execute(self, request, context):
+        if self.authorize is not None:
+            try:self.authorize()
+            except PermissionError:return ExecutionResult('failed',code='SOURCE_NOT_AUTHORIZED')
+            original=context.commit_guard
+            @contextmanager
+            def authorized_commit():
+                with original():
+                    self.authorize()
+                    yield
+            context=replace(context,commit_guard=authorized_commit)
         if not isinstance(request, dict) or set(request) != {'mode'}:
             return ExecutionResult('failed', code='UPDATE_REQUEST_INVALID')
         mode = request['mode']
@@ -63,3 +76,15 @@ class LocalQualityHandler:
         if not isinstance(request, dict) or set(request) - {'version'}:
             return ExecutionResult('failed', code='QUALITY_REQUEST_INVALID')
         return ExecutionResult('succeeded', report(self.destination, request.get('version')))
+
+
+class LocalActivationHandler:
+    def __init__(self,destination,authorize):self.destination=destination;self.authorize=authorize
+
+    def execute(self,request,context):
+        from .center_catalog import activate, ActiveVersionConflict
+        if not isinstance(request,dict) or set(request)!={'version','expected_active_version'}:
+            return ExecutionResult('failed',code='ACTIVATION_REQUEST_INVALID')
+        self.authorize()
+        try:return ExecutionResult('succeeded',activate(self.destination,request['version'],request['expected_active_version'],context,self.authorize))
+        except ActiveVersionConflict:return ExecutionResult('failed',code='ACTIVE_VERSION_CONFLICT',retryable=False)

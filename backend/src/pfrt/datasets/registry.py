@@ -95,7 +95,7 @@ class ProviderRegistry:
         if not entry or purpose not in entry.purposes or (dataset, frequency) not in entry.capabilities:
             raise PermissionError("PROVIDER_SCOPE")
         auth = entry.authorization
-        if auth != entry.provider.authorization or (purpose == "raw" and not auth.raw_retention_allowed):
+        if auth != entry.provider.authorization or (purpose == "raw" and auth.raw_retention_allowed is not True):
             raise PermissionError("PROVIDER_GRANT")
         try:
             auth.require(dataset)

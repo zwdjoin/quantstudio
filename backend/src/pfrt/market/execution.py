@@ -46,6 +46,7 @@ class ExecutionResult:
     status:str
     value:Any=None
     code:Optional[str]=None
+    retryable:bool=True
 
 
 class Handler(Protocol):

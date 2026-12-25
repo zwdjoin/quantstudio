@@ -42,4 +42,5 @@ round4/ui/node_modules
 /work/
 
 .venv311/
+.venv-m27/
 *.egg-info/

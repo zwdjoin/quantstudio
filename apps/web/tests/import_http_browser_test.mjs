@@ -14,7 +14,8 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
 const webRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const projectRoot = resolve(webRoot, '../..');
-const base = 'http://127.0.0.1:8785';
+const apiPort = Number(process.env.IMPORT_API_PORT || 8785);
+const base = `http://127.0.0.1:${apiPort}`;
 const webPort = Number(process.env.IMPORT_WEB_PORT || 5184);
 const webUrl = `http://127.0.0.1:${webPort}/`;
 const webOrigin = new URL(webUrl).origin;
@@ -64,7 +65,8 @@ async function waitFor(url, expectedStatus, proc, label) {
 }
 
 async function startServer() {
-  const child = spawnGroup(python, ['-m', 'pfrt.market.serve', '--root', temp, '--port', '8785','--web-port',String(webPort), ...(localRoot ? ['--local-day-root',localRoot] : []), ...(syntheticWorkerE2E ? ['--local-day-source',localSource,'--enable-local-worker'] : [])], {
+  const launcher=syntheticWorkerE2E?[resolve(projectRoot,'backend/tests/market/serve_worker_fixture.py')]:['-m','pfrt.market.serve'];
+  const child = spawnGroup(python, [...launcher, '--root', temp, '--port', String(apiPort),'--web-port',String(webPort), ...(localRoot ? ['--local-day-root',localRoot] : []), ...(syntheticWorkerE2E ? ['--local-day-source',localSource,'--local-backup-root',join(workerDataRoot,'backups'),'--local-restore-root',join(workerDataRoot,'restores')] : [])], {
     cwd: projectRoot,
     env: { ...process.env, PYTHONPATH: resolve(projectRoot, 'backend/src'),
       PFRT_NATIVE_TOKEN: nativeToken, PFRT_WEB_ENROLLMENT: enrollmentCode },
@@ -80,7 +82,7 @@ async function startServer() {
 async function startWeb() {
   const child = spawnGroup('npm', ['run', 'dev', '--', '--mode', 'review', '--host', '127.0.0.1', '--port', String(webPort), '--strictPort'], {
     cwd: webRoot,
-    env: process.env,
+    env: { ...process.env, VITE_PFRT_API_PORT:String(apiPort) },
   });
   web = child;
   await waitFor(webUrl, 200, child, 'Vite Web');
@@ -95,7 +97,7 @@ async function pair(page) {
 
 try {
   const free = await fetch(`${base}/api/v1/preferences`).then(() => true).catch(() => false);
-  assert.equal(free, false, 'port 8785 must be free for the isolated HTTP backend');
+  assert.equal(free, false, `port ${apiPort} must be free for the isolated HTTP backend`);
   const seed = spawn(python, [resolve(projectRoot, 'backend/tests/market/prepare_import_http_fixture.py'), temp, fixture, '--day-gap'], {
     cwd: projectRoot,
     env: { ...process.env, PYTHONPATH: resolve(projectRoot, 'backend/src') },
@@ -175,6 +177,10 @@ try {
     await raw.getByRole('button',{name:'清除显示'}).click();
     assert.equal(await raw.locator('tbody').count(),0);
     if (syntheticWorkerE2E) {
+      const overview=raw.getByRole('region',{name:'数据中心总览'});
+      await overview.getByText(/通达信本地日线/).waitFor();
+      await overview.getByRole('button',{name:'查看此版本质量'}).first().click();
+      await raw.getByText(/质量报告/).first().waitFor();
       await raw.getByRole('button',{name:'读取原始目录'}).click();
       await raw.locator('code').waitFor();
       await raw.getByRole('button',{name:'后台任务'}).click();
@@ -183,7 +189,17 @@ try {
       await raw.getByText(/LOCAL_INCREMENTAL · succeeded/).waitFor({timeout:10000});
       assert.match(await raw.innerText(),/关联数据版本/);
       await raw.getByRole('button',{name:'查看执行日志'}).click();
-      await raw.getByText('PUBLISHED').waitFor();
+      await raw.locator('pre').filter({hasText:'"state": "PUBLISHED"'}).first().waitFor();
+      page.once('dialog',dialog=>dialog.accept());
+      await overview.getByRole('button',{name:'创建备份任务'}).click();
+      await raw.getByRole('button',{name:'后台任务'}).click();
+      await raw.getByText(/LOCAL_BACKUP · succeeded/).waitFor({timeout:15000});
+      await overview.getByRole('button',{name:'刷新数据中心'}).click();
+      await overview.getByRole('button',{name:'恢复到独立目录'}).first().waitFor();
+      page.once('dialog',dialog=>dialog.accept());
+      await overview.getByRole('button',{name:'恢复到独立目录'}).first().click();
+      await raw.getByText(/LOCAL_RESTORE · succeeded/).waitFor({timeout:15000});
+      console.log('PASS: Data Center catalog, quality, Worker backup and independent restore over HTTP');
       console.log('PASS: authenticated Chrome HTTP task creation, real Worker, real LocalDayUpdateHandler and DayStore publication (synthetic only)');
     }
     console.log('PASS: local raw archive over authenticated HTTP across three markets');
@@ -223,7 +239,7 @@ try {
     });
   });
   await page.getByRole('button', { name: '确认并发布导入' }).click();
-  await page.getByRole('alert').waitFor();
+  await page.locator('.preview-error').waitFor();
   assert.equal(committedWithoutAck.input_sha256, selectedHash);
   assert.equal(await page.getByText(/导入已提交/).count(), 0, 'a dropped receipt must not be shown as a confirmed client result');
 

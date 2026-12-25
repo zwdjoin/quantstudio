@@ -1,0 +1,91 @@
+import {useEffect, useState} from 'react'
+
+type Api = (path:string,body?:unknown,method?:string)=>Promise<any>
+const pageSize=10
+
+export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(version:string)=>void}) {
+  const [overview,setOverview]=useState<any>()
+  const [sources,setSources]=useState<any[]>([])
+  const [page,setPage]=useState<any>()
+  const [offset,setOffset]=useState(0)
+  const [revision,setRevision]=useState(0)
+  const [difference,setDifference]=useState<any>()
+  const [editing,setEditing]=useState(false)
+  const [sourceName,setSourceName]=useState('')
+  const [acceptTasks,setAcceptTasks]=useState(false)
+  const [backups,setBackups]=useState<any>()
+  const [notice,setNotice]=useState('')
+  const [storage,setStorage]=useState<any>()
+  const [error,setError]=useState('')
+  const [loading,setLoading]=useState(true)
+  useEffect(()=>{
+    let active=true
+    setLoading(true);setError('')
+    Promise.all([api('/api/v1/data-center/overview'),api('/api/v1/data-center/sources'),
+      api(`/api/v1/data-center/versions?offset=${offset}&limit=${pageSize}`),api('/api/v1/data-center/backups')])
+      .then(([o,s,p,b])=>{if(active){setOverview(o);setSources(s.items);setPage(p);setBackups(b)}})
+      .catch(()=>{if(active)setError('数据中心读取失败，请检查本地服务')})
+      .finally(()=>{if(active)setLoading(false)})
+    return ()=>{active=false}
+  },[api,offset,revision])
+  async function compare(version:string){
+    try{setDifference(await api(`/api/v1/data-center/compare?before=${version}&after=${overview.latest.version}`))}
+    catch{setError('版本比较失败')}
+  }
+  async function saveSource(){
+    try{await api('/api/v1/data-center/sources/tdx-local',{name:sourceName,accept_new_tasks:acceptTasks},'PUT');setEditing(false);setRevision(r=>r+1)}
+    catch{setError('数据源设置保存失败')}
+  }
+  async function backupTask(backupId?:string){
+    if(!window.confirm(backupId?'恢复到独立目录？现有数据不会被覆盖。':'创建本地备份？'))return
+    try{const result=await api('/api/v1/local-day/tasks',{kind:backupId?'LOCAL_RESTORE':'LOCAL_BACKUP',
+      payload:backupId?{backup_id:backupId}:{},idempotency_key:'ui-'+crypto.randomUUID()},'POST')
+      setNotice('任务已创建 · '+result.task.task_id+'，可在后台任务中查看进度')}
+    catch{setError('备份恢复任务创建失败')}
+  }
+  async function inspectStorage(){
+    try{setStorage(await api('/api/v1/local-day/storage'))}catch{setError('存储盘点失败')}
+  }
+  async function activate(version:string){
+    if(!window.confirm('切换 Raw 数据集读取版本？历史分区会保留。'))return
+    try{const result=await api('/api/v1/local-day/tasks',{kind:'LOCAL_ACTIVATE',payload:{version,expected_active_version:page.active_version},
+      idempotency_key:'ui-'+crypto.randomUUID()},'POST');setNotice('版本切换任务已创建 · '+result.task.task_id)}
+    catch{setError('版本切换任务创建失败')}
+  }
+  return <section aria-label="数据中心总览" aria-busy={loading}>
+    <h2>数据中心</h2>
+    <button disabled={loading} onClick={()=>setRevision(r=>r+1)}>刷新数据中心</button>
+    {loading&&<p role="status">正在读取数据中心…</p>}
+    {error&&<p role="alert">{error}</p>}
+    {overview?.enabled===false&&<p>本地 Raw 数据目录尚未启用</p>}
+    {overview&&<dl>{([['数据源',overview.source_count],['数据集',overview.dataset_count],
+      ['Raw 数据集',overview.raw_dataset_count],['版本',overview.version_count],['近期失败导入',overview.recent_failed_runs]] as const)
+      .map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+    <h3>数据源</h3>
+    {!loading&&!error&&!sources.length&&<p>尚未配置数据源</p>}
+    {sources.map(s=><article key={s.id}><p>{s.name} · {s.type} · {s.available?'可访问':'不可访问'} · {s.authorization} · Worker {s.worker_enabled?'启用':'停用'} · {s.accept_new_tasks?'接受新任务':'暂停新任务'}</p>
+      {s.configured&&<button onClick={()=>{setSourceName(s.name);setAcceptTasks(s.accept_new_tasks);setEditing(true)}}>设置数据源</button>}
+      {editing&&<form onSubmit={e=>{e.preventDefault();void saveSource()}}><label>显示名称 <input required maxLength={60} value={sourceName} onChange={e=>setSourceName(e.target.value)}/></label>
+        <label><input type="checkbox" checked={acceptTasks} onChange={e=>setAcceptTasks(e.target.checked)}/> 接受新的导入任务</label>
+        <p>暂停后拒绝新导入，已排队和执行中的任务不受影响。</p><button type="submit">保存</button><button type="button" onClick={()=>setEditing(false)}>取消</button></form>}</article>)}
+    <h3>Raw 数据集版本</h3>
+    {page&&!page.total&&<p>尚无已提交版本</p>}
+    {page?.items.map((v:any)=><article key={v.version}><p><code>{v.version}</code> · {v.records} 条 · {v.partitions} 分区 {v.active&&'· 当前读取版本'}</p>
+      <p>导入时间 {v.ingested_at||'未知'} · 关联任务 {v.task_ids.length?v.task_ids.join(', '):'无'}</p>
+      <button onClick={()=>onQuality(v.version)}>查看此版本质量</button>
+      {!v.active&&backups?.worker_enabled&&<button onClick={()=>void activate(v.version)}>切换读取版本</button>}
+      {!!v.events?.length&&<details><summary>版本操作记录</summary>{v.events.map((e:any,i:number)=><p key={i}>{e.action} · {e.at} · {e.task_id||'直接导入'}</p>)}</details>}
+      {overview?.latest&&v.version!==overview.latest.version&&<button onClick={()=>void compare(v.version)}>与最新版本比较</button>}</article>)}
+    {difference&&<p role="status">分区新增 {difference.added_partitions} · 移除 {difference.removed_partitions} · 复用 {difference.shared_partitions} · 记录变化 {difference.record_delta}</p>}
+    {page&&page.total>0&&<div className="raw-controls"><button disabled={loading||offset===0} onClick={()=>setOffset(Math.max(0,offset-pageSize))}>上一页</button>
+      <span>{offset+1}–{Math.min(offset+pageSize,page.total)} / {page.total}</span>
+      <button disabled={loading||offset+pageSize>=page.total} onClick={()=>setOffset(offset+pageSize)}>下一页</button></div>}
+    <h3>存储空间</h3><button onClick={()=>void inspectStorage()}>盘点存储</button>
+    {storage&&<p role="status">{storage.status} · 引用分区 {storage.referenced_parts} · 引用字节 {storage.referenced_bytes??'未知'} · 孤儿分区 {storage.orphan_parts} · 缺失 {storage.missing_parts} · 损坏 {storage.corrupt_parts} · 不自动删除</p>}
+    <h3>备份与恢复</h3>
+    {backups&&!backups.backup_enabled&&<p>本地服务尚未配置独立备份目录</p>}
+    {backups?.backup_enabled&&<button disabled={!backups.worker_enabled||!overview?.latest} onClick={()=>void backupTask()}>创建备份任务</button>}
+    {backups?.items.map((b:any)=><p key={b.id}>备份 <code>{b.id}</code> · {b.verification==='NOT_CHECKED'?'恢复时校验':b.verification} {backups.restore_enabled&&<button disabled={!backups.worker_enabled} onClick={()=>void backupTask(b.id)}>恢复到独立目录</button>}</p>)}
+    {notice&&<p role="status">{notice}</p>}
+  </section>
+}

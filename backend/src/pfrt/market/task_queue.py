@@ -67,6 +67,14 @@ class TaskQueue:
                     event_id INTEGER PRIMARY KEY AUTOINCREMENT, task_id TEXT NOT NULL,
                     at TEXT NOT NULL, state TEXT NOT NULL, code TEXT
                 );
+                CREATE TABLE IF NOT EXISTS source_settings(
+                    source_id TEXT PRIMARY KEY, display_name TEXT NOT NULL,
+                    accept_new_tasks INTEGER NOT NULL, updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS source_setting_events(
+                    event_id INTEGER PRIMARY KEY AUTOINCREMENT, source_id TEXT NOT NULL,
+                    display_name TEXT NOT NULL, accept_new_tasks INTEGER NOT NULL, at TEXT NOT NULL
+                );
             """)
             columns={row[1] for row in db.execute("PRAGMA table_info(tasks)")}
             for column, kind in (("progress","TEXT"),("started_at","TEXT"),("finished_at","TEXT"),("commit_started","INTEGER NOT NULL DEFAULT 0"),("retry_of","TEXT")):
@@ -96,12 +104,14 @@ class TaskQueue:
         if len(encoded.encode()) > self.max_payload_bytes: raise ValueError("PAYLOAD_LIMIT")
         now = _stamp(_now()); ident = uuid.uuid4().hex
         with self._lock, self._db() as db:
-            # Serialize the lookup, capacity check and insert across queue instances.
-            db.execute("BEGIN IMMEDIATE")
+            db.execute('BEGIN IMMEDIATE')
             previous = db.execute("SELECT * FROM tasks WHERE idempotency_key=?", (idempotency_key,)).fetchone()
             if previous:
                 if previous["kind"] != kind or previous["payload"] != encoded: raise ValueError("IDEMPOTENCY_CONFLICT")
                 return self._public(previous), False
+            if kind in ('LOCAL_FULL','LOCAL_INCREMENTAL'):
+                setting=db.execute("SELECT accept_new_tasks FROM source_settings WHERE source_id='tdx-local'").fetchone()
+                if setting and not setting[0]: raise PermissionError('SOURCE_DISABLED')
             pending = db.execute("SELECT count(*) FROM tasks WHERE state IN ('queued','running','paused')").fetchone()[0]
             if pending >= self.max_pending: raise OverflowError("QUEUE_FULL")
             db.execute("INSERT INTO tasks(task_id,idempotency_key,kind,payload,state,created_at,updated_at,next_attempt_at) VALUES(?,?,?,?,?,?,?,?)",
@@ -109,6 +119,23 @@ class TaskQueue:
             db.execute("INSERT INTO task_events(task_id,at,state) VALUES(?,?,?)", (ident,now,"queued"))
             created = db.execute("SELECT * FROM tasks WHERE task_id=?", (ident,)).fetchone()
             return self._public(created), True
+
+    def source_settings(self):
+        with closing(self._db()) as db:
+            row=db.execute("SELECT display_name,accept_new_tasks,updated_at FROM source_settings WHERE source_id='tdx-local'").fetchone()
+            return dict(row,accept_new_tasks=bool(row['accept_new_tasks'])) if row else {'display_name':'通达信本地日线','accept_new_tasks':True,'updated_at':None}
+
+    def update_source_settings(self, name, accept_new_tasks):
+        if not isinstance(name,str) or not 1<=len(name.strip())<=60 or type(accept_new_tasks) is not bool:
+            raise ValueError('SOURCE_SETTINGS_INVALID')
+        with self._lock,self._db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            stamp=_stamp(_now())
+            db.execute("INSERT INTO source_settings VALUES('tdx-local',?,?,?) ON CONFLICT(source_id) DO UPDATE SET display_name=excluded.display_name,accept_new_tasks=excluded.accept_new_tasks,updated_at=excluded.updated_at",
+                       (name.strip(),int(accept_new_tasks),stamp))
+            db.execute("INSERT INTO source_setting_events(source_id,display_name,accept_new_tasks,at) VALUES('tdx-local',?,?,?)",
+                       (name.strip(),int(accept_new_tasks),stamp))
+        return self.source_settings()
 
     @staticmethod
     def _public(row):
@@ -265,6 +292,9 @@ class TaskQueue:
                         or existing['payload']!=previous['payload']):
                     raise ValueError('RETRY_IDEMPOTENCY_CONFLICT')
                 return self._public(existing),False
+            if previous['kind'] in ('LOCAL_FULL','LOCAL_INCREMENTAL'):
+                setting=db.execute("SELECT accept_new_tasks FROM source_settings WHERE source_id='tdx-local'").fetchone()
+                if setting and not setting[0]:raise PermissionError('SOURCE_DISABLED')
             pending=db.execute("SELECT count(*) FROM tasks WHERE state IN ('queued','running','paused')").fetchone()[0]
             if pending>=self.max_pending:raise OverflowError('QUEUE_FULL')
             now=_stamp(_now());ident=uuid.uuid4().hex
