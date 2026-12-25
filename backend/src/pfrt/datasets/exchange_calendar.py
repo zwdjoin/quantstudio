@@ -53,6 +53,11 @@ class HolidaySchedule:
         return _PLANS[self.market_id][0]
 
     @property
+    def notice_evidence_id(self) -> str:
+        """Annual notice reference; this is not evidence of actual opening."""
+        return f"M210.{ 'SSE' if self.market_id == 'XSHG' else 'SZSE' }.CALENDAR.2026.NOTICE"
+
+    @property
     def intervals(self) -> tuple[EffectiveDateRange, ...]:
         return tuple(
             EffectiveDateRange(*(f"2026-{part[:2]}-{part[2:]}" for part in pair.split("-")))
