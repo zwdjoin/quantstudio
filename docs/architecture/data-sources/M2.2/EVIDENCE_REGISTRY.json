@@ -1,0 +1,533 @@
+{
+  "schema_version": 2,
+  "captured_on": "2026-12-22",
+  "scope": "Public documentation and repository structure only; no provider API calls, account access, market records, local data files, databases, credentials, or user paths.",
+  "evidence": [
+    {
+      "evidence_id": "M22.TDX.HELP.PORTAL",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "vendor_help_portal",
+      "url": "https://help.tdx.com.cn/",
+      "final_url": "https://help.tdx.com.cn/",
+      "retrieved_sha256": "bbe82592b72b2bc08339cd6d6fc32d03923d55834d47257c47beb1ca81b1a4e2",
+      "scope": "Portal presence only. No machine API, binary .day specification, license, retention or redistribution term was verified.",
+      "evidence_level": "VERIFIED_PUBLIC",
+      "applicability": [
+        {
+          "provider_id": "tdx-local",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": null,
+          "capability": "source_identity",
+          "gate": "source_identity",
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PUBLIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        }
+      ]
+    },
+    {
+      "evidence_id": "M22.TDX.PROJECT.SYNTHETIC.CONTRACT",
+      "status": "INTERNAL_TESTED",
+      "source_type": "project_code_and_synthetic_test",
+      "references": [
+        "backend/src/pfrt/datasets/tdx.py",
+        "backend/src/pfrt/datasets/day_audit.py",
+        "backend/tests/market/test_day_import.py"
+      ],
+      "scope": "The project defines a synthetic little-endian 32-byte record contract. It does not verify real vendor field semantics, units, precision, historic availability or usage rights.",
+      "evidence_level": "INTERNAL_TESTED",
+      "applicability": [
+        {
+          "provider_id": "tdx-local",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "trading_date",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "INTERNAL_TESTED",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tdx-local",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "open",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "INTERNAL_TESTED",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tdx-local",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "high",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "INTERNAL_TESTED",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tdx-local",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "low",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "INTERNAL_TESTED",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tdx-local",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "close",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "INTERNAL_TESTED",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tdx-local",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "volume",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "INTERNAL_TESTED",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tdx-local",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "amount",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "INTERNAL_TESTED",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tdx-local",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": null,
+          "capability": "synthetic_e2e",
+          "gate": "synthetic_e2e",
+          "allowed_uses": [],
+          "minimum_evidence_level": "INTERNAL_TESTED",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        }
+      ]
+    },
+    {
+      "evidence_id": "M22.PROJECT.LOCAL.TDX.PLAN",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "project_local_acceptance_plan",
+      "references": [
+        "docs/LOCAL_DAY_WORKBENCH.md"
+      ],
+      "scope": "A local-only operational plan exists. This does not mean real-data acceptance has been run or authorized.",
+      "evidence_level": "VERIFIED_PUBLIC",
+      "applicability": [
+        {
+          "provider_id": "tdx-local",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": null,
+          "capability": "local_real_acceptance_plan",
+          "gate": "local_real_acceptance_plan",
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PUBLIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        }
+      ]
+    },
+    {
+      "evidence_id": "M22.TUSHARE.DAILY.DOC",
+      "status": "VERIFIED_PROVIDER_SPECIFIC",
+      "source_type": "provider_api_documentation",
+      "url": "https://tushare.pro/document/2?doc_id=27",
+      "final_url": "https://tushare.pro/document/2?doc_id=27",
+      "retrieved_sha256": "cd28ac04d115de941e4113f37d165ee08dc70be05f88f200ca5485c7785fedc6",
+      "scope": "The page describes Tushare daily fields, labels vol in lots and amount in thousand-yuan units, says trading-day insertion around 15:00-16:00, and documents endpoint access thresholds. It does not prove market-wide units, exact decimal precision, a historical availability timestamp per row, or downstream storage/derivative rights.",
+      "evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+      "applicability": [
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": null,
+          "capability": "source_identity",
+          "gate": "source_identity",
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": null,
+          "capability": "field_semantics",
+          "gate": "field_semantics",
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "trading_date",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "open",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "high",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "low",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "close",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "pre_close",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "volume",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "amount",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "change_percent",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        }
+      ]
+    },
+    {
+      "evidence_id": "M22.TUSHARE.API.INTRO",
+      "status": "VERIFIED_PROVIDER_SPECIFIC",
+      "source_type": "provider_api_documentation",
+      "url": "https://tushare.pro/document/1?doc_id=108",
+      "final_url": "https://tushare.pro/document/1?doc_id=108",
+      "retrieved_sha256": "c4549379d7a3655439933694cacba18d56a21ad8e38555d11012e041e835f2cc",
+      "scope": "Documents the provider API/SDK access model and point-gated interfaces. No login, token or API call was used.",
+      "evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+      "applicability": [
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": null,
+          "capability": "source_identity",
+          "gate": "source_identity",
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        }
+      ]
+    },
+    {
+      "evidence_id": "M22.TUSHARE.SERVICE.AGREEMENT",
+      "status": "VERIFIED_PROVIDER_SPECIFIC",
+      "source_type": "provider_service_agreement",
+      "url": "https://tushare.pro/document/1?doc_id=405",
+      "final_url": "https://tushare.pro/document/1?doc_id=405",
+      "retrieved_sha256": "ab1486a00adbc9b16ce0c03313af78d87810f09d5aa3a9aac0890db2953d2ff9",
+      "scope": "The checked ordinary service agreement describes a personal, non-transferable, non-commercial, revocable/time-limited license for personal viewing. It does not establish long-term local retention, internal normalization/derivatives, backup or redistribution rights.",
+      "evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+      "applicability": [
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": null,
+          "field": null,
+          "capability": "source_usage",
+          "gate": "provider_authorization",
+          "allowed_uses": [
+            "read",
+            "display_local"
+          ],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": null,
+          "capability": "source_authorization",
+          "gate": "source_authorization",
+          "allowed_uses": [
+            "read",
+            "display_local"
+          ],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        }
+      ]
+    },
+    {
+      "evidence_id": "M22.AKSHARE.INTRO",
+      "status": "VERIFIED_PROVIDER_SPECIFIC",
+      "source_type": "project_documentation",
+      "url": "https://akshare.akfamily.xyz/introduction.html",
+      "final_url": "https://akshare.akfamily.xyz/introduction.html",
+      "retrieved_sha256": "d333274a958718938d7be36f991d6ccdf62f13b99fbd821988d0d7b2685c49c2",
+      "scope": "The project describes collection from public sites and states its interfaces/data are for academic research while users should consider commercial risk. It is not an upstream-data license grant.",
+      "evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+      "applicability": [
+        {
+          "provider_id": "akshare",
+          "dataset_id": null,
+          "field": null,
+          "capability": "source_usage",
+          "gate": "provider_authorization",
+          "allowed_uses": [
+            "research_interface_access"
+          ],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        }
+      ]
+    },
+    {
+      "evidence_id": "M22.AKSHARE.CODE.LICENSE",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "software_license",
+      "url": "https://raw.githubusercontent.com/akfamily/akshare/main/LICENSE",
+      "final_url": "https://raw.githubusercontent.com/akfamily/akshare/main/LICENSE",
+      "retrieved_sha256": "90540e7266c3e3297439796078aa745fa6754561c1b6d021be6f680e690b39b3",
+      "scope": "MIT license applies to the code/software, not the underlying financial data or upstream sites.",
+      "evidence_level": "VERIFIED_PUBLIC",
+      "applicability": [
+        {
+          "provider_id": "akshare",
+          "dataset_id": null,
+          "field": null,
+          "capability": "source_usage",
+          "gate": "provider_authorization",
+          "allowed_uses": [
+            "software_use_under_mit_code_license"
+          ],
+          "minimum_evidence_level": "VERIFIED_PUBLIC",
+          "effective_from": "2026-12-22",
+          "effective_until": null
+        }
+      ]
+    },
+    {
+      "evidence_id": "M22.BAOSTOCK.PUBLIC.PORTAL",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "provider_documentation_portal",
+      "url": "https://www.baostock.com/baostock/index.html",
+      "final_url": "https://www.baostock.com/baostock/index.html",
+      "retrieved_sha256": "ae6fc5739e6f8c9732ea1eb144324e3022484d15d5c5f6130b30cc0cfa632ce0",
+      "scope": "Portal response only; no current authoritative usage, retention, commercial, derivation or redistribution terms were verified.",
+      "evidence_level": "VERIFIED_PUBLIC",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M22.EASTMONEY.PUBLIC.PORTAL",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "financial_website_portal",
+      "url": "https://www.eastmoney.com/",
+      "final_url": "https://www.eastmoney.com/",
+      "retrieved_sha256": "6e6cc65f15cbf7b3a651c882eb8ec40c7fc20cc8ad5f61fa6633575c1f3c56ca",
+      "scope": "Portal presence only; no official API, historical-feed license, retention, derivation or redistribution right was established by this page.",
+      "evidence_level": "VERIFIED_PUBLIC",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M22.SZSI.QUOTE.LICENSE.CATALOG",
+      "status": "VERIFIED_OFFICIAL",
+      "source_type": "official_market_data_license_catalog",
+      "url": "https://www.cninfo.com.cn/fwsq/hq/yw-2.htm",
+      "final_url": "http://www.szsi.cn/cpfw/fwsq/hq/yw-2.htm",
+      "retrieved_sha256": "edbba527bac6e7cac15b1403f2aafbd906ff6dac4a4d814ae010e9d6dd58b917",
+      "scope": "Official page lists domestic quote license categories including stock basic quotes, stock options and enhanced quotes, plus application/fee/licensee sections. This is a licensing catalog, not a grant to QuantStudio and not proof of a daily-history package's terms.",
+      "evidence_level": "VERIFIED_OFFICIAL",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M22.SSE.DAILY.OVERVIEW",
+      "status": "VERIFIED_OFFICIAL",
+      "source_type": "official_exchange_aggregate_publication",
+      "url": "https://www.sse.com.cn/market/stockdata/overview/day/",
+      "final_url": "https://www.sse.com.cn/market/stockdata/overview/day/",
+      "retrieved_sha256": "6f3085c47ebe7908d84f7366065dc98858f815669e62ff9612c455dc47be2311",
+      "scope": "Official page is a daily stock trading overview. Aggregate overview is not per-security OHLCV history and does not grant bulk collection, storage or redistribution rights.",
+      "evidence_level": "VERIFIED_OFFICIAL",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M22.SSE.RULES.PORTAL",
+      "status": "VERIFIED_OFFICIAL",
+      "source_type": "official_rules_portal",
+      "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/overview/",
+      "final_url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/overview/",
+      "retrieved_sha256": "75dd44bac9167f91bdc22c4a18cf523f381a6425d832407da3c8fdbbd33d05e1",
+      "scope": "Confirms an official SSE rules portal; the retrieved page did not expose a specific applicable rule/version for calendar, session, bar fields or units.",
+      "evidence_level": "VERIFIED_OFFICIAL",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M22.SZSE.RULES.PORTAL",
+      "status": "VERIFIED_OFFICIAL",
+      "source_type": "official_rules_portal",
+      "url": "https://www.szse.cn/lawrules/rule/trade/",
+      "final_url": "https://www.szse.cn/lawrules/rule/trade/",
+      "retrieved_sha256": "b708890172cfdb2e884280e40b0ce2f94b495e2036395c31943d9b012003abcc",
+      "scope": "Confirms the SZSE trading-rules portal; no specific current clause/effective interval or full trading-calendar payload was established from this page.",
+      "evidence_level": "VERIFIED_OFFICIAL",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M22.BSE.PUBLIC.PORTAL",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "exchange_portal",
+      "url": "https://www.bse.cn/",
+      "final_url": "https://www.bse.cn/",
+      "retrieved_sha256": "ebed13d49aff02cf3216885f021d900dc8b690ce8dca9723a1d1fd5375fb11ca",
+      "scope": "Portal presence only. No complete calendar, per-security daily history fields or applicable data license was verified.",
+      "evidence_level": "VERIFIED_PUBLIC",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M22.CSDC.PUBLIC.PORTAL",
+      "status": "VERIFIED_OFFICIAL",
+      "source_type": "official_clearing_depository_portal",
+      "url": "https://www.chinaclear.cn/",
+      "final_url": "https://www.chinaclear.cn/",
+      "retrieved_sha256": "f48013fff645fa3a15387697569664ee2e19a9069f35acfdf03388122bfb9d0f",
+      "scope": "Official CSDC portal presence. A page category for fees exists; this does not verify market-data products or reuse rights.",
+      "evidence_level": "VERIFIED_OFFICIAL",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M22.CSRC.PUBLIC.PORTAL",
+      "status": "VERIFIED_OFFICIAL",
+      "source_type": "official_regulator_portal",
+      "url": "https://www.csrc.gov.cn/csrc/c100028/common_list.shtml",
+      "final_url": "https://www.csrc.gov.cn/csrc/c100028/common_list.shtml",
+      "retrieved_sha256": "7f5af1064415d7716e5487b3cae37e6e48d81e834c3fb10002afbbb24887c75b",
+      "scope": "The checked page is a regulator news list and includes 2021 entries. It is not a current exchange calendar or daily-bar specification.",
+      "evidence_level": "VERIFIED_OFFICIAL",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M22.WIND.PRODUCT.PORTAL",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "commercial_vendor_product_portal",
+      "url": "https://www.wind.com.cn/",
+      "final_url": "https://www.wind.com.cn/",
+      "retrieved_sha256": "e29a5b97a298db461056739782a50f449893526a748679c4f8bbc1ee10b22e2f",
+      "scope": "Product portal presence only; dataset entitlements, price, storage, derivative and redistribution terms are not verified.",
+      "evidence_level": "VERIFIED_PUBLIC",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M22.CHOICE.PRODUCT.PORTAL",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "commercial_vendor_product_portal",
+      "url": "https://choice.eastmoney.com/",
+      "final_url": "https://choice.eastmoney.com/",
+      "retrieved_sha256": "25b763f794403b93d589df5bef89729966e8e2300c2c0131e0ddef41e7dcbb83",
+      "scope": "Product portal presence only; dataset-specific license, storage, derivation, API and redistribution terms remain pending.",
+      "evidence_level": "VERIFIED_PUBLIC",
+      "applicability": []
+    },
+    {
+      "evidence_id": "M22.IFIND.PRODUCT.PORTAL",
+      "status": "VERIFIED_PUBLIC",
+      "source_type": "commercial_vendor_product_portal",
+      "url": "https://www.51ifind.com/",
+      "final_url": "https://www.51ifind.com/",
+      "retrieved_sha256": "65ee4fd9823094c8530ed0fb1d74b756522d05925aee2c0e3544c7636c56a889",
+      "scope": "Product portal presence only; dataset-specific license, storage, derivation, API and redistribution terms remain pending.",
+      "evidence_level": "VERIFIED_PUBLIC",
+      "applicability": []
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "mapping_version": "tdx-candidate-map-v1",
+  "scope": "synthetic-record-contract-only",
+  "source_evidence": "M22.TDX.PROJECT.SYNTHETIC.CONTRACT",
+  "record_bytes": 32,
+  "byte_order": "little-endian",
+  "fields": [
+    {"offset": 0, "bytes": 4, "raw_field": "date", "raw_type": "uint32", "target_field": "trading_date", "mapping_status": "INTERNAL_TESTED", "time_semantics": "trading-date label only"},
+    {"offset": 4, "bytes": 4, "raw_field": "open_raw", "raw_type": "uint32", "target_field": "open", "mapping_status": "PENDING", "unit_status": "UNKNOWN", "precision_status": "UNKNOWN", "candidate_scale": {"value": "0.01", "status": "INTERNAL_TESTED", "scope": "existing synthetic parser only"}},
+    {"offset": 8, "bytes": 4, "raw_field": "high_raw", "raw_type": "uint32", "target_field": "high", "mapping_status": "PENDING", "unit_status": "UNKNOWN", "precision_status": "UNKNOWN", "candidate_scale": {"value": "0.01", "status": "INTERNAL_TESTED", "scope": "existing synthetic parser only"}},
+    {"offset": 12, "bytes": 4, "raw_field": "low_raw", "raw_type": "uint32", "target_field": "low", "mapping_status": "PENDING", "unit_status": "UNKNOWN", "precision_status": "UNKNOWN", "candidate_scale": {"value": "0.01", "status": "INTERNAL_TESTED", "scope": "existing synthetic parser only"}},
+    {"offset": 16, "bytes": 4, "raw_field": "close_raw", "raw_type": "uint32", "target_field": "close", "mapping_status": "PENDING", "unit_status": "UNKNOWN", "precision_status": "UNKNOWN", "candidate_scale": {"value": "0.01", "status": "INTERNAL_TESTED", "scope": "existing synthetic parser only"}},
+    {"offset": 20, "bytes": 4, "raw_field": "amount_raw", "raw_type": "binary32", "target_field": "amount", "mapping_status": "PENDING", "unit_status": "UNKNOWN", "precision_status": "UNKNOWN"},
+    {"offset": 24, "bytes": 4, "raw_field": "volume_raw", "raw_type": "uint32", "target_field": "volume", "mapping_status": "PENDING", "unit_status": "UNKNOWN", "precision_status": "UNKNOWN"},
+    {"offset": 28, "bytes": 4, "raw_field": "reserved_raw", "raw_type": "uint32", "target_field": null, "mapping_status": "UNKNOWN", "preserve_raw": true}
+  ],
+  "pit": {"available_at": null, "status": "UNKNOWN", "fail_closed": true},
+  "publish_unknown_unit_fields": false,
+  "cloud_use_real_records": false
+}

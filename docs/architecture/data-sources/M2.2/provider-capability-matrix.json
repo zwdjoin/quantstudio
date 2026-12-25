@@ -1,0 +1,3281 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-22",
+  "status_vocabulary": [
+    "VERIFIED_OFFICIAL",
+    "VERIFIED_PROVIDER_SPECIFIC",
+    "VERIFIED_PUBLIC",
+    "INTERNAL_TESTED",
+    "PENDING",
+    "UNKNOWN",
+    "NOT_SUPPORTED"
+  ],
+  "required_uses_for_first_adapter": [
+    "read",
+    "retain_local",
+    "normalize_internal",
+    "display_local",
+    "backup_local"
+  ],
+  "notes": [
+    "Provider/API existence is separate from data authorization.",
+    "No source is selected/authorized for a production Adapter.",
+    "Field-level UNKNOWN/PENDING values are excluded from standardized publication and strict PIT.",
+    "All provider-specific evidence is scoped to its cited page and retrieval date."
+  ],
+  "providers": [
+    {
+      "provider_id": "tushare-pro",
+      "provider_name": "Tushare Pro",
+      "provider_type": "provider_api",
+      "official_status": "VERIFIED_OFFICIAL",
+      "authentication_type": "account_token",
+      "license_status": "VERIFIED_PROVIDER_SPECIFIC",
+      "allowed_usage": {
+        "status": "VERIFIED_PROVIDER_SPECIFIC",
+        "values": [
+          "read",
+          "display_local"
+        ],
+        "evidence_ids": [
+          "M22.TUSHARE.SERVICE.AGREEMENT"
+        ],
+        "notes": "Ordinary service agreement states personal, non-commercial, personal viewing only; persistent local retention, normalization/derived data, and backups are not established."
+      },
+      "market_coverage": {
+        "status": "PENDING",
+        "values": [
+          "XSHG",
+          "XSHE"
+        ],
+        "evidence_ids": []
+      },
+      "asset_type_coverage": {
+        "status": "PENDING",
+        "values": [
+          "equity"
+        ],
+        "evidence_ids": []
+      },
+      "dataset_coverage": {
+        "status": "VERIFIED_PROVIDER_SPECIFIC",
+        "values": [
+          "cn.a_share.daily_bars"
+        ],
+        "evidence_ids": [
+          "M22.TUSHARE.DAILY.DOC"
+        ]
+      },
+      "history_start": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "M22.TUSHARE.DAILY.DOC"
+        ],
+        "notes": "Page says historical daily data/all-history access illustration; exact earliest date by security not established."
+      },
+      "update_frequency": {
+        "status": "VERIFIED_PROVIDER_SPECIFIC",
+        "value": "Trading-day insertion around 15:00-16:00 per page checked 2026-12-22",
+        "evidence_ids": [
+          "M22.TUSHARE.DAILY.DOC"
+        ]
+      },
+      "field_coverage": {
+        "status": "VERIFIED_PROVIDER_SPECIFIC",
+        "fields": [
+          "ts_code",
+          "trade_date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "pre_close",
+          "change",
+          "pct_chg",
+          "vol",
+          "amount"
+        ],
+        "evidence_ids": [
+          "M22.TUSHARE.DAILY.DOC"
+        ]
+      },
+      "unit_status": "UNKNOWN",
+      "pit_status": "PENDING",
+      "revision_support": "UNKNOWN",
+      "availability": "VERIFIED_PROVIDER_SPECIFIC",
+      "adapter_readiness": "NOT_ADMITTED",
+      "evidence_references": [
+        "M22.TUSHARE.API.INTRO",
+        "M22.TUSHARE.DAILY.DOC",
+        "M22.TUSHARE.SERVICE.AGREEMENT"
+      ],
+      "datasets": [
+        {
+          "dataset_id": "cn.a_share.daily_bars",
+          "market_scope": [
+            "XSHG",
+            "XSHE"
+          ],
+          "required_uses": [
+            "read",
+            "retain_local",
+            "normalize_internal",
+            "display_local",
+            "backup_local"
+          ],
+          "required_fields": [
+            "trading_date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "amount"
+          ],
+          "gates": {
+            "source_identity": {
+              "status": "VERIFIED_PROVIDER_SPECIFIC",
+              "evidence_ids": [
+                "M22.TUSHARE.API.INTRO",
+                "M22.TUSHARE.DAILY.DOC"
+              ]
+            },
+            "source_authorization": {
+              "status": "VERIFIED_PROVIDER_SPECIFIC",
+              "evidence_ids": [
+                "M22.TUSHARE.SERVICE.AGREEMENT"
+              ],
+              "allowed_uses": [
+                "read",
+                "display_local"
+              ]
+            },
+            "instrument_mapping": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "raw_provenance": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "calendar": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "field_semantics": {
+              "status": "VERIFIED_PROVIDER_SPECIFIC",
+              "evidence_ids": [
+                "M22.TUSHARE.DAILY.DOC"
+              ]
+            },
+            "units_precision": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "revision_handling": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "pit_availability": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "quality_rules": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "synthetic_e2e": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "local_real_acceptance_plan": {
+              "status": "PENDING",
+              "evidence_ids": []
+            }
+          },
+          "fields": {
+            "trading_date": {
+              "semantic_status": "VERIFIED_PROVIDER_SPECIFIC",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": [
+                "M22.TUSHARE.DAILY.DOC"
+              ]
+            },
+            "open": {
+              "semantic_status": "VERIFIED_PROVIDER_SPECIFIC",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": [
+                "M22.TUSHARE.DAILY.DOC"
+              ]
+            },
+            "high": {
+              "semantic_status": "VERIFIED_PROVIDER_SPECIFIC",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": [
+                "M22.TUSHARE.DAILY.DOC"
+              ]
+            },
+            "low": {
+              "semantic_status": "VERIFIED_PROVIDER_SPECIFIC",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": [
+                "M22.TUSHARE.DAILY.DOC"
+              ]
+            },
+            "close": {
+              "semantic_status": "VERIFIED_PROVIDER_SPECIFIC",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": [
+                "M22.TUSHARE.DAILY.DOC"
+              ]
+            },
+            "pre_close": {
+              "semantic_status": "VERIFIED_PROVIDER_SPECIFIC",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": [
+                "M22.TUSHARE.DAILY.DOC"
+              ]
+            },
+            "volume": {
+              "semantic_status": "VERIFIED_PROVIDER_SPECIFIC",
+              "unit_status": "VERIFIED_PROVIDER_SPECIFIC",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": "hand/lot (provider label); share conversion/effective rule not established",
+              "evidence_ids": [
+                "M22.TUSHARE.DAILY.DOC"
+              ]
+            },
+            "amount": {
+              "semantic_status": "VERIFIED_PROVIDER_SPECIFIC",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": "page labels thousand-unit amount; currency not established in captured field description",
+              "evidence_ids": [
+                "M22.TUSHARE.DAILY.DOC"
+              ]
+            },
+            "turnover_rate": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "change_percent": {
+              "semantic_status": "VERIFIED_PROVIDER_SPECIFIC",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": [
+                "M22.TUSHARE.DAILY.DOC"
+              ]
+            },
+            "adjustment_factor": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider_id": "tdx-local",
+      "provider_name": "Tongdaxin local export",
+      "provider_type": "local_desktop_export",
+      "official_status": "VERIFIED_PUBLIC",
+      "authentication_type": "desktop_application_license_unknown",
+      "license_status": "PENDING",
+      "allowed_usage": {
+        "status": "PENDING",
+        "values": [],
+        "evidence_ids": []
+      },
+      "market_coverage": {
+        "status": "PENDING",
+        "values": [
+          "XSHG",
+          "XSHE"
+        ],
+        "evidence_ids": []
+      },
+      "asset_type_coverage": {
+        "status": "PENDING",
+        "values": [
+          "equity"
+        ],
+        "evidence_ids": []
+      },
+      "dataset_coverage": {
+        "status": "INTERNAL_TESTED",
+        "values": [
+          "cn.a_share.daily_bars (synthetic file contract only)"
+        ],
+        "evidence_ids": [
+          "M22.TDX.PROJECT.SYNTHETIC.CONTRACT"
+        ]
+      },
+      "history_start": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "update_frequency": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "field_coverage": {
+        "status": "INTERNAL_TESTED",
+        "fields": [
+          "date",
+          "open_i32",
+          "high_i32",
+          "low_i32",
+          "close_i32",
+          "amount_f32",
+          "volume_u32",
+          "reserved_u32"
+        ],
+        "evidence_ids": [
+          "M22.TDX.PROJECT.SYNTHETIC.CONTRACT"
+        ]
+      },
+      "unit_status": "UNKNOWN",
+      "pit_status": "UNKNOWN",
+      "revision_support": "UNKNOWN",
+      "availability": "PENDING",
+      "adapter_readiness": "NOT_ADMITTED",
+      "evidence_references": [
+        "M22.TDX.HELP.PORTAL",
+        "M22.TDX.PROJECT.SYNTHETIC.CONTRACT"
+      ],
+      "datasets": [
+        {
+          "dataset_id": "cn.a_share.daily_bars",
+          "market_scope": [
+            "XSHG",
+            "XSHE"
+          ],
+          "required_uses": [
+            "read",
+            "retain_local",
+            "normalize_internal",
+            "display_local",
+            "backup_local"
+          ],
+          "required_fields": [
+            "trading_date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "amount"
+          ],
+          "gates": {
+            "source_identity": {
+              "status": "VERIFIED_PUBLIC",
+              "evidence_ids": [
+                "M22.TDX.HELP.PORTAL"
+              ]
+            },
+            "source_authorization": {
+              "status": "PENDING",
+              "evidence_ids": [
+                "M22.TDX.HELP.PORTAL"
+              ]
+            },
+            "instrument_mapping": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "raw_provenance": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "calendar": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "field_semantics": {
+              "status": "INTERNAL_TESTED",
+              "evidence_ids": [
+                "M22.TDX.PROJECT.SYNTHETIC.CONTRACT"
+              ]
+            },
+            "units_precision": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "revision_handling": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "pit_availability": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "quality_rules": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "synthetic_e2e": {
+              "status": "INTERNAL_TESTED",
+              "evidence_ids": [
+                "M22.TDX.PROJECT.SYNTHETIC.CONTRACT"
+              ],
+              "test_evidence": {
+                "test_records": [
+                  "backend/tests/market/test_day_import.py::DayImport.test_preview_publish_and_replay",
+                  "backend/tests/center/test_admission.py::TDXMappingContracts.test_synthetic_raw_values_are_retained_without_assumed_units_or_pit"
+                ],
+                "test_version": "M2.2-synthetic-e2e-v1",
+                "test_result": "PASS",
+                "scope": {
+                  "provider_id": "tdx-local",
+                  "dataset_id": "cn.a_share.daily_bars",
+                  "capability": "synthetic_e2e",
+                  "gate": "synthetic_e2e",
+                  "fields": [
+                    "trading_date",
+                    "open",
+                    "high",
+                    "low",
+                    "close",
+                    "volume",
+                    "amount"
+                  ]
+                }
+              }
+            },
+            "local_real_acceptance_plan": {
+              "status": "VERIFIED_PUBLIC",
+              "evidence_ids": [
+                "M22.PROJECT.LOCAL.TDX.PLAN"
+              ]
+            }
+          },
+          "fields": {
+            "trading_date": {
+              "semantic_status": "INTERNAL_TESTED",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": [
+                "M22.TDX.PROJECT.SYNTHETIC.CONTRACT"
+              ]
+            },
+            "open": {
+              "semantic_status": "INTERNAL_TESTED",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": [
+                "M22.TDX.PROJECT.SYNTHETIC.CONTRACT"
+              ]
+            },
+            "high": {
+              "semantic_status": "INTERNAL_TESTED",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": [
+                "M22.TDX.PROJECT.SYNTHETIC.CONTRACT"
+              ]
+            },
+            "low": {
+              "semantic_status": "INTERNAL_TESTED",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": [
+                "M22.TDX.PROJECT.SYNTHETIC.CONTRACT"
+              ]
+            },
+            "close": {
+              "semantic_status": "INTERNAL_TESTED",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": [
+                "M22.TDX.PROJECT.SYNTHETIC.CONTRACT"
+              ]
+            },
+            "pre_close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "volume": {
+              "semantic_status": "INTERNAL_TESTED",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": [
+                "M22.TDX.PROJECT.SYNTHETIC.CONTRACT"
+              ]
+            },
+            "amount": {
+              "semantic_status": "INTERNAL_TESTED",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": [
+                "M22.TDX.PROJECT.SYNTHETIC.CONTRACT"
+              ]
+            },
+            "turnover_rate": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "change_percent": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "adjustment_factor": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider_id": "tonghuashun",
+      "provider_name": "同花顺",
+      "provider_type": "commercial_vendor",
+      "official_status": "VERIFIED_PUBLIC",
+      "authentication_type": "product_account",
+      "license_status": "PENDING",
+      "allowed_usage": {
+        "status": "PENDING",
+        "values": [],
+        "evidence_ids": []
+      },
+      "market_coverage": {
+        "status": "PENDING",
+        "values": [
+          "XSHG",
+          "XSHE"
+        ],
+        "evidence_ids": []
+      },
+      "asset_type_coverage": {
+        "status": "PENDING",
+        "values": [
+          "equity"
+        ],
+        "evidence_ids": []
+      },
+      "dataset_coverage": {
+        "status": "PENDING",
+        "values": [
+          "cn.a_share.daily_bars"
+        ],
+        "evidence_ids": []
+      },
+      "history_start": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "update_frequency": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "field_coverage": {
+        "status": "UNKNOWN",
+        "fields": [],
+        "evidence_ids": []
+      },
+      "unit_status": "UNKNOWN",
+      "pit_status": "UNKNOWN",
+      "revision_support": "UNKNOWN",
+      "availability": "UNKNOWN",
+      "adapter_readiness": "NOT_ADMITTED",
+      "evidence_references": [
+        "M22.TDX.HELP.PORTAL"
+      ],
+      "datasets": [
+        {
+          "dataset_id": "cn.a_share.daily_bars",
+          "market_scope": [
+            "XSHG",
+            "XSHE"
+          ],
+          "required_uses": [
+            "read",
+            "retain_local",
+            "normalize_internal",
+            "display_local",
+            "backup_local"
+          ],
+          "required_fields": [
+            "trading_date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "amount"
+          ],
+          "gates": {
+            "source_identity": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "source_authorization": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "instrument_mapping": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "raw_provenance": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "calendar": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "field_semantics": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "units_precision": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "revision_handling": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "pit_availability": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "quality_rules": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "synthetic_e2e": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "local_real_acceptance_plan": {
+              "status": "PENDING",
+              "evidence_ids": []
+            }
+          },
+          "fields": {
+            "trading_date": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "open": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "high": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "low": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "pre_close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "volume": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "amount": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "turnover_rate": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "change_percent": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "adjustment_factor": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider_id": "akshare",
+      "provider_name": "AKShare",
+      "provider_type": "third_party_data_aggregator",
+      "official_status": "VERIFIED_PUBLIC",
+      "authentication_type": "python_package_no_vendor_account",
+      "license_status": "PENDING",
+      "allowed_usage": {
+        "status": "VERIFIED_PROVIDER_SPECIFIC",
+        "values": [
+          "research_interface_access",
+          "software_use_under_mit_code_license"
+        ],
+        "evidence_ids": [
+          "M22.AKSHARE.INTRO",
+          "M22.AKSHARE.CODE.LICENSE"
+        ],
+        "notes": "No upstream data rights inferred; commercial risk warning is explicit."
+      },
+      "market_coverage": {
+        "status": "PENDING",
+        "values": [
+          "XSHG",
+          "XSHE"
+        ],
+        "evidence_ids": []
+      },
+      "asset_type_coverage": {
+        "status": "PENDING",
+        "values": [
+          "equity"
+        ],
+        "evidence_ids": []
+      },
+      "dataset_coverage": {
+        "status": "PENDING",
+        "values": [
+          "cn.a_share.daily_bars"
+        ],
+        "evidence_ids": []
+      },
+      "history_start": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "update_frequency": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "field_coverage": {
+        "status": "UNKNOWN",
+        "fields": [],
+        "evidence_ids": []
+      },
+      "unit_status": "UNKNOWN",
+      "pit_status": "UNKNOWN",
+      "revision_support": "UNKNOWN",
+      "availability": "UNKNOWN",
+      "adapter_readiness": "NOT_ADMITTED",
+      "evidence_references": [
+        "M22.AKSHARE.INTRO",
+        "M22.AKSHARE.CODE.LICENSE"
+      ],
+      "datasets": [
+        {
+          "dataset_id": "cn.a_share.daily_bars",
+          "market_scope": [
+            "XSHG",
+            "XSHE"
+          ],
+          "required_uses": [
+            "read",
+            "retain_local",
+            "normalize_internal",
+            "display_local",
+            "backup_local"
+          ],
+          "required_fields": [
+            "trading_date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "amount"
+          ],
+          "gates": {
+            "source_identity": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "source_authorization": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "instrument_mapping": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "raw_provenance": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "calendar": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "field_semantics": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "units_precision": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "revision_handling": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "pit_availability": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "quality_rules": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "synthetic_e2e": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "local_real_acceptance_plan": {
+              "status": "PENDING",
+              "evidence_ids": []
+            }
+          },
+          "fields": {
+            "trading_date": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "open": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "high": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "low": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "pre_close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "volume": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "amount": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "turnover_rate": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "change_percent": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "adjustment_factor": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider_id": "baostock",
+      "provider_name": "BaoStock",
+      "provider_type": "provider_api_candidate",
+      "official_status": "VERIFIED_PUBLIC",
+      "authentication_type": "UNKNOWN",
+      "license_status": "PENDING",
+      "allowed_usage": {
+        "status": "PENDING",
+        "values": [],
+        "evidence_ids": []
+      },
+      "market_coverage": {
+        "status": "PENDING",
+        "values": [
+          "XSHG",
+          "XSHE"
+        ],
+        "evidence_ids": []
+      },
+      "asset_type_coverage": {
+        "status": "PENDING",
+        "values": [
+          "equity"
+        ],
+        "evidence_ids": []
+      },
+      "dataset_coverage": {
+        "status": "PENDING",
+        "values": [
+          "cn.a_share.daily_bars"
+        ],
+        "evidence_ids": []
+      },
+      "history_start": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "update_frequency": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "field_coverage": {
+        "status": "UNKNOWN",
+        "fields": [],
+        "evidence_ids": []
+      },
+      "unit_status": "UNKNOWN",
+      "pit_status": "UNKNOWN",
+      "revision_support": "UNKNOWN",
+      "availability": "UNKNOWN",
+      "adapter_readiness": "NOT_ADMITTED",
+      "evidence_references": [
+        "M22.BAOSTOCK.PUBLIC.PORTAL"
+      ],
+      "datasets": [
+        {
+          "dataset_id": "cn.a_share.daily_bars",
+          "market_scope": [
+            "XSHG",
+            "XSHE"
+          ],
+          "required_uses": [
+            "read",
+            "retain_local",
+            "normalize_internal",
+            "display_local",
+            "backup_local"
+          ],
+          "required_fields": [
+            "trading_date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "amount"
+          ],
+          "gates": {
+            "source_identity": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "source_authorization": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "instrument_mapping": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "raw_provenance": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "calendar": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "field_semantics": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "units_precision": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "revision_handling": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "pit_availability": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "quality_rules": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "synthetic_e2e": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "local_real_acceptance_plan": {
+              "status": "PENDING",
+              "evidence_ids": []
+            }
+          },
+          "fields": {
+            "trading_date": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "open": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "high": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "low": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "pre_close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "volume": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "amount": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "turnover_rate": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "change_percent": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "adjustment_factor": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider_id": "eastmoney",
+      "provider_name": "东方财富公开服务",
+      "provider_type": "public_financial_website",
+      "official_status": "VERIFIED_PUBLIC",
+      "authentication_type": "UNKNOWN",
+      "license_status": "PENDING",
+      "allowed_usage": {
+        "status": "PENDING",
+        "values": [],
+        "evidence_ids": []
+      },
+      "market_coverage": {
+        "status": "PENDING",
+        "values": [
+          "XSHG",
+          "XSHE"
+        ],
+        "evidence_ids": []
+      },
+      "asset_type_coverage": {
+        "status": "PENDING",
+        "values": [
+          "equity"
+        ],
+        "evidence_ids": []
+      },
+      "dataset_coverage": {
+        "status": "PENDING",
+        "values": [
+          "cn.a_share.daily_bars"
+        ],
+        "evidence_ids": []
+      },
+      "history_start": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "update_frequency": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "field_coverage": {
+        "status": "UNKNOWN",
+        "fields": [],
+        "evidence_ids": []
+      },
+      "unit_status": "UNKNOWN",
+      "pit_status": "UNKNOWN",
+      "revision_support": "UNKNOWN",
+      "availability": "UNKNOWN",
+      "adapter_readiness": "NOT_ADMITTED",
+      "evidence_references": [],
+      "datasets": [
+        {
+          "dataset_id": "cn.a_share.daily_bars",
+          "market_scope": [
+            "XSHG",
+            "XSHE"
+          ],
+          "required_uses": [
+            "read",
+            "retain_local",
+            "normalize_internal",
+            "display_local",
+            "backup_local"
+          ],
+          "required_fields": [
+            "trading_date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "amount"
+          ],
+          "gates": {
+            "source_identity": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "source_authorization": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "instrument_mapping": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "raw_provenance": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "calendar": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "field_semantics": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "units_precision": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "revision_handling": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "pit_availability": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "quality_rules": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "synthetic_e2e": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "local_real_acceptance_plan": {
+              "status": "PENDING",
+              "evidence_ids": []
+            }
+          },
+          "fields": {
+            "trading_date": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "open": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "high": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "low": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "pre_close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "volume": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "amount": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "turnover_rate": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "change_percent": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "adjustment_factor": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider_id": "wind",
+      "provider_name": "Wind",
+      "provider_type": "commercial_vendor",
+      "official_status": "VERIFIED_PUBLIC",
+      "authentication_type": "account_subscription_unknown",
+      "license_status": "PENDING",
+      "allowed_usage": {
+        "status": "PENDING",
+        "values": [],
+        "evidence_ids": []
+      },
+      "market_coverage": {
+        "status": "PENDING",
+        "values": [
+          "XSHG",
+          "XSHE"
+        ],
+        "evidence_ids": []
+      },
+      "asset_type_coverage": {
+        "status": "PENDING",
+        "values": [
+          "equity"
+        ],
+        "evidence_ids": []
+      },
+      "dataset_coverage": {
+        "status": "PENDING",
+        "values": [
+          "cn.a_share.daily_bars"
+        ],
+        "evidence_ids": []
+      },
+      "history_start": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "update_frequency": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "field_coverage": {
+        "status": "UNKNOWN",
+        "fields": [],
+        "evidence_ids": []
+      },
+      "unit_status": "UNKNOWN",
+      "pit_status": "UNKNOWN",
+      "revision_support": "UNKNOWN",
+      "availability": "UNKNOWN",
+      "adapter_readiness": "NOT_ADMITTED",
+      "evidence_references": [
+        "M22.WIND.PRODUCT.PORTAL"
+      ],
+      "datasets": [
+        {
+          "dataset_id": "cn.a_share.daily_bars",
+          "market_scope": [
+            "XSHG",
+            "XSHE"
+          ],
+          "required_uses": [
+            "read",
+            "retain_local",
+            "normalize_internal",
+            "display_local",
+            "backup_local"
+          ],
+          "required_fields": [
+            "trading_date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "amount"
+          ],
+          "gates": {
+            "source_identity": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "source_authorization": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "instrument_mapping": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "raw_provenance": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "calendar": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "field_semantics": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "units_precision": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "revision_handling": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "pit_availability": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "quality_rules": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "synthetic_e2e": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "local_real_acceptance_plan": {
+              "status": "PENDING",
+              "evidence_ids": []
+            }
+          },
+          "fields": {
+            "trading_date": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "open": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "high": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "low": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "pre_close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "volume": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "amount": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "turnover_rate": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "change_percent": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "adjustment_factor": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider_id": "choice",
+      "provider_name": "Choice",
+      "provider_type": "commercial_vendor",
+      "official_status": "VERIFIED_PUBLIC",
+      "authentication_type": "account_subscription_unknown",
+      "license_status": "PENDING",
+      "allowed_usage": {
+        "status": "PENDING",
+        "values": [],
+        "evidence_ids": []
+      },
+      "market_coverage": {
+        "status": "PENDING",
+        "values": [
+          "XSHG",
+          "XSHE"
+        ],
+        "evidence_ids": []
+      },
+      "asset_type_coverage": {
+        "status": "PENDING",
+        "values": [
+          "equity"
+        ],
+        "evidence_ids": []
+      },
+      "dataset_coverage": {
+        "status": "PENDING",
+        "values": [
+          "cn.a_share.daily_bars"
+        ],
+        "evidence_ids": []
+      },
+      "history_start": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "update_frequency": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "field_coverage": {
+        "status": "UNKNOWN",
+        "fields": [],
+        "evidence_ids": []
+      },
+      "unit_status": "UNKNOWN",
+      "pit_status": "UNKNOWN",
+      "revision_support": "UNKNOWN",
+      "availability": "UNKNOWN",
+      "adapter_readiness": "NOT_ADMITTED",
+      "evidence_references": [
+        "M22.CHOICE.PRODUCT.PORTAL"
+      ],
+      "datasets": [
+        {
+          "dataset_id": "cn.a_share.daily_bars",
+          "market_scope": [
+            "XSHG",
+            "XSHE"
+          ],
+          "required_uses": [
+            "read",
+            "retain_local",
+            "normalize_internal",
+            "display_local",
+            "backup_local"
+          ],
+          "required_fields": [
+            "trading_date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "amount"
+          ],
+          "gates": {
+            "source_identity": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "source_authorization": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "instrument_mapping": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "raw_provenance": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "calendar": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "field_semantics": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "units_precision": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "revision_handling": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "pit_availability": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "quality_rules": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "synthetic_e2e": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "local_real_acceptance_plan": {
+              "status": "PENDING",
+              "evidence_ids": []
+            }
+          },
+          "fields": {
+            "trading_date": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "open": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "high": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "low": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "pre_close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "volume": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "amount": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "turnover_rate": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "change_percent": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "adjustment_factor": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider_id": "ifind",
+      "provider_name": "iFinD",
+      "provider_type": "commercial_vendor",
+      "official_status": "VERIFIED_PUBLIC",
+      "authentication_type": "account_subscription_unknown",
+      "license_status": "PENDING",
+      "allowed_usage": {
+        "status": "PENDING",
+        "values": [],
+        "evidence_ids": []
+      },
+      "market_coverage": {
+        "status": "PENDING",
+        "values": [
+          "XSHG",
+          "XSHE"
+        ],
+        "evidence_ids": []
+      },
+      "asset_type_coverage": {
+        "status": "PENDING",
+        "values": [
+          "equity"
+        ],
+        "evidence_ids": []
+      },
+      "dataset_coverage": {
+        "status": "PENDING",
+        "values": [
+          "cn.a_share.daily_bars"
+        ],
+        "evidence_ids": []
+      },
+      "history_start": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "update_frequency": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "field_coverage": {
+        "status": "UNKNOWN",
+        "fields": [],
+        "evidence_ids": []
+      },
+      "unit_status": "UNKNOWN",
+      "pit_status": "UNKNOWN",
+      "revision_support": "UNKNOWN",
+      "availability": "UNKNOWN",
+      "adapter_readiness": "NOT_ADMITTED",
+      "evidence_references": [
+        "M22.IFIND.PRODUCT.PORTAL"
+      ],
+      "datasets": [
+        {
+          "dataset_id": "cn.a_share.daily_bars",
+          "market_scope": [
+            "XSHG",
+            "XSHE"
+          ],
+          "required_uses": [
+            "read",
+            "retain_local",
+            "normalize_internal",
+            "display_local",
+            "backup_local"
+          ],
+          "required_fields": [
+            "trading_date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "amount"
+          ],
+          "gates": {
+            "source_identity": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "source_authorization": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "instrument_mapping": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "raw_provenance": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "calendar": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "field_semantics": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "units_precision": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "revision_handling": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "pit_availability": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "quality_rules": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "synthetic_e2e": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "local_real_acceptance_plan": {
+              "status": "PENDING",
+              "evidence_ids": []
+            }
+          },
+          "fields": {
+            "trading_date": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "open": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "high": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "low": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "pre_close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "volume": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "amount": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "turnover_rate": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "change_percent": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "adjustment_factor": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider_id": "sse",
+      "provider_name": "上海证券交易所",
+      "provider_type": "exchange_official_publication",
+      "official_status": "VERIFIED_OFFICIAL",
+      "authentication_type": "public_site; data-product-terms-unknown",
+      "license_status": "PENDING",
+      "allowed_usage": {
+        "status": "PENDING",
+        "values": [],
+        "evidence_ids": []
+      },
+      "market_coverage": {
+        "status": "PENDING",
+        "values": [
+          "XSHG",
+          "XSHE"
+        ],
+        "evidence_ids": []
+      },
+      "asset_type_coverage": {
+        "status": "PENDING",
+        "values": [
+          "equity"
+        ],
+        "evidence_ids": []
+      },
+      "dataset_coverage": {
+        "status": "VERIFIED_OFFICIAL",
+        "values": [
+          "aggregate daily stock overview; not per-security OHLCV history"
+        ],
+        "evidence_ids": [
+          "M22.SSE.DAILY.OVERVIEW"
+        ]
+      },
+      "history_start": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "update_frequency": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "field_coverage": {
+        "status": "UNKNOWN",
+        "fields": [],
+        "evidence_ids": []
+      },
+      "unit_status": "UNKNOWN",
+      "pit_status": "UNKNOWN",
+      "revision_support": "UNKNOWN",
+      "availability": "UNKNOWN",
+      "adapter_readiness": "NOT_ADMITTED",
+      "evidence_references": [
+        "M22.SSE.RULES.PORTAL",
+        "M22.SSE.DAILY.OVERVIEW"
+      ],
+      "datasets": [
+        {
+          "dataset_id": "cn.a_share.daily_bars",
+          "market_scope": [
+            "XSHG",
+            "XSHE"
+          ],
+          "required_uses": [
+            "read",
+            "retain_local",
+            "normalize_internal",
+            "display_local",
+            "backup_local"
+          ],
+          "required_fields": [
+            "trading_date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "amount"
+          ],
+          "gates": {
+            "source_identity": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "source_authorization": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "instrument_mapping": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "raw_provenance": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "calendar": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "field_semantics": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "units_precision": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "revision_handling": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "pit_availability": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "quality_rules": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "synthetic_e2e": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "local_real_acceptance_plan": {
+              "status": "PENDING",
+              "evidence_ids": []
+            }
+          },
+          "fields": {
+            "trading_date": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "open": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "high": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "low": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "pre_close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "volume": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "amount": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "turnover_rate": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "change_percent": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "adjustment_factor": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider_id": "szse",
+      "provider_name": "深圳证券交易所",
+      "provider_type": "exchange_official_publication",
+      "official_status": "VERIFIED_OFFICIAL",
+      "authentication_type": "public_site; data-product-terms-unknown",
+      "license_status": "PENDING",
+      "allowed_usage": {
+        "status": "PENDING",
+        "values": [],
+        "evidence_ids": []
+      },
+      "market_coverage": {
+        "status": "PENDING",
+        "values": [
+          "XSHG",
+          "XSHE"
+        ],
+        "evidence_ids": []
+      },
+      "asset_type_coverage": {
+        "status": "PENDING",
+        "values": [
+          "equity"
+        ],
+        "evidence_ids": []
+      },
+      "dataset_coverage": {
+        "status": "VERIFIED_OFFICIAL",
+        "values": [
+          "licensed quote product categories listed by official SZSI; per-security daily historical feed scope not established"
+        ],
+        "evidence_ids": [
+          "M22.SZSI.QUOTE.LICENSE.CATALOG"
+        ]
+      },
+      "history_start": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "update_frequency": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "field_coverage": {
+        "status": "UNKNOWN",
+        "fields": [],
+        "evidence_ids": []
+      },
+      "unit_status": "UNKNOWN",
+      "pit_status": "UNKNOWN",
+      "revision_support": "UNKNOWN",
+      "availability": "UNKNOWN",
+      "adapter_readiness": "NOT_ADMITTED",
+      "evidence_references": [
+        "M22.SZSE.RULES.PORTAL",
+        "M22.SZSI.QUOTE.LICENSE.CATALOG"
+      ],
+      "datasets": [
+        {
+          "dataset_id": "cn.a_share.daily_bars",
+          "market_scope": [
+            "XSHG",
+            "XSHE"
+          ],
+          "required_uses": [
+            "read",
+            "retain_local",
+            "normalize_internal",
+            "display_local",
+            "backup_local"
+          ],
+          "required_fields": [
+            "trading_date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "amount"
+          ],
+          "gates": {
+            "source_identity": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "source_authorization": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "instrument_mapping": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "raw_provenance": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "calendar": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "field_semantics": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "units_precision": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "revision_handling": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "pit_availability": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "quality_rules": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "synthetic_e2e": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "local_real_acceptance_plan": {
+              "status": "PENDING",
+              "evidence_ids": []
+            }
+          },
+          "fields": {
+            "trading_date": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "open": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "high": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "low": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "pre_close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "volume": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "amount": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "turnover_rate": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "change_percent": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "adjustment_factor": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider_id": "bse",
+      "provider_name": "北京证券交易所",
+      "provider_type": "exchange_official_publication",
+      "official_status": "VERIFIED_PUBLIC",
+      "authentication_type": "public_site; data-product-terms-unknown",
+      "license_status": "PENDING",
+      "allowed_usage": {
+        "status": "PENDING",
+        "values": [],
+        "evidence_ids": []
+      },
+      "market_coverage": {
+        "status": "PENDING",
+        "values": [
+          "XSHG",
+          "XSHE"
+        ],
+        "evidence_ids": []
+      },
+      "asset_type_coverage": {
+        "status": "PENDING",
+        "values": [
+          "equity"
+        ],
+        "evidence_ids": []
+      },
+      "dataset_coverage": {
+        "status": "PENDING",
+        "values": [
+          "cn.a_share.daily_bars"
+        ],
+        "evidence_ids": []
+      },
+      "history_start": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "update_frequency": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "field_coverage": {
+        "status": "UNKNOWN",
+        "fields": [],
+        "evidence_ids": []
+      },
+      "unit_status": "UNKNOWN",
+      "pit_status": "UNKNOWN",
+      "revision_support": "UNKNOWN",
+      "availability": "UNKNOWN",
+      "adapter_readiness": "NOT_ADMITTED",
+      "evidence_references": [
+        "M22.BSE.PUBLIC.PORTAL"
+      ],
+      "datasets": [
+        {
+          "dataset_id": "cn.a_share.daily_bars",
+          "market_scope": [
+            "XSHG",
+            "XSHE"
+          ],
+          "required_uses": [
+            "read",
+            "retain_local",
+            "normalize_internal",
+            "display_local",
+            "backup_local"
+          ],
+          "required_fields": [
+            "trading_date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "amount"
+          ],
+          "gates": {
+            "source_identity": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "source_authorization": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "instrument_mapping": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "raw_provenance": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "calendar": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "field_semantics": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "units_precision": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "revision_handling": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "pit_availability": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "quality_rules": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "synthetic_e2e": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "local_real_acceptance_plan": {
+              "status": "PENDING",
+              "evidence_ids": []
+            }
+          },
+          "fields": {
+            "trading_date": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "open": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "high": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "low": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "pre_close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "volume": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "amount": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "turnover_rate": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "change_percent": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "adjustment_factor": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider_id": "csdc",
+      "provider_name": "中国结算",
+      "provider_type": "official_clearing_depository",
+      "official_status": "VERIFIED_OFFICIAL",
+      "authentication_type": "public_site; data-product-terms-unknown",
+      "license_status": "PENDING",
+      "allowed_usage": {
+        "status": "PENDING",
+        "values": [],
+        "evidence_ids": []
+      },
+      "market_coverage": {
+        "status": "PENDING",
+        "values": [
+          "XSHG",
+          "XSHE"
+        ],
+        "evidence_ids": []
+      },
+      "asset_type_coverage": {
+        "status": "PENDING",
+        "values": [
+          "equity"
+        ],
+        "evidence_ids": []
+      },
+      "dataset_coverage": {
+        "status": "PENDING",
+        "values": [
+          "cn.a_share.daily_bars"
+        ],
+        "evidence_ids": []
+      },
+      "history_start": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "update_frequency": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "field_coverage": {
+        "status": "UNKNOWN",
+        "fields": [],
+        "evidence_ids": []
+      },
+      "unit_status": "UNKNOWN",
+      "pit_status": "UNKNOWN",
+      "revision_support": "UNKNOWN",
+      "availability": "UNKNOWN",
+      "adapter_readiness": "NOT_ADMITTED",
+      "evidence_references": [
+        "M22.CSDC.PUBLIC.PORTAL"
+      ],
+      "datasets": [
+        {
+          "dataset_id": "cn.a_share.daily_bars",
+          "market_scope": [
+            "XSHG",
+            "XSHE"
+          ],
+          "required_uses": [
+            "read",
+            "retain_local",
+            "normalize_internal",
+            "display_local",
+            "backup_local"
+          ],
+          "required_fields": [
+            "trading_date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "amount"
+          ],
+          "gates": {
+            "source_identity": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "source_authorization": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "instrument_mapping": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "raw_provenance": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "calendar": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "field_semantics": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "units_precision": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "revision_handling": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "pit_availability": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "quality_rules": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "synthetic_e2e": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "local_real_acceptance_plan": {
+              "status": "PENDING",
+              "evidence_ids": []
+            }
+          },
+          "fields": {
+            "trading_date": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "open": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "high": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "low": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "pre_close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "volume": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "amount": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "turnover_rate": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "change_percent": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "adjustment_factor": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider_id": "csrc",
+      "provider_name": "中国证监会公开信息",
+      "provider_type": "regulator_publication",
+      "official_status": "VERIFIED_OFFICIAL",
+      "authentication_type": "public_site",
+      "license_status": "PENDING",
+      "allowed_usage": {
+        "status": "PENDING",
+        "values": [],
+        "evidence_ids": []
+      },
+      "market_coverage": {
+        "status": "PENDING",
+        "values": [
+          "XSHG",
+          "XSHE"
+        ],
+        "evidence_ids": []
+      },
+      "asset_type_coverage": {
+        "status": "PENDING",
+        "values": [
+          "equity"
+        ],
+        "evidence_ids": []
+      },
+      "dataset_coverage": {
+        "status": "PENDING",
+        "values": [
+          "cn.a_share.daily_bars"
+        ],
+        "evidence_ids": []
+      },
+      "history_start": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "update_frequency": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": []
+      },
+      "field_coverage": {
+        "status": "UNKNOWN",
+        "fields": [],
+        "evidence_ids": []
+      },
+      "unit_status": "UNKNOWN",
+      "pit_status": "UNKNOWN",
+      "revision_support": "UNKNOWN",
+      "availability": "UNKNOWN",
+      "adapter_readiness": "NOT_ADMITTED",
+      "evidence_references": [
+        "M22.CSRC.PUBLIC.PORTAL"
+      ],
+      "datasets": [
+        {
+          "dataset_id": "cn.a_share.daily_bars",
+          "market_scope": [
+            "XSHG",
+            "XSHE"
+          ],
+          "required_uses": [
+            "read",
+            "retain_local",
+            "normalize_internal",
+            "display_local",
+            "backup_local"
+          ],
+          "required_fields": [
+            "trading_date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "amount"
+          ],
+          "gates": {
+            "source_identity": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "source_authorization": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "instrument_mapping": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "raw_provenance": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "calendar": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "field_semantics": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "units_precision": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "revision_handling": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "pit_availability": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "quality_rules": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "synthetic_e2e": {
+              "status": "PENDING",
+              "evidence_ids": []
+            },
+            "local_real_acceptance_plan": {
+              "status": "PENDING",
+              "evidence_ids": []
+            }
+          },
+          "fields": {
+            "trading_date": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "open": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "high": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "low": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "pre_close": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "volume": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "amount": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "turnover_rate": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "change_percent": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            },
+            "adjustment_factor": {
+              "semantic_status": "UNKNOWN",
+              "unit_status": "UNKNOWN",
+              "precision_status": "UNKNOWN",
+              "pit_status": "UNKNOWN",
+              "raw_unit": null,
+              "evidence_ids": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
