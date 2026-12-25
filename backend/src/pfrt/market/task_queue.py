@@ -264,7 +264,7 @@ class TaskQueue:
             return cur.rowcount==1
 
     @contextmanager
-    def commit_fence(self, task_id, attempt):
+    def commit_fence(self, task_id, attempt, *, final=True):
         """Hold the queue's cross-process write lock across a DayStore commit."""
         with self._lock, self._db() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -290,6 +290,8 @@ class TaskQueue:
                 db.rollback()
                 raise
             else:
+                if not final:
+                    db.execute("UPDATE tasks SET commit_started=0 WHERE task_id=? AND attempts=?",(task_id,attempt))
                 db.commit()
 
     def retry(self, task_id):
@@ -299,7 +301,7 @@ class TaskQueue:
         with self._lock,self._db() as db:
             db.execute('BEGIN IMMEDIATE')
             previous=db.execute('SELECT * FROM tasks WHERE task_id=?',(task_id,)).fetchone()
-            if not previous or previous['state']!='failed':raise ValueError('TASK_NOT_RETRYABLE')
+            if not previous or (previous['state']!='failed' and not (previous['kind']=='PROVIDER_INGEST' and previous['state']=='cancelled')):raise ValueError('TASK_NOT_RETRYABLE')
             key='retry-'+task_id
             existing=db.execute('SELECT * FROM tasks WHERE idempotency_key=?',(key,)).fetchone()
             if existing:

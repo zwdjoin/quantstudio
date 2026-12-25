@@ -106,7 +106,8 @@ def context_for(queue,task,guard=None):
         CancellationToken(lambda:bool(queue.get(ident)['cancel_requested'])),
         lambda:queue.lease_valid(ident,attempt),
         lambda p:queue.set_progress(ident,p,attempt),
-        guard or (lambda:queue.commit_fence(ident,attempt)))
+        guard or (lambda:queue.commit_fence(ident,attempt)),
+        guard or (lambda:queue.commit_fence(ident,attempt,final=False)))
 
 
 def check_crash_replay(tmp):
@@ -260,7 +261,7 @@ def check_disk_full(tmp):
     worker=Worker(q,{'PROVIDER_INGEST':ProviderIngestHandler(catalog,dest,lambda _:True)},
                   max_attempts=1)
     usage=namedtuple('usage','total used free')(100,100,0)
-    with patch('pfrt.datasets.provider_ingestion.shutil.disk_usage',return_value=usage):
+    with patch('pfrt.datasets.provider_checkpoint.shutil.disk_usage',return_value=usage):
         assert run(q,worker,request())['state']=='failed'
     assert versions(dest)['total']==0
 

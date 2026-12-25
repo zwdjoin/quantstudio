@@ -86,7 +86,7 @@ def _row(row, request):
     return canonical([instrument,date]), canonical(row)
 
 
-def ingest(payload, catalog, destination, context, enabled):
+def _ingest_legacy(payload, catalog, destination, context, enabled):
     payload, request=validate(payload,catalog,enabled)
     root=external_root(destination)/'tdx-raw'
     provider=catalog[0]._entries[payload['provider']].provider
@@ -214,6 +214,15 @@ def ingest(payload, catalog, destination, context, enabled):
         return summary
 
 
+def ingest(payload,catalog,destination,context,enabled):
+    normalized,_=validate(payload,catalog,enabled)
+    provider=catalog[0]._entries[normalized['provider']].provider
+    if getattr(provider,'stable_cursor',False) is True:
+        from .provider_checkpoint import ingest_checkpointed
+        return ingest_checkpointed(normalized,catalog,destination,context,enabled)
+    return _ingest_legacy(normalized,catalog,destination,context,enabled)
+
+
 class ProviderIngestHandler:
     def __init__(self,catalog,destination,enabled):
         self.catalog=catalog;self.destination=destination;self.enabled=enabled
@@ -241,9 +250,9 @@ def versions(destination,limit=50,offset=0):
     with _store_lock(root), closing(sqlite3.connect(catalog.as_uri()+'?mode=ro',uri=True)) as db:
         if not db.execute("SELECT 1 FROM sqlite_master WHERE name='provider_raw_versions'").fetchone():
             return {'items':[],'total':0}
-        total=db.execute('SELECT count(*) FROM provider_raw_versions').fetchone()[0]
+        total=db.execute("SELECT count(*) FROM provider_raw_versions WHERE json_extract(manifest,'$.schema')=?",(VERSION,)).fetchone()[0]
         items=[]
-        for version,text in db.execute('SELECT version,manifest FROM provider_raw_versions ORDER BY rowid DESC LIMIT ? OFFSET ?',(limit,offset)):
+        for version,text in db.execute("SELECT version,manifest FROM provider_raw_versions WHERE json_extract(manifest,'$.schema')=? ORDER BY rowid DESC LIMIT ? OFFSET ?",(VERSION,limit,offset)):
             m=json.loads(text)
             items.append(dict(m['summary'],previous=m['previous'],scope=m['scope'],partitions=len(m['parts'])))
         return dict(items=items,total=total)

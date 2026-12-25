@@ -29,8 +29,16 @@ class ExecutionContext:
     lease_guard:Callable[[],bool]
     progress_reporter:Callable[[dict],bool]
     commit_guard:Callable[[],ContextManager[None]]
+    checkpoint_guard:Optional[Callable[[],ContextManager[None]]]=None
     def check_lease(self):
         if not self.lease_guard(): raise LeaseLost()
+    @contextmanager
+    def before_checkpoint(self):
+        self.cancellation_token.raise_if_cancelled()
+        if self.checkpoint_guard is None:raise ValueError('CHECKPOINT_GUARD_REQUIRED')
+        with self.checkpoint_guard():
+            yield
+
     @contextmanager
     def before_commit(self):
         self.cancellation_token.raise_if_cancelled()
