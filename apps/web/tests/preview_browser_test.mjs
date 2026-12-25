@@ -1,3 +1,4 @@
+import { browserExecutable } from './browser_executable.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -14,7 +15,7 @@ const { chromium } = require('playwright-core');
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const webPort = Number(process.env.PREVIEW_WEB_PORT || 5184);
 const url = process.env.PREVIEW_WEB_URL || `http://127.0.0.1:${webPort}/`;
-const executablePath = process.env.CHROMIUM_EXECUTABLE || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath());
+const executablePath = browserExecutable();
 const previewPath = 'http://127.0.0.1:8785/api/v1/preview';
 const bytes = Buffer.from(JSON.stringify({ selected: true, synthetic: true }));
 const digest = createHash('sha256').update(bytes).digest('hex');
@@ -49,6 +50,7 @@ try {
   await page.route('http://127.0.0.1:8785/**', async route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
+    if (path === '/api/v1/catalog') return route.fulfill({json:{free_bytes:0,versions:[],sources:[]}});
     if (path === '/api/v1/local-day') {
       if (++directoryRequests === 1) return route.fulfill({status:404});
       return route.fulfill({json:{version,files:1,partitions:1,records:1,quarantined:0}});
@@ -100,7 +102,7 @@ try {
   });
 
   await page.goto(url);
-  await page.getByRole('button', { name: '数据中心' }).click();
+  await page.getByLabel('API 集成工作区').selectOption('数据中心API');
   const raw = page.getByLabel('本机原始日线');
   await raw.waitFor();
   assert.equal(directoryRequests,0);
