@@ -94,3 +94,46 @@ class TimestampCompatibility(unittest.TestCase):
         from pfrt.market.task_queue import _parse, _stamp
         value = datetime(2024, 2, 29, 12, 30, tzinfo=timezone.utc)
         self.assertEqual(_parse(_stamp(value)), value)
+
+class RecoveryBoundaryTests(unittest.TestCase):
+    def test_legacy_queued_cancel_request_is_terminalized(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'queue.sqlite'
+            queue=TaskQueue(path)
+            task,_=queue.enqueue('sync',{},'legacy')
+            with queue._db() as db:
+                db.execute('UPDATE tasks SET cancel_requested=1 WHERE task_id=?',(task['task_id'],))
+            restarted=TaskQueue(path)
+            self.assertEqual(restarted.get(task['task_id'])['state'],'cancelled')
+            self.assertIsNone(restarted.claim())
+            self.assertEqual(restarted.events(task['task_id'])[-1]['code'],'USER_CANCELLED')
+
+    def test_cancelled_expired_lease_is_terminal_on_restart_or_claim(self):
+        from datetime import datetime, timedelta, timezone
+        from pfrt.market.task_queue import _stamp
+        for restart in (False, True):
+            with self.subTest(restart=restart), tempfile.TemporaryDirectory() as tmp:
+                path=Path(tmp)/'queue.sqlite'
+                queue=TaskQueue(path)
+                task,_=queue.enqueue('sync',{},'cancel-crash')
+                claim=queue.claim()
+                self.assertTrue(queue.cancel(task['task_id']))
+                with queue._db() as db:
+                    db.execute('UPDATE tasks SET lease_until=? WHERE task_id=?',
+                               (_stamp(datetime.now(timezone.utc)-timedelta(seconds=1)),task['task_id']))
+                recovered=TaskQueue(path) if restart else queue
+                self.assertIsNone(recovered.claim())
+                self.assertEqual(recovered.get(task['task_id'])['state'],'cancelled')
+                self.assertEqual(recovered.events(task['task_id'])[-1]['code'],'USER_CANCELLED')
+                self.assertFalse(recovered.heartbeat(task['task_id'],claim['attempts']))
+
+    def test_delayed_retry_does_not_block_ready_work(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            queue=TaskQueue(Path(tmp)/'queue.sqlite')
+            first,_=queue.enqueue('sync',{},'delayed')
+            claim=queue.claim()
+            self.assertTrue(queue.finish(first['task_id'],error_code='TIMEOUT',
+                                         retry_after_seconds=3600,attempt=claim['attempts']))
+            ready,_=queue.enqueue('sync',{},'ready')
+            self.assertEqual(queue.claim()['task_id'],ready['task_id'])
+            self.assertEqual(queue.get(first['task_id'])['state'],'queued')
