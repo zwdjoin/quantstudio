@@ -1,0 +1,11 @@
+﻿产品与依据,接口与范围,历史覆盖,字段含义,单位与精度,更新与延迟,修订与回填
+通达信 TQ · tx mx,Python、HTTP 文档，股票行情及财务，get_index_stocks 指数成分,有历史，首日及退市覆盖 U,get_sector_list 板块列表，成分生效时间 U,价格量额 U,有实时产品，延迟 U,成分历史快照 U
+同花顺 iFinD · th ix,THS_HF 高频，THS_DS 日期序列,示例含 2018 报告期、2025 分时，最早日 U,ths_total_assets_pit_stock 总资产 PIT 示例,币种、倍率、小数位 U,秒级频率，送达延迟 U,changeDateList 示例可查变化，历史版本完整性 U
+东方财富 Choice · em,Python 等，基本面、财务及序列数据，见首页 meta description,起点及粒度 U,具体指标代码 U，不能套用 AKShare,U,U,U
+AKShare 1.20.88 · aq,stock_zh_a_hist_em 沪深京 A 股，日周月,按代码与日期范围，首日 U,日期为交易日，代码缺市场，adjust 默认不复权,量 int64 手，额 float64 元，涨跌幅 %，价格小数位 U,日更，收盘后取，分钟延迟 U,qfq 随权益事件重算历史，原始更正日志 U
+Tushare Pro · tu,daily 未复权，停牌无行,单次 6000 行，非起始年承诺,vol 和 amount 排除盘后，ah_vol 和 ah_amount 另取,量手、额千元，float，固定精度 U,交易日 15–16 时入库，非逐行 SLA,更正时间 U
+Tushare Pro · ti tf tdv,income、forecast、dividend,分红自 2000-01-01，另两项首日 U,见 PIT 表，cash_div 税后每股分红,cash_div 元，float，日期日级,预告和分红每日 20–21 时更新，利润表延迟 U,更新标识或首次公告日不足以重建版本链
+BaoStock · bp,query_history_k_data_plus 发布包示例,示例 2025-06 至 12，边界 U,frequency=d 日线，adjustflag 3 不复权、2 前复权,volume、amount 单位和精度 U,U,前复权可选，版本时间 U
+上交所 · h6 §3.3.11、5.2.2,连续竞价即时行情定义，接入 API U,历史起点 U,前收、最新成交、日高低、累计量额、五档价量,A 股一般申报价最小变动 0.01 元，传输精度 U,即时行情，链路延迟 U,行情更正日志 U
+深交所 · z6 §3.3.11、5.1–5.2,即时行情及日周月年报，接入 API U,历史起点 U,连续竞价五档及累计量额，集合竞价参考价、匹配和未匹配量,A 股一般申报价最小变动 0.01 元，传输精度 U,即时行情，链路延迟 U,行情更正日志 U
+世界银行 WDI · wi wd bd,Indicators API V2，中国宏观补充,页面横轴 1960–2025，逐年完整性 U,NY.GDP.MKTP.CD 中国 GDP,当年美元，年频，舍入 U,逐期发布日期 U,旧版可用时间 U
