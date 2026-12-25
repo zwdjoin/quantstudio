@@ -1,0 +1,151 @@
+"""Scoped usage evidence and bounded local Provider access."""
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import re
+import threading
+import time
+
+USES=frozenset(('read_local','retain_local','derive','display_local','cloud_sync','ai_process'))
+HEX=re.compile(r'[a-f0-9]{64}')
+
+
+@dataclass(frozen=True)
+class UsageEvidence:
+    provider: str
+    dataset: str
+    use: str
+    evidence_sha256: str
+    approved_by: str
+    status: str
+    expires_at: str|None=None
+
+    def permits(self, provider, dataset, use, now):
+        if (self.provider,self.dataset,self.use)!=(provider,dataset,use) or use not in USES:
+            return False
+        if self.status!='APPROVED' or not HEX.fullmatch(self.evidence_sha256 or '') or not self.approved_by:
+            return False
+        if self.expires_at is None:return True
+        try:
+            expiry=datetime.fromisoformat(self.expires_at.replace('Z','+00:00'))
+            return expiry.tzinfo is not None and now<expiry
+        except (ValueError,TypeError):return False
+
+
+class UsagePolicy:
+    """Operator-managed snapshot. Missing, conflicting or revoked evidence denies use."""
+    def __init__(self, evidence=()):
+        self._entries=tuple(evidence)
+        for item in self._entries:
+            if not isinstance(item,UsageEvidence) or item.use not in USES:
+                raise ValueError('USAGE_EVIDENCE')
+
+    def allowed(self,provider,dataset,use,now=None):
+        if use not in USES:return False
+        matches=[e for e in self._entries if (e.provider,e.dataset,e.use)==(provider,dataset,use)]
+        return len(matches)==1 and matches[0].permits(provider,dataset,use,now or datetime.now(timezone.utc))
+
+    def require(self,provider,dataset,use):
+        if not self.allowed(provider,dataset,use):raise PermissionError('USAGE_NOT_AUTHORIZED')
+
+
+class ProviderAccess:
+    """Bounded, cooperative access to the existing registry. Logs contain metadata only."""
+    def __init__(self,registry,policy,*,min_interval=0.0,max_pages=1000,log=lambda event:None):
+        if min_interval<0 or type(max_pages) is not int or max_pages<1:raise ValueError('ACCESS_LIMIT')
+        self.registry=registry;self.policy=policy;self.interval=min_interval;self.max_pages=max_pages
+        self.log=log;self._lock=threading.Lock();self._next=0.0
+
+    def batches(self,source,request,*,cancelled=lambda:False):
+        self.policy.require(source,request.dataset,'read_local')
+        iterator=iter(self.registry.fetch_batches(source,request,cancelled=cancelled))
+        for _ in range(self.max_pages):
+            with self._lock:
+                while time.monotonic()<self._next:
+                    if cancelled():raise RuntimeError('PROVIDER_CANCELLED')
+                    time.sleep(min(.05,max(0,self._next-time.monotonic())))
+                self._next=time.monotonic()+self.interval
+            if cancelled():raise RuntimeError('PROVIDER_CANCELLED')
+            self.policy.require(source,request.dataset,'read_local')
+            try:batch=next(iterator)
+            except StopIteration:return
+            self.log({'provider':source,'dataset':request.dataset,'records':len(batch.records),'event':'PAGE_READ'})
+            yield batch
+            if batch.next_cursor is None:return
+        raise RuntimeError('PROVIDER_PAGE_LIMIT')
+
+
+def load_local_providers(path):
+    """Load trusted operator configuration; never accept this document over HTTP."""
+    import json
+    from pathlib import Path
+    from .local_tabular import CsvProvider, SqliteProvider
+    from .provider import Authorization
+    from .registry import ProviderRegistry
+    config=json.loads(Path(path).read_text(encoding='utf-8'))
+    if not isinstance(config,dict) or set(config)!={'providers','usage_evidence'}:
+        raise ValueError('PROVIDER_CONFIG')
+    policy=UsagePolicy(UsageEvidence(**entry) for entry in config['usage_evidence'])
+    registry=ProviderRegistry(synthetic=False)
+    entries={}
+    for entry in config['providers']:
+        if not isinstance(entry,dict) or set(entry)!={'type','path','authorization','capabilities'}:
+            raise ValueError('PROVIDER_CONFIG')
+        cls={'CSV':CsvProvider,'SQLITE':SqliteProvider}.get(entry['type'])
+        if cls is None:raise ValueError('PROVIDER_TYPE')
+        auth=dict(entry['authorization'])
+        if not isinstance(auth.get('datasets'),list) or auth.get('synthetic',False) is not False:
+            raise ValueError('PROVIDER_AUTH')
+        auth['datasets']=tuple(auth['datasets'])
+        authorization=Authorization(**auth)
+        capabilities=frozenset(tuple(pair) for pair in entry['capabilities'])
+        if len(capabilities)!=1:raise ValueError('PROVIDER_SOURCE_SCOPE')
+        dataset,frequency=next(iter(capabilities))
+        registry.register(cls(entry['path'],authorization,dataset,frequency),capabilities=capabilities,purposes={'read'})
+        entries[authorization.provider_id]=(entry['type'],capabilities)
+    return registry,policy,entries
+
+
+def describe_providers(registry,policy,entries):
+    result=[]
+    for source,(kind,capabilities) in sorted(entries.items()):
+        scopes=[]
+        for dataset,frequency in sorted(capabilities):
+            try:
+                registry.require(source,dataset,frequency,'read')
+                ready=policy.allowed(source,dataset,'read_local')
+            except PermissionError:ready=False
+            scopes.append({'dataset':dataset,'frequency':frequency,'read_ready':ready,
+                           'uses':{use:ready and policy.allowed(source,dataset,use) for use in sorted(USES)}})
+        result.append({'id':source,'type':kind,'capabilities':scopes,
+                       'health':'CONFIGURED' if registry.health(source) and any(s['read_ready'] for s in scopes) else 'BLOCKED'})
+    return result
+
+
+def check_provider(catalog,source):
+    registry,policy,entries=catalog
+    if source not in entries:raise KeyError('PROVIDER_NOT_FOUND')
+    _,capabilities=entries[source]
+    for dataset,frequency in capabilities:
+        registry.require(source,dataset,frequency,'read')
+        policy.require(source,dataset,'read_local')
+    provider=registry._entries[source].provider
+    try:
+        provider.check()
+        if entries[source][0]=='SQLITE':
+            from contextlib import closing
+            import sqlite3
+            from .local_tabular import validate_table
+            from pathlib import Path
+            if any(Path(str(provider.path)+suffix).exists() for suffix in ('-wal','-journal')):raise ValueError('SOURCE_ACTIVE_JOURNAL')
+            with closing(sqlite3.connect(provider.path.as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+                validate_table(db)
+        else:
+            import csv
+            import os
+            with os.fdopen(os.open(provider.path,os.O_RDONLY|os.O_NOFOLLOW),encoding='utf-8-sig',newline='') as f:
+                fields=next(csv.reader(f),[])
+            if not {'trade_date','instrument_id'}<=set(fields):raise ValueError('SOURCE_SCHEMA')
+        provider.check()
+    except Exception:
+        return {'id':source,'status':'UNAVAILABLE'}
+    return {'id':source,'status':'AVAILABLE'}

@@ -7,6 +7,9 @@ import uvicorn
 from pfrt.datasets.local_source_policy import registry_for
 from pfrt.datasets.provider import Authorization
 from pfrt.market.api import create_market_app
+from pfrt.datasets.local_tabular import CsvProvider
+from pfrt.datasets.provider_access import UsageEvidence, UsagePolicy
+from pfrt.datasets.registry import ProviderRegistry
 
 parser=argparse.ArgumentParser()
 for name in ('root','local-day-root','local-day-source','local-backup-root','local-restore-root'):
@@ -15,8 +18,15 @@ parser.add_argument('--port',type=int,required=True)
 parser.add_argument('--web-port',type=int,required=True)
 a=parser.parse_args()
 grant=Authorization('tdx-local','project-test-only',('tdx-raw-day',),verified=True,synthetic=True,raw_retention_allowed=True)
+csv_path=a.root/'synthetic-provider.csv'
+if not csv_path.exists():csv_path.write_text('instrument_id,trade_date,close\nSYN,2024-01-02,10\n')
+provider_auth=Authorization('synthetic-csv','project-test-only',('daily',),verified=True,synthetic=True)
+registry=ProviderRegistry(synthetic=True)
+registry.register(CsvProvider(csv_path.resolve(),provider_auth,'daily','1d'),capabilities={('daily','1d')},purposes={'read'})
+policy=UsagePolicy([UsageEvidence('synthetic-csv','daily','read_local','a'*64,'test-operator','APPROVED')])
+catalog=(registry,policy,{'synthetic-csv':('CSV',{('daily','1d')})})
 app=create_market_app(a.root/'data',None,a.root/'preferences.sqlite',os.environ['PFRT_NATIVE_TOKEN'],
     os.environ['PFRT_WEB_ENROLLMENT'],a.port,local_day_root=a.local_day_root,local_day_source=a.local_day_source,
     local_worker_enabled=True,local_source_registry=registry_for(grant),local_backup_root=a.local_backup_root,
-    local_restore_root=a.local_restore_root,web_origin='http://127.0.0.1:'+str(a.web_port))
+    local_restore_root=a.local_restore_root,provider_catalog=catalog,web_origin='http://127.0.0.1:'+str(a.web_port))
 uvicorn.run(app,host='127.0.0.1',port=a.port,access_log=False)
