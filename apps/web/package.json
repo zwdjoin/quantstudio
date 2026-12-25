@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test:preview:browser": "node tests/preview_browser_test.mjs",
     "test:import:http": "node tests/import_http_browser_test.mjs",
-    "test:research:http": "node tests/research_workbench_http_test.mjs"
+    "test:research:http": "node tests/research_workbench_http_test.mjs",
+    "test:security-master:api": "node tests/security_master_api_browser_test.mjs",
+    "test:market:service": "node tests/market_service_contract_test.mjs"
   },
   "dependencies": {
     "@tanstack/react-table": "^8.21.3",
