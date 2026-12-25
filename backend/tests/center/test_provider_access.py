@@ -87,3 +87,54 @@ class ProviderAccessTests(unittest.TestCase):
         provider=CsvProvider(self.csv,Authorization('csv','project-test-only',('daily',),True,True),'daily','1d')
         with self.assertRaisesRegex(RuntimeError,'CANCELLED'):
             provider.fetch_page_cancelled(REQUEST,lambda:True)
+
+    def test_preview_requires_separate_display_grant(self):
+        from pfrt.datasets.provider_access import preview_page
+        catalog=(self.registry,self.policy,self.entries)
+        with self.assertRaises(PermissionError):preview_page(catalog,'csv',REQUEST)
+        display=UsageEvidence('csv','daily','display_local','b'*64,'operator','APPROVED')
+        catalog=(self.registry,UsagePolicy(self.evidence+[display]),self.entries)
+        first=preview_page(catalog,'csv',REQUEST)
+        self.assertEqual(first['records'][0]['close'],'10')
+        second=preview_page(catalog,'csv',replace(REQUEST,cursor=first['next_cursor']))
+        self.assertEqual(second['records'][0]['close'],'11')
+
+    def test_display_expiry_during_read_and_response_limit(self):
+        from pfrt.datasets.provider_access import preview_page
+        display=UsageEvidence('csv','daily','display_local','b'*64,'operator','APPROVED')
+        class RevokedPolicy(UsagePolicy):
+            def __init__(self,entries):super().__init__(entries);self.display_checks=0
+            def require(self,source,dataset,use):
+                if use=='display_local':
+                    self.display_checks+=1
+                    if self.display_checks>1:raise PermissionError('REVOKED')
+                return super().require(source,dataset,use)
+        with self.assertRaises(PermissionError):
+            preview_page((self.registry,RevokedPolicy(self.evidence+[display]),self.entries),'csv',REQUEST)
+        self.csv.write_text('instrument_id,trade_date,close\nSYN,2024-01-02,'+'x'*5000+'\n')
+        auth=Authorization('csv','project-test-only',('daily',),verified=True,synthetic=True)
+        registry=ProviderRegistry(synthetic=True)
+        registry.register(CsvProvider(self.csv,auth,'daily','1d'),capabilities={('daily','1d')},purposes={'read'})
+        with self.assertRaisesRegex(ValueError,'PREVIEW_SHAPE'):
+            preview_page((registry,UsagePolicy(self.evidence+[display]),self.entries),'csv',REQUEST)
+
+    def test_preview_total_byte_limit(self):
+        from pfrt.datasets.provider_access import preview_page
+        self.csv.write_text('instrument_id,trade_date,a,b,c\n'+
+                            ('SYN,2024-01-02,'+','.join(['x'*4000]*3)+'\n')*100)
+        auth=Authorization('csv','project-test-only',('daily',),verified=True,synthetic=True)
+        registry=ProviderRegistry(synthetic=True)
+        registry.register(CsvProvider(self.csv,auth,'daily','1d'),capabilities={('daily','1d')},purposes={'read'})
+        display=UsageEvidence('csv','daily','display_local','b'*64,'operator','APPROVED')
+        with self.assertRaisesRegex(ValueError,'PREVIEW_LIMIT'):
+            preview_page((registry,UsagePolicy(self.evidence+[display]),self.entries),'csv',replace(REQUEST,batch_size=100))
+
+    def test_disable_during_check_or_between_pages(self):
+        checks=iter((True,False))
+        with self.assertRaises(PermissionError):
+            check_provider((self.registry,self.policy,self.entries),'csv',enabled=lambda _:next(checks))
+        state=[True]
+        access=ProviderAccess(self.registry,self.policy,enabled=lambda _:state[0])
+        pages=access.batches('csv',REQUEST)
+        next(pages);state[0]=False
+        with self.assertRaises(PermissionError):next(pages)

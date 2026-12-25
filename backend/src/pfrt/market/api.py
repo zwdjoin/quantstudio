@@ -17,6 +17,17 @@ from .configuration import Preferences,Workspace,FormulaAssets,ScreeningAssets,R
 from pfrt.backtest import simulate_single_asset
 from .contracts import BootstrapResponse,BarsResponse,QueryResponse,MasterResponse,CalendarResponse,PreferenceResponse
 WEB='http://127.0.0.1:5184';NATIVE='tauri://localhost'
+class ProviderSetting(BaseModel):
+ model_config=ConfigDict(extra='forbid')
+ enabled:bool=Field(strict=True)
+class ProviderPreviewRequest(BaseModel):
+ model_config=ConfigDict(extra='forbid')
+ dataset:str=Field(min_length=1,max_length=80,pattern=r'^[A-Za-z0-9_-]+$')
+ frequency:str=Field(min_length=1,max_length=16,pattern=r'^[A-Za-z0-9_-]+$')
+ start:str
+ end:str
+ instruments:list[str]=Field(default_factory=list,max_length=100)
+ cursor:str|None=Field(default=None,max_length=80)
 class QualityRequest(BaseModel):
  model_config=ConfigDict(extra='forbid')
  version:str=Field(pattern=r'^[a-f0-9]{32}$')
@@ -294,16 +305,64 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  @app.get('/api/v1/data-center/providers')
  async def data_center_providers():
   if provider_catalog is None:return {'items':[]}
-  from pfrt.datasets.provider_access import describe_providers
-  return JSONResponse({'items':describe_providers(*provider_catalog)},headers={'Cache-Control':'no-store'})
+  from pfrt.datasets.provider_access import describe_providers,provider_enabled
+  def read():
+   items=describe_providers(*provider_catalog)
+   for item in items:item['enabled']=provider_enabled(Path(root)/'provider-audit.sqlite',item['id'])
+   return items
+  return JSONResponse({'items':await work(read)},headers={'Cache-Control':'no-store'})
+ @app.put('/api/v1/data-center/providers/{source}/settings')
+ async def data_center_provider_settings(source:str,body:ProviderSetting):
+  if provider_catalog is None or source not in provider_catalog[2]:raise HTTPException(404,'PROVIDER_NOT_FOUND')
+  from pfrt.datasets.provider_access import set_provider_enabled
+  def update():
+   set_provider_enabled(Path(root)/'provider-audit.sqlite',source,body.enabled)
+   return {'id':source,'enabled':body.enabled}
+  return JSONResponse(await work(update),headers={'Cache-Control':'no-store'})
+ @app.post('/api/v1/data-center/providers/{source}/preview')
+ async def data_center_provider_preview(source:str,body:ProviderPreviewRequest):
+  if provider_catalog is None:raise HTTPException(404,'PROVIDER_NOT_FOUND')
+  from pfrt.datasets.provider_access import preview_page,audit_preview,provider_enabled
+  from pfrt.datasets.registry import DataRequest
+  def read():
+   safe_source=source if source in provider_catalog[2] else 'UNKNOWN'
+   try:
+    if not provider_enabled(Path(root)/'provider-audit.sqlite',source):raise PermissionError('PROVIDER_DISABLED')
+    request=DataRequest(body.dataset,tuple(body.instruments),body.start,body.end,body.frequency,body.cursor,100)
+    result=preview_page(provider_catalog,source,request,enabled=lambda s:provider_enabled(Path(root)/'provider-audit.sqlite',s))
+    if not provider_enabled(Path(root)/'provider-audit.sqlite',source):raise PermissionError('PROVIDER_DISABLED')
+   except KeyError:
+    audit_preview(Path(root)/'provider-audit.sqlite',safe_source,body.dataset,'NOT_FOUND')
+    raise HTTPException(404,'PROVIDER_NOT_FOUND') from None
+   except PermissionError:
+    audit_preview(Path(root)/'provider-audit.sqlite',safe_source,body.dataset,'DENIED')
+    raise HTTPException(403,'PROVIDER_NOT_AUTHORIZED') from None
+   except (ValueError,TypeError):
+    audit_preview(Path(root)/'provider-audit.sqlite',safe_source,body.dataset,'INVALID')
+    raise HTTPException(422,'PROVIDER_QUERY_INVALID') from None
+   except Exception:
+    audit_preview(Path(root)/'provider-audit.sqlite',safe_source,body.dataset,'FAILED')
+    raise HTTPException(503,'PROVIDER_UNAVAILABLE') from None
+   audit_preview(Path(root)/'provider-audit.sqlite',safe_source,body.dataset,'SUCCESS',len(result['records']))
+   return result
+  return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
  @app.post('/api/v1/data-center/providers/{source}/check')
  async def data_center_provider_check(source:str):
   if provider_catalog is None:raise HTTPException(404,'PROVIDER_NOT_FOUND')
-  from pfrt.datasets.provider_access import check_provider
+  from pfrt.datasets.provider_access import check_provider,provider_enabled,audit_preview
   def check():
-   try:return check_provider(provider_catalog,source)
-   except KeyError:raise HTTPException(404,'PROVIDER_NOT_FOUND') from None
-   except PermissionError:raise HTTPException(403,'PROVIDER_NOT_AUTHORIZED') from None
+   safe_source=source if source in provider_catalog[2] else 'UNKNOWN'
+   path=Path(root)/'provider-audit.sqlite'
+   try:
+    result=check_provider(provider_catalog,source,enabled=lambda s:provider_enabled(path,s))
+   except KeyError:
+    audit_preview(path,safe_source,'CONNECTION','NOT_FOUND',operation='CHECK_CONNECTION')
+    raise HTTPException(404,'PROVIDER_NOT_FOUND') from None
+   except PermissionError:
+    audit_preview(path,safe_source,'CONNECTION','DENIED',operation='CHECK_CONNECTION')
+    raise HTTPException(403,'PROVIDER_NOT_AUTHORIZED') from None
+   audit_preview(path,safe_source,'CONNECTION',result['status'],operation='CHECK_CONNECTION')
+   return result
   return JSONResponse(await work(check),headers={'Cache-Control':'no-store'})
  @app.get('/api/v1/data-center/sources')
  async def data_center_sources():

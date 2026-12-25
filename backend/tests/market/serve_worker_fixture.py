@@ -23,7 +23,8 @@ if not csv_path.exists():csv_path.write_text('instrument_id,trade_date,close\nSY
 provider_auth=Authorization('synthetic-csv','project-test-only',('daily',),verified=True,synthetic=True)
 registry=ProviderRegistry(synthetic=True)
 registry.register(CsvProvider(csv_path.resolve(),provider_auth,'daily','1d'),capabilities={('daily','1d')},purposes={'read'})
-policy=UsagePolicy([UsageEvidence('synthetic-csv','daily','read_local','a'*64,'test-operator','APPROVED')])
+policy=UsagePolicy([UsageEvidence('synthetic-csv','daily',use,'a'*64,'test-operator','APPROVED')
+                    for use in ('read_local','display_local')])
 catalog=(registry,policy,{'synthetic-csv':('CSV',{('daily','1d')})})
 from pfrt.datasets.center import Center
 from pfrt.datasets.trading_calendar import CalendarEntry,CalendarVersion,CalendarRegistry

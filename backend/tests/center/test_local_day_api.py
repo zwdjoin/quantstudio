@@ -148,6 +148,40 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         status,inventory=await self.get(path='/api/v1/data-center/backups')
         self.assertEqual((status,inventory['items']),(200,[{'id':backup,'verification':'NOT_CHECKED'}]))
 
+    async def test_provider_preview_authorization_and_audit(self):
+        import sqlite3
+        from pfrt.datasets.local_tabular import CsvProvider
+        from pfrt.datasets.provider import Authorization
+        from pfrt.datasets.provider_access import UsageEvidence,UsagePolicy
+        from pfrt.datasets.registry import ProviderRegistry
+        path=self.root/'synthetic.csv'
+        path.write_text('instrument_id,trade_date,close\nSYN,2024-01-02,10\n')
+        auth=Authorization('csv','project-test-only',('daily',),verified=True,synthetic=True)
+        registry=ProviderRegistry(synthetic=True)
+        registry.register(CsvProvider(path.resolve(),auth,'daily','1d'),capabilities={('daily','1d')},purposes={'read'})
+        uses=[UsageEvidence('csv','daily',u,'a'*64,'operator','APPROVED') for u in ('read_local','display_local')]
+        self.launch(provider_catalog=(registry,UsagePolicy(uses),{'csv':('CSV',{('daily','1d')})}))
+        body=dict(dataset='daily',frequency='1d',start='2024-01-01',end='2024-01-03')
+        endpoint='/api/v1/data-center/providers/csv/preview'
+        self.assertEqual((await self.get(path=endpoint,method='POST',token='wrong',body=body))[0],401)
+        denied=await self.get(path=endpoint,method='POST',body=dict(body,dataset='other'))
+        self.assertEqual(denied[0],403)
+        status,result=await self.get(path=endpoint,method='POST',body=body)
+        self.assertEqual((status,result['records'][0]['close']),(200,'10'))
+        audit=self.root/'data'/'provider-audit.sqlite'
+        self.assertEqual(audit.stat().st_mode & 0o777,0o600)
+        with sqlite3.connect(audit) as db:
+            self.assertEqual(db.execute('SELECT provider,dataset,status,records FROM provider_access_events ORDER BY rowid').fetchall(),
+                             [('csv','other','DENIED',0),('csv','daily','SUCCESS',1)])
+        settings='/api/v1/data-center/providers/csv/settings'
+        self.assertEqual((await self.get(path=settings,method='PUT',body={'enabled':False}))[0],200)
+        self.assertEqual((await self.get(path=endpoint,method='POST',body=body))[0],403)
+        self.assertFalse((await self.get(path='/api/v1/data-center/providers'))[1]['items'][0]['enabled'])
+        self.assertEqual((await self.get(path=settings,method='PUT',body={'enabled':'true'}))[0],422)
+        self.assertEqual((await self.get(path=settings,method='PUT',body={'enabled':True}))[0],200)
+        self.assertEqual((await self.get(path=endpoint,method='POST',body=body))[0],200)
+
+
     async def test_calendar_quality_report_http_and_history(self):
         from pfrt.datasets.trading_calendar import CalendarEntry,CalendarVersion
         from pfrt.datasets.standard_model import TradingCalendarDay,TradingSession
