@@ -137,6 +137,68 @@ class TrustRegistryTests(unittest.TestCase):
             env, sig = self.envelope("DATA_PRODUCER", "AUDIT", {})
             self.registry.read(env, sig, expected_head=self.head)
 
+    def test_historical_supersession_boundaries_and_revocation(self):
+        first = self.register(1)
+        with patch("pfrt.datasets.trust_registry._now", return_value=datetime(2025, 1, 2, 18, tzinfo=timezone.utc)):
+            second = self.append("ARCHIVE_VERIFIER", "VERIFY", self.verification(
+                self.statement(2), observed="2025-01-02T18:00:00Z"), raw=self.raw, metadata=self.meta)
+            self.append("TRUST_ADMIN", "REGISTER", dict(verification_hash=second))
+            self.assertFalse(self.check(first, "2025-01-02T17:00:00Z")["strict_pit_allowed"])
+            for cutoff in ("2025-01-02T18:00:00Z",):
+                with self.assertRaisesRegex(PermissionError, "SUPERSEDED"):
+                    self.check(first, cutoff)
+            self.assertFalse(self.check(second, "2025-01-02T18:00:00Z")["strict_pit_allowed"])
+            self.append("TRUST_ADMIN", "REVOKE", dict(verification_hash=second, reason="withdrawn"))
+            with self.assertRaisesRegex(PermissionError, "NOT_ACTIVE"):
+                self.check(second, "2025-01-02T18:00:00Z")
+            with self.assertRaisesRegex(PermissionError, "SUPERSEDED"):
+                self.check(first, "2025-01-02T18:00:00Z")
+            self.assertFalse(self.check(first, "2025-01-02T17:00:00Z")["strict_pit_allowed"])
+
+    def test_verified_is_not_registered_and_timezone_boundary(self):
+        first = self.register()
+        second = self.verify(2)
+        self.assertFalse(self.check(first)["strict_pit_allowed"])
+        with self.assertRaises(PermissionError):
+            self.check(second)
+        with patch("pfrt.datasets.trust_registry._now", return_value=datetime(2025, 1, 2, 18, tzinfo=timezone.utc)):
+            self.append("TRUST_ADMIN", "REGISTER", dict(verification_hash=second))
+            self.assertFalse(self.check(first, "2025-01-02T18:59:59+01:00")["strict_pit_allowed"])
+            with self.assertRaisesRegex(PermissionError, "SUPERSEDED"):
+                self.check(first, "2025-01-02T19:00:00+01:00")
+
+    def test_versions_are_scoped_and_replayed_with_registration_time(self):
+        scopes = (("provider", "daily"), ("other", "daily"), ("provider", "other"))
+        self.policy = TrustPolicy("scoped", {k: Principal(v.role, v.public_key, scopes)
+                                             for k, v in self.policy.principals.items()})
+        self.registry = TrustRegistry.create(Path(self.tmp.name) / "scopes.sqlite", self.policy)
+        self.head = self.policy.genesis
+        first = self.register()
+        for provider, dataset, archive in (("other", "daily", "archive"),
+                                            ("provider", "other", "archive"),
+                                            ("provider", "daily", "other")):
+            statement = self.statement(2)
+            statement.update(provider_id=provider, dataset_id=dataset, archive_id=archive)
+            ref = self.append("ARCHIVE_VERIFIER", "VERIFY", self.verification(statement),
+                              raw=self.raw, metadata=self.meta)
+            self.append("TRUST_ADMIN", "REGISTER", dict(verification_hash=ref))
+        self.registry = TrustRegistry(self.registry.path, self.policy)
+        self.assertFalse(self.check(first)["strict_pit_allowed"])
+        with sqlite3.connect(self.registry.path) as db:
+            state = self.registry._replay(db, self.head)
+        record = state["registered_versions"][("provider", "daily", "archive", 1)]
+        self.assertEqual(record["registered_at"], self.clock.isoformat())
+        self.assertEqual(record["verification_hash"], first)
+
+    def test_registered_timestamp_tamper_fails_chain(self):
+        ref = self.register()
+        with sqlite3.connect(self.path) as db:
+            db.execute("DROP TRIGGER no_update")
+            db.execute("UPDATE events SET recorded_at=? WHERE hash=?",
+                       ("2025-01-02T16:00:01+00:00", self.head))
+        with self.assertRaisesRegex(ValueError, "CHAIN"):
+            self.check(ref)
+
     def test_external_head_detects_database_rollback(self):
         self.verify()
         old = Path(self.tmp.name) / "old.sqlite"

@@ -264,7 +264,7 @@ class TrustRegistry:
     def _replay(self, db, expected_head):
         _hash(expected_head)
         state = dict(sequence=0, head=self.policy.genesis, verified={}, registered={},
-                     versions=set(), registered_versions=set(), revoked=set(), events=[])
+                     versions=set(), registered_versions={}, revoked=set(), events=[])
         for seq, body, signature, recorded_at, event_hash in db.execute(
                 "SELECT sequence,command,signature,recorded_at,hash FROM events ORDER BY sequence"):
             envelope = json.loads(body)
@@ -284,7 +284,9 @@ class TrustRegistry:
                 item = state["verified"][ref]
                 state["registered"][ref] = dict(item, registered_at=recorded_at)
                 s = item["statement"]
-                state["registered_versions"].add((s["provider_id"], s["dataset_id"], s["archive_id"], s["version"]))
+                state["registered_versions"][(s["provider_id"], s["dataset_id"], s["archive_id"], s["version"])] = dict(
+                    provider_id=s["provider_id"], dataset_id=s["dataset_id"], archive_id=s["archive_id"],
+                    version=s["version"], registered_at=recorded_at, verification_hash=ref)
             elif action == "REVOKE":
                 state["revoked"].add(payload["verification_hash"])
             event = dict(sequence=seq, hash=event_hash, action=action,
@@ -349,7 +351,8 @@ class TrustRegistry:
             scope = (s["provider_id"], s["dataset_id"])
             self.policy.verify(envelope["actor"], "PIT_CONTROLLER", canonical(envelope), signature, scope)
             if any((provider, dataset, archive) == (s["provider_id"], s["dataset_id"], s["archive_id"])
-                   and version > s["version"] for provider, dataset, archive, version in state["registered_versions"]):
+                   and version > s["version"] and _time(record["registered_at"]) <= cutoff
+                   for (provider, dataset, archive, version), record in state["registered_versions"].items()):
                 raise PermissionError("TRUST_SUPERSEDED")
             if cutoff > now or now >= _time(s["expires_at"]) or cutoff >= _time(s["expires_at"]):
                 raise PermissionError("TRUST_EXPIRED")
