@@ -2,7 +2,7 @@
 import argparse
 from collections import Counter, defaultdict
 from contextlib import closing, contextmanager, nullcontext
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import hashlib
 import json
 import math
@@ -517,7 +517,12 @@ def summary(directory):
 def sample(directory, version, symbol):
     if not re.fullmatch(r'(sh|sz|bj)[0-9]{6}', symbol) or not re.fullmatch('[a-f0-9]{64}', version):
         raise ValueError('QUERY_INVALID')
-    root, manifest = manifest_at(directory, version)
+    try:
+        root, manifest = manifest_at(directory, version)
+    except ValueError as exc:
+        if str(exc) == 'NO_VERSION':
+            raise KeyError('VERSION_NOT_FOUND') from None
+        raise
     if symbol not in manifest['hashes']:
         return []
     for part in manifest['parts'].values():
@@ -528,6 +533,66 @@ def sample(directory, version, symbol):
                           "FROM read_parquet(?) WHERE symbol=? AND quality='UNCHECKED_UNITS' "
                           "ORDER BY trade_date DESC LIMIT 20", [str(path), symbol])
         return [dict(zip([x[0] for x in rows.description], row)) for row in rows.fetchall()]
+
+
+def query_history(directory, version, symbol, *, start=None, end=None, limit=500, offset=0):
+    """Page one symbol from an immutable Raw DayStore version.
+
+    Values remain in their original decoded representation. This query does
+    not convert units, infer suspension, or emit standardized records.
+    """
+    if not re.fullmatch(r'(sh|sz|bj)[0-9]{6}', symbol or ''):
+        raise ValueError('QUERY_INVALID')
+    if not re.fullmatch(r'[a-f0-9]{64}', version or ''):
+        raise ValueError('QUERY_INVALID')
+    if type(limit) is not int or not 1 <= limit <= 500:
+        raise ValueError('QUERY_INVALID')
+    if type(offset) is not int or not 0 <= offset <= 5_000_000:
+        raise ValueError('QUERY_INVALID')
+    def day_value(value, default):
+        if value is None:
+            return default
+        if not isinstance(value, str):
+            raise ValueError('QUERY_INVALID')
+        try:
+            parsed = date.fromisoformat(value)
+        except ValueError:
+            raise ValueError('QUERY_INVALID') from None
+        if parsed.isoformat() != value:
+            raise ValueError('QUERY_INVALID')
+        return int(parsed.strftime('%Y%m%d'))
+    start_day = day_value(start, 10101)
+    end_day = day_value(end, 99991231)
+    if start_day > end_day:
+        raise ValueError('QUERY_INVALID')
+    try:
+        root, manifest = manifest_at(directory, version)
+    except ValueError as exc:
+        if str(exc) == 'NO_VERSION':
+            raise KeyError('VERSION_NOT_FOUND') from None
+        raise
+    file_hash = manifest['hashes'].get(symbol)
+    if file_hash is None:
+        raise KeyError('SYMBOL_NOT_FOUND')
+    part = manifest['parts'].get(bucket(symbol))
+    if part is None:
+        raise ValueError('PARTITION_MISSING')
+    path = verified_path(root, part)
+    with duckdb.connect() as db:
+        db.execute("SET threads=2")
+        db.execute("SET memory_limit='256MB'")
+        total = db.execute('SELECT count(*) FROM read_parquet(?) WHERE symbol=? AND trade_date BETWEEN ? AND ?',
+                           [str(path), symbol, start_day, end_day]).fetchone()[0]
+        cursor = db.execute('SELECT source_row,trade_date,open_raw,high_raw,low_raw,close_raw,amount_raw,volume_raw,tail_raw,quality '
+                            'FROM read_parquet(?) WHERE symbol=? AND trade_date BETWEEN ? AND ? '
+                            'ORDER BY trade_date,source_row LIMIT ? OFFSET ?',
+                            [str(path), symbol, start_day, end_day, limit, offset])
+        rows = [dict(zip([column[0] for column in cursor.description], row)) for row in cursor.fetchall()]
+    return {'scope':'LOCAL_REAL_RAW','dataset_layer':'RAW','symbol':symbol,
+            'source_file_hash':file_hash,'source_version':version,
+            'imported_at':manifest['ingested_at'],'price_basis':'ORIGINAL_FILE_CANDIDATE; adjustment status UNKNOWN',
+            'field_semantics':'UNKNOWN','standard_allowed':False,'strict_pit_allowed':False,
+            'total':total,'limit':limit,'offset':offset,'rows':rows}
 
 
 if __name__ == '__main__':
