@@ -25,6 +25,18 @@ class RealInspectionTests(unittest.TestCase):
         self.assertIn("AMOUNT", rows[0]["flags"])
         self.assertIn("DATE_ORDER", rows[1]["flags"])
 
+    def test_verify_original_accepts_raw_ledger_date_string(self):
+        row = inspect_bytes(self.raw)[0]
+        stored = [dict(source_row=0, trade_date="20240102", open_raw=1000,
+                       high_raw=1200, low_raw=900, close_raw=1100,
+                       amount_raw=12345.5, volume_raw=200, tail_raw=7)]
+        verified = verify_original(self.raw, hashlib.sha256(self.raw).hexdigest(), stored)
+        self.assertEqual(len(verified), 1)
+        self.assertEqual(verified[0]["date_raw"], 20240102)
+        stored[0]["trade_date"] = "20240103"
+        with self.assertRaisesRegex(ValueError, "DATE_MISMATCH"):
+            verify_original(self.raw, hashlib.sha256(self.raw).hexdigest(), stored)
+
     def test_fingerprint_required(self):
         with self.assertRaisesRegex(ValueError, "FINGERPRINT"):
             verify_original(self.raw, "0" * 64, [])
