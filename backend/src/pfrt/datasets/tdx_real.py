@@ -101,7 +101,7 @@ def compare_terminal(rows: list[dict], reference: dict, *, symbol: str) -> dict:
     required = {"symbol", "trade_date", "open", "high", "low", "close",
                 "volume", "turnover", "price_divisor", "volume_multiplier",
                 "amount_multiplier", "display_decimals", "reference_id"}
-    if not isinstance(reference, dict) or set(reference) != required:
+    if not isinstance(reference, dict) or set(reference) - {"display_quantum"} != required:
         raise ValueError("TDX_REFERENCE_SCHEMA")
     if (not re.fullmatch(r"(sh|sz|bj)[0-9]{6}", str(reference["symbol"]))
             or reference["symbol"] != symbol):
@@ -122,6 +122,15 @@ def compare_terminal(rows: list[dict], reference: dict, *, symbol: str) -> dict:
             raise ValueError("TDX_REFERENCE_PRECISION")
         if any(type(n) is not int or not 0 <= n <= 12 for n in decimals.values()):
             raise ValueError("TDX_REFERENCE_PRECISION")
+        quantums = reference.get("display_quantum")
+        if quantums is not None:
+            if not isinstance(quantums, dict) or set(quantums) != set(fields):
+                raise ValueError("TDX_REFERENCE_PRECISION")
+            if any(not isinstance(v, str) for v in quantums.values()):
+                raise ValueError("TDX_REFERENCE_PRECISION")
+            quantums = {k: Decimal(v) for k, v in quantums.items()}
+            if any(not v.is_finite() or v <= 0 for v in quantums.values()):
+                raise ValueError("TDX_REFERENCE_PRECISION")
         matches = [r for r in rows if r["trade_date"] == on]
         if len(matches) != 1 or matches[0]["flags"]:
             raise ValueError("TDX_REFERENCE_ROW")
@@ -141,18 +150,56 @@ def compare_terminal(rows: list[dict], reference: dict, *, symbol: str) -> dict:
         upper = float_at(bits + 1)
         float_error = max(center - lower, upper - center) * amount / 2
         results = {}
+        differences = {}
         for field in fields:
             if not isinstance(reference[field], str):
                 raise ValueError("TDX_REFERENCE_DECIMAL_STRING")
             expected = Decimal(reference[field])
             if not expected.is_finite() or expected < 0:
                 raise ValueError("TDX_REFERENCE_VALUE")
-            tolerance = Decimal(10) ** -decimals[field] / 2
+            display_step = Decimal(10) ** -decimals[field]
+            if quantums and quantums[field] > max(display_step, abs(expected) * Decimal("0.1")):
+                raise ValueError("TDX_REFERENCE_PRECISION")
+            tolerance = (quantums[field] if quantums else display_step) / 2
             if field == "turnover":
                 tolerance += float_error
             results[field] = abs(values[field] - expected) <= tolerance
+            differences[field] = {"candidate": str(values[field]), "reference": str(expected),
+                                  "difference": str(values[field] - expected),
+                                  "tolerance": str(tolerance)}
     except (InvalidOperation, TypeError, OverflowError) as exc:
         raise ValueError("TDX_REFERENCE_VALUE") from exc
-    return {"fields_match": results, "matches": all(results.values()),
+    return {"fields_match": results, "differences": differences, "matches": all(results.values()),
             "semantic_status": "PENDING_INDEPENDENT_REVIEW",
             "standard_publication_allowed": False}
+
+
+def compare_terminal_batch(rows: list[dict], evidence: dict, *, symbol: str) -> dict:
+    """Compare a documented unadjusted terminal sample without granting admission."""
+    if not isinstance(evidence, dict) or set(evidence) != {
+        "source", "price_view", "display_units", "references"
+    }:
+        raise ValueError("TDX_REFERENCE_BATCH_SCHEMA")
+    if evidence["source"] != "THS" or evidence["price_view"] != "raw":
+        raise ValueError("TDX_REFERENCE_BATCH_SCOPE")
+    units = evidence["display_units"]
+    if not isinstance(units, dict) or set(units) != {"price", "volume", "turnover"} or any(
+        not isinstance(v, str) or not v.strip() for v in units.values()
+    ):
+        raise ValueError("TDX_REFERENCE_DISPLAY_UNITS")
+    refs = evidence["references"]
+    if not isinstance(refs, list) or not 3 <= len(refs) <= 100:
+        raise ValueError("TDX_REFERENCE_BATCH_COUNT")
+    if any(not isinstance(r, dict) for r in refs):
+        raise ValueError("TDX_REFERENCE_BATCH_SCHEMA")
+    dates = [r.get("trade_date") for r in refs]
+    if any(not isinstance(d, str) for d in dates) or len(set(dates)) != len(dates):
+        raise ValueError("TDX_REFERENCE_BATCH_DATES")
+    comparisons = [{"trade_date": r["trade_date"],
+                    **compare_terminal(rows, r, symbol=symbol)} for r in refs]
+    scales = {(r["price_divisor"], r["volume_multiplier"], r["amount_multiplier"]) for r in refs}
+    if len(scales) != 1:
+        raise ValueError("TDX_REFERENCE_BATCH_SCALE")
+    return {"source": "THS", "price_view": "raw", "display_units": units,
+            "comparisons": comparisons, "matches": all(r["matches"] for r in comparisons),
+            "semantic_status": "PARTIAL_CROSS_CHECK", "standard_publication_allowed": False}

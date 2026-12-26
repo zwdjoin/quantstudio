@@ -3,7 +3,7 @@ import hashlib
 import struct
 import unittest
 
-from pfrt.datasets.tdx_real import inspect_bytes, verify_original, compare_terminal
+from pfrt.datasets.tdx_real import inspect_bytes, verify_original, compare_terminal, compare_terminal_batch
 
 
 class RealInspectionTests(unittest.TestCase):
@@ -54,6 +54,49 @@ class RealInspectionTests(unittest.TestCase):
             compare_terminal(inspect_bytes(self.raw), reference, symbol="sz000001")
         reference["volume"] = "400"
         self.assertFalse(compare_terminal(inspect_bytes(self.raw), reference, symbol="sh600000")["fields_match"]["volume"])
+
+
+    def test_batch_requires_distinct_raw_dates_and_keeps_differences(self):
+        raws = b"".join(struct.pack("<5IfII", 20240100 + n, 1000, 1200, 900, 1100,
+                                    12345.5, 200, 7) for n in (2, 3, 4))
+        refs = [dict(symbol="sh600000", trade_date=f"2024-01-0{n}", open="10.00",
+                     high="12.00", low="9.00", close="11.00", volume="200",
+                     turnover="12345.50", price_divisor="100", volume_multiplier="1",
+                     amount_multiplier="1", reference_id="synthetic terminal",
+                     display_decimals=dict(open=2, high=2, low=2, close=2, volume=0, turnover=2))
+                for n in (2, 3, 4)]
+        evidence = dict(source="THS", price_view="raw",
+                        display_units=dict(price="CNY", volume="shares", turnover="CNY"),
+                        references=refs)
+        rows = inspect_bytes(raws)
+        refs[1]["volume"] = "300"
+        result = compare_terminal_batch(rows, evidence, symbol="sh600000")
+        self.assertFalse(result["matches"])
+        self.assertFalse(result["comparisons"][1]["fields_match"]["volume"])
+        self.assertEqual(result["comparisons"][1]["differences"]["volume"]["difference"], "-100")
+        self.assertFalse(result["standard_publication_allowed"])
+        evidence["price_view"] = "forward"
+        with self.assertRaisesRegex(ValueError, "BATCH_SCOPE"):
+            compare_terminal_batch(rows, evidence, symbol="sh600000")
+        evidence["price_view"] = "raw"
+        refs[1]["trade_date"] = refs[0]["trade_date"]
+        with self.assertRaisesRegex(ValueError, "BATCH_DATES"):
+            compare_terminal_batch(rows, evidence, symbol="sh600000")
+
+    def test_display_quantum_accounts_for_abbreviated_units(self):
+        ref = dict(symbol="sh600000", trade_date="2024-01-02", open="10.00",
+                   high="12.00", low="9.00", close="11.00", volume="200",
+                   turnover="12345", price_divisor="100", volume_multiplier="1",
+                   amount_multiplier="1", reference_id="synthetic terminal",
+                   display_decimals=dict(open=2, high=2, low=2, close=2, volume=0, turnover=0),
+                   display_quantum=dict(open="0.01", high="0.01", low="0.01",
+                                        close="0.01", volume="1", turnover="10"))
+        result = compare_terminal(inspect_bytes(self.raw), ref, symbol="sh600000")
+        self.assertTrue(result["fields_match"]["turnover"])
+        self.assertEqual(result["differences"]["turnover"]["difference"], "0.5")
+        ref["display_quantum"]["turnover"] = "1000000000"
+        with self.assertRaisesRegex(ValueError, "PRECISION"):
+            compare_terminal(inspect_bytes(self.raw), ref, symbol="sh600000")
 
     def test_nonfinite_amount(self):
         raw = struct.pack("<5IfII", 20240102, 1, 2, 1, 2, float("nan"), 1, 0)
