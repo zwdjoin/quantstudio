@@ -61,13 +61,13 @@ def evaluate_daily(rows, *, dataset_version, source, market, asset_type, start, 
                 elif event!=max(datetime.fromisoformat(s.end.replace('Z','+00:00')) for s in entry.day.sessions):
                     issue('TIMESTAMP_SESSION_MISMATCH',on,index)
         except (KeyError,ValueError,TypeError):issue('TIMESTAMP_INVALID',on,index)
-        if trusted and calendar.lookup(on) and not calendar.lookup(on).day.is_trading_day:
+        if trusted and calendar.lookup(on) and calendar.lookup(on).state!='UNKNOWN' and not calendar.lookup(on).day.is_trading_day:
             issue('NON_TRADING_DATE',on,index)
     expected=present=unknown=suspended=pending=0
     for i in range((b-a).days+1):
         on=(a+timedelta(days=i)).isoformat()
         entry=calendar.lookup(on) if trusted else None
-        if entry is None:unknown+=1;continue
+        if entry is None or entry.state=='UNKNOWN':unknown+=1;continue
         if not entry.day.is_trading_day:continue
         close=max(datetime.fromisoformat(s.end.replace('Z','+00:00')) for s in entry.day.sessions)
         if close>cutoff:pending+=1;continue

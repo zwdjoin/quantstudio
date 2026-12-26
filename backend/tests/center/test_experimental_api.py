@@ -53,3 +53,14 @@ class ExperimentalAPI(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(status,422)
         status,_,_=await self.request('/api/v1/experimental/versions',body={})
         self.assertIn(status,(404,405))
+
+    async def test_evidence_center_boundary(self):
+        path=f'/api/v1/experimental/evidence-center?version={self.version}&symbol={SYMBOL}'
+        status,report,_=await self.request(path)
+        self.assertEqual(status,200)
+        self.assertFalse(report['standard_allowed'])
+        self.assertFalse(report['strict_pit_allowed'])
+        self.assertEqual(report['rows'][0]['levels']['LEVEL 5'],'UNKNOWN')
+        self.assertEqual((await self.request(path,auth=''))[0],401)
+        self.assertEqual((await self.request(path+'&market=INVALID'))[0],422)
+        self.assertIn((await self.request(path,body={}))[0],(404,405))

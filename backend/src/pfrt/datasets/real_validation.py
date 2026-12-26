@@ -112,10 +112,16 @@ def main():
     p.add_argument('--store',type=Path)
     p.add_argument('--version')
     p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--evidence-bundle',type=Path)
+    p.add_argument('--evidence-trust-policy',type=Path)
+    p.add_argument('--evidence-root',type=Path)
     a=p.parse_args()
     sources=json.loads(a.sources.read_text())
     store=ExperimentalStore(a.store) if a.store else None
     if bool(store)!=bool(a.version): raise SystemExit('Store and version required together')
+    evidence_args = (a.evidence_bundle, a.evidence_trust_policy, a.evidence_root)
+    if any(evidence_args) and (not all(evidence_args) or not store):
+        raise SystemExit('Evidence configuration and store/version required together')
     results={}
     for symbol,source in sources.items():
         try: results[symbol]=validate_symbol(symbol,source,store,a.version)
@@ -123,6 +129,12 @@ def main():
             results[symbol]={'symbol':symbol,'status':'FAILED','reason':'SOURCE_VALIDATION_FAILED'}
     report={'evaluated_at':datetime.now(timezone.utc).isoformat(),'version':a.version,
             'results':results,'scope':'LOCAL_REAL_NON_PIT','standard_allowed':False}
+    if all(evidence_args):
+        from .evidence_registry import load_local_evidence
+        from .validation_evidence import assess_standardization
+        evidence, sources_registry, research = load_local_evidence(*evidence_args)
+        report['standardization'] = assess_standardization(store.manifest(a.version), registry=evidence,
+                                                          sources=sources_registry, research=research)
     fd=os.open(a.output,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
     with os.fdopen(fd,'w') as f: json.dump(report,f,indent=2,ensure_ascii=False)
     print(json.dumps({'securities':len(results),'statuses':{s:r['status'] for s,r in results.items()}}))

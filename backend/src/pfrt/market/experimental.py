@@ -8,7 +8,7 @@ from .contracts import ExperimentalBarsResponse
 from pfrt.datasets.validation_evidence import matrix, assess
 
 
-def install(app, root, work):
+def install(app, root, work, evidence_registry=None, source_registry=None, research_catalog=None):
     store = ExperimentalStore(root) if root is not None else None
 
     def require():
@@ -127,3 +127,23 @@ def install(app, root, work):
     @app.get('/api/v1/experimental/admission')
     async def admission(version:str):
         return await read(lambda: assess(require().manifest(version)))
+
+    @app.get('/api/v1/experimental/evidence-center')
+    async def evidence_center(version:str, symbol:str|None=None, market:str|None=None, source:str|None=None):
+        from pfrt.datasets.validation_evidence import assess_standardization
+        return await read(lambda: assess_standardization(require().manifest(version), symbol=symbol, market=market,
+                                               source=source, registry=evidence_registry, sources=source_registry, research=research_catalog))
+
+    @app.get('/api/v1/experimental/calendar-coverage')
+    async def calendar_coverage(version:str, symbol:str):
+        from pfrt.datasets.evidence_registry import Scope
+        def load():
+            if not SYMBOL.fullmatch(symbol): raise ValueError('QUERY_INVALID')
+            manifest = require().manifest(version)
+            rows = require().query(version, symbol)
+            scope = Scope('TDX_LOCAL', 'experimental', version)
+            # Listing dates require separate verified identity evidence.
+            reports = research_catalog.calendar_coverage(scope, rows, symbol, None) if research_catalog else []
+            return {'version': version, 'symbol': symbol, 'reports': reports,
+                    'listing_status': reports[0]['listing_status'] if reports else 'UNKNOWN'}
+        return await read(load)

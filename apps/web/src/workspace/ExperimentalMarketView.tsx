@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
+import {EvidenceCenterView} from './EvidenceCenterView';
 import {createChart, CandlestickSeries, HistogramSeries, LineSeries} from 'lightweight-charts';
 
 type Version = {version:string; source:string; quality_status:string; pit_status:string; imported_at:string; parent:string|null; symbols:string[]};
@@ -98,7 +99,8 @@ export function ExperimentalMarketView({request,theme}:{request:Request;theme:st
   const selected=versions.find(v=>v.version===effectiveVersion);
   return <section className="experimental-market" style={{padding:20,overflow:'auto',height:'100%'}}>
     <h2>真实行情工作台</h2><strong>LOCAL REAL DATA · NON-PIT</strong>
-    <p>实验性候选数据 · 单位和授权状态 UNKNOWN · 不支持严格 PIT、复权或交易</p>
+    <p>实验性候选数据 · 单位和授权需独立核验 · 不支持严格 PIT、正式复权或交易</p>
+    <EvidenceCenterView request={request} version={effectiveVersion} symbol={symbol}/>
     <div className="toolbar">
       <label>数据源 <select aria-label="真实数据源" defaultValue="TDX_LOCAL"><option value="TDX_LOCAL">TDX 本地实验数据</option></select></label>
       <label>版本 <select aria-label="真实数据版本" value={version} onChange={e=>VersionState(e.target.value)}>

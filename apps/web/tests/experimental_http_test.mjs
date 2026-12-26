@@ -48,6 +48,15 @@ try{
  }
  await page.getByRole('button',{name:'自选',exact:true}).click();
  assert.equal(await securities.locator('option').count(),5);
+ await page.getByText('数据证据与标准化工作台').click();
+ await page.getByRole('button',{name:'数据授权中心'}).waitFor();
+ await page.getByRole('button',{name:'TDX 格式与字段规范中心'}).click();
+ await page.getByText('标准字段字典').waitFor();
+ await page.getByRole('button',{name:'交易日历中心'}).click();
+ await page.getByText('日历覆盖与缺失日期').waitFor();
+ await page.getByRole('button',{name:'公司行为与复权证据中心'}).click();
+ await page.getByText('公司行为时间线').waitFor();
+ await page.getByText('数据证据与标准化工作台').click();
  await page.getByText('字段证据与 Standard 准入评估').click();
  await page.getByLabel('证券独立版本').selectOption(opts[1]);
  await page.getByLabel('真实实验成交额').waitFor();
