@@ -4,6 +4,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 import hashlib
+import duckdb
 import json
 import math
 import os
@@ -12,7 +13,7 @@ import sqlite3
 import struct
 
 from .day_store import manifest_at
-from .tdx_real import read_raw_symbol, compare_terminal_batch, FORMAT
+from .tdx_real import read_raw_symbol, compare_terminal, compare_terminal_batch, FORMAT
 
 SCOPE = 'LOCAL_REAL_NON_PIT'
 SYMBOL = re.compile(r'(sh|sz|bj)[0-9]{6}')
@@ -28,6 +29,21 @@ def day(value):
     if not isinstance(value, str) or date.fromisoformat(value).isoformat() != value:
         raise ValueError('DATE_INVALID')
     return value
+
+
+def compare_reference_samples(rows, reference, symbol):
+    # Keep the existing batch contract intact. Single samples carry less evidence.
+    refs=reference.get('references',[])
+    if isinstance(refs,list) and 1<=len(refs)<3:
+        if set(reference)!={'source','price_view','display_units','references'} or reference['source']!='THS' or reference['price_view']!='raw':
+            raise ValueError('TDX_REFERENCE_BATCH_SCOPE')
+        units=reference['display_units']
+        if not isinstance(units,dict) or set(units)!={'price','volume','turnover'} or not all(isinstance(v,str) and v.strip() for v in units.values()):
+            raise ValueError('TDX_REFERENCE_DISPLAY_UNITS')
+        if len({r['trade_date'] for r in refs})!=len(refs): raise ValueError('TDX_REFERENCE_BATCH_DATES')
+        comparisons=[{'trade_date':r['trade_date'],**compare_terminal(rows,r,symbol=symbol)} for r in refs]
+        return {'comparisons':comparisons,'matches':all(c['matches'] for c in comparisons)}
+    return compare_terminal_batch(rows,reference,symbol=symbol)
 
 
 def candidates(rows, symbol, start=None, end=None):
@@ -124,11 +140,19 @@ class ExperimentalStore:
             db.execute('INSERT OR REPLACE INTO active VALUES(1,?)', (version,))
 
     def import_raw(self, raw_root, raw_version, identities, *, start=None, end=None,
-                   parent=None, expected=None, context=None, evidence=None):
+                   parent=None, expected=None, context=None, evidence=None, sources=None):
         """identities maps explicitly authorized TDX symbols to local identity evidence."""
-        if not isinstance(raw_version,str) or not VERSION.fullmatch(raw_version): raise ValueError('RAW_VERSION_INVALID')
-        raw_path, target = Path(raw_root).resolve(), self.root.resolve()
-        if raw_path.is_relative_to(target) or target.is_relative_to(raw_path): raise ValueError('ROOTS_OVERLAP')
+        if sources is None:
+            sources = {s:(raw_root,raw_version) for s in identities}
+            isolate = False
+        else:
+            isolate = True
+        if set(sources) != set(identities): raise ValueError('SOURCE_SCOPE')
+        target = self.root.resolve()
+        for raw_path, rv in sources.values():
+            if not isinstance(rv,str) or not VERSION.fullmatch(rv): raise ValueError('RAW_VERSION_INVALID')
+            raw_path = Path(raw_path).resolve()
+            if raw_path.is_relative_to(target) or target.is_relative_to(raw_path): raise ValueError('ROOTS_OVERLAP')
         if start: day(start)
         if end: day(end)
         if start and end and start > end: raise ValueError('DATE_RANGE')
@@ -141,70 +165,85 @@ class ExperimentalStore:
                 raise ValueError('IDENTITY_REQUIRED')
         previous = self.manifest(parent) if parent else None
         if previous and (start or end): raise ValueError('INCREMENTAL_REQUIRES_FULL_SYMBOL')
-        _, raw_manifest = manifest_at(raw_root, raw_version)
-        batch, reports = {}, {}
+        batch, reports, failures = {}, {}, {}
         evidence = evidence or {}
         if not isinstance(evidence,dict) or set(evidence) - set(identities): raise ValueError('EVIDENCE_SCOPE')
         for i, symbol in enumerate(sorted(identities)):
             if context:
                 context.cancellation_token.raise_if_cancelled()
                 context.check_lease()
-            rows = read_raw_symbol(raw_root, raw_version, symbol)
-            bars, rejected = candidates(rows, symbol, start, end)
-            for bar in bars.values(): bar['raw_version'] = raw_version
-            batch[symbol] = bars
-            runs = []
-            active_run = None
-            for raw in rows:
-                value = str(raw['trade_date'])
-                try:
-                    d = date(int(value[:4]),int(value[4:6]),int(value[6:])).isoformat()
-                    if len(value) != 8: raise ValueError()
-                except ValueError:
-                    active_run = None
-                    continue
-                if (start and d < start) or (end and d > end):
-                    active_run = None
-                    continue
-                zero_volume, zero_amount = raw['volume_raw']==0, raw['amount_raw']==0
-                if zero_volume or zero_amount:
-                    if active_run is None:
-                        active_run = {'start':d,'end':d,'count':0,'zero_volume':0,'zero_turnover':0,'isolated':0}
-                        runs.append(active_run)
-                    active_run['end']=d
-                    active_run['count']+=1
-                    active_run['zero_volume']+=int(zero_volume)
-                    active_run['zero_turnover']+=int(zero_amount)
-                    active_run['isolated']+=int(d not in bars)
-                else:
-                    active_run = None
-            reports[symbol] = {'zero_volume_runs':runs,'input':len(rows), 'accepted':len(bars), 'rejected':rejected,
-                               'zero_volume':sum(r['zero_volume'] for r in runs),
-                               'raw_fingerprint':raw_manifest['hashes'][symbol], 'raw_version':raw_version}
-            if symbol in evidence:
-                ref = evidence[symbol]
-                scales = ('price_divisor','volume_multiplier','amount_multiplier')
-                refs = ref.get('references', [])
-                if any(tuple(r.get(k) for k in scales) != ('100','1','1') for r in refs):
-                    raise ValueError('EVIDENCE_SCALE')
-                inspected = []
+            try:
+                raw_root, raw_version = sources[symbol]
+                _, raw_manifest = manifest_at(raw_root, raw_version)
+                rows = read_raw_symbol(raw_root, raw_version, symbol)
+                bars, rejected = candidates(rows, symbol, start, end)
+                for bar in bars.values(): bar['raw_version'] = raw_version
+                batch[symbol] = bars
+                runs = []
+                active_run = None
                 for raw in rows:
                     value = str(raw['trade_date'])
-                    if len(value) != 8: continue
-                    try: d = date(int(value[:4]),int(value[4:6]),int(value[6:])).isoformat()
-                    except ValueError: continue
-                    if d not in bars: continue
-                    bits = struct.unpack('<I',struct.pack('<f',raw['amount_raw']))[0]
-                    inspected.append(dict(raw,trade_date=d,amount_bits=bits,flags=[]))
-                result = compare_terminal_batch(inspected,ref,symbol=symbol)
-                reports[symbol]['terminal_evidence'] = {
-                    'source':'THS','status':'PARTIAL_CROSS_CHECK','display_units':ref['display_units'],
-                    'references':refs,'comparisons':result['comparisons'],'matches':result['matches'],
-                    'report_digest':hashlib.sha256(encode(ref).encode()).hexdigest()}
+                    try:
+                        d = date(int(value[:4]),int(value[4:6]),int(value[6:])).isoformat()
+                        if len(value) != 8: raise ValueError()
+                    except ValueError:
+                        active_run = None
+                        continue
+                    if (start and d < start) or (end and d > end):
+                        active_run = None
+                        continue
+                    zero_volume, zero_amount = raw['volume_raw']==0, raw['amount_raw']==0
+                    if zero_volume or zero_amount:
+                        if active_run is None:
+                            active_run = {'start':d,'end':d,'count':0,'zero_volume':0,'zero_turnover':0,'isolated':0}
+                            runs.append(active_run)
+                        active_run['end']=d
+                        active_run['count']+=1
+                        active_run['zero_volume']+=int(zero_volume)
+                        active_run['zero_turnover']+=int(zero_amount)
+                        active_run['isolated']+=int(d not in bars)
+                    else:
+                        active_run = None
+                reports[symbol] = {'source_file':symbol+'.day','zero_volume_runs':runs,'input':len(rows), 'accepted':len(bars), 'rejected':rejected,
+                                   'zero_volume':sum(r['zero_volume'] for r in runs),
+                                   'raw_fingerprint':raw_manifest['hashes'][symbol], 'raw_version':raw_version,
+                                   'first_date':min(bars) if bars else None,'last_date':max(bars) if bars else None,
+                                   'duplicates':sum(r['reason']=='DUPLICATE_DATE' for r in rejected),
+                                   'missing_dates':'UNKNOWN'}
+                if symbol in evidence:
+                    ref = evidence[symbol]
+                    scales = ('price_divisor','volume_multiplier','amount_multiplier')
+                    refs = ref.get('references', [])
+                    if any(tuple(r.get(k) for k in scales) != ('100','1','1') for r in refs):
+                        raise ValueError('EVIDENCE_SCALE')
+                    inspected = []
+                    for raw in rows:
+                        value = str(raw['trade_date'])
+                        if len(value) != 8: continue
+                        try: d = date(int(value[:4]),int(value[4:6]),int(value[6:])).isoformat()
+                        except ValueError: continue
+                        if d not in bars: continue
+                        bits = struct.unpack('<I',struct.pack('<f',raw['amount_raw']))[0]
+                        inspected.append(dict(raw,trade_date=d,amount_bits=bits,flags=[]))
+                    result = compare_reference_samples(inspected,ref,symbol)
+                    reports[symbol]['terminal_evidence'] = {
+                        'source':'THS','status':'PARTIAL_CROSS_CHECK','display_units':ref['display_units'],
+                        'references':refs,'comparisons':result['comparisons'],'matches':result['matches'],
+                        'report_digest':hashlib.sha256(encode(ref).encode()).hexdigest()}
+            except (ValueError, OSError, KeyError, TypeError, duckdb.Error) as exc:
+                if not isolate: raise
+                code = str(exc)
+                failures[symbol] = code if re.fullmatch(r'[A-Z][A-Z0-9_]{0,63}',code) else 'SOURCE_READ_FAILED'
+                batch.pop(symbol,None)
+                reports.pop(symbol,None)
             if context: context.progress_reporter({'completed':i+1,'total':len(identities)})
+        if not batch: raise ValueError('NO_VALID_SYMBOLS')
+        final_reports = {**(previous['reports'] if previous else {}), **reports}
+        versions = sorted({r['raw_version'] for r in final_reports.values() if r.get('raw_version')})
+        raw_version = versions[0] if len(versions)==1 else None
         spec = {'schema':1, 'scope':SCOPE, 'pit_status':'UNKNOWN', 'source':'TDX_LOCAL',
-                'format':FORMAT, 'raw_version':raw_version, 'parent':parent,
-                'identities':{**(previous['identities'] if previous else {}), **identities}, 'start':start, 'end':end, 'reports':{**(previous['reports'] if previous else {}), **reports},
+                'format':FORMAT, 'raw_version':raw_version, 'raw_versions':versions, 'import_failures':failures, 'parent':parent,
+                'identities':{**(previous['identities'] if previous else {}), **{s:identities[s] for s in batch}}, 'start':start, 'end':end, 'reports':final_reports,
                 'semantics':{'price':'UNKNOWN', 'volume':'UNKNOWN', 'turnover':'UNKNOWN',
                              'availability':'UNKNOWN', 'license':'UNKNOWN'},
                 'hypotheses':{'price_divisor':'100','volume_multiplier':'1','amount_multiplier':'1'},
@@ -273,10 +312,13 @@ class ExperimentalStore:
 
 
 class ExperimentalImportHandler:
-    def __init__(self, store, raw_root, identities, evidence=None):
+    def __init__(self, store, raw_root, identities, evidence=None, sources=None):
         self.store, self.raw_root, self.identities = store, raw_root, identities
         self.evidence = evidence or {}
-        self.config_id = hashlib.sha256(encode([str(Path(raw_root).resolve()), identities, self.evidence]).encode()).hexdigest()
+        self.sources = sources
+        source_config = {s:[str(Path(p).resolve()),v] for s,(p,v) in sources.items()} if sources else None
+        self.config_id = hashlib.sha256(encode([str(Path(raw_root).resolve()) if raw_root else None,
+            identities, self.evidence, source_config]).encode()).hexdigest()
 
     def execute(self, request, context):
         from pfrt.market.execution import ExecutionResult, TaskCancelled, LeaseLost
@@ -289,7 +331,8 @@ class ExperimentalImportHandler:
             identities = {s:self.identities[s] for s in symbols}
             result = self.store.import_raw(self.raw_root, request['raw_version'], identities,
                 **{k:request.get(k) for k in ('start','end','parent','expected')}, context=context,
-                evidence={s:self.evidence[s] for s in symbols if s in self.evidence})
+                evidence={s:self.evidence[s] for s in symbols if s in self.evidence},
+                sources={s:self.sources[s] for s in symbols} if self.sources else None)
             return ExecutionResult('succeeded',value=result)
         except TaskCancelled: return ExecutionResult('cancelled',code='TASK_CANCELLED')
         except LeaseLost: raise

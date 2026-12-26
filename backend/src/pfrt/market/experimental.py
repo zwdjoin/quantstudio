@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from pfrt.datasets.experimental_real import ExperimentalStore, SCOPE, day, SYMBOL
 from pfrt.indicators import calc
 from .contracts import ExperimentalBarsResponse
+from pfrt.datasets.validation_evidence import matrix, assess
 
 
 def install(app, root, work):
@@ -30,7 +31,7 @@ def install(app, root, work):
         def load():
             s = require()
             return {'scope':SCOPE,'active':s.active(),'versions':[
-                {k:m[k] for k in ('version','source','quality_status','pit_status','scope','imported_at','parent')}
+                {k:m[k] for k in ('version','source','quality_status','pit_status','scope','imported_at','parent')} | {'symbols':sorted(m['identities'])}
                 for m in s.versions()]}
         return await read(load)
 
@@ -64,9 +65,9 @@ def install(app, root, work):
         def load():
             m=require().manifest(version)
             reports={s:{'input':r['input'],'accepted':r['accepted'],'rejected':len(r['rejected']),
-                        'raw_version':r.get('raw_version',m['raw_version']),'reasons':r['rejected'],'zero_volume':r['zero_volume'],'zero_volume_runs':r.get('zero_volume_runs',[]),
+                        'raw_version':r.get('raw_version',m['raw_version']),'source_file':r.get('source_file',s+'.day'),'reasons':r['rejected'],'zero_volume':r['zero_volume'],'zero_volume_runs':r.get('zero_volume_runs',[]),
                         'terminal_evidence':{k:v for k,v in r.get('terminal_evidence',{}).items() if k!='report_digest'}} for s,r in m['reports'].items()}
-            return {'scope':SCOPE,'version':version,'source':m['source'],'raw_version':m['raw_version'],
+            return {'scope':SCOPE,'version':version,'source':m['source'],'raw_version':m['raw_version'],'raw_versions':m.get('raw_versions',[m['raw_version']]),
                     'quality_status':m['quality_status'],'pit_status':m['pit_status'],
                     'semantics':m['semantics'],'hypotheses':m['hypotheses'],'reports':reports,
                     'imported_at':m['imported_at'],'file_count':len(reports),
@@ -88,7 +89,7 @@ def install(app, root, work):
     async def source(version:str):
         def load():
             m=require().manifest(version)
-            return {k:m[k] for k in ('version','scope','source','format','raw_version','semantics','hypotheses','pit_status')}
+            return {k:m[k] for k in ('version','scope','source','format','raw_version','semantics','hypotheses','pit_status')} | {'raw_versions':m.get('raw_versions',[m['raw_version']]), 'symbols':{s:r.get('raw_version',m['raw_version']) for s,r in m['reports'].items()}}
         return await read(load)
 
     @app.get('/api/v1/experimental/trace')
@@ -99,3 +100,30 @@ def install(app, root, work):
             if not rows: raise ValueError('RECORD_NOT_FOUND')
             return rows[0]
         return await read(load)
+
+    @app.get('/api/v1/experimental/overview')
+    async def overview(version:str):
+        def load():
+            m=require().manifest(version)
+            rows=[]
+            for symbol,r in m['reports'].items():
+                bars=require().query(version,symbol)
+                rows.append({'symbol':symbol,'name':m['identities'].get(symbol,{}).get('name',symbol),
+                    'input':r['input'],'valid':r['accepted'],'anomalies':len(r['rejected']),
+                    'duplicates':r.get('duplicates',sum(x['reason']=='DUPLICATE_DATE' for x in r['rejected'])),
+                    'first_date':bars[0]['trade_date'] if bars else None,
+                    'last_date':bars[-1]['trade_date'] if bars else None,'missing_dates':'UNKNOWN',
+                    'source':m['source'],'source_file':r.get('source_file',symbol+'.day'),'raw_version':r.get('raw_version',m['raw_version']),
+                    'version':version,'quality_status':'EXPERIMENTAL'})
+            return {'scope':SCOPE,'version':version,'rows':rows,'total':len(rows),
+                    'input':sum(r['input'] for r in rows),'valid':sum(r['valid'] for r in rows),
+                    'anomalies':sum(r['anomalies'] for r in rows),'import_failures':m.get('import_failures',{})}
+        return await read(load)
+
+    @app.get('/api/v1/experimental/semantics')
+    async def semantics(version:str):
+        return await read(lambda: {'version':version,'fields':matrix(require().manifest(version))})
+
+    @app.get('/api/v1/experimental/admission')
+    async def admission(version:str):
+        return await read(lambda: assess(require().manifest(version)))
