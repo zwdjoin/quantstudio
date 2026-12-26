@@ -158,7 +158,7 @@ def compare_terminal(rows: list[dict], reference: dict, *, symbol: str) -> dict:
             if not expected.is_finite() or expected < 0:
                 raise ValueError("TDX_REFERENCE_VALUE")
             display_step = Decimal(10) ** -decimals[field]
-            if quantums and quantums[field] > max(display_step, abs(expected) * Decimal("0.1")):
+            if quantums and quantums[field] > max(display_step, abs(expected) * Decimal("0.01")):
                 raise ValueError("TDX_REFERENCE_PRECISION")
             tolerance = (quantums[field] if quantums else display_step) / 2
             if field == "turnover":
