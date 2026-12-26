@@ -45,6 +45,7 @@ def _simulate_single_asset(
     initial_cash: Any, quantity: int, commission_per_fill: Any,
     version: str, as_of: str, _historical: bool = False, slippage_bps: Any = "0",
     buy_fee_bps: Any = "0", sell_fee_bps: Any = "0",
+    _snapshot_research: bool = False, signal_start: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Run a long-only close-vs-formula rule with next-observed-daily-open fills.
 
@@ -64,14 +65,27 @@ def _simulate_single_asset(
     slip = _money(slippage_bps, "BACKTEST_SLIPPAGE")
     buy_fee = _money(buy_fee_bps, "BACKTEST_BUY_FEE")
     sell_fee = _money(sell_fee_bps, "BACKTEST_SELL_FEE")
-    if max(slip, buy_fee, sell_fee) > 1000 or (not _historical and any((slip, buy_fee, sell_fee))):
+    if max(slip, buy_fee, sell_fee) > 1000 or (not _historical and not _snapshot_research and any((slip, buy_fee, sell_fee))):
         raise ValueError("BACKTEST_COST")
-    if not isinstance(version, str) or len(version) != (64 if _historical else 32) or any(c not in "0123456789abcdef" for c in version):
+    if _historical and _snapshot_research:
+        raise ValueError("BACKTEST_VISIBILITY_MODE")
+    if not isinstance(version, str) or len(version) != (32 if not _historical and not _snapshot_research else 64) or any(c not in "0123456789abcdef" for c in version):
         raise ValueError("BACKTEST_VERSION")
-    try:
-        cutoff = utc(as_of)
-    except (TypeError, ValueError):
-        raise ValueError("BACKTEST_AS_OF")
+    if _snapshot_research:
+        if as_of is not None:
+            raise ValueError("BACKTEST_NON_PIT_AS_OF_FORBIDDEN")
+        cutoff = None
+        if signal_start is not None:
+            try:
+                if date.fromisoformat(signal_start).isoformat() != signal_start:
+                    raise ValueError()
+            except (TypeError, ValueError):
+                raise ValueError("BACKTEST_SIGNAL_START") from None
+    else:
+        try:
+            cutoff = utc(as_of)
+        except (TypeError, ValueError):
+            raise ValueError("BACKTEST_AS_OF")
 
     rows = list(bars)
     if not rows or len(rows) > MAX_BARS:
@@ -91,15 +105,21 @@ def _simulate_single_asset(
         if day <= previous:
             raise ValueError("BACKTEST_BAR_ORDER")
         previous = day
-        try:
-            available_at = utc(raw.get("available_at"))
-        except (TypeError, ValueError):
-            raise ValueError("BACKTEST_BAR_NOT_PIT_VISIBLE") from None
-        if available_at > cutoff:
-            raise ValueError("BACKTEST_BAR_NOT_PIT_VISIBLE")
-        status = raw.get("status")
-        if status not in ("TRADING", "SUSPENDED"):
-            raise ValueError("BACKTEST_BAR_STATUS")
+        if _snapshot_research:
+            if raw.get("status") != "OBSERVED" or raw.get("available_at") is not None:
+                raise ValueError("BACKTEST_CANDIDATE_BAR_SCOPE")
+            available_at = None
+            status = "TRADING"
+        else:
+            try:
+                available_at = utc(raw.get("available_at"))
+            except (TypeError, ValueError):
+                raise ValueError("BACKTEST_BAR_NOT_PIT_VISIBLE") from None
+            if available_at > cutoff:
+                raise ValueError("BACKTEST_BAR_NOT_PIT_VISIBLE")
+            status = raw.get("status")
+            if status not in ("TRADING", "SUSPENDED"):
+                raise ValueError("BACKTEST_BAR_STATUS")
         close = None if raw.get("close") is None else _money(raw["close"], "BACKTEST_CLOSE", positive=True)
         open_price = None if raw.get("open") is None else _money(raw["open"], "BACKTEST_OPEN", positive=True)
         if status == "TRADING" and (close is None or open_price is None):
@@ -161,7 +181,7 @@ def _simulate_single_asset(
                     else:
                         cash -= total
                         position = quantity
-                        fill = {**order, "status": "FILLED", "fill_date": bar["trade_date"], "bar_available_at": bar["available_at"], "price": format(price, "f"), "quantity": quantity, "commission": format(fee, "f"), "cash_after": format(cash, "f"), "position_after": position}
+                        fill = {**order, "status": "FILLED", "fill_date": bar["trade_date"], **({"bar_available_at": bar["available_at"]} if bar["available_at"] is not None else {}), "price": format(price, "f"), "quantity": quantity, "commission": format(fee, "f"), "cash_after": format(cash, "f"), "position_after": position}
                         fills.append(fill)
                         orders.append(fill)
                 elif order["side"] == "SELL":
@@ -172,19 +192,21 @@ def _simulate_single_asset(
                     else:
                         cash += proceeds
                         position = 0
-                        fill = {**order, "status": "FILLED", "fill_date": bar["trade_date"], "bar_available_at": bar["available_at"], "price": format(price, "f"), "quantity": quantity, "commission": format(fee, "f"), "cash_after": format(cash, "f"), "position_after": position}
+                        fill = {**order, "status": "FILLED", "fill_date": bar["trade_date"], **({"bar_available_at": bar["available_at"]} if bar["available_at"] is not None else {}), "price": format(price, "f"), "quantity": quantity, "commission": format(fee, "f"), "cash_after": format(cash, "f"), "position_after": position}
                         fills.append(fill)
                         orders.append(fill)
         close = bar["close"]
         equity = cash if position == 0 else None if close is None else cash + close * position
         marks.append({"trade_date": bar["trade_date"], "cash": format(cash, "f"), "position": position, "close": None if close is None else format(close, "f"), "equity": None if equity is None else format(equity, "f"), "mark_status": "UNKNOWN_SUSPENDED" if close is None else "VALUED"})
         indicator = values[index]
-        if close is None or indicator is None:
+        if close is None or indicator is None or (_snapshot_research and signal_start and bar["trade_date"] < signal_start):
             continue
         compare = Decimal(str(indicator))
         side = "BUY" if position == 0 and close > compare else "SELL" if position == quantity and close < compare else None
         if side is not None and pending is None:
-            pending = {"side": side, "signal_date": bar["trade_date"], "signal_available_at": bar["available_at"], "rule": "CLOSE_GT_FORMULA" if side == "BUY" else "CLOSE_LT_FORMULA", "formula": formula}
+            pending = {"side": side, "signal_date": bar["trade_date"], "rule": "CLOSE_GT_FORMULA" if side == "BUY" else "CLOSE_LT_FORMULA", "formula": formula}
+            if bar["available_at"] is not None:
+                pending["signal_available_at"] = bar["available_at"]
     if pending is not None:
         orders.append({**pending, "status": "PENDING", "reason": "NO_NEXT_BAR"})
     return {
@@ -195,9 +217,16 @@ def _simulate_single_asset(
         "equity": marks[-1]["equity"], "fills": fills, "orders": orders,
         "equity_curve": marks,
         "status": "COMPLETED" if all(mark["equity"] is not None for mark in marks) else "COMPLETED_WITH_UNKNOWN_MARKS",
-        "model": ("EVIDENCED_DAILY_NEXT_OPEN_RESEARCH_V1" if _historical else
+        "model": ("LOCAL_REAL_NON_PIT_CANDIDATE_DAILY_NEXT_OBSERVED_OPEN_V1" if _snapshot_research else
+                  "EVIDENCED_DAILY_NEXT_OPEN_RESEARCH_V1" if _historical else
                   "SYNTHETIC_DAILY_NEXT_OPEN_FIXED_QUANTITY_FIXED_FEE_V1"),
-        "limitations": (["research simulation", "single asset", "raw daily prices",
+        "limitations": (["local real snapshot research candidate", "not PIT and no available_at claimed",
+                          "single source code; security identity not verified", "price scale and basis are candidate assumptions",
+                          "volume and turnover are not validated or used by this strategy",
+                          "observed bars only; missing sessions are unknown", "calendar and corporate actions are unknown",
+                          "historical revisions and survivor bias are unknown", "next observed bar open is a research fill assumption",
+                          "not Standard or an execution/trading model"] if _snapshot_research else
+                         ["research simulation", "single asset", "raw daily prices",
                           "fixed quantity", "no order book or intraday matching",
                           "corporate actions excluded", "no automatic liquidation"] if _historical else ["synthetic-only", "single asset", "raw daily prices", "fixed quantity and commission", "formula signals reuse the m04.2 binary64 output and are not ledger amounts", "no slippage or corporate actions", "no automatic liquidation", "not a market execution or trading model"]),
     }
@@ -209,3 +238,35 @@ def simulate_single_asset(*, instrument_id, bars, formula, initial_cash, quantit
     return _simulate_single_asset(instrument_id=instrument_id, bars=bars, formula=formula,
         initial_cash=initial_cash, quantity=quantity, commission_per_fill=commission_per_fill,
         version=version, as_of=as_of)
+
+
+def simulate_candidate_snapshot(*, instrument_id, bars, formula, initial_cash, quantity,
+                                commission_per_fill, version, signal_start,
+                                slippage_bps, buy_fee_bps, sell_fee_bps,
+                                source_context):
+    """Run a causal strategy on observed rows without inventing PIT timestamps."""
+    required = {"source", "source_version", "symbol", "identity_status", "price_basis",
+                "price_divisor", "volume_multiplier", "turnover_multiplier", "pit_status",
+                "calendar_status", "corporate_actions_status", "provider_terms"}
+    if (not isinstance(source_context, dict) or set(source_context) != required
+            or source_context.get("source") != "TDX_LOCAL"
+            or source_context.get("source_version") != version
+            or source_context.get("identity_status") != "SOURCE_CODE_ONLY"
+            or source_context.get("pit_status") != "NOT_VERIFIED"
+            or source_context.get("calendar_status") != "NOT_VERIFIED"
+            or source_context.get("corporate_actions_status") != "NOT_VERIFIED"
+            or source_context.get("provider_terms") != "UNKNOWN"):
+        raise ValueError("BACKTEST_SOURCE_CONTEXT")
+    context = dict(source_context)
+    for key in ("price_divisor", "volume_multiplier", "turnover_multiplier"):
+        context[key] = format(_money(context[key], "BACKTEST_CANDIDATE_SCALE", positive=True), "f")
+    result = _simulate_single_asset(
+        instrument_id=instrument_id, bars=bars, formula=formula,
+        initial_cash=initial_cash, quantity=quantity,
+        commission_per_fill=commission_per_fill, version=version, as_of=None,
+        _snapshot_research=True, signal_start=signal_start,
+        slippage_bps=slippage_bps, buy_fee_bps=buy_fee_bps,
+        sell_fee_bps=sell_fee_bps)
+    return {"status": "RESEARCH_CANDIDATE_ONLY", "scope": "LOCAL_REAL",
+            "source_context": context, "result": result,
+            "strict_pit_allowed": False, "standard_allowed": False}

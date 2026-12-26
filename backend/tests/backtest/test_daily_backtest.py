@@ -1,7 +1,7 @@
 import unittest
 from decimal import Decimal
 
-from pfrt.backtest import simulate_single_asset
+from pfrt.backtest import simulate_candidate_snapshot, simulate_single_asset
 
 VERSION = 'a' * 32
 AS_OF = '2025-01-01T00:00:00Z'
@@ -98,6 +98,61 @@ class DailyBacktestTests(unittest.TestCase):
         self.assertEqual(result['orders'][0]['reason'], 'NEXT_BAR_NOT_TRADING')
         self.assertEqual(result['equity'], '1000')
         self.assertEqual(result['status'], 'COMPLETED')
+
+    def test_non_pit_candidate_snapshot_never_invents_availability_and_obeys_start(self):
+        version = 'b' * 64
+        context = {
+            'source': 'TDX_LOCAL', 'source_version': version, 'symbol': 'sh600000',
+            'identity_status': 'SOURCE_CODE_ONLY',
+            'price_basis': 'ORIGINAL_FILE_CANDIDATE; adjustment status UNKNOWN',
+            'price_divisor': '100', 'volume_multiplier': '1', 'turnover_multiplier': '1',
+            'pit_status': 'NOT_VERIFIED', 'calendar_status': 'NOT_VERIFIED',
+            'corporate_actions_status': 'NOT_VERIFIED', 'provider_terms': 'UNKNOWN',
+        }
+        rows = []
+        for day, value in zip(('2024-01-02', '2024-01-03', '2024-01-04',
+                               '2024-01-05', '2024-01-08'), (9, 10, 11, 10, 10)):
+            rows.append({'instrument_id': 'TDX_LOCAL:sh600000', 'period': '1d',
+                         'trade_date': day, 'open': str(value), 'close': str(value),
+                         'status': 'OBSERVED'})
+
+        report = simulate_candidate_snapshot(
+            instrument_id='TDX_LOCAL:sh600000', bars=rows, formula='MA(C,2)',
+            initial_cash='1000', quantity=10, commission_per_fill='1',
+            version=version, signal_start='2024-01-04', slippage_bps='0',
+            buy_fee_bps='0', sell_fee_bps='0', source_context=context)
+
+        result = report['result']
+        self.assertEqual(report['status'], 'RESEARCH_CANDIDATE_ONLY')
+        self.assertFalse(report['strict_pit_allowed'])
+        self.assertFalse(report['standard_allowed'])
+        self.assertEqual(result['as_of'], None)
+        self.assertEqual([order['signal_date'] for order in result['fills']],
+                         ['2024-01-04', '2024-01-05'])
+        self.assertEqual([order['fill_date'] for order in result['fills']],
+                         ['2024-01-05', '2024-01-08'])
+        self.assertTrue(all('signal_available_at' not in order and 'bar_available_at' not in order
+                            for order in result['fills']))
+        self.assertIn('historical revisions and survivor bias are unknown', result['limitations'])
+
+    def test_non_pit_candidate_snapshot_rejects_timestamps_and_overclaims(self):
+        version = 'c' * 64
+        context = {'source': 'TDX_LOCAL', 'source_version': version, 'symbol': 'sh600000',
+                   'identity_status': 'SOURCE_CODE_ONLY',
+                   'price_basis': 'ORIGINAL_FILE_CANDIDATE', 'price_divisor': '100',
+                   'volume_multiplier': '1', 'turnover_multiplier': '1',
+                   'pit_status': 'NOT_VERIFIED', 'calendar_status': 'NOT_VERIFIED',
+                   'corporate_actions_status': 'NOT_VERIFIED', 'provider_terms': 'UNKNOWN'}
+        row = {'instrument_id': 'TDX_LOCAL:sh600000', 'period': '1d',
+               'trade_date': '2024-01-02', 'open': '10', 'close': '10', 'status': 'OBSERVED'}
+        args = dict(instrument_id='TDX_LOCAL:sh600000', bars=[row], formula='C',
+                    initial_cash='1000', quantity=1, commission_per_fill='0',
+                    version=version, signal_start='2024-01-02', slippage_bps='0',
+                    buy_fee_bps='0', sell_fee_bps='0', source_context=context)
+        with self.assertRaisesRegex(ValueError, 'BACKTEST_SOURCE_CONTEXT'):
+            simulate_candidate_snapshot(**(args | {'source_context': context | {'pit_status': 'VERIFIED'}}))
+        with self.assertRaisesRegex(ValueError, 'BACKTEST_CANDIDATE_BAR_SCOPE'):
+            simulate_candidate_snapshot(**(args | {'bars': [row | {'available_at': AS_OF}]}))
 
 
 if __name__ == '__main__':
