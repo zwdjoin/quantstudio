@@ -26,12 +26,15 @@ class TimestampPolicy:
     ca_sha256: str = ""
     crl_sha256: str = ""
     trusted_uid: int = 0
+    environment: str = "SYNTHETIC_TEST"
 
     def __post_init__(self):
         if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", self.policy_oid) or not self.version:
             raise ValueError("TSA_POLICY")
         if not Path(self.openssl).is_absolute() or not HEX.fullmatch(self.openssl_sha256):
             raise ValueError("TSA_TOOL_POLICY")
+        if self.environment not in ("SYNTHETIC_TEST", "PRODUCTION_CONFIGURED"):
+            raise ValueError("TSA_ENVIRONMENT")
         if not HEX.fullmatch(self.ca_sha256) or not HEX.fullmatch(self.crl_sha256):
             raise ValueError("TSA_TRUST_POLICY")
 
@@ -42,6 +45,9 @@ def _protected_file(path, *, executable=False, expected_hash=None, trusted_uid=0
         raise ValueError("TSA_PATH")
     for parent in path.parents:
         info = parent.lstat()
+        if (os.getuid() != 0 and info.st_uid != os.getuid() and os.access(parent, os.W_OK)
+                and not (info.st_uid == 0 and info.st_mode & stat.S_ISVTX)):
+            raise ValueError("TSA_PATH_ACL")
         if not stat.S_ISDIR(info.st_mode) or info.st_uid not in (0, trusted_uid) or (info.st_mode & 0o022 and not (info.st_uid == 0 and info.st_mode & stat.S_ISVTX)):
             raise ValueError("TSA_PATH_PERMISSIONS")
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
@@ -50,6 +56,8 @@ def _protected_file(path, *, executable=False, expected_hash=None, trusted_uid=0
         if (not stat.S_ISREG(info.st_mode) or info.st_uid not in (0, trusted_uid)
                 or info.st_mode & 0o022 or (executable and not info.st_mode & 0o111)):
             raise ValueError("TSA_FILE_PERMISSIONS")
+        if os.getuid() != 0 and info.st_uid != os.getuid() and os.access(path, os.W_OK):
+            raise ValueError("TSA_FILE_ACL")
         data = stream.read()
     if expected_hash and hashlib.sha256(data).hexdigest() != expected_hash:
         raise ValueError("TSA_FILE_DIGEST")
@@ -216,3 +224,37 @@ class TimestampLedger:
                 db.rollback()
                 raise ValueError("TSA_REPLAY") from None
         return receipt
+
+
+class TimestampProvider:
+    """Explicit endpoint and policy; audit sink must durably record each attempt."""
+    def __init__(self, endpoint, policy, ledger, audit, *, environment, attempts=2, timeout=15):
+        if environment != policy.environment:
+            raise ValueError("TSA_ENVIRONMENT")
+        if type(attempts) is not int or not 1 <= attempts <= 3 or not 0 < timeout <= 60:
+            raise ValueError("TSA_REQUEST_POLICY")
+        self.endpoint, self.policy, self.ledger, self.audit = endpoint, policy, ledger, audit
+        self.environment, self.attempts, self.timeout = environment, attempts, timeout
+
+    def obtain(self, sha256):
+        query = make_query(sha256, self.policy)
+        for attempt in range(1, self.attempts + 1):
+            self.audit(dict(event="TSA_REQUEST", attempt=attempt, environment=self.environment,
+                            query_sha256=hashlib.sha256(query).hexdigest()))
+            try:
+                response = request_timestamp(query, self.endpoint, timeout=self.timeout)
+            except ValueError as exc:
+                self.audit(dict(event="TSA_TRANSPORT_FAILED", attempt=attempt))
+                if str(exc) == "TSA_UNAVAILABLE" and attempt < self.attempts:
+                    continue
+                raise
+            # Invalid tokens are never retried as transport failures.
+            try:
+                receipt = self.ledger.consume(sha256, query, response, self.policy)
+            except ValueError:
+                self.audit(dict(event="TSA_VALIDATION_FAILED", attempt=attempt))
+                raise
+            self.audit(dict(event="TSA_VERIFIED", token_sha256=receipt["token_sha256"],
+                            environment=self.environment))
+            return query, response, dict(receipt, environment=self.environment)
+        raise ValueError("TSA_UNAVAILABLE")
