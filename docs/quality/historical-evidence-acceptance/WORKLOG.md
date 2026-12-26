@@ -76,3 +76,11 @@
 本地对同一完整源快照再次运行增量导入，返回同一内容版本、记录总数和分区数，数据分区存储字节数不变。没有新的真实源变化可供实测历史修订；更新/版本变化依赖合成回归和现有不可变 DayStore 版本机制。精确记录数、可识别前缀统计、版本/hash、存储字节、性能和每文件结果均只在本机报告中。
 
 安全准入仍为 Raw-only。文件前缀没有本地证券主数据佐证，因此股票/ETF/指数/其他身份状态均不能仅凭代码名确认；TDX `.day` 官方规范、OHLC scale、量额单位、供应商许可、日历、公司行为和 PIT 继续未验证。标准发布、严格 PIT 和实盘没有开放。
+
+## M1.3 证券主数据与日线语义（2026-12-26）
+
+本阶段关联 REQ-MASTER-0038/0040/0041、REQ-DATA-0047/0057（以及它们已登记的 TASK/TC/AC）。基线为 main `ee9610a6bbd745c04c190b35d5f2ab61c27ba1dd`。复用 `standard_model.Instrument`/`InstrumentAlias`/`InstrumentName`、版本化 `CalendarRegistry`、现有 `CorporateAction`/`AdjustmentFactor` 和准入模型。新增 `tdx_semantics` 只按来源、Raw 版本、稳定证券 ID、字段及有效日期解析证据；文件名前缀不能准入证券身份，某字段或证券的证据不能提升其他字段/证券，字段证据也不会自动打开 Standard/PIT。现有真实快照没有权威主数据、完整官方日历或已验证公司行为，故全量身份覆盖仍为 0/12,282 文件、完整字段覆盖为 0/30,108,169 行；未知保留。
+
+补建的 `audit_batch_id` `tdx-raw-4365352c437445d0b235dd33da879812` 是 PR #99 既有私有导入/逐行报告的追溯关联，没有重跑/覆盖原审计或修改 Raw。发现原始审计报告没有逐记录指纹后，单独只读全部已导入源文件，按既有审计中的逐文件 SHA-256 和行数复核，并生成每个精确 32 字节记录的 SHA-256 私有压缩清单（全量记录完成，PASS）。完整本地批次封套、报告指纹和逐记录指纹为 owner-only 私有文件；三份公开摘要使用同一批次 ID，不包含路径、逐文件/逐行哈希、逐行值或 Raw 版本指纹。公开视图见 `docs/quality/data-inventory/`。
+
+M1.3 验证：`pytest -q backend/tests/acceptance` 为 44 tests、11 subtests PASS；M1.2 为 32 PASS；research 15 PASS；backtest 9 PASS；financial driver 385 PASS（报告仍按既有约定 `complete=false`、`external_release_allowed=false`）；Level 2 为 12 PASS；Level 2B 为 31 PASS；Center/Evidence 为 386 tests、47 subtests PASS；本地日线/TDX/admission/calendar/evidence 定向回归为 76 tests、12 subtests PASS。Web review build、mock preview、HTTP 导入/重启、合成 Worker HTTP、experimental HTTP、research HTTP 均 PASS；以已导入真实 Raw 版本运行的认证浏览器分页回归 PASS。构建仍有既有大 bundle 提示。私有审计批次创建器及逐记录指纹补充器通过合成权限、未改写原报告、版本/哈希/行数匹配和独占输出测试；实际生成 30,108,169 条记录指纹，文件与清单均为 0600，清单中的压缩件摘要复算匹配。GitHub PR CI 与 post-merge main CI 尚待该分支交付后实际执行。字段单位、完整交易日历、公司行为、授权和 PIT 均未通过；Standard 发布及实盘继续关闭。
