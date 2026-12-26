@@ -8,7 +8,7 @@ from pathlib import Path
 import sqlite3
 
 from pfrt.datasets.day_store import read_source
-from pfrt.datasets.tdx_real import FORMAT, read_raw_symbol, verify_original, compare_terminal
+from pfrt.datasets.tdx_real import FORMAT, read_raw_symbol, verify_original, compare_terminal, compare_terminal_batch
 
 
 def inspect(ledger: Path, source: Path, symbol: str, reference=None):
@@ -42,7 +42,8 @@ def inspect(ledger: Path, source: Path, symbol: str, reference=None):
                 independent_terminal_reference="NOT_PROVIDED",
                 standard_publication_allowed=False, strict_pit_allowed=False)
     if reference is not None:
-        result["terminal_comparison"] = compare_terminal(rows, reference, symbol=symbol)
+        result["terminal_comparison"] = (compare_terminal_batch(rows, reference, symbol=symbol)
+            if "references" in reference else compare_terminal(rows, reference, symbol=symbol))
         result["independent_terminal_reference"] = "SUPPLIED_UNVERIFIED"
     return result
 
