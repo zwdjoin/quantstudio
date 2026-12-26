@@ -46,3 +46,7 @@ factors and decimal precision for each field. Optional event references contain
 a symbol, source and dated event types. A matching event date does not establish
 complete corporate-action coverage or historical availability. Detailed inputs
 and outputs must remain local.
+
+## TDX unit and float32 hypotheses
+
+python scripts/acceptance/tdx_reference_diagnostics.py --help describes the companion diagnostic. It reuses the independent DAY decoder and emits all supplied sample values, candidate scale matrices and float32 neighboring representable values. It marks indexed excerpts NOT VERIFIED as a source. Output contains private financial data, so keep it outside the repository in a 0600 file under a private directory.
