@@ -55,3 +55,37 @@ class CalendarResponse(Envelope):
  sessions:dict[str,list[list[str]]]
  previous:Optional[str]
  next:Optional[str]
+
+class ExperimentalBar(BaseModel):
+ model_config=ConfigDict(extra='forbid')
+ symbol:str
+ exchange:str
+ trade_date:str
+ open:str
+ high:str
+ low:str
+ close:str
+ volume:str
+ turnover:str
+ raw_version:str
+ source_row:int
+ dataset_version:str
+ source:str
+ quality_status:Literal['EXPERIMENTAL']
+ data_scope:Literal['LOCAL_REAL_NON_PIT']
+ pit_status:Literal['UNKNOWN']
+ ma5:Optional[float]
+ ma10:Optional[float]
+ ma20:Optional[float]
+
+class ExperimentalBarsResponse(BaseModel):
+ model_config=ConfigDict(extra='forbid')
+ scope:Literal['LOCAL_REAL_NON_PIT']
+ version:str
+ source:str
+ quality_status:Literal['EXPERIMENTAL']
+ pit_status:Literal['UNKNOWN']
+ semantics:dict[str,str]
+ hypotheses:dict[str,str]
+ window:str
+ rows:list[ExperimentalBar]

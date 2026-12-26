@@ -1,0 +1,46 @@
+import {chromium} from 'playwright-core';
+import {browserExecutable} from './browser_executable.mjs';
+import {spawn} from 'node:child_process';
+import {randomBytes} from 'node:crypto';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {setTimeout as delay} from 'node:timers/promises';
+import assert from 'node:assert/strict';
+
+const root=resolve(fileURLToPath(new URL('../../..',import.meta.url)));
+const temp=await mkdtemp(join(tmpdir(),'qs-experimental-test-'));
+const apiPort=Number(process.env.EXPERIMENTAL_API_PORT||8795),webPort=Number(process.env.EXPERIMENTAL_WEB_PORT||5195);
+const api='http://127.0.0.1:'+apiPort,web='http://127.0.0.1:'+webPort;
+const code=randomBytes(32).toString('hex');
+const env={...process.env,PFRT_NATIVE_TOKEN:randomBytes(32).toString('hex'),PFRT_WEB_ENROLLMENT:code,
+  VITE_PFRT_API_PORT:String(apiPort)};
+const children=[];
+function start(cmd,args,cwd){const c=spawn(cmd,args,{cwd,env,stdio:'ignore'});children.push(c);return c}
+async function wait(url,child){for(let i=0;i<200;i++){if(child.exitCode!==null)throw Error('Process exited');try{await fetch(url);return}catch{}await delay(100)}throw Error('Startup timeout')}
+let browser;
+try{
+ const server=start(process.env.PFRT_PYTHON||'python3',[join(root,'backend/tests/center/serve_experimental_fixture.py'),
+   '--root',temp,'--port',String(apiPort),'--web-port',String(webPort)],root);
+ const vite=start('npm',['run','dev','--','--port',String(webPort),'--strictPort'],join(root,'apps/web'));
+ await wait(api+'/api/v1/experimental/versions',server);await wait(web,vite);
+ browser=await chromium.launch({headless:true,executablePath:browserExecutable(),args:['--no-sandbox']});
+ const context=await browser.newContext();
+ assert.equal((await context.request.post(api+'/session',{headers:{Origin:web},data:{enrollment_code:code}})).status(),200);
+ const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ await page.goto(web);await page.getByRole('button',{name:'真实行情',exact:false}).first().click();
+ await page.getByLabel('真实实验日 K 线').waitFor();
+ const versions=page.getByLabel('真实数据版本');
+ const opts=await versions.locator('option').evaluateAll(xs=>xs.map(x=>x.value));assert.equal(opts.length,2);
+ await versions.selectOption(opts[1]);await page.getByLabel('真实实验日 K 线').waitFor();
+ await versions.selectOption(opts[0]);await page.getByLabel('真实实验成交额').waitFor();
+ await page.getByRole('button',{name:'加入自选'}).click();await page.getByRole('button',{name:'自选',exact:true}).click();
+ await page.getByLabel('MA5 / MA10 / MA20').uncheck();await page.getByLabel('MA5 / MA10 / MA20').check();
+ await page.getByText('版本质量与来源').click();assert.deepEqual(errors,[]);
+ console.log('Experimental HTTP browser regression passed');
+}finally{
+ if(browser)await browser.close();
+ for(const child of children)child.kill('SIGTERM');
+ await delay(500);await rm(temp,{recursive:true,force:true});
+}

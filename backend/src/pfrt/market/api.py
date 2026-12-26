@@ -160,7 +160,7 @@ class APIBoundary:
   except asyncio.TimeoutError:
    if not started:await reject('REQUEST_DEADLINE',504)
    else:raise
-def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,local_worker_enabled=False,web_origin=WEB,local_backup_root=None,local_restore_root=None,local_source_registry=None,provider_catalog=None,calendar_catalog=None,quality_evidence=None,quality_synthetic=False):
+def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,local_worker_enabled=False,web_origin=WEB,local_backup_root=None,local_restore_root=None,local_source_registry=None,provider_catalog=None,calendar_catalog=None,quality_evidence=None,quality_synthetic=False,experimental_real_root=None):
  if len(native_token)<32 or len(web_code)<32:raise ValueError('EPHEMERAL_SECRET_LENGTH')
  if local_restore_root is not None and local_backup_root is None:raise ValueError('BACKUP_ROOT_REQUIRED')
  if local_backup_root is not None:
@@ -211,6 +211,8 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   future.add_done_callback(lambda _:semaphore.release())
   try:return await asyncio.wait_for(asyncio.shield(future),timeout=timeout or query_seconds)
   except (asyncio.TimeoutError,TimeoutError):raise HTTPException(504,'QUERY_DEADLINE')
+ from .experimental import install as install_experimental
+ install_experimental(app,experimental_real_root,work)
  @app.exception_handler(ValueError)
  async def bad(req,exc):
   code=str(exc)

@@ -63,6 +63,9 @@ jobs:
       - name: Run cloud validation Level 2B partition tests
         run: PYTHONPATH=backend/src python -m pytest -q backend/tests/level2b backend/tests/test_cloud_validation_partitions.py
 
+      - name: Run local experimental dataset and API tests
+        run: python -m pytest -q backend/tests/center/test_experimental_real.py backend/tests/center/test_experimental_api.py backend/tests/center/test_experimental_integration.py
+
       - name: Build Web review bundle
         run: npm run build --prefix apps/web -- --mode review
 
@@ -76,6 +79,9 @@ jobs:
         run: npm run test:import:http --prefix apps/web
         env:
           PFRT_TEST_LOCAL_WORKER: '1'
+
+      - name: Run experimental HTTP browser check
+        run: npm run test:experimental:http --prefix apps/web
 
       - name: Run real HTTP research workbench check
         run: npm run test:research:http --prefix apps/web
