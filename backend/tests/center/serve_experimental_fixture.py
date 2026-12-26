@@ -19,10 +19,15 @@ from center_fixture import fixture
 a.root.mkdir(parents=True,exist_ok=True)
 v=Center(a.root/'center').publish_request(fixture(),'baseline')
 src=a.root/'generated';src.mkdir()
-(src/'sh600001.day').write_bytes(b''.join(DAY.pack(20240100+i,1000+i,1200+i,900+i,1100+i,12345.5,200,7) for i in range(2,32)))
+symbols=['sh600001','sh600002','sz000001','sz000002','sz300001']
+for j,symbol in enumerate(symbols):
+    (src/(symbol+'.day')).write_bytes(b''.join(
+        DAY.pack(20240100+i,1000+i+j,1200+i+j,900+i+j,1100+i+j,12345.5+j,200+j,7)
+        for i in range(2,32)))
 raw=ingest(src,a.root/'raw')['version']
 store=ExperimentalStore(a.root/'experimental',create=True)
-identities={'sh600001':{'name':'Generated fixture','type':'A_SHARE','evidence':'generated test'}}
+identities={s:{'name':'Generated '+str(i),'type':'A_SHARE','evidence':'generated test'}
+            for i,s in enumerate(symbols)}
 first=store.import_raw(a.root/'raw',raw,identities)['version']
 store.import_raw(a.root/'raw',raw,identities,expected=first,end='2024-01-25')
 app=create_market_app(a.root/'center',v,a.root/'prefs.sqlite',os.environ['PFRT_NATIVE_TOKEN'],

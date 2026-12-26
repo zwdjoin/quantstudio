@@ -35,7 +35,22 @@ try{
  const opts=await versions.locator('option').evaluateAll(xs=>xs.map(x=>x.value));assert.equal(opts.length,2);
  await versions.selectOption(opts[1]);await page.getByLabel('真实实验日 K 线').waitFor();
  await versions.selectOption(opts[0]);await page.getByLabel('真实实验成交额').waitFor();
- await page.getByRole('button',{name:'加入自选'}).click();await page.getByRole('button',{name:'自选',exact:true}).click();
+ const securities=page.getByLabel('真实证券',{exact:true});
+ const symbols=await securities.locator('option').evaluateAll(xs=>xs.map(x=>x.value));assert.equal(symbols.length,5);
+ for(const symbol of symbols){
+   if(await securities.inputValue()!==symbol){
+     const response=page.waitForResponse(r=>r.url().includes('/experimental/bars?')&&r.url().includes('symbol='+symbol));
+     await securities.selectOption(symbol);const bars=await (await response).json();
+     assert.ok(bars.rows.length);assert.ok(bars.rows.every(r=>r.symbol===symbol.slice(2)));
+   }
+   await page.getByLabel('真实实验日 K 线').waitFor();
+   await page.getByRole('button',{name:'加入自选'}).click();
+ }
+ await page.getByRole('button',{name:'自选',exact:true}).click();
+ assert.equal(await securities.locator('option').count(),5);
+ await page.getByText('字段证据与 Standard 准入评估').click();
+ await page.getByLabel('证券独立版本').selectOption(opts[1]);
+ await page.getByLabel('真实实验成交额').waitFor();
  await page.getByLabel('MA5 / MA10 / MA20').uncheck();await page.getByLabel('MA5 / MA10 / MA20').check();
  await page.getByText('版本质量与来源').click();assert.deepEqual(errors,[]);
  console.log('Experimental HTTP browser regression passed');

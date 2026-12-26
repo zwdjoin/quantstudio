@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {createChart, CandlestickSeries, HistogramSeries, LineSeries} from 'lightweight-charts';
 
-type Version = {version:string; source:string; quality_status:string; pit_status:string; imported_at:string; parent:string|null};
+type Version = {version:string; source:string; quality_status:string; pit_status:string; imported_at:string; parent:string|null; symbols:string[]};
 type Security = {symbol:string; name:string};
 type Bar = {trade_date:string; open:string; high:string; low:string; close:string; volume:string; turnover:string;
   ma5:number|null; ma10:number|null; ma20:number|null};
@@ -47,6 +47,8 @@ export function ExperimentalMarketView({request,theme}:{request:Request;theme:st
   const [versions,V]=useState<Version[]>([]), [version,VersionState]=useState(''), [securities,S]=useState<Security[]>([]);
   const [symbol,SymbolState]=useState(''), [search,Search]=useState(''), [start,Start]=useState(''), [end,End]=useState('');
   const [range,Range]=useState({start:'',end:''}), [data,D]=useState<Envelope|null>(null), [quality,Q]=useState<any>(null);
+  const [securityVersion,SecurityVersion]=useState(''), [overview,O]=useState<any>(null), [evidence,Ev]=useState<any>(null);
+  const effectiveVersion=securityVersion||version;
   const [error,E]=useState(''), [loading,L]=useState(false), [averages,A]=useState(true);
   const [favorites,F]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem('qs.real.favorites')||'[]')}catch{return []}});
   const [onlyFavorites,OnlyFavorites]=useState(false), [retry,Retry]=useState(0);
@@ -65,18 +67,35 @@ export function ExperimentalMarketView({request,theme}:{request:Request;theme:st
       .catch(e=>{if(!c.signal.aborted){S([]);SymbolState('');E(String(e))}});
     return ()=>c.abort();
   },[request,version,search,onlyFavorites,favorites]);
+  useEffect(()=>{SecurityVersion('')},[version,symbol]);
+  useEffect(()=>{
+    O(null);if(!version)return;
+    const c=new AbortController();
+    request('/api/v1/experimental/overview?'+new URLSearchParams({version}),undefined,undefined,c.signal)
+      .then(o=>{if(!c.signal.aborted)O(o)})
+      .catch(e=>{if(!c.signal.aborted)E(String(e))});
+    return ()=>c.abort();
+  },[request,version]);
+  useEffect(()=>{
+    Ev(null);if(!effectiveVersion||!symbol)return;
+    const c=new AbortController();
+    Promise.all(['semantics','admission'].map(path=>request('/api/v1/experimental/'+path+'?'+new URLSearchParams({version:effectiveVersion}),undefined,undefined,c.signal)))
+      .then(([m,a])=>{if(!c.signal.aborted)Ev({matrix:m,admission:a})})
+      .catch(e=>{if(!c.signal.aborted)E(String(e))});
+    return ()=>c.abort();
+  },[request,effectiveVersion,symbol]);
   useEffect(()=>{
     D(null); Q(null); if(!version||!symbol)return;
     const c=new AbortController(); L(true); E('');
-    const params=new URLSearchParams({version,symbol}); if(range.start)params.set('start',range.start);if(range.end)params.set('end',range.end);
+    const params=new URLSearchParams({version:effectiveVersion,symbol}); if(range.start)params.set('start',range.start);if(range.end)params.set('end',range.end);
     Promise.all([request('/api/v1/experimental/bars?'+params,undefined,undefined,c.signal),
-      request('/api/v1/experimental/quality?'+new URLSearchParams({version}),undefined,undefined,c.signal)])
+      request('/api/v1/experimental/quality?'+new URLSearchParams({version:effectiveVersion}),undefined,undefined,c.signal)])
       .then(([bars,quality])=>{if(!c.signal.aborted){if(bars.scope!=='LOCAL_REAL_NON_PIT')throw Error('数据范围不匹配');D(bars);Q(quality);L(false)}})
       .catch(e=>{if(!c.signal.aborted){E(String(e));L(false)}});
     return ()=>c.abort();
-  },[request,version,symbol,range]);
+  },[request,version,effectiveVersion,symbol,range]);
   const toggle=()=>{const next=favorites.includes(symbol)?favorites.filter(s=>s!==symbol):[...favorites,symbol];F(next);localStorage.setItem('qs.real.favorites',JSON.stringify(next))};
-  const selected=versions.find(v=>v.version===version);
+  const selected=versions.find(v=>v.version===effectiveVersion);
   return <section className="experimental-market" style={{padding:20,overflow:'auto',height:'100%'}}>
     <h2>真实行情工作台</h2><strong>LOCAL REAL DATA · NON-PIT</strong>
     <p>实验性候选数据 · 单位和授权状态 UNKNOWN · 不支持严格 PIT、复权或交易</p>
@@ -94,6 +113,18 @@ export function ExperimentalMarketView({request,theme}:{request:Request;theme:st
       <button disabled={!symbol} onClick={toggle}>{favorites.includes(symbol)?'移出自选':'加入自选'}</button>
     </div>
     <div className="toolbar">
+      <label>证券版本 <select aria-label="证券独立版本" value={effectiveVersion} onChange={e=>SecurityVersion(e.target.value)}>
+        {versions.filter(v=>v.symbols?.includes(symbol)).map(v=><option key={v.version} value={v.version}>{v.version.slice(0,12)}</option>)}
+      </select></label>
+    </div>
+    {overview&&<details open><summary>多证券概览 · {overview.total} 只</summary>
+      <table><thead><tr><th>证券</th><th>历史覆盖</th><th>最新日期</th><th>有效 / 异常</th><th>来源 / 质量</th><th>版本</th></tr></thead>
+      <tbody>{overview.rows.map((r:any)=><tr key={r.symbol}><td><button onClick={()=>{Search('');SymbolState(r.symbol)}}>{r.name} {r.symbol}</button></td>
+      <td>{r.first_date||'未知'} ~ {r.last_date||'未知'}</td><td>{r.last_date||'未知'}</td><td>{r.valid} / {r.anomalies}</td>
+      <td>{r.source} · {r.quality_status}</td><td>{r.version.slice(0,12)}</td></tr>)}</tbody></table>
+      {Object.entries(overview.import_failures||{}).map(([s,reason])=><p key={s} role="status">{s} · 本次导入失败，已有版本可能为继承数据 · {String(reason)}</p>)}
+    </details>}
+    <div className="toolbar">
       <label>起始 <input type="date" aria-label="真实起始日期" value={start} onChange={e=>Start(e.target.value)}/></label>
       <label>结束 <input type="date" aria-label="真实结束日期" value={end} onChange={e=>End(e.target.value)}/></label>
       <button onClick={()=>Range({start,end})}>加载历史</button>
@@ -104,6 +135,8 @@ export function ExperimentalMarketView({request,theme}:{request:Request;theme:st
     {!error&&!loading&&(!data||!data.rows.length)&&<p>暂无已导入的实验性真实行情。</p>}
     {data&&<><p>来源 {data.source} · {selected?.quality_status} · PIT {data.pit_status} · 更新 {selected?.imported_at}</p>
       <Charts rows={data.rows} theme={theme} averages={averages}/>
-      <details><summary>版本质量与来源</summary><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify(quality,null,2)}</pre></details></>}
+      {evidence&&<details><summary>字段证据与 Standard 准入评估</summary>
+      <pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify({fields:evidence.matrix.fields[symbol],assessment:evidence.admission.dimensions[symbol],standard_allowed:evidence.admission.standard_allowed,pit_risks:evidence.admission.pit_risks},null,2)}</pre></details>}
+      <details><summary>版本质量与来源</summary><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify(quality.reports?.[symbol]||quality,null,2)}</pre></details></>}
   </section>;
 }

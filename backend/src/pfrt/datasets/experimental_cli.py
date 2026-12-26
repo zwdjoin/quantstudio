@@ -14,8 +14,10 @@ def main():
     p.add_argument('--root',type=Path,required=True)
     sub=p.add_subparsers(dest='command',required=True)
     imp=sub.add_parser('import')
-    imp.add_argument('--raw-root',type=Path,required=True)
-    imp.add_argument('--raw-version',required=True)
+    group=imp.add_mutually_exclusive_group(required=True)
+    group.add_argument('--raw-root',type=Path)
+    group.add_argument('--sources',type=Path,help='Local symbol to raw_root and raw_version mapping')
+    imp.add_argument('--raw-version')
     imp.add_argument('--identities',type=Path,required=True,help='Local JSON mapping TDX symbols to name, type and evidence')
     imp.add_argument('--symbol',action='append',required=True)
     imp.add_argument('--reference',type=Path,action='append',default=[],help='Local THS reference batch')
@@ -25,7 +27,10 @@ def main():
     imp.add_argument('--end')
     sub.add_parser('versions')
     task=sub.add_parser('task');task.add_argument('queue_id');task.add_argument('action',choices=['list','cancel','retry']);task.add_argument('task_id',nargs='?')
-    work=sub.add_parser('work');work.add_argument('--raw-root',type=Path,required=True)
+    work=sub.add_parser('work')
+    group=work.add_mutually_exclusive_group(required=True)
+    group.add_argument('--raw-root',type=Path)
+    group.add_argument('--sources',type=Path)
     work.add_argument('--identities',type=Path,required=True)
     work.add_argument('--reference',type=Path,action='append',default=[])
     sel=sub.add_parser('select');sel.add_argument('version');sel.add_argument('--expected')
@@ -35,10 +40,18 @@ def main():
     if a.command=='restore':
         ExperimentalStore.restore(a.backup,a.root)
         print('RESTORED');return
+    sources=None
+    raw_root=getattr(a,'raw_root',None)
     if a.command in ('import','work'):
-        raw, target=a.raw_root.resolve(), a.root.resolve()
-        if raw.is_relative_to(target) or target.is_relative_to(raw):
-            raise SystemExit('Raw and experimental roots must be separate')
+        if a.sources:
+            config=json.loads(a.sources.read_text())
+            sources={s:(item['raw_root'],item['raw_version']) for s,item in config.items()}
+            if a.command=='import' and a.raw_version: raise SystemExit('Use either sources or raw version')
+        elif a.command=='import' and not a.raw_version: raise SystemExit('Raw version required')
+        for path in ([p for p,v in sources.values()] if sources else [raw_root]):
+            raw,target=Path(path).resolve(),a.root.resolve()
+            if raw.is_relative_to(target) or target.is_relative_to(raw):
+                raise SystemExit('Raw and experimental roots must be separate')
     store=ExperimentalStore(a.root,create=a.command=='import')
     if a.command=='task':
         if not re.fullmatch('[a-f0-9]{64}',a.queue_id): raise SystemExit('Invalid queue ID')
@@ -53,7 +66,7 @@ def main():
     if a.command=='work':
         identities=json.loads(a.identities.read_text())
         evidence={e['references'][0]['symbol']:e for e in (json.loads(f.read_text()) for f in a.reference)}
-        handler=ExperimentalImportHandler(store,a.raw_root,identities,evidence)
+        handler=ExperimentalImportHandler(store,raw_root,identities,evidence,sources)
         path=a.root/('tasks-'+handler.config_id+'.sqlite')
         if not path.is_file(): raise SystemExit('Unknown queue')
         queue=TaskQueue(path)
@@ -64,7 +77,7 @@ def main():
         evidence={e['references'][0]['symbol']:e for e in (json.loads(f.read_text()) for f in a.reference)}
         request={'raw_version':a.raw_version,'symbols':sorted(a.symbol),'parent':a.parent,
                  'expected':a.expected,'start':a.start,'end':a.end}
-        handler=ExperimentalImportHandler(store,a.raw_root,identities,evidence)
+        handler=ExperimentalImportHandler(store,raw_root,identities,evidence,sources)
         request['config_id']=handler.config_id
         queue=TaskQueue(a.root/('tasks-'+handler.config_id+'.sqlite'))
         # Bind idempotency to identity evidence as well as the requested raw snapshot.

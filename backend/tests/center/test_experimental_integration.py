@@ -53,3 +53,61 @@ class ExperimentalIntegration(unittest.TestCase):
             dict(raw_version=self.version,symbols=['sh600001'],config_id='wrong'),'wrong-config')
         Worker(queue,{'EXPERIMENTAL_IMPORT':handler}).run_once()
         self.assertEqual(queue.get(task['task_id'])['state'],'failed')
+
+    def test_multiple_sources_isolation_and_inheritance(self):
+        second=self.root/'second';second.mkdir()
+        (second/'sz000001.day').write_bytes(DAY.pack(20240102,2000,2200,1900,2100,23456.5,300,8))
+        raw2=self.root/'raw2'
+        v2=ingest(second,raw2)['version']
+        identity2={'name':'Second','type':'A_SHARE','evidence':'generated test identity'}
+        ids={**self.identities,'sz000001':identity2,'sz000002':identity2}
+        sources={'sh600001':(self.raw,self.version),'sz000001':(raw2,v2),'sz000002':(raw2,v2)}
+        v=self.store.import_raw(None,None,ids,sources=sources)['version']
+        m=self.store.manifest(v)
+        self.assertEqual(set(m['import_failures']),{'sz000002'})
+        self.assertEqual(len(m['raw_versions']),2)
+        self.assertEqual(len(self.store.query(v,'sh600001')),3)
+        self.assertEqual(self.store.query(v,'sz000001')[0]['close'],'21')
+        w=self.store.import_raw(None,None,self.identities,parent=v,expected=v,
+                                sources={'sh600001':(self.raw,self.version)})['version']
+        self.assertEqual(len(self.store.manifest(w)['raw_versions']),2)
+        failed=self.store.import_raw(None,None,{'sh600001':identity2,'sz000001':identity2},
+                 parent=w,expected=w,sources={'sh600001':(raw2,v2),'sz000001':(raw2,v2)})['version']
+        self.assertIn('sh600001',self.store.manifest(failed)['import_failures'])
+        self.assertEqual(len(self.store.query(failed,'sh600001')),3)
+        self.store.select(v,failed)
+        self.assertEqual(self.store.active(),v)
+
+    def test_evidence_and_admission_are_fail_closed(self):
+        from pfrt.datasets.validation_evidence import matrix,assess
+        from pfrt.datasets.real_validation import validate_symbol
+        v=self.store.import_raw(self.raw,self.version,self.identities)['version']
+        m=self.store.manifest(v)
+        self.assertEqual(matrix(m)['sh600001']['open']['status'],'UNKNOWN')
+        result=assess(m)
+        self.assertFalse(result['standard_allowed'])
+        self.assertFalse(result['strict_pit_allowed'])
+        self.assertFalse(result['eligible_for_review'])
+        m['reports']['sh600001']['terminal_evidence']={'comparisons':[
+            {'trade_date':'2024-01-02','fields_match':{'open':True,'volume':False}}]}
+        fields=matrix(m)['sh600001']
+        self.assertEqual(fields['open']['status'],'PARTIALLY_VERIFIED')
+        self.assertEqual(fields['volume']['status'],'CONFLICTED')
+        checked=validate_symbol('sh600001',{'raw_root':self.raw,'raw_version':self.version,
+                                            'original_path':self.file},self.store,v)
+        self.assertEqual(checked['status'],'PASS')
+        class EmptyStore:
+            def query(self,*args): return []
+            def manifest(self,*args): return {}
+        missing=validate_symbol('sh600001',{'raw_root':self.raw,'raw_version':self.version,
+                                            'original_path':self.file},EmptyStore(),v)
+        self.assertEqual(missing['status'],'REVIEW')
+
+        class WrongIdentity:
+            def query(inner,*args):
+                rows=self.store.query(*args)
+                return [dict(rows[0],symbol='wrong',trade_date='2000-01-01'),*rows[1:]]
+            def manifest(inner,*args): return self.store.manifest(*args)
+        wrong=validate_symbol('sh600001',{'raw_root':self.raw,'raw_version':self.version,
+                                          'original_path':self.file},WrongIdentity(),v)
+        self.assertIn('CANDIDATE_IDENTITY_DATE',[x['reason'] for x in wrong['mismatches']])
