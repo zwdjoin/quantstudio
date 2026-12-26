@@ -77,6 +77,10 @@ class ExperimentalAPI(unittest.IsolatedAsyncioTestCase):
         preview=f'/api/v1/experimental/standard-preview?version={self.version}&record_id=test'
         self.assertEqual((await self.request(preview))[0],403)
         self.assertEqual((await self.request(preview,auth=''))[0],401)
+        historical=f'/api/v1/experimental/historical-backtest?version={self.version}&run_id=run'
+        self.assertEqual((await self.request(historical))[0],403)
+        self.assertEqual((await self.request(historical,auth=''))[0],401)
+
         compare=path.replace('/pit-replay?','/pit-replay/compare?')+'&previous_version='+self.version
         self.assertEqual((await self.request(compare))[0],403)
 
@@ -136,6 +140,72 @@ class ExperimentalAPI(unittest.IsolatedAsyncioTestCase):
                                                    '&previous_version='+self.version)
             self.assertEqual(status,200)
             self.assertEqual(comparison['changes'],[])
+        finally:
+            await self.app.router.shutdown()
+            self.app=original
+
+
+    async def test_historical_backtest_signed_http(self):
+        from pfrt.datasets.evidence_research import ResearchCatalog
+        from pfrt.datasets.evidence_registry import Scope
+        from pfrt.datasets.pit_replay import ReplayRecord
+        from pfrt.datasets.trust_registry import digest
+        root=Path(self.tmp.name)
+        scope=Scope('TDX_LOCAL','experimental',self.version)
+        base=dict(source_id='TDX_LOCAL',source_version='test-v1',revision=1,
+            published_at='2025-01-01T00:00:00Z',first_available_at='2025-01-01T00:01:00Z',
+            received_at='2025-01-01T00:02:00Z',ingested_at='2025-01-01T00:03:00Z',
+            revised_at=None,effective_from='2025-01-01',effective_until=None,quality='VALID')
+        records=[base|dict(record_id='identity:i',domain='IDENTITY',logical_key='i',
+            payload=dict(instrument_id='i',market_id='SSE',security_type='EQUITY',
+                         currency='CNY',listing_date='2020-01-01',status='ACTIVE')),
+            base|dict(record_id='pool:p',domain='POOL',logical_key='p',payload=dict(pool_id='p',members=['i']))]
+        dates=['2025-01-02','2025-01-03','2025-01-06']
+        for d,c in zip(dates,['11','12','10']):
+            records.append(base|dict(record_id='bar:'+d,domain='BAR',logical_key='i:'+d,
+                effective_from=d,published_at=d+'T08:00:00Z',first_available_at=d+'T08:01:00Z',
+                received_at=d+'T08:02:00Z',ingested_at=d+'T08:03:00Z',
+                payload=dict(instrument_id='i',trade_date=d,open='10',high='12',low='9',close=c,
+                    volume='100',turnover='1100',price_basis='RAW',price_unit='CNY',
+                    volume_unit='SHARES',turnover_unit='CNY')))
+        sessions=[dict(date=d,decision_at=d+'T15:00:00Z',status='TRADING',tick_size='0.01',
+            limit_up=None,limit_down=None,limit_mode='NO_LIMIT',lot_size=100,
+            open_buy_allowed=True,open_sell_allowed=True) for d in dates]
+        spec=dict(run_id='run',instrument='i',pool_id='p',start=dates[0],end=dates[-1],
+            as_of=dates[-1]+'T15:00:00Z',sessions=sessions,actions=[],calendar_subject='cal',
+            action_subject='actions',formula='MA(C,2)',initial_cash='10000',quantity=100,
+            commission_per_fill='1',slippage_bps='10',buy_fee_bps='2',sell_fee_bps='5')
+        coverage=dict(source_id='TDX_LOCAL',source_version='test-v1',instrument='i',
+                      start=dates[0],end=dates[-1],complete=True)
+        extra=[('PIT','run',dict(backtest_sha256=digest(spec),payload_sha256=digest(dict(backtest_run=spec)))),
+            ('CALENDAR','cal',coverage|dict(coverage_sha256=digest(sessions))),
+            ('ACTION','actions',coverage|dict(coverage_sha256=digest([]))),
+            ('SOURCE','i',dict(source_id='TDX_LOCAL',source_version='test-v1',
+                listing=dict(instrument='i',market='SSE',listed_from='2020-01-01')))]
+        for r in records[2:]:
+            fp=ReplayRecord(**r).fingerprint()
+            extra.extend([('FORMAT',r['record_id'],dict(record_sha256=fp,verified=True)),
+                ('SEMANTICS',r['record_id'],dict(record_sha256=fp,units_verified=True,
+                    price_precision=2,turnover_precision=2)),
+                ('CALENDAR',r['record_id'],dict(record_sha256=fp,trade_date=r['payload']['trade_date'],
+                    is_trading_day=True,market='SSE'))])
+        evidence,sources=evidence_fixture.test_rights(root/'history-evidence',[self.version],
+            operations=('personal_local','research_backtest'),records=records,extra=extra)
+        catalog=ResearchCatalog(evidence,[dict(scope=vars(scope),kind='PIT',subject=r['record_id'],
+            payload=dict(replay_record=r)) for r in records]+[
+            dict(scope=vars(scope),kind='PIT',subject='run',payload=dict(backtest_run=spec))])
+        original=self.app
+        self.app=api.create_market_app(root/'data',original.state.active_version,root/'prefs.sqlite',
+            api.TOKEN,api.CODE,experimental_real_root=root/'experimental',evidence_registry=evidence,
+            source_registry=sources,research_catalog=catalog)
+        try:
+            path=f'/api/v1/experimental/historical-backtest?version={self.version}&run_id=run'
+            status,report,_=await self.request(path)
+            self.assertEqual(status,200)
+            self.assertEqual(report['status'],'RESEARCH_ONLY',report)
+            self.assertEqual(len(report['result']['fills']),1)
+            self.assertFalse(report['strict_pit_allowed'])
+            self.assertEqual((await self.request(path,auth=''))[0],401)
         finally:
             await self.app.router.shutdown()
             self.app=original

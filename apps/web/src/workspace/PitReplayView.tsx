@@ -4,7 +4,7 @@ type Request = (path:string, body?:unknown, method?:string, signal?:AbortSignal)
 
 export function PitReplayView({request, version}:{request:Request;version:string}) {
   const [asOf,A]=useState(''), [date,D]=useState(''), [pool,P]=useState(''), [previous,V]=useState('');
-  const [record,Q]=useState('');
+  const [record,Q]=useState(''), [runId,I]=useState('');
   const [result,R]=useState<any>(null), [error,E]=useState(''), [busy,B]=useState(false);
   async function run(compare:boolean) {
     if(!version||!asOf||!date||!pool||(compare&&!previous))return;
@@ -20,6 +20,13 @@ export function PitReplayView({request, version}:{request:Request;version:string
     B(true);E('');R(null);
     try {R(await request('/api/v1/experimental/standard-preview?'+new URLSearchParams({version,record_id:record})))}
     catch(e){E('标准预览未通过证据准入。 '+String(e))}
+    finally {B(false)}
+  }
+  async function backtest() {
+    if(!version||!runId)return;
+    B(true);E('');R(null);
+    try {R(await request('/api/v1/experimental/historical-backtest?'+new URLSearchParams({version,run_id:runId})))}
+    catch(e){E('历史回测不可用，请核对研究授权及签名证据。 '+String(e))}
     finally {B(false)}
   }
   return <section aria-label="PIT 与质量重放">
@@ -38,6 +45,12 @@ export function PitReplayView({request, version}:{request:Request;version:string
       <label>原始记录 ID <input required value={record} onChange={e=>Q(e.target.value)}/></label>
       <button disabled={busy||!version}>查看标准化预览</button>
     </form>
+    <form onSubmit={e=>{e.preventDefault();void backtest()}}>
+      <label>已登记历史回测 ID <input required value={runId} onChange={e=>I(e.target.value)}/></label>
+      <button disabled={busy||!version}>执行历史研究回测</button>
+    </form>
+    {result?.result&&<details open><summary>回测结果和证据</summary><pre>{JSON.stringify(result,null,2)}</pre></details>}
+    {result?.reason&&<p role="alert">{result.reason}</p>}
     {result?.classification==='RESEARCH_PREVIEW'&&<pre>{JSON.stringify(result,null,2)}</pre>}
     {error&&<p role="alert">{error}</p>}
     {result&&<><p role="status">{result.status||result.classification||'版本比较'} · {result.sha256||result.current_sha256}</p>

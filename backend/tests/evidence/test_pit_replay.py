@@ -8,7 +8,7 @@ from pfrt.datasets.evidence_registry import EvidenceRegistry, Scope, evidence_me
 from pfrt.datasets.trust_registry import TrustPolicy, Principal
 from pfrt.datasets.pit_replay import ReplayRecord, replay, compare_replays, resolve_symbol
 
-SCOPE = Scope("TDX_LOCAL", "experimental", "test-v1")
+SCOPE = Scope("TDX_LOCAL", "experimental", "a" * 64)
 
 
 def record(kind, key, payload, **kw):
@@ -182,3 +182,89 @@ def test_financial_publication_and_missing_units(signed):
     assert not any(r["domain"] == "FINANCIAL" for r in report["selected"])
     unknown = replace(fact, payload=fact.payload | {"unit":"UNKNOWN"})
     assert run(records+[unknown], signed(records+[unknown]))["status"] == "BLOCKED"
+
+
+def test_historical_backtest_evidence_and_causality(signed):
+    from pfrt.datasets.historical_backtest import historical_backtest
+    from pfrt.datasets.trust_registry import digest
+    records = fixtures()
+    dates = ["2025-01-02", "2025-01-03", "2025-01-06", "2025-01-07"]
+    for d, close in zip(dates[1:], ["12", "11", "10"]):
+        base = records[2]
+        records.append(replace(base, record_id="BAR:i:"+d, logical_key="i:"+d,
+            effective_from=d, published_at=d+"T08:00:00Z", first_available_at=d+"T08:01:00Z",
+            received_at=d+"T08:02:00Z", ingested_at=d+"T08:03:00Z",
+            payload=base.payload | {"trade_date":d,"close":close}))
+    sessions = [dict(date=d, decision_at=d+"T15:00:00Z", status="TRADING",
+        tick_size="0.01", limit_up=None, limit_down=None, limit_mode="NO_LIMIT", lot_size=100,
+        open_buy_allowed=True, open_sell_allowed=True) for d in dates]
+    spec = dict(run_id="run", instrument="i", pool_id="pool", start=dates[0], end=dates[-1],
+        as_of=dates[-1]+"T15:00:00Z", sessions=sessions, actions=[],
+        calendar_subject="cal", action_subject="actions", formula="MA(C,2)",
+        initial_cash="10000", quantity=100, commission_per_fill="1", slippage_bps="10",
+        buy_fee_bps="2", sell_fee_bps="5")
+    coverage = dict(source_id="source", source_version="v1", instrument="i",
+                    start=dates[0], end=dates[-1], complete=True)
+    proofs = [("PIT","run",{"backtest_sha256":digest(spec)}),
+        ("CALENDAR","cal",coverage | {"coverage_sha256":digest(sessions)}),
+        ("ACTION","actions",coverage | {"coverage_sha256":digest([])}),
+        ("SOURCE","i",{"source_id":"source","source_version":"v1",
+                       "listing":{"instrument":"i","market":"SSE","listed_from":"2020-01-01"}})]
+    for bar in records[2:]:
+        common = {"record_sha256":bar.fingerprint()}
+        proofs.extend([
+            ("FORMAT",bar.record_id,common | {"verified":True}),
+            ("SEMANTICS",bar.record_id,common | {"units_verified":True,"price_precision":2,"turnover_precision":2}),
+            ("CALENDAR",bar.record_id,common | {"trade_date":bar.payload["trade_date"],
+                                               "is_trading_day":True,"market":"SSE"})])
+    args = dict(spec=spec, records=records, scope=SCOPE, registry=signed(records, proofs),
+                authorized_sources={"source":"v1"})
+    result = historical_backtest(**args)
+    assert result["status"] == "RESEARCH_ONLY", result
+    assert result["result"]["fills"] and result["result"]["metrics"]["total_fees"]
+    assert result["strict_pit_allowed"] is False
+    assert historical_backtest(**args)["sha256"] == result["sha256"]
+    assert historical_backtest(**(args | {"records":records[:-1]}))["status"] == "BLOCKED"
+    assert historical_backtest(**(args | {"spec":spec | {"quantity":200}}))["status"] == "BLOCKED"
+    assert historical_backtest(**(args | {"authorized_sources":{}}))["status"] == "BLOCKED"
+    assert historical_backtest(**(args | {"registry":signed(records, proofs[:1])}))["status"] == "BLOCKED"
+
+
+def test_tdx_candidate_requires_raw_mapping_and_availability(signed, monkeypatch):
+    from pfrt.datasets.tdx_research_bridge import prepare_candidate
+    from pfrt.datasets.tdx_real import FORMAT
+    from pfrt.datasets.trust_registry import digest
+    import pfrt.datasets.tdx_research_bridge as bridge
+    # Synthetic raw row, never a real-market acceptance result.
+    raw = dict(source_row=0, trade_date=20250102, open_raw=1000, high_raw=1200,
+               low_raw=900, close_raw=1100, amount_raw=1100.0, volume_raw=100,
+               tail_raw=0, quality="UNCHECKED_UNITS")
+    calls = []
+    monkeypatch.setattr(bridge, "read_raw_symbol", lambda *a: calls.append(a) or [raw])
+    class Sources:
+        def authorized_sources(self, scope, use):
+            return {"TDX_LOCAL":"v1"}
+    f = dict(format=FORMAT, verified=True, raw_version="b"*64, symbol="sh600000")
+    m = dict(format_sha256=digest(f), units_verified=True, price_divisor="100",
+             volume_multiplier="1", amount_multiplier="1", turnover_rounding="HALF_EVEN",
+             turnover_precision=2, price_precision=2, price_basis="RAW", price_unit="CNY",
+             volume_unit="SHARES", turnover_unit="CNY")
+    a = dict(raw_row_sha256=digest(raw), raw_version="b"*64, mapping_sha256=digest(m), revision=1,
+             published_at="2025-01-02T08:00:00Z", first_available_at="2025-01-02T08:01:00Z",
+             received_at="2025-01-02T08:02:00Z", ingested_at="2025-01-02T08:03:00Z")
+    proofs = [("FORMAT","tdx-map:sh600000",f), ("SEMANTICS","tdx-map:sh600000",m),
+              ("SOURCE","i",dict(source_id="TDX_LOCAL",source_version="v1",
+                                  listing=dict(instrument="i",symbol="sh600000",listed_from="2020-01-01"))),
+              ("PIT","tdx-availability:sh600000:2025-01-02",a)]
+    args = dict(root="unused", raw_version="b"*64, symbol="sh600000", trade_date="2025-01-02",
+                instrument="i", scope=SCOPE, registry=signed([],proofs), sources=Sources())
+    candidate = prepare_candidate(**args)
+    assert candidate.payload["close"] == "11" and candidate.payload["turnover"] == "1100.00"
+    assert candidate.payload["raw_lineage"]["row_sha256"] == digest(raw)
+    calls.clear()
+    with pytest.raises(ValueError, match="TDX_MAPPING_EVIDENCE"):
+        prepare_candidate(**(args | {"registry":signed([])}))
+    assert not calls
+    raw["close_raw"] = 1050
+    with pytest.raises(ValueError, match="TDX_AVAILABILITY_EVIDENCE"):
+        prepare_candidate(**args)

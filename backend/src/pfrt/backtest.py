@@ -6,7 +6,7 @@ It is not a market rules engine or an execution/trading interface.
 from __future__ import annotations
 
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_CEILING, ROUND_FLOOR
 from typing import Any, Dict, Iterable, List, Mapping, Optional
 
 from pfrt.indicators import evaluate, VERSION as INDICATOR_VERSION
@@ -40,10 +40,11 @@ def _money(value: Any, name: str, *, positive: bool = False) -> Decimal:
     return amount
 
 
-def simulate_single_asset(
+def _simulate_single_asset(
     *, instrument_id: str, bars: Iterable[Mapping[str, Any]], formula: str,
     initial_cash: Any, quantity: int, commission_per_fill: Any,
-    version: str, as_of: str,
+    version: str, as_of: str, _historical: bool = False, slippage_bps: Any = "0",
+    buy_fee_bps: Any = "0", sell_fee_bps: Any = "0",
 ) -> Dict[str, Any]:
     """Run a long-only close-vs-formula rule with next-observed-daily-open fills.
 
@@ -60,7 +61,12 @@ def simulate_single_asset(
         raise ValueError("BACKTEST_QUANTITY")
     cash = _money(initial_cash, "BACKTEST_INITIAL_CASH", positive=True)
     commission = _money(commission_per_fill, "BACKTEST_COMMISSION")
-    if not isinstance(version, str) or len(version) != 32 or any(c not in "0123456789abcdef" for c in version):
+    slip = _money(slippage_bps, "BACKTEST_SLIPPAGE")
+    buy_fee = _money(buy_fee_bps, "BACKTEST_BUY_FEE")
+    sell_fee = _money(sell_fee_bps, "BACKTEST_SELL_FEE")
+    if max(slip, buy_fee, sell_fee) > 1000 or (not _historical and any((slip, buy_fee, sell_fee))):
+        raise ValueError("BACKTEST_COST")
+    if not isinstance(version, str) or len(version) != (64 if _historical else 32) or any(c not in "0123456789abcdef" for c in version):
         raise ValueError("BACKTEST_VERSION")
     try:
         cutoff = utc(as_of)
@@ -100,7 +106,19 @@ def simulate_single_asset(
             raise ValueError("BACKTEST_TRADING_PRICE_MISSING")
         if status == "SUSPENDED" and (close is not None or open_price is not None):
             raise ValueError("BACKTEST_SUSPENSION_PRICE_PRESENT")
-        normalized.append({"trade_date": day, "status": status, "open": open_price, "close": close, "available_at": available_at})
+        execution = {}
+        if _historical and status == "TRADING":
+            if type(raw.get("open_buy_allowed")) is not bool or type(raw.get("open_sell_allowed")) is not bool:
+                raise ValueError("BACKTEST_EXECUTION_RULES")
+            tick = _money(raw.get("tick_size"), "BACKTEST_TICK", positive=True)
+            upper = None if raw.get("limit_up") is None else _money(raw["limit_up"], "BACKTEST_LIMIT", positive=True)
+            lower = None if raw.get("limit_down") is None else _money(raw["limit_down"], "BACKTEST_LIMIT", positive=True)
+            if (upper is None) != (lower is None) or upper is not None and lower > upper:
+                raise ValueError("BACKTEST_LIMIT")
+            execution = dict(tick=tick, upper=upper, lower=lower,
+                buy=raw["open_buy_allowed"], sell=raw["open_sell_allowed"])
+        normalized.append({"trade_date": day, "status": status, "open": open_price, "close": close,
+                           "available_at": available_at, "execution":execution})
         dates.append(day)
         closes.append(None if close is None else float(close))
 
@@ -121,24 +139,40 @@ def simulate_single_asset(
                 orders.append({**order, "status": "CANCELLED", "reason": "NEXT_BAR_NOT_TRADING", "fill_date": bar["trade_date"]})
             else:
                 price = bar["open"]
-                if order["side"] == "BUY":
-                    total = price * quantity + commission
+                execution = bar["execution"]
+                if _historical:
+                    side = order["side"].lower()
+                    tick = execution["tick"]
+                    direction = Decimal(1) if side == "buy" else Decimal(-1)
+                    price = ((price * (1 + direction * slip / 10000) / tick)
+                             .to_integral_value(rounding=ROUND_CEILING if side == "buy" else ROUND_FLOOR) * tick)
+                    if (not execution[side] or price <= 0 or execution["upper"] is not None and
+                            not execution["lower"] <= price <= execution["upper"]):
+                        orders.append({**order, "status":"REJECTED", "reason":"OPEN_RULE_OR_LIMIT",
+                                       "fill_date":bar["trade_date"]})
+                        price = None
+                if price is None:
+                    pass
+                elif order["side"] == "BUY":
+                    fee = commission + price * quantity * buy_fee / 10000
+                    total = price * quantity + fee
                     if position != 0 or cash < total:
                         orders.append({**order, "status": "REJECTED", "reason": "POSITION_OR_CASH_LIMIT", "fill_date": bar["trade_date"]})
                     else:
                         cash -= total
                         position = quantity
-                        fill = {**order, "status": "FILLED", "fill_date": bar["trade_date"], "bar_available_at": bar["available_at"], "price": format(price, "f"), "quantity": quantity, "commission": format(commission, "f"), "cash_after": format(cash, "f"), "position_after": position}
+                        fill = {**order, "status": "FILLED", "fill_date": bar["trade_date"], "bar_available_at": bar["available_at"], "price": format(price, "f"), "quantity": quantity, "commission": format(fee, "f"), "cash_after": format(cash, "f"), "position_after": position}
                         fills.append(fill)
                         orders.append(fill)
                 elif order["side"] == "SELL":
-                    proceeds = price * position - commission
+                    fee = commission + price * position * sell_fee / 10000
+                    proceeds = price * position - fee
                     if position != quantity or proceeds < 0:
                         orders.append({**order, "status": "REJECTED", "reason": "POSITION_OR_FEE_LIMIT", "fill_date": bar["trade_date"]})
                     else:
                         cash += proceeds
                         position = 0
-                        fill = {**order, "status": "FILLED", "fill_date": bar["trade_date"], "bar_available_at": bar["available_at"], "price": format(price, "f"), "quantity": quantity, "commission": format(commission, "f"), "cash_after": format(cash, "f"), "position_after": position}
+                        fill = {**order, "status": "FILLED", "fill_date": bar["trade_date"], "bar_available_at": bar["available_at"], "price": format(price, "f"), "quantity": quantity, "commission": format(fee, "f"), "cash_after": format(cash, "f"), "position_after": position}
                         fills.append(fill)
                         orders.append(fill)
         close = bar["close"]
@@ -161,6 +195,17 @@ def simulate_single_asset(
         "equity": marks[-1]["equity"], "fills": fills, "orders": orders,
         "equity_curve": marks,
         "status": "COMPLETED" if all(mark["equity"] is not None for mark in marks) else "COMPLETED_WITH_UNKNOWN_MARKS",
-        "model": "SYNTHETIC_DAILY_NEXT_OPEN_FIXED_QUANTITY_FIXED_FEE_V1",
-        "limitations": ["synthetic-only", "single asset", "raw daily prices", "fixed quantity and commission", "formula signals reuse the m04.2 binary64 output and are not ledger amounts", "no slippage or corporate actions", "no automatic liquidation", "not a market execution or trading model"],
+        "model": ("EVIDENCED_DAILY_NEXT_OPEN_RESEARCH_V1" if _historical else
+                  "SYNTHETIC_DAILY_NEXT_OPEN_FIXED_QUANTITY_FIXED_FEE_V1"),
+        "limitations": (["research simulation", "single asset", "raw daily prices",
+                          "fixed quantity", "no order book or intraday matching",
+                          "corporate actions excluded", "no automatic liquidation"] if _historical else ["synthetic-only", "single asset", "raw daily prices", "fixed quantity and commission", "formula signals reuse the m04.2 binary64 output and are not ledger amounts", "no slippage or corporate actions", "no automatic liquidation", "not a market execution or trading model"]),
     }
+
+
+def simulate_single_asset(*, instrument_id, bars, formula, initial_cash, quantity,
+                          commission_per_fill, version, as_of):
+    """Existing synthetic-only contract."""
+    return _simulate_single_asset(instrument_id=instrument_id, bars=bars, formula=formula,
+        initial_cash=initial_cash, quantity=quantity, commission_per_fill=commission_per_fill,
+        version=version, as_of=as_of)

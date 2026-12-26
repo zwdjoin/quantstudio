@@ -7,7 +7,7 @@ from pfrt.datasets.evidence_registry import EvidenceRegistry, Scope, SourceRegis
 from pfrt.datasets.trust_registry import Principal, TrustPolicy, digest
 
 
-def test_rights(root, versions, operations=("personal_local",), records=()):
+def test_rights(root, versions, operations=("personal_local",), records=(), extra=()):
     root.mkdir(parents=True, exist_ok=True)
     (root/'test-evidence').write_bytes(b'generated test fixture rights only')
     sha = hashlib.sha256((root/'test-evidence').read_bytes()).hexdigest()
@@ -33,6 +33,7 @@ def test_rights(root, versions, operations=("personal_local",), records=()):
         for row in records:
             record = ReplayRecord(**row)
             findings.append(('PIT',record.record_id,{'record_sha256':record.fingerprint()}))
+        findings.extend(extra)
         for kind, subject, details in findings:
             statement = dict(evidence_id=kind+':'+subject+':'+version,evidence_type=kind,subject=subject,
                 source='test-only',provider=scope.provider,dataset=scope.dataset,version=version,
