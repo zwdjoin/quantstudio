@@ -225,3 +225,46 @@ def test_other_version_does_not_override_evidence(signer):
     current = sign("FORMAT", "s", {"complete":True})
     other = sign("FORMAT", "s", {}, version="v2", evidence_id="other")
     assert registry(current, other).verified(SCOPE, "FORMAT", "s") is not None
+
+
+def test_registered_source_requires_separate_use_rights(signer):
+    from pfrt.datasets.evidence_registry import SourceRegistry
+    sign, registry, _ = signer
+    declaration = dict(source_id="src", source_name="test", provider="test",
+        source_type="LOCAL_HISTORY", acquisition_method="LOCAL", original_format="test",
+        market_scope=["SSE"], security_scope="EQUITY", frequency="DAILY",
+        acquisition_time="2025-01-01T00:00:00Z", source_version="v1", content_hash="0"*64,
+        license_id="lic", evidence_references=["review"])
+    from pfrt.datasets.trust_registry import digest
+    lic = dict(holder="test", licensee="local-test", territories=["CN"], allowed_uses=["personal_local"],
+               prohibited_uses=["commercial"], valid_from="2025-01-01T00:00:00Z", valid_until=None)
+    r = registry(sign("SOURCE","src",{"source_sha256":digest(declaration)}), sign("LICENSE","lic",lic))
+    sources = SourceRegistry(r, [(SCOPE, declaration)])
+    assert sources.authorized_sources(SCOPE,"research_backtest") == {}
+    assert sources.authorized_sources(SCOPE,"conversion") == {}
+
+
+def test_private_evidence_configuration_rejects_public_files(tmp_path):
+    from pfrt.datasets.evidence_registry import load_local_evidence
+    policy = tmp_path/"policy.json"
+    policy.write_text("{}")
+    policy.chmod(0o644)
+    with pytest.raises(PermissionError):
+        load_local_evidence(tmp_path/"bundle.json", policy, tmp_path)
+
+
+def test_operation_authorization_and_cli_do_not_write_without_rights(tmp_path):
+    from pfrt.datasets.operation_authorization import require_operation, AuthorizedImportHandler
+    from types import SimpleNamespace
+    import subprocess, sys
+    with pytest.raises(PermissionError):
+        require_operation(None, "raw", "a"*64, "persistence")
+    handler = AuthorizedImportHandler(SimpleNamespace(sources=None), None)
+    result = handler.execute({"raw_version":"a"*64}, None)
+    assert result.status == "failed" and result.code == "IMPORT_AUTHORIZATION_UNKNOWN"
+    target = tmp_path/"experimental"
+    cmd = [sys.executable, "-m", "pfrt.datasets.experimental_cli", "--root", str(target),
+           "import", "--raw-root", str(tmp_path/"raw"), "--raw-version", "a"*64,
+           "--identities", str(tmp_path/"identities.json"), "--symbol", "sh600000"]
+    assert subprocess.run(cmd, capture_output=True).returncode != 0
+    assert not target.exists()

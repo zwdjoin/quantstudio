@@ -49,12 +49,15 @@ class EvidenceRegistry:
         self.policy = policy
         self.root = Path(evidence_root).resolve() if evidence_root else None
         self._items = {}
+        self._by_subject = {}
         for envelope in envelopes:
             statement = envelope["statement"]
             key = statement["evidence_id"]
             if key in self._items:
                 raise ValueError("EVIDENCE_DUPLICATE")
             self._items[key] = envelope
+            index = tuple(statement.get(k) for k in ("provider", "dataset", "version", "evidence_type", "subject"))
+            self._by_subject.setdefault(index, []).append(envelope)
 
     def _check(self, envelope, scope, at):
         s = envelope["statement"]
@@ -114,12 +117,8 @@ class EvidenceRegistry:
     def verified(self, scope, kind, subject, at=None):
         at = at or datetime.now(timezone.utc)
         matches = []
-        for envelope in self._items.values():
-            s = envelope["statement"]
-            if ((s.get("evidence_type"), s.get("subject")) != (kind, subject)
-                    or (s.get("provider"), s.get("dataset"), s.get("version"))
-                    != (scope.provider, scope.dataset, scope.version)):
-                continue
+        index = (scope.provider, scope.dataset, scope.version, kind, subject)
+        for envelope in self._by_subject.get(index, ()):
             try:
                 matches.append(self._check(envelope, scope, at))
             except (ValueError, PermissionError, OSError, KeyError, TypeError):
@@ -190,6 +189,22 @@ class SourceRegistry:
         proof = self.evidence.verified(scope, "SOURCE", source_id, at)
         verified = bool(proof and proof["details"].get("source_sha256") == digest(source))
         return {k: source[k] for k in self.REQUIRED} | {"verification_status": "VERIFIED" if verified else "UNKNOWN"}
+
+
+    def authorized_sources(self, scope, use):
+        """Resolve current rights from independently verified declarations."""
+        result = {}
+        for registered_scope, source_id in self.declarations:
+            if registered_scope != scope:
+                continue
+            declaration = self.describe(scope, source_id)
+            license_id = declaration.get("license_id")
+            if (declaration["verification_status"] == "VERIFIED" and isinstance(declaration.get("source_version"), str)
+                    and declaration["source_version"] and license_id
+                    and all(self.evidence.license_use(scope, license_id, op, "CN") == "ALLOWED"
+                            for op in ("personal_local", use))):
+                result[source_id] = declaration["source_version"]
+        return result
 
 
 def load_local_evidence(bundle_path, policy_path, evidence_root):
