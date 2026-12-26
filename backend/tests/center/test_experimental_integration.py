@@ -93,6 +93,15 @@ class ExperimentalIntegration(unittest.TestCase):
         fields=matrix(m)['sh600001']
         self.assertEqual(fields['open']['status'],'PARTIALLY_VERIFIED')
         self.assertEqual(fields['volume']['status'],'CONFLICTED')
+        m['imported_at']='2026-12-26T12:00:00+00:00'
+        m['reports']['sh600001']['terminal_evidence']['comparisons']=[
+            {'trade_date':'2024-01-02','fields_match':{'open':True}},
+            {'trade_date':'2024-01-03','fields_match':{'volume':True}}]
+        scoped=matrix(m)['sh600001']
+        self.assertEqual(scoped['open']['sample_dates'],['2024-01-02'])
+        self.assertEqual(scoped['volume']['sample_dates'],['2024-01-03'])
+        self.assertIsNone(scoped['open']['evidence_date'])
+        self.assertEqual(scoped['open']['recorded_at'],m['imported_at'])
         checked=validate_symbol('sh600001',{'raw_root':self.raw,'raw_version':self.version,
                                             'original_path':self.file},self.store,v)
         self.assertEqual(checked['status'],'PASS')
