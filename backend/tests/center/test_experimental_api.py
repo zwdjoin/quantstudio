@@ -13,6 +13,10 @@ helpers=importlib.util.module_from_spec(spec2)
 spec2.loader.exec_module(helpers)
 rows, SYMBOL, RAW_VERSION, IDENTITIES=helpers.rows, helpers.SYMBOL, helpers.RAW_VERSION, helpers.IDENTITIES
 
+spec3=importlib.util.spec_from_file_location('qs_evidence_fixture',Path(__file__).with_name('evidence_fixture.py'))
+evidence_fixture=importlib.util.module_from_spec(spec3)
+spec3.loader.exec_module(evidence_fixture)
+
 class ExperimentalAPI(unittest.IsolatedAsyncioTestCase):
     request=api.MarketAPI.request
     async def asyncSetUp(self):
@@ -23,8 +27,7 @@ class ExperimentalAPI(unittest.IsolatedAsyncioTestCase):
              patch('pfrt.datasets.experimental_real.read_raw_symbol',return_value=rows()):
             self.version=store.import_raw(root/'raw',RAW_VERSION,IDENTITIES)['version']
         self.store=store
-        from evidence_fixture import test_rights
-        evidence,sources=test_rights(root/'evidence',[self.version])
+        evidence,sources=evidence_fixture.test_rights(root/'evidence',[self.version])
         self.app=api.create_market_app(root/'data',api.Center(root/'data').publish_request(api.fixture(),'baseline'),
             root/'prefs.sqlite',api.TOKEN,api.CODE,experimental_real_root=root/'experimental',evidence_registry=evidence,source_registry=sources)
     async def asyncTearDown(self):
@@ -96,7 +99,6 @@ class ExperimentalAPI(unittest.IsolatedAsyncioTestCase):
             self.app=original
 
     async def test_signed_research_replay_over_http(self):
-        from evidence_fixture import test_rights
         from pfrt.datasets.evidence_research import ResearchCatalog
         from pfrt.datasets.evidence_registry import Scope
         root=Path(self.tmp.name)
@@ -113,7 +115,7 @@ class ExperimentalAPI(unittest.IsolatedAsyncioTestCase):
                 effective_from='2025-01-02',payload=dict(instrument_id='i',trade_date='2025-01-02',
                     open='10',high='12',low='9',close='11',volume='100',turnover='1100',
                     price_basis='RAW',price_unit='CNY',volume_unit='SHARES',turnover_unit='CNY'))]
-        evidence,sources=test_rights(root/'replay-evidence',[self.version],
+        evidence,sources=evidence_fixture.test_rights(root/'replay-evidence',[self.version],
                                      operations=('personal_local','research_backtest'),records=records)
         scope=Scope('TDX_LOCAL','experimental',self.version)
         catalog=ResearchCatalog(evidence,[dict(scope=vars(scope),kind='PIT',subject=r['record_id'],
