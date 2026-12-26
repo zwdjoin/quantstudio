@@ -4,7 +4,7 @@ This module records claims. It never infers an exchange, instrument type, unit,
 calendar state, or price basis from a filename or from a neighboring security.
 """
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from enum import Enum
 from typing import Iterable
 
@@ -230,3 +230,79 @@ def classify_calendar_observation(calendar_state: str, has_bar: bool) -> str:
     if calendar_state in {"CLOSED"}:
         return "CONFLICTED" if has_bar else "UNKNOWN"
     raise ValueError("CALENDAR_STATE")
+
+
+def evaluate_research_scope(*, source_id: str, dataset_version: str, instrument_id: str,
+                            start: str, end: str, required_fields: Iterable[str],
+                            evidence: Iterable[FieldEvidence], identity: IdentityResolution,
+                            calendar_status: EvidenceStatus, source_status: EvidenceStatus,
+                            authorization_status: EvidenceStatus,
+                            quarantined_dates: Iterable[str] = (),
+                            price_basis: str | None = None) -> dict:
+    """Evaluate a bounded candidate without granting publication or execution rights.
+
+    Only fields that the research specification declares as inputs are required.
+    Passing this function produces an eligibility review, never automatic
+    VERIFIED_RESEARCH, Standard, or PIT promotion.
+    """
+    first, last = _day(start), _day(end)
+    if first > last:
+        raise ValueError("RESEARCH_DATE_RANGE")
+    fields = tuple(sorted(set(required_fields)))
+    if not fields or not set(fields).issubset(set(REQUIRED_DAILY_FIELDS)):
+        raise ValueError("RESEARCH_REQUIRED_FIELDS")
+    if not isinstance(identity, IdentityResolution):
+        raise ValueError("RESEARCH_IDENTITY_EVIDENCE")
+    for name, state in (("calendar", calendar_status), ("source", source_status),
+                        ("authorization", authorization_status)):
+        if not isinstance(state, EvidenceStatus):
+            raise ValueError("RESEARCH_" + name.upper() + "_STATUS")
+    quarantined = tuple(sorted({_day(item).isoformat() for item in quarantined_dates
+                                if first <= _day(item) <= last}))
+    scoped = tuple(evidence)
+    field_results = {}
+    for field in fields:
+        claims = [item for item in scoped
+                  if (item.source_id, item.dataset_version, item.instrument_id, item.field)
+                  == (source_id, dataset_version, instrument_id, field)
+                  and item.effective_from <= end
+                  and (item.effective_to is None or item.effective_to > start)]
+        probe = first
+        covered = True
+        while probe <= last:
+            resolution = resolve_field(source_id, dataset_version, instrument_id, field,
+                                       probe.isoformat(), scoped)
+            if resolution.status is not EvidenceStatus.VERIFIED:
+                covered = False
+                break
+            probe += timedelta(days=1)
+        field_results[field] = ("VERIFIED" if covered else
+            "CONFLICTED" if any(item.status is EvidenceStatus.CONFLICTED for item in claims)
+            else "UNKNOWN")
+    blockers = []
+    if identity.status is not EvidenceStatus.VERIFIED:
+        blockers.append({"dimension": "identity", "status": identity.status.value})
+    for field, state in field_results.items():
+        if state != "VERIFIED":
+            blockers.append({"dimension": "field", "field": field, "status": state})
+    for name, state in (("calendar", calendar_status), ("source", source_status),
+                        ("authorization", authorization_status)):
+        if state is not EvidenceStatus.VERIFIED:
+            blockers.append({"dimension": name, "status": state.value})
+    if "price_basis" in fields and price_basis is None:
+        blockers.append({"dimension": "price_basis", "status": "UNKNOWN"})
+    if quarantined:
+        blockers.append({"dimension": "quarantine", "status": "PRESENT",
+                         "dates": list(quarantined)})
+    return {
+        "scope": {"source_id": source_id, "dataset_version": dataset_version,
+                  "instrument_id": instrument_id, "start": start, "end": end},
+        "required_fields": list(fields), "field_status": field_results,
+        "identity_status": identity.status.value,
+        "calendar_status": calendar_status.value, "source_status": source_status.value,
+        "authorization_status": authorization_status.value,
+        "quarantined_dates": list(quarantined), "price_basis": price_basis,
+        "status": "ELIGIBLE_FOR_REVIEW" if not blockers else "BLOCKED",
+        "blockers": blockers, "standard_allowed": False, "strict_pit_allowed": False,
+        "backtest_execution_allowed": False,
+    }

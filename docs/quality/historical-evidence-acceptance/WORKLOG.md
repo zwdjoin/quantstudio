@@ -83,4 +83,18 @@
 
 补建的 `audit_batch_id` `tdx-raw-4365352c437445d0b235dd33da879812` 是 PR #99 既有私有导入/逐行报告的追溯关联，没有重跑/覆盖原审计或修改 Raw。发现原始审计报告没有逐记录指纹后，单独只读全部已导入源文件，按既有审计中的逐文件 SHA-256 和行数复核，并生成每个精确 32 字节记录的 SHA-256 私有压缩清单（全量记录完成，PASS）。完整本地批次封套、报告指纹和逐记录指纹为 owner-only 私有文件；三份公开摘要使用同一批次 ID，不包含路径、逐文件/逐行哈希、逐行值或 Raw 版本指纹。公开视图见 `docs/quality/data-inventory/`。
 
-M1.3 验证：`pytest -q backend/tests/acceptance` 为 44 tests、11 subtests PASS；M1.2 为 32 PASS；research 15 PASS；backtest 9 PASS；financial driver 385 PASS（报告仍按既有约定 `complete=false`、`external_release_allowed=false`）；Level 2 为 12 PASS；Level 2B 为 31 PASS；Center/Evidence 为 386 tests、47 subtests PASS；本地日线/TDX/admission/calendar/evidence 定向回归为 76 tests、12 subtests PASS。Web review build、mock preview、HTTP 导入/重启、合成 Worker HTTP、experimental HTTP、research HTTP 均 PASS；以已导入真实 Raw 版本运行的认证浏览器分页回归 PASS。构建仍有既有大 bundle 提示。私有审计批次创建器及逐记录指纹补充器通过合成权限、未改写原报告、版本/哈希/行数匹配和独占输出测试；实际生成 30,108,169 条记录指纹，文件与清单均为 0600，清单中的压缩件摘要复算匹配。GitHub PR CI 与 post-merge main CI 尚待该分支交付后实际执行。字段单位、完整交易日历、公司行为、授权和 PIT 均未通过；Standard 发布及实盘继续关闭。
+M1.3 验证：在已配置的仓库环境中，acceptance suite 为 44 tests、11 subtests PASS；M1.2 为 32 PASS；research 15 PASS；backtest 9 PASS；financial driver 385 PASS（报告仍按既有约定 `complete=false`、`external_release_allowed=false`）；Level 2 为 12 PASS；Level 2B 为 31 PASS；Center/Evidence 为 386 tests、47 subtests PASS；本地日线/TDX/admission/calendar/evidence 定向回归为 76 tests、12 subtests PASS。Web review build、mock preview、HTTP 导入/重启、合成 Worker HTTP、experimental HTTP、research HTTP 均 PASS；以已导入真实 Raw 版本运行的认证浏览器分页回归 PASS。构建仍有既有大 bundle 提示。私有审计批次创建器及逐记录指纹补充器通过合成权限、未改写原报告、版本/哈希/行数匹配和独占输出测试；实际生成 30,108,169 条记录指纹，文件与清单均为 0600，清单中的压缩件摘要复算匹配。PR #100 的必需 CI 在 head `e2dea9a0f6dccdf979d2399513873f28baa0aaa8` 上 PASS，合并门禁确认 SHA 稳定后启用 Auto Merge；合并提交为 `81c06c28a91de7fb637cf5f14b4905e936c9d0b6`，其 post-merge main CI PASS。字段单位、完整交易日历、公司行为、授权和 PIT 均未通过；Standard 发布及实盘继续关闭。
+
+## M1.4 专项启动状态（2026-12-26）
+
+基线为 PR #100 合并提交 `81c06c28a91de7fb637cf5f14b4905e936c9d0b6`，基于该 SHA 的 `origin/main` 建立 `feature/m14-tdx-research-admission`。合并后的 main CI 已返回 SUCCESS（workflow `QuantStudio MVP checks`，head 为该 merge SHA）。PR #100 描述在合并后清理：移除了测试收集错误堆栈/本机路径，并补入 PR CI、稳定 head 门禁和 main CI 的真实结果；不改动合并代码或原始历史审计报告。
+
+现场只读扫描用户授权目录共发现 12,285 个文件，全部扩展名为 `.day`；当前该目录中其他类型文件为 0。未发现本地证券主数据、名称表、公司行为或复权因子文件。此结果仅适用于该授权目录，不推断其他位置不存在资源。项目已有证券主模型、字段语义模型、版本日历、公司行为/复权研究、Evidence Registry、数据准入及回测验证；M1.4 复用这些能力，不复制第二套模型。
+
+重新读取仓库外既有 PR #99 私有导入/逐行审计 JSON（不重跑、不覆盖）确认：12,282 文件、30,108,169 行、192 分区、430,013 隔离，逐行审计 PASS、0 差异。隔离原因计数：DATE 12、OHLC 445、ZERO_ACTIVITY 429,556；量额单位未验证记录 29,678,156。任何隔离记录均未解除，也未修复/改写。当前没有达到 M1.4 身份、交易日历和公司行为证据准入的真实范围。
+
+新增限定范围研究评估函数，仅对调用方列出的必需字段、精确来源/版本/证券和日期区间评估；它不会执行回测，也不设置 Standard 或严格 PIT。单位未知、身份/来源授权/日历未知、区间包含隔离日期或要求字段无证据时阻断。测试为合成证据契约，不能视为真实金融数据验收。实际实现与测试结果将在 PR 阶段更新。
+
+本阶段状态（当前）：Raw 结构审计 PASS（对应 PR #99 快照）；本地证券身份、全字段语义、官方完整日历、停复牌、完整公司行为、严格 PIT 均 NOT VERIFIED/BLOCKED；供应商用途授权不由本地用户许可替代。Standard、实盘保持关闭。可继续完成无需外部授权的证据模型、质量分类、限定范围准入和合成回归；若要将任何实际证券升级为 VERIFIED_RESEARCH，仍需逐证券/逐字段/逐区间独立证据和经审查的用途权限。
+
+M1.4 当前切片测试：`PYTHONPATH=backend/src:. .venv311/bin/pytest -q backend/tests/acceptance/test_tdx_semantics.py` 为 14 passed；`PYTHONPATH=backend/src:. .venv311/bin/pytest -q backend/tests/acceptance` 为 48 passed、11 subtests passed；`git diff --check` 通过。真实数据侧只读核对既有审计 JSON，没有重新读取/导入全部 Raw 行或改动 Raw。尚未完成 M1.4 全量分类、独立真实数据准入、官方来源核验以及后续 PR CI。

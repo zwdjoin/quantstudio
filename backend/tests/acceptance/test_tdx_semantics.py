@@ -14,7 +14,8 @@ from pfrt.datasets.standard_model import Instrument, InstrumentAlias, Instrument
 from pfrt.datasets.tdx import DAY
 from pfrt.datasets.tdx_semantics import (
     EvidenceStatus, FieldEvidence, IdentityClaim, IdentityEvidenceLevel,
-    classify_calendar_observation, daily_field_report, identity_coverage, resolve_field, resolve_identity,
+    classify_calendar_observation, daily_field_report, evaluate_research_scope,
+    identity_coverage, resolve_field, resolve_identity,
 )
 
 
@@ -104,6 +105,77 @@ def test_calendar_missing_record_is_not_suspension_and_unknown_calendar_stays_un
     assert classify_calendar_observation("UNKNOWN", False) == "UNKNOWN"
     assert classify_calendar_observation("HOLIDAY", False) == "NON_TRADING_DAY"
     assert classify_calendar_observation("HOLIDAY", True) == "CONFLICTED"
+
+
+def test_research_scope_requires_only_declared_fields_and_never_grants_execution_or_pit():
+    identity = resolve_identity("sh600001", "2024-01-03", (
+        IdentityClaim("sh600001", EvidenceStatus.VERIFIED, IdentityEvidenceLevel.OFFICIAL_PRIMARY,
+                      "exchange-master", "master-row", instrument("INS_A", "600001"), "2020-01-01"),
+    ))
+    evidence = (
+        FieldEvidence("tdx", "raw-v1", "INS_A", "trade_date", EvidenceStatus.VERIFIED,
+                      ("date-evidence",), "2020-01-01", representation="yyyymmdd-int"),
+        FieldEvidence("tdx", "raw-v1", "INS_A", "close", EvidenceStatus.VERIFIED,
+                      ("price-evidence",), "2020-01-01", unit="CNY", scale="1/100", precision=2),
+    )
+    result = evaluate_research_scope(
+        source_id="tdx", dataset_version="raw-v1", instrument_id="INS_A",
+        start="2024-01-02", end="2024-01-03", required_fields=("trade_date", "close"),
+        evidence=evidence, identity=identity, calendar_status=EvidenceStatus.VERIFIED,
+        source_status=EvidenceStatus.VERIFIED, authorization_status=EvidenceStatus.VERIFIED,
+        price_basis="UNADJUSTED")
+    assert result["status"] == "ELIGIBLE_FOR_REVIEW"
+    assert result["field_status"] == {"close": "VERIFIED", "trade_date": "VERIFIED"}
+    assert result["standard_allowed"] is False
+    assert result["strict_pit_allowed"] is False
+    assert result["backtest_execution_allowed"] is False
+
+
+def test_research_scope_blocks_unknown_volume_and_quarantined_dates():
+    identity = resolve_identity("sh600001", "2024-01-03", (
+        IdentityClaim("sh600001", EvidenceStatus.VERIFIED, IdentityEvidenceLevel.OFFICIAL_PRIMARY,
+                      "exchange-master", "master-row", instrument("INS_A", "600001"), "2020-01-01"),
+    ))
+    evidence = (FieldEvidence("tdx", "raw-v1", "INS_A", "close", EvidenceStatus.VERIFIED,
+                              ("price-evidence",), "2020-01-01", unit="CNY", scale="1/100", precision=2),)
+    result = evaluate_research_scope(
+        source_id="tdx", dataset_version="raw-v1", instrument_id="INS_A",
+        start="2024-01-02", end="2024-01-03", required_fields=("close", "volume"),
+        evidence=evidence, identity=identity, calendar_status=EvidenceStatus.UNKNOWN,
+        source_status=EvidenceStatus.VERIFIED, authorization_status=EvidenceStatus.VERIFIED,
+        quarantined_dates=("2024-01-03",))
+    assert result["status"] == "BLOCKED"
+    assert {item["dimension"] for item in result["blockers"]} == {"field", "calendar", "quarantine"}
+    assert result["standard_allowed"] is False
+    assert result["strict_pit_allowed"] is False
+
+
+def test_research_scope_checks_every_date_and_detects_evidence_gap():
+    identity = resolve_identity("sh600001", "2024-01-03", (
+        IdentityClaim("sh600001", EvidenceStatus.VERIFIED, IdentityEvidenceLevel.OFFICIAL_PRIMARY,
+                      "exchange-master", "master-row", instrument("INS_A", "600001"), "2020-01-01"),
+    ))
+    evidence = (FieldEvidence("tdx", "raw-v1", "INS_A", "close", EvidenceStatus.VERIFIED,
+                              ("price-evidence",), "2024-01-02", effective_to="2024-01-03",
+                              unit="CNY", scale="1/100", precision=2),)
+    result = evaluate_research_scope(
+        source_id="tdx", dataset_version="raw-v1", instrument_id="INS_A",
+        start="2024-01-02", end="2024-01-03", required_fields=("close",),
+        evidence=evidence, identity=identity, calendar_status=EvidenceStatus.VERIFIED,
+        source_status=EvidenceStatus.VERIFIED, authorization_status=EvidenceStatus.VERIFIED)
+    assert result["status"] == "BLOCKED"
+    assert result["field_status"]["close"] == "UNKNOWN"
+
+
+def test_research_scope_rejects_empty_or_unsupported_field_sets():
+    identity = resolve_identity("unknown", "2024-01-03", ())
+    for fields in ((), ("mystery_field",)):
+        with pytest.raises(ValueError, match="RESEARCH_REQUIRED_FIELDS"):
+            evaluate_research_scope(
+                source_id="tdx", dataset_version="raw-v1", instrument_id="INS_A",
+                start="2024-01-02", end="2024-01-03", required_fields=fields,
+                evidence=(), identity=identity, calendar_status=EvidenceStatus.UNKNOWN,
+                source_status=EvidenceStatus.UNKNOWN, authorization_status=EvidenceStatus.UNKNOWN)
 
 
 def _write_json(path: Path, content: dict):
