@@ -48,3 +48,25 @@ VersionedAnchor 在独立私有 SQLite 文件中保存递增版本、前序头�
 参考 [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161) 和 [OpenSSL ts](https://docs.openssl.org/3.0/man1/openssl-ts/)。本机合成 TSA 验证覆盖签名、摘要、nonce、策略、过期证书、撤销、缺失 CRL、令牌重放和未来时间。锚点覆盖并发 CAS、旧头拒绝、状态篡改、注册表回滚及双写失败。跨 UID 测试和外部生产 TSA 未验证。
 
 本地部署需固定受保护的 OpenSSL 绝对路径。证书链和 CRL 由独立管理员提供，验证时使用系统时钟。锚点与令牌账本均须由独立服务保护，切勿将同 UID 的文件权限测试视为权限域隔离证明。升级不自动迁移旧锚点，需人工核验旧头后建立新锚点。
+
+## 第五切片安全加固
+
+OpenSSL 必须配置无符号链接的绝对路径及 SHA-256，CA 和 CRL 同样固定摘要。默认仅接受 root 或 root 管理的路径，拒绝组或其他用户可写目录和文件。root 所有的 sticky 目录允许用于隔离测试。测试可显式指定 trusted_uid，生产配置保持 0。策略本身必须由受保护的管理员提供。系统动态库、可信时钟及管理员属于部署信任根。校验后执行仍依赖受保护目录不被攻击者改写。合成测试使用临时 UID 和复制的 OpenSSL，不能证明生产隔离。
+
+令牌回执保留小数秒和 TSA accuracy 原始描述。HTTPS 请求限制端点形式、超时和响应大小，禁止重定向。证书和 CRL 按当前系统时间验证。OCSP 可按 [RFC 6960](https://www.rfc-editor.org/rfc/rfc6960) 评估，但当前未实现在线 OCSP。历史验证需要保存签名时有效的证书链、撤销证据和可信时间，并按策略验证及续期，参考 [RFC 4998](https://www.rfc-editor.org/rfc/rfc4998)。尚未实现长期证据验证，缺少证据时继续拒绝。
+
+## 管理员批准后的隔离验收
+
+当前 Mac 运行同一用户身份，sudo -n 无权限。创建服务账户、部署 launchd、配置 ACL 和密钥均需单独批准。由管理员部署专用非登录服务身份，Trust/Anchor 目录设为各服务所有且 0700，密钥 0600。Data/Worker 不持有写权限。Unix socket 服务端须用 getpeereid 验证连接身份，按身份授权有限 CAS 操作并校验签名事件链。独立审计身份只读。外部单调见证须位于独立故障及权限域，保存签名头与版本。恢复时比对见证与签名链，双库回滚或见证不可用时拒绝服务。
+
+授权部署后由管理员执行以下只读验收模板，变量应指向已批准的账户和路径。命令失败时停止验收并检查 ACL。
+
+```sh
+ls -lde "$TRUST_DIR" "$ANCHOR_DIR" "$KEY_FILE"
+sudo -u "$DATA_UID" test ! -w "$TRUST_DIR"
+sudo -u "$WORKER_UID" test ! -r "$KEY_FILE"
+sudo -u "$DATA_UID" test ! -w "$ANCHOR_DIR"
+sudo -u "$AUDIT_UID" test ! -w "$AUDIT_FILE"
+```
+
+还须以各身份调用服务验证错误凭据、伪造角色、跳过时间戳和过时 CAS 被拒绝。以上跨账户验收及外部见证尚未执行。生产 TSA 需先取得供应商、策略 OID、根证书、撤销来源和使用授权，未配置时不发起请求。

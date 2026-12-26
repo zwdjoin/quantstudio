@@ -1,6 +1,9 @@
 """Synthetic RFC 3161 TSA and isolated anchor fault tests."""
 import concurrent.futures
 import hashlib
+import os
+from unittest.mock import patch
+from dataclasses import replace
 from pathlib import Path
 import shutil
 import sqlite3
@@ -16,7 +19,12 @@ class TimestampTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.root = r = Path(cls.tmp.name)
+        cls.root = r = Path(cls.tmp.name).resolve()
+        tool = r / "openssl"
+        shutil.copy2(shutil.which("openssl"), tool)
+        tool.chmod(0o500)
+        cls.tool = str(tool)
+        cls.tool_hash = hashlib.sha256(tool.read_bytes()).hexdigest()
         def run(*args):
             subprocess.run(["openssl", *args], cwd=r, check=True, capture_output=True)
         cls.openssl = staticmethod(run)
@@ -59,7 +67,8 @@ signer_digest = sha256
 default_policy = 1.2.3.4.1
 other_policies = 1.2.3.4.1
 digests = sha256
-accuracy = secs:1
+accuracy = secs:1, millisecs:10, microsecs:5
+clock_precision_digits = 6
 ordering = yes
 tsa_name = yes
 ess_cert_id_chain = no
@@ -73,7 +82,9 @@ ess_cert_id_alg = sha256
             "-subj", "/CN=Synthetic TSA")
         run("ca", "-batch", "-config", "ca.cnf", "-extensions", "tsa_cert", "-in", "tsa.csr", "-out", "tsa.pem")
         run("ca", "-gencrl", "-config", "ca.cnf", "-out", "crl.pem")
-        cls.policy = TimestampPolicy(r / "ca.pem", r / "crl.pem", "1.2.3.4.1", "synthetic-v1")
+        cls.ca_hash = hashlib.sha256((r / "ca.pem").read_bytes()).hexdigest()
+        cls.crl_hash = hashlib.sha256((r / "crl.pem").read_bytes()).hexdigest()
+        cls.policy = TimestampPolicy(r / "ca.pem", r / "crl.pem", "1.2.3.4.1", "synthetic-v1", cls.tool, cls.tool_hash, cls.ca_hash, cls.crl_hash, os.getuid())
         cls.digest = hashlib.sha256(b"synthetic").hexdigest()
         cls.query = make_query(cls.digest, cls.policy)
         (r / "query").write_bytes(cls.query)
@@ -87,6 +98,8 @@ ess_cert_id_alg = sha256
     def test_offline_valid_and_mismatch(self):
         receipt = verify_timestamp(self.digest, self.query, self.response, self.policy)
         self.assertFalse(receipt["strict_pit_allowed"])
+        self.assertIn(".", receipt["timestamp"])
+        self.assertIn("seconds", receipt["accuracy"])
         with self.assertRaises(ValueError):
             verify_timestamp("0"*64, self.query, self.response, self.policy)
         with self.assertRaises(ValueError):
@@ -100,12 +113,76 @@ ess_cert_id_alg = sha256
         r = self.root
         self.openssl("ca", "-config", "ca.cnf", "-revoke", "tsa.pem")
         self.openssl("ca", "-gencrl", "-config", "ca.cnf", "-out", "revoked.pem")
-        policy = TimestampPolicy(r / "ca.pem", r / "revoked.pem", "1.2.3.4.1", "revoked")
+        policy = replace(self.policy, crl_bundle=r / "revoked.pem", crl_sha256=hashlib.sha256((r / "revoked.pem").read_bytes()).hexdigest())
         with self.assertRaises(ValueError):
             verify_timestamp(self.digest, self.query, self.response, policy)
-        policy = TimestampPolicy(r / "ca.pem", r / "ca.pem", "1.2.3.4.1", "missing-crl")
+        policy = replace(self.policy, crl_bundle=r / "ca.pem", crl_sha256=self.ca_hash)
         with self.assertRaises(ValueError):
             verify_timestamp(self.digest, self.query, self.response, policy)
+
+    def test_protected_paths_and_digest_pins(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            tool = root / "openssl"
+            shutil.copy2(self.tool, tool)
+            tool.chmod(0o500)
+            policy = replace(self.policy, openssl=str(tool))
+            make_query(self.digest, policy)
+            tool.chmod(0o700)
+            tool.write_bytes(b"replacement")
+            with self.assertRaisesRegex(ValueError, "DIGEST"):
+                make_query(self.digest, policy)
+            tool.chmod(0o777)
+            with self.assertRaisesRegex(ValueError, "PERMISSIONS"):
+                make_query(self.digest, policy)
+            link = root / "link"
+            link.symlink_to(self.tool)
+            with self.assertRaisesRegex(ValueError, "PATH"):
+                make_query(self.digest, replace(self.policy, openssl=str(link)))
+            with self.assertRaisesRegex(ValueError, "TOOL_POLICY"):
+                replace(self.policy, openssl="openssl")
+            ca = root / "ca"
+            ca.write_bytes(b"replacement")
+            with self.assertRaisesRegex(ValueError, "DIGEST"):
+                verify_timestamp(self.digest, self.query, self.response, replace(self.policy, ca_bundle=ca))
+
+    def test_https_transport_limits_and_failure(self):
+        from unittest.mock import MagicMock
+        for endpoint, timeout in (("http://example.invalid", 1), ("https://user@example.invalid", 1),
+                                  ("https://example.invalid", 0), ("https://example.invalid", 61)):
+            with self.assertRaisesRegex(ValueError, "ENDPOINT"):
+                request_timestamp(self.query, endpoint, timeout=timeout)
+        opener = MagicMock()
+        opener.open.return_value.__enter__.return_value.read.return_value = b"x" * 1048577
+        with patch("urllib.request.build_opener", return_value=opener):
+            with self.assertRaisesRegex(ValueError, "RESPONSE_SIZE"):
+                request_timestamp(self.query, "https://example.invalid")
+        opener.open.side_effect = TimeoutError()
+        with patch("urllib.request.build_opener", return_value=opener):
+            with self.assertRaisesRegex(ValueError, "UNAVAILABLE"):
+                request_timestamp(self.query, "https://example.invalid")
+
+    def test_path_hijack_does_not_select_another_executable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            fake = root / "openssl"
+            fake.write_text("#!/bin/sh\nexit 1\n")
+            fake.chmod(0o700)
+            with patch.dict(os.environ, {"PATH": str(root)}):
+                self.assertTrue(make_query(self.digest, self.policy))
+
+    def test_ledger_concurrent_consumption(self):
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = TimestampLedger.create(Path(directory) / "ledger.sqlite")
+            def consume(_):
+                try:
+                    ledger.consume(self.digest, self.query, self.response, self.policy)
+                    return True
+                except ValueError as exc:
+                    self.assertEqual(str(exc), "TSA_REPLAY")
+                    return False
+            with concurrent.futures.ThreadPoolExecutor(2) as pool:
+                self.assertEqual(sorted(pool.map(consume, range(2))), [False, True])
 
     def test_expired_signer_rejected(self):
         self.openssl("ca", "-batch", "-config", "ca.cnf", "-extensions", "tsa_cert",
@@ -132,9 +209,9 @@ ess_cert_id_alg = sha256
         with self.assertRaisesRegex(ValueError, "NONCE"):
             verify_timestamp(self.digest, (self.root / "no-nonce").read_bytes(), self.response, self.policy)
         from datetime import datetime, timezone
-        with self.assertRaisesRegex(ValueError, "FUTURE"):
-            verify_timestamp(self.digest, self.query, self.response, self.policy,
-                             now=datetime(2000, 1, 1, tzinfo=timezone.utc))
+        with patch("pfrt.datasets.trusted_time._utcnow", return_value=datetime(2000, 1, 1, tzinfo=timezone.utc)):
+            with self.assertRaisesRegex(ValueError, "FUTURE"):
+                verify_timestamp(self.digest, self.query, self.response, self.policy)
 
     def test_replay_and_policy_mismatch(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -142,7 +219,7 @@ ess_cert_id_alg = sha256
             ledger.consume(self.digest, self.query, self.response, self.policy)
             with self.assertRaisesRegex(ValueError, "REPLAY"):
                 ledger.consume(self.digest, self.query, self.response, self.policy)
-        wrong = TimestampPolicy(self.policy.ca_bundle, self.policy.crl_bundle, "1.2.3.4.2", "wrong")
+        wrong = replace(self.policy, policy_oid="1.2.3.4.2", version="wrong")
         with self.assertRaises(ValueError):
             verify_timestamp(self.digest, self.query, self.response, wrong)
 
