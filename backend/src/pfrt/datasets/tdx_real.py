@@ -82,7 +82,7 @@ def verify_original(raw: bytes, expected_sha256: str, stored: list[dict]) -> lis
                     "volume_raw", "tail_raw"):
             if row[key] != saved[key]:
                 raise ValueError("TDX_RAW_MISMATCH")
-        if row["date_raw"] != saved["trade_date"]:
+        if str(row["date_raw"]) != str(saved["trade_date"]):
             raise ValueError("TDX_RAW_DATE_MISMATCH")
         a, b = row["amount_raw"], saved["amount_raw"]
         if not math.isfinite(a) or not math.isfinite(b) or a != b:
