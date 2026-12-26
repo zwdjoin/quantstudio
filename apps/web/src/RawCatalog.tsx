@@ -10,18 +10,27 @@ type Summary = {
   partitions: number
 }
 type Sample = {
+  source_row: number
   trade_date: number
   open_raw: number
   high_raw: number
   low_raw: number
   close_raw: number
+  amount_raw: number
   volume_raw: number
+  tail_raw: number
+  quality: string
 }
 
 export default function RawCatalog({api}: {api:(path:string,body?:unknown,method?:string)=>Promise<any>}) {
   const [summary,setSummary] = useState<Summary>()
   const [symbol,setSymbol] = useState('')
   const [rows,setRows] = useState<Sample[]>()
+  const [historyTotal,setHistoryTotal] = useState(0)
+  const [historyOffset,setHistoryOffset] = useState(0)
+  const [historyStart,setHistoryStart] = useState('')
+  const [historyEnd,setHistoryEnd] = useState('')
+  const [historyFileHash,setHistoryFileHash] = useState('')
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [quality,setQuality] = useState<any>()
@@ -39,6 +48,7 @@ export default function RawCatalog({api}: {api:(path:string,body?:unknown,method
   function clear() {
     setSummary(undefined)
     setRows(undefined)
+    setHistoryTotal(0);setHistoryOffset(0);setHistoryFileHash('')
     setSymbol('')
     setError('')
     setQuality(undefined)
@@ -60,16 +70,19 @@ export default function RawCatalog({api}: {api:(path:string,body?:unknown,method
     return ()=>window.clearInterval(timer)
   },[worker?.enabled,taskOffset])
   const valid = /^(sh|sz|bj)[0-9]{6}$/.test(symbol)
-  async function load(sample:boolean) {
+  async function load(sample:boolean, offset=0) {
     if(busy || (sample && (!summary || !valid))) return
     setBusy(true)
     setRows(undefined)
     setError('')
     try {
       if(sample && summary) {
-        const query = new URLSearchParams({symbol,version:summary.version})
-        const result = await api('/api/v1/local-day/sample?'+query)
+        const query = new URLSearchParams({symbol,version:summary.version,limit:'500',offset:String(offset)})
+        if(historyStart)query.set('start',historyStart)
+        if(historyEnd)query.set('end',historyEnd)
+        const result = await api('/api/v1/local-day/history?'+query)
         setRows(result.rows)
+        setHistoryTotal(result.total);setHistoryOffset(offset);setHistoryFileHash(result.source_file_hash)
       } else {
         setSummary(undefined)
         setSummary(await api('/api/v1/local-day'))
@@ -137,17 +150,20 @@ export default function RawCatalog({api}: {api:(path:string,body?:unknown,method
             setError('')
             setSymbol(event.target.value.trim().toLowerCase())
           }}/></label>
-        <button disabled={busy||!valid} onClick={()=>void load(true)}>查询当前版本样本</button>
+        <label>起始日期 <input aria-label="Raw 查询起始日期" type="date" value={historyStart} onChange={event=>setHistoryStart(event.target.value)}/></label>
+        <label>结束日期 <input aria-label="Raw 查询结束日期" type="date" value={historyEnd} onChange={event=>setHistoryEnd(event.target.value)}/></label>
+        <button disabled={busy||!valid} onClick={()=>void load(true,0)}>查询 Raw 版本</button>
       </div>
       {rows && (rows.length===0?<p>当前版本没有可显示的样本</p>:
+        <><p>版本 {summary?.version} · 文件 SHA-256 {historyFileHash} · {historyTotal} 条符合范围的 Raw 记录 · 单位与复权状态 UNKNOWN</p>
         <div className="raw-scroll"><table>
-          <caption>{symbol} · 原始值</caption>
-          <thead><tr><th>交易日</th><th>开</th><th>高</th><th>低</th><th>收</th><th>成交量</th></tr></thead>
+          <caption>{symbol} · Raw 原始字段</caption>
+          <thead><tr><th>交易日</th><th>源记录序号</th><th>开</th><th>高</th><th>低</th><th>收</th><th>成交额 Raw</th><th>成交量 Raw</th><th>末字段 Raw</th><th>质量</th></tr></thead>
           <tbody>{rows.map((row,index)=><tr key={index}>
-            <td>{row.trade_date}</td><td>{row.open_raw}</td><td>{row.high_raw}</td>
-            <td>{row.low_raw}</td><td>{row.close_raw}</td><td>{row.volume_raw}</td>
+            <td>{row.trade_date}</td><td>{row.source_row}</td><td>{row.open_raw}</td><td>{row.high_raw}</td>
+            <td>{row.low_raw}</td><td>{row.close_raw}</td><td>{row.amount_raw}</td><td>{row.volume_raw}</td><td>{row.tail_raw}</td><td>{row.quality}</td>
           </tr>)}</tbody>
-        </table></div>)}
+        </table></div><div className="raw-controls"><button disabled={!historyOffset||busy} onClick={()=>void load(true,Math.max(0,historyOffset-500))}>上一页 Raw</button><span>{historyOffset+1}–{Math.min(historyOffset+rows.length,historyTotal)} / {historyTotal}</span><button disabled={historyOffset+rows.length>=historyTotal||busy} onClick={()=>void load(true,historyOffset+500)}>下一页 Raw</button></div></>)}
     </>}
   </section>
 }

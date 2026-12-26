@@ -45,6 +45,7 @@ try {
   const page = await browser.newPage();
   let directoryRequests = 0;
   let sampleRequests = 0;
+  let historyRequests = 0;
 let importHistoryRequests = 0;
 let storageRequests = 0;
   const version = 'c'.repeat(64);
@@ -61,6 +62,16 @@ let storageRequests = 0;
       sampleRequests++;
       assert.equal(new URL(request.url()).search, '?symbol=sh000000&version='+version);
       return route.fulfill({json:{rows:[{trade_date:20240102,open_raw:100,high_raw:110,low_raw:90,close_raw:105,volume_raw:12345}]}});
+    }
+    if (path === '/api/v1/local-day/history') {
+      historyRequests++;
+      assert.equal(new URL(request.url()).search, '?symbol=sh000000&version='+version+'&limit=500&offset=0');
+      return route.fulfill({json:{scope:'LOCAL_REAL_RAW',dataset_layer:'RAW',symbol:'sh000000',
+        source_file_hash:'d'.repeat(64),source_version:version,imported_at:'2026-12-26T00:00:00Z',
+        price_basis:'ORIGINAL_FILE_CANDIDATE; adjustment status UNKNOWN',field_semantics:'UNKNOWN',
+        standard_allowed:false,strict_pit_allowed:false,total:1,limit:500,offset:0,
+        rows:[{source_row:0,trade_date:20240102,open_raw:100,high_raw:110,low_raw:90,
+          close_raw:105,amount_raw:12.5,volume_raw:12345,tail_raw:7,quality:'UNCHECKED_UNITS'}]}});
     }
     if (path === '/api/v1/local-day/imports') {
       importHistoryRequests++;
@@ -126,7 +137,7 @@ let storageRequests = 0;
   await raw.getByText('本地存储 · CLEAN · 只读盘点').waitFor();
   assert.equal(importHistoryRequests,1);
   assert.equal(storageRequests,1);
-  const query = raw.getByText('查询当前版本样本');
+  const query = raw.getByText('查询 Raw 版本');
   const input = raw.getByLabel('市场与代码');
   await input.fill('../invalid');
   assert.equal(await query.isEnabled(),false);
@@ -134,7 +145,8 @@ let storageRequests = 0;
   assert.equal(sampleRequests,0);
   await query.click();
   await raw.getByText('12345').waitFor();
-  assert.equal(sampleRequests,1);
+  await raw.getByText('12.5').waitFor();
+  assert.equal(historyRequests,1);
   await input.fill('sz000000');
   assert.equal(await raw.locator('table').count(),0);
   await raw.getByText('清除显示').click();

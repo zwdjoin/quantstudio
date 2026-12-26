@@ -92,6 +92,32 @@ class LocalDayAPI(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((status,other['source_fingerprint']),(200,second))
         self.assertNotEqual(detail['source_fingerprint'],other['source_fingerprint'])
 
+    async def test_raw_history_query_is_version_locked_filtered_and_paged(self):
+        from pfrt.datasets.day_store import DAY, ingest
+        source=self.root/'source';source.mkdir()
+        (source/'sh600000.day').write_bytes(b''.join([
+            DAY.pack(20240102,100,120,90,110,110.25,100,7),
+            DAY.pack(20240103,110,130,100,120,120.5,200,8),
+            DAY.pack(20240104,120,140,110,130,130.75,300,9),
+        ]))
+        (source/'sz000001.day').write_bytes(DAY.pack(20240103,200,220,190,210,210.0,400,10))
+        destination=self.root/'raw-store';version=ingest(source,destination)['version']
+        self.launch(local_day_root=destination,local_day_source=source)
+        endpoint='/api/v1/local-day/history'
+        query=f'symbol=sh600000&version={version}&start=2024-01-02&end=2024-01-04&limit=2&offset=1'
+        self.assertEqual((await self.get(query,path=endpoint,token='wrong'))[0],401)
+        status,page=await self.get(query,path=endpoint)
+        self.assertEqual((status,page.get('dataset_layer'),page.get('scope')),(200,'RAW','LOCAL_REAL_RAW'),page)
+        self.assertEqual((page['total'],page['offset'],len(page['rows'])),(3,1,2))
+        self.assertEqual([row['trade_date'] for row in page['rows']],[20240103,20240104])
+        self.assertEqual((page['rows'][0]['amount_raw'],page['rows'][0]['volume_raw'],page['rows'][0]['tail_raw']),
+                         (120.5,200,8))
+        self.assertEqual(page['field_semantics'],'UNKNOWN')
+        self.assertFalse(page['standard_allowed']);self.assertFalse(page['strict_pit_allowed'])
+        self.assertEqual((await self.get(f'symbol=sh600000&version={version}&start=2024-02-01&end=2024-01-01',path=endpoint))[0],422)
+        self.assertEqual((await self.get(f'symbol=sh600000&version={version}&limit=501',path=endpoint))[0],422)
+        self.assertEqual((await self.get(f'symbol=sh600000&version={"f"*64}',path=endpoint))[0],404)
+
 
     async def test_source_settings_gate_new_imports_and_persist(self):
         source=self.root/'source';source.mkdir()

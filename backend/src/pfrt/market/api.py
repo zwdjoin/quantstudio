@@ -305,6 +305,17 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   if not re.fullmatch(r'(sh|sz|bj)[0-9]{6}',symbol) or not re.fullmatch(r'[a-f0-9]{64}',version):
    raise HTTPException(422,'LOCAL_DAY_QUERY_INVALID')
   return await local_day_read(version,symbol)
+ @app.get('/api/v1/local-day/history')
+ async def local_day_history(symbol:str,version:str,start:Optional[str]=None,end:Optional[str]=None,
+                             limit:int=Parameter(default=500,ge=1,le=500),offset:int=Parameter(default=0,ge=0,le=5000000)):
+  if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
+  from pfrt.datasets.day_store import query_history
+  try:
+   result=await work(lambda:query_history(local_day_root,version,symbol,start=start,end=end,limit=limit,offset=offset))
+  except KeyError:raise HTTPException(404,'LOCAL_DAY_SYMBOL_NOT_FOUND') from None
+  except ValueError:raise HTTPException(422,'LOCAL_DAY_QUERY_INVALID') from None
+  except Exception:raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
+  return JSONResponse(result,headers={'Cache-Control':'no-store'})
  @app.get('/api/v1/local-day/imports')
  async def local_day_imports(limit:int=Parameter(default=50,ge=1,le=200)):
   if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
