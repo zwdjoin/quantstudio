@@ -80,3 +80,9 @@ def assess(manifest):
             'pit_risks':{r:'UNKNOWN' for r in PIT_RISKS},
             'adjustment':{'status':'UNKNOWN','corporate_actions':'UNKNOWN','effective_dates':'UNKNOWN',
                           'reason':'No verified historical corporate action and factor source'}}
+
+
+def assess_standardization(manifest, **options):
+    """Unified read-only evidence assessment; does not grant publication."""
+    from .evidence_center import build_center
+    return build_center(manifest, **options)
