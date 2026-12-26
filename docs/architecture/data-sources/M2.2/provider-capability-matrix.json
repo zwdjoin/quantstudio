@@ -270,17 +270,19 @@
               "pit_status": "UNKNOWN",
               "raw_unit": "hand/lot (provider label); share conversion/effective rule not established",
               "evidence_ids": [
-                "M22.TUSHARE.DAILY.DOC"
+                "M22.TUSHARE.DAILY.DOC",
+                "M24.TUSHARE.DAILY.DOC"
               ]
             },
             "amount": {
               "semantic_status": "VERIFIED_PROVIDER_SPECIFIC",
-              "unit_status": "UNKNOWN",
+              "unit_status": "VERIFIED_PROVIDER_SPECIFIC",
               "precision_status": "UNKNOWN",
               "pit_status": "UNKNOWN",
-              "raw_unit": "page labels thousand-unit amount; currency not established in captured field description",
+              "raw_unit": "thousand CNY (Tushare Pro daily endpoint label only)",
               "evidence_ids": [
-                "M22.TUSHARE.DAILY.DOC"
+                "M22.TUSHARE.DAILY.DOC",
+                "M24.TUSHARE.DAILY.DOC"
               ]
             },
             "turnover_rate": {

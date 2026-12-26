@@ -118,6 +118,23 @@ class AdmissionContracts(unittest.TestCase):
         self.assertEqual(result.strict_pit_fields, ())
         self.assertIn("source_authorization", result.blockers)
 
+    def test_tushare_amount_unit_evidence_is_provider_scoped_and_not_tdx(self):
+        matrix = load_matrix(MATRIX)
+        registry = json.loads(EVIDENCE.read_text())
+        tushare = next(p for p in matrix["providers"] if p["provider_id"] == "tushare-pro")
+        tdx = next(p for p in matrix["providers"] if p["provider_id"] == "tdx-local")
+        tushare_fields = tushare["datasets"][0]["fields"]
+        tdx_fields = tdx["datasets"][0]["fields"]
+        evidence = next(item for item in registry["evidence"]
+                        if item["evidence_id"] == "M24.TUSHARE.DAILY.DOC")
+
+        self.assertEqual(tushare_fields["amount"]["unit_status"], "VERIFIED_PROVIDER_SPECIFIC")
+        self.assertEqual(tushare_fields["amount"]["raw_unit"],
+                         "thousand CNY (Tushare Pro daily endpoint label only)")
+        self.assertEqual(tdx_fields["amount"]["unit_status"], "UNKNOWN")
+        self.assertEqual(tdx_fields["volume"]["unit_status"], "UNKNOWN")
+        self.assertIn("does not establish TDX .day units", evidence["scope"])
+
     def test_conditional_admission_excludes_unknown_fields_and_global_unknown_pit(self):
         provider, dataset, registry = complete_case()
         dataset["fields"]["volume"] = {

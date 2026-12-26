@@ -708,6 +708,41 @@
       "scope": "Vendor copyright notice cautions against unauthorized copying and redistribution. It does not grant a dataset-specific local retention, automated access, research, commercial or redistribution license.",
       "evidence_level": "VERIFIED_PUBLIC",
       "applicability": []
+    },
+    {
+      "evidence_id": "M24.TUSHARE.DAILY.DOC",
+      "status": "VERIFIED_PROVIDER_SPECIFIC",
+      "source_type": "provider_api_documentation",
+      "url": "https://tushare.pro/document/2?doc_id=27",
+      "final_url": "https://tushare.pro/document/2?doc_id=27",
+      "retrieved_sha256": "e0d0eb7716e2412a5cde3757f8fa9a40de20e696e6d1fa95fdb4a7aeb3cc5d94",
+      "retrieved_at": "2026-12-26",
+      "scope": "Tushare Pro daily endpoint documentation explicitly labels vol in hands and amount in thousand CNY, states daily rows are generally inserted around 15:00-16:00, and describes non-adjusted daily bars. This is provider/API-specific documentation only; it does not establish TDX .day units, exact precision, per-row historical availability, revision snapshots, or rights for local persistence, normalization, backup or redistribution.",
+      "evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+      "applicability": [
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "volume",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-26",
+          "effective_until": null
+        },
+        {
+          "provider_id": "tushare-pro",
+          "dataset_id": "cn.a_share.daily_bars",
+          "field": "amount",
+          "capability": "field_semantics",
+          "gate": null,
+          "allowed_uses": [],
+          "minimum_evidence_level": "VERIFIED_PROVIDER_SPECIFIC",
+          "effective_from": "2026-12-26",
+          "effective_until": null
+        }
+      ]
     }
   ]
 }

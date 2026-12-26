@@ -50,3 +50,29 @@ and outputs must remain local.
 ## TDX unit and float32 hypotheses
 
 python scripts/acceptance/tdx_reference_diagnostics.py --help describes the companion diagnostic. It reuses the independent DAY decoder and emits all supplied sample values, candidate scale matrices and float32 neighboring representable values. It marks indexed excerpts NOT VERIFIED as a source. Output contains private financial data, so keep it outside the repository in a 0600 file under a private directory.
+
+## PR CI merge gate
+
+`python scripts/acceptance/pr_merge_gate.py --help` describes the fail-closed
+PR preflight. It accepts only an open, non-draft PR to `main` with confirmed
+mergeability, the named QuantStudio pull-request workflow present, and every
+reported check successful. It reads the PR head before and after check status;
+when explicitly enabled, it pins the GitHub Auto Merge request to that exact
+head SHA. Pending, failed, cancelled, skipped, missing or unrelated-event
+checks block the request. The command does not edit branch protection.
+
+Run a read-only preflight first:
+
+```sh
+python scripts/acceptance/pr_merge_gate.py 123
+```
+
+After inspecting the successful preflight, an authorized operator may request
+Auto Merge with a new private report path:
+
+```sh
+python scripts/acceptance/pr_merge_gate.py 123 --enable-auto-merge --report /private/path/pr-123-merge-gate.json
+```
+
+The action path is intentionally explicit. A GitHub Auto Merge request by
+itself is not treated as evidence that CI passed.

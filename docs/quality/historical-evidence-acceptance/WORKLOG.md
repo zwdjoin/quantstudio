@@ -44,3 +44,11 @@
 ## 量额与时点调查
 
 本阶段分析了 8 条受限索引样本、单位候选矩阵、float32 ULP 和联合 OHLC 量额约束，结果及官方文档边界见 [0.5 记录](LOCAL-EVIDENCE-05.md)。原始、Raw 和实验转换逐行一致；独立行情来源仍不足以确认单位。PIT、完整日历和公司行为证据仍 NOT VERIFIED。
+
+## Historical Data Trust & PIT Certification
+
+基于 main `010d3639ee3d5f87da614017d7ae9818511f747e` 完成官方/公开来源与授权矩阵、最终准入矩阵及 PR CI 合并流程复核，见 [来源与授权决策](SOURCE-AND-AUTHORIZATION-DECISION.md)、[最终验收矩阵](FINAL-ACCEPTANCE-06.md) 和 [CI 合并门禁](CI-MERGE-GATE.md)。既有 PIT、证据准入、日历、公司行为及独立回测实现被复用；未取得许可行情文件或历史可用时间证据，Strict PIT、Standard 和真实回测仍 BLOCKED。
+
+新增 fail-closed PR CI 检查器 `scripts/acceptance/pr_merge_gate.py`，Auto Merge 只能在当前 PR head 的所有检查通过、预期 PR workflow 成功且 head SHA 未变化后请求，并固定到该 SHA。主分支保护当前没有 required status checks/required approvals，helper 无法替代平台规则强制执行；未改保护规则。PR #96 的 Auto Merge 早于 CI 完成，事后 PR CI 和 main CI 均通过；具体时间和影响见 CI 合并门禁报告。
+
+补充登记了 Tushare Pro 日线接口的提供方专属字段单位证据（成交量手、成交额千元人民币）；它不适用于 TDX `.day`，也没有确认精度、逐行 PIT 或持久化权利。准入测试明确断言 TDX 量额单位仍为 UNKNOWN。验收、Evidence 测试、金融回归、Web 构建及 mock 浏览器预览均已运行；详细命令见最终验收矩阵。
