@@ -101,6 +101,14 @@ class ResearchCatalog:
     def factor_runs(self, scope):
         return [item["factor_run"] for item in self._records(scope, "PIT") if "factor_run" in item]
 
+    def backtest_run(self, scope, run_id):
+        matches = [item["backtest_run"] for item in self._records(scope, "PIT")
+                   if isinstance(item.get("backtest_run"), dict)
+                   and item["backtest_run"].get("run_id") == run_id]
+        if len(matches) != 1:
+            raise ValueError("BACKTEST_RUN_UNKNOWN_OR_AMBIGUOUS")
+        return matches[0]
+
     def replay_records(self, scope):
         return [r["payload"]["replay_record"] for r in self.records
                 if Scope(**r["scope"]) == scope and r["kind"] == "PIT"

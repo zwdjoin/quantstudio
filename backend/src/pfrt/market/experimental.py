@@ -178,6 +178,25 @@ def install(app, root, work, evidence_registry=None, source_registry=None, resea
         except PermissionError:
             raise HTTPException(403, 'REPLAY_AUTHORIZATION_UNKNOWN') from None
 
+    @app.get('/api/v1/experimental/historical-backtest')
+    async def historical_backtest(version: str, run_id: str):
+        from pfrt.datasets.evidence_registry import Scope
+        from pfrt.datasets.historical_backtest import historical_backtest as execute
+        if not run_id or len(run_id) > 128:
+            raise HTTPException(422, 'QUERY_INVALID')
+        def load():
+            require().manifest(version)
+            if not evidence_registry or not source_registry or not research_catalog:
+                raise PermissionError('REPLAY_AUTHORIZATION_UNKNOWN')
+            scope = Scope('TDX_LOCAL', 'experimental', version)
+            allowed = source_registry.authorized_sources(scope, 'research_backtest')
+            if not allowed:
+                raise PermissionError('REPLAY_AUTHORIZATION_UNKNOWN')
+            spec = research_catalog.backtest_run(scope, run_id)
+            return execute(spec=spec, records=research_catalog.replay_records(scope),
+                scope=scope, registry=evidence_registry, authorized_sources=allowed)
+        return await replay_read(load)
+
     @app.get('/api/v1/experimental/pit-replay')
     async def pit_replay(version:str, as_of:str, business_date:str, pool_id:str):
         return await replay_read(lambda: replay_version(version, as_of, business_date, pool_id))
