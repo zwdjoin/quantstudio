@@ -6,6 +6,7 @@ from .api import create_market_app
 
 def main():
  p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--version',default=None,help='optional dataset version; omit to open the latest committed version');p.add_argument('--port',type=int,default=8785);p.add_argument('--web-port',type=int,default=5184,help='Authorized loopback Web origin port')
+ p.add_argument('--experimental-real-root',type=Path,help='Explicitly enable read-only experimental real datasets')
  p.add_argument('--local-day-root',type=Path,help='External Raw Day Store directory; read-only UI unless local Worker is explicitly enabled')
  p.add_argument('--local-day-source',type=Path,help='Explicitly authorize local Raw Day source directory for Worker imports')
  p.add_argument('--enable-local-worker',action='store_true',help='Start the local DayStore Worker; off by default')
@@ -27,5 +28,5 @@ def main():
  calendars=load_calendars(a.local_calendar_config) if a.local_calendar_config else None
  catalog=load_local_providers(a.local_provider_config) if a.local_provider_config else None
  registry=load_registry(a.local_source_authorization) if a.local_source_authorization else None
- app=create_market_app(a.root/'data',a.version,a.root/'preferences.sqlite',token,code,a.port,local_day_root=a.local_day_root,local_day_source=a.local_day_source,local_worker_enabled=a.enable_local_worker,local_backup_root=a.local_backup_root,local_restore_root=a.local_restore_root,local_source_registry=registry,provider_catalog=catalog,calendar_catalog=calendars,quality_evidence=quality_evidence,web_origin='http://127.0.0.1:'+str(a.web_port));uvicorn.run(app,host='127.0.0.1',port=a.port,access_log=False)
+ app=create_market_app(a.root/'data',a.version,a.root/'preferences.sqlite',token,code,a.port,local_day_root=a.local_day_root,local_day_source=a.local_day_source,local_worker_enabled=a.enable_local_worker,local_backup_root=a.local_backup_root,local_restore_root=a.local_restore_root,local_source_registry=registry,provider_catalog=catalog,calendar_catalog=calendars,quality_evidence=quality_evidence,experimental_real_root=a.experimental_real_root,web_origin='http://127.0.0.1:'+str(a.web_port));uvicorn.run(app,host='127.0.0.1',port=a.port,access_log=False)
 if __name__=='__main__':main()

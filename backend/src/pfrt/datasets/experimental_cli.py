@@ -1,0 +1,87 @@
+"""Explicit local experimental import and recovery. Configuration stays outside the repository."""
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+from .experimental_real import ExperimentalStore, ExperimentalImportHandler, encode
+from pfrt.market.task_queue import TaskQueue
+from pfrt.market.worker import Worker
+
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument('--root',type=Path,required=True)
+    sub=p.add_subparsers(dest='command',required=True)
+    imp=sub.add_parser('import')
+    imp.add_argument('--raw-root',type=Path,required=True)
+    imp.add_argument('--raw-version',required=True)
+    imp.add_argument('--identities',type=Path,required=True,help='Local JSON mapping TDX symbols to name, type and evidence')
+    imp.add_argument('--symbol',action='append',required=True)
+    imp.add_argument('--reference',type=Path,action='append',default=[],help='Local THS reference batch')
+    imp.add_argument('--parent')
+    imp.add_argument('--expected')
+    imp.add_argument('--start')
+    imp.add_argument('--end')
+    sub.add_parser('versions')
+    task=sub.add_parser('task');task.add_argument('queue_id');task.add_argument('action',choices=['list','cancel','retry']);task.add_argument('task_id',nargs='?')
+    work=sub.add_parser('work');work.add_argument('--raw-root',type=Path,required=True)
+    work.add_argument('--identities',type=Path,required=True)
+    work.add_argument('--reference',type=Path,action='append',default=[])
+    sel=sub.add_parser('select');sel.add_argument('version');sel.add_argument('--expected')
+    bak=sub.add_parser('backup');bak.add_argument('destination',type=Path)
+    res=sub.add_parser('restore');res.add_argument('backup',type=Path)
+    a=p.parse_args()
+    if a.command=='restore':
+        ExperimentalStore.restore(a.backup,a.root)
+        print('RESTORED');return
+    if a.command in ('import','work'):
+        raw, target=a.raw_root.resolve(), a.root.resolve()
+        if raw.is_relative_to(target) or target.is_relative_to(raw):
+            raise SystemExit('Raw and experimental roots must be separate')
+    store=ExperimentalStore(a.root,create=a.command=='import')
+    if a.command=='task':
+        if not re.fullmatch('[a-f0-9]{64}',a.queue_id): raise SystemExit('Invalid queue ID')
+        path=a.root/('tasks-'+a.queue_id+'.sqlite')
+        if not path.is_file(): raise SystemExit('Unknown queue')
+        queue=TaskQueue(path)
+        if a.action=='list': print(encode(queue.list()))
+        elif not a.task_id: raise SystemExit('Task ID required')
+        elif a.action=='cancel': print(encode(queue.cancel(a.task_id)))
+        else: print(encode(queue.retry(a.task_id)))
+        return
+    if a.command=='work':
+        identities=json.loads(a.identities.read_text())
+        evidence={e['references'][0]['symbol']:e for e in (json.loads(f.read_text()) for f in a.reference)}
+        handler=ExperimentalImportHandler(store,a.raw_root,identities,evidence)
+        path=a.root/('tasks-'+handler.config_id+'.sqlite')
+        if not path.is_file(): raise SystemExit('Unknown queue')
+        queue=TaskQueue(path)
+        print(encode({'task_id':Worker(queue,{'EXPERIMENTAL_IMPORT':handler}).run_once()}))
+        return
+    if a.command=='import':
+        identities=json.loads(a.identities.read_text())
+        evidence={e['references'][0]['symbol']:e for e in (json.loads(f.read_text()) for f in a.reference)}
+        request={'raw_version':a.raw_version,'symbols':sorted(a.symbol),'parent':a.parent,
+                 'expected':a.expected,'start':a.start,'end':a.end}
+        handler=ExperimentalImportHandler(store,a.raw_root,identities,evidence)
+        request['config_id']=handler.config_id
+        queue=TaskQueue(a.root/('tasks-'+handler.config_id+'.sqlite'))
+        # Bind idempotency to identity evidence as well as the requested raw snapshot.
+        key=hashlib.sha256(encode([request,identities,evidence]).encode()).hexdigest()
+        task,_=queue.enqueue('EXPERIMENTAL_IMPORT',request,key)
+        worker=Worker(queue,{'EXPERIMENTAL_IMPORT':handler})
+        while queue.get(task['task_id'])['state'] in ('queued','running'):
+            if worker.run_once() is None: break
+        result=queue.get(task['task_id'])
+        print(encode({'state':result['state'],'result':result['result'],'error_code':result['error_code']}))
+        if result['state']!='succeeded': raise SystemExit(1)
+    elif a.command=='versions':
+        print(encode({'active':store.active(),'versions':[m['version'] for m in store.versions()]}))
+    elif a.command=='select':
+        store.select(a.version,a.expected);print('SELECTED')
+    elif a.command=='backup':
+        store.backup(a.destination);print('BACKED_UP')
+
+
+if __name__=='__main__': main()
