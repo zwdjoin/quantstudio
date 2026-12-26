@@ -1,7 +1,8 @@
 import React, {useEffect, useState} from 'react';
+import {PitReplayView} from './PitReplayView';
 
 type Request = (path:string, body?:unknown, method?:string, signal?:AbortSignal)=>Promise<any>;
-const areas = ['数据授权中心','TDX 格式与字段规范中心','交易日历中心','公司行为与复权证据中心'];
+const areas = ['数据授权中心','TDX 格式与字段规范中心','交易日历中心','公司行为与复权证据中心','PIT 与质量重放'];
 const levelNames = ['Raw Imported','Format Verified','Semantics Verified','Calendar Verified',
   'Corporate Actions Verified','Authorization Verified','PIT Verified'];
 
@@ -44,6 +45,7 @@ export function EvidenceCenterView({request, version, symbol}:{request:Request;v
       <button onClick={()=>{S('');M('');U('')}}>清除筛选</button>
     </div>
     <nav className="toolbar">{areas.map((name,i)=><button key={name} aria-pressed={area===i} onClick={()=>A(i)}>{name}</button>)}</nav>
+    {area===4&&<PitReplayView request={request} version={version}/>}
     {error&&<p role="alert">{error}</p>}
     {!data&&!error&&<p>暂无证据报告</p>}
     {data&&<>
@@ -59,8 +61,17 @@ export function EvidenceCenterView({request, version, symbol}:{request:Request;v
       {area===2&&<><h3>日历覆盖与缺失日期</h3>{coverage&&<pre>{JSON.stringify(coverage.reports,null,2)}</pre>}{data.calendars.length?<pre>{JSON.stringify(data.calendars,null,2)}</pre>:<p><Status value="UNKNOWN"/> · 未登记经核验的市场历史日历或停复牌证据</p>}</>}
       {area===3&&<><h3>公司行为时间线</h3>{data.actions.length?<pre>{JSON.stringify(data.actions,null,2)}</pre>:<p><Status value="UNKNOWN"/> · 暂无已核验事件</p>}
         <h3>研究复权因子</h3>{data.factors.length?<pre>{JSON.stringify(data.factors,null,2)}</pre>:<p><Status value="UNKNOWN"/> · 暂无可复算因子</p>}</>}
+      <h3>原始指纹与质量</h3>{rows.map((r:any)=><details key={r.symbol}>
+        <summary>{r.symbol} 血缘与质量</summary><p>Raw 版本 {r.raw_lineage?.raw_version||'UNKNOWN'}</p>
+        <p>原文件 SHA-256 {r.raw_lineage?.file_sha256||'UNKNOWN'}</p>
+        <p>实验清单 SHA-256 {r.raw_lineage?.manifest_sha256||'UNKNOWN'}</p>
+        <pre>{JSON.stringify(r.quality,null,2)}</pre></details>)}
       <h3>独立准入条件</h3>{rows.map((r:any)=><details key={r.symbol}><summary>{r.symbol} 准入报告</summary>
+        {Object.entries(r.decisions?.STANDARD?.blockers||{}).map(([k,v]:[string,any])=><p key={k}>
+          <Status value={v.status}/> · {v.needed}</p>)}
         <table><tbody>{Object.entries(r.levels).map(([k,v],i)=><tr key={k}><td>{k} · {levelNames[i]}</td><td><Status value={String(v)}/></td></tr>)}</tbody></table></details>)}
+      <details><summary>历史准入决策</summary>{data.admission_history?.length?
+        <pre>{JSON.stringify(data.admission_history,null,2)}</pre>:<p>UNKNOWN · 暂无签名历史决策</p>}</details>
       <details><summary>证据审计记录</summary>{data.evidence.map((e:any)=><p key={e.evidence_id}>
         {e.evidence_type} · {e.subject} · <Status value={e.status}/> · 观察 {e.observed_at||'UNKNOWN'} · 记录 {e.recorded_at||'UNKNOWN'}</p>)}</details>
       <h3>未解决问题</h3><ul>{data.unresolved.map((v:string)=><li key={v}>{v}</li>)}</ul>

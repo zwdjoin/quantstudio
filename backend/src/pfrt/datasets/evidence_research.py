@@ -34,9 +34,12 @@ class ResearchCatalog:
             if proof and proof["details"].get("payload_sha256") == digest(record["payload"]):
                 yield record["payload"]
 
-    def view(self, scope, symbol=None):
+    def view(self, scope, symbol=None, authorized_sources=None):
         calendars, actions, factors = [], [], []
+        authorized_sources = authorized_sources or {}
         for item in self._records(scope, "CALENDAR"):
+            if item.get("source") not in authorized_sources:
+                continue
             registry = calendars_from_data([item])
             for summary in registry.summaries():
                 calendars.append(summary | {"status": "VERIFIED",
@@ -46,6 +49,8 @@ class ResearchCatalog:
             if "action" not in item:
                 continue
             t = parse_terms(item)
+            if authorized_sources.get(t.action.provenance.source_id) != t.source_version:
+                continue
             terms.append(t)
             if symbol and t.action.instrument_id not in (symbol, symbol[2:]):
                 continue
@@ -66,27 +71,61 @@ class ResearchCatalog:
             selected = [t for t in terms if t.fingerprint() in r["term_hashes"]]
             if len(selected) != len(r["term_hashes"]):
                 continue
+            price_rights = True
+            for _, revision in r["previous_closes"].values():
+                proof = self.registry.verified(scope, "PRICE", revision)
+                details = proof["details"] if proof else {}
+                if (not details.get("source_id") or
+                        authorized_sources.get(details["source_id"]) != details.get("source_version")):
+                    price_rights = False
+            if not price_rights:
+                continue
             result = research_factors(selected, r["previous_closes"], scope=scope, registry=self.registry,
                 instrument=r["instrument"], basis_date=r["basis_date"], as_of=r["as_of"], mode=r["mode"])
             factors.append({"run_id": r["run_id"], "instrument": r["instrument"], "result": result})
         return {"calendars": calendars, "actions": actions, "factors": factors}
 
-    def calendar_coverage(self, scope, rows, instrument, listed_from, listed_until=None):
+    def admission_history(self, scope, symbol=None):
+        history = []
+        for payload in self._records(scope, "PIT"):
+            decision = payload.get("admission_decision")
+            if not isinstance(decision, dict) or decision.get("version") != scope.version:
+                continue
+            if symbol and decision.get("symbol") != symbol:
+                continue
+            body = {k:v for k,v in decision.items() if k != "decision_sha256"}
+            if digest(body) == decision.get("decision_sha256") and decision.get("publication_allowed") is False:
+                history.append(decision)
+        return history
+
+    def factor_runs(self, scope):
+        return [item["factor_run"] for item in self._records(scope, "PIT") if "factor_run" in item]
+
+    def replay_records(self, scope):
+        return [r["payload"]["replay_record"] for r in self.records
+                if Scope(**r["scope"]) == scope and r["kind"] == "PIT"
+                and "replay_record" in r["payload"]]
+
+    def calendar_coverage(self, scope, rows, instrument, listed_from, listed_until=None, authorized_sources=None):
         reports = []
         proof = self.registry.verified(scope, "SOURCE", instrument)
         identity = proof["details"].get("listing", {}) if proof else {}
         statuses = {}
-        if identity.get("instrument") == instrument:
+        identity_verified = (identity.get("instrument") == instrument and proof["details"].get("source_id") in (authorized_sources or {})
+                and (authorized_sources or {}).get(proof["details"]["source_id"]) == proof["details"].get("source_version"))
+        if identity_verified:
             listed_from = identity.get("listed_from") or listed_from
             listed_until = identity.get("listed_until") or listed_until
             statuses = identity.get("status_by_date", {})
         for item in self._records(scope, "CALENDAR"):
+            if item.get("source") not in (authorized_sources or {}):
+                continue
             if item["market"] != {"sh": "SSE", "sz": "SZSE", "bj": "BSE"}.get(instrument[:2]):
                 continue
             cal = calendars_from_data([item]).get(item["calendar_id"], item["version"])
             report = calendar_report(cal, rows, instrument=instrument, listed_from=listed_from,
                                      listed_until=listed_until, status_by_date=statuses)
-            if identity.get("instrument") == instrument and identity.get("listed_from"):
+            if identity_verified and identity.get("listed_from"):
                 report["listing_status"] = "VERIFIED"
             reports.append(report)
         return reports

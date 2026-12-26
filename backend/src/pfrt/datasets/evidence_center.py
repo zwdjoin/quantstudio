@@ -1,5 +1,6 @@
 """Read-only evidence views and independent admission conditions."""
 from dataclasses import asdict
+from datetime import datetime, timezone
 from .evidence_registry import EvidenceRegistry, Scope, USES, STATES
 from .tdx_spec import CANDIDATE, field_dictionary
 from .validation_evidence import matrix
@@ -14,7 +15,8 @@ REQUIRED_CHECKS = {
     "calendar": ("market", "coverage", "historical_revisions"),
     "actions": ("coverage", "event_dates", "factor_reproduction"),
     "availability": ("first_available", "revision_history"),
-    "pit": ("first_available", "revision_history", "identity", "actions", "no_lookahead"),
+    "pit": ("first_available", "revision_history", "identity", "actions", "pool_history",
+            "survivorship", "no_lookahead"),
 }
 LEVELS = {"LEVEL 0": "raw", "LEVEL 1": "format", "LEVEL 2": "semantics",
           "LEVEL 3": "calendar", "LEVEL 4": "actions", "LEVEL 5": "authorization", "LEVEL 6": "pit"}
@@ -115,24 +117,40 @@ def build_center(manifest, *, symbol=None, market=None, source=None, registry=No
             if any(e["subject"] == s and e["evidence_type"] == kind and e["status"] == "CONFLICTED"
                    for e in evidence):
                 dims[dimension] = "CONFLICTED"
-        if all(uses[u] == "ALLOWED" for u in ("personal_local", "persistence")):
+        if dims["authorization"] != "CONFLICTED" and all(
+                uses[u] == "ALLOWED" for u in ("personal_local", "persistence", "conversion")):
             dims["authorization"] = "VERIFIED"
+        elif dims["authorization"] != "CONFLICTED":
+            dims["authorization"] = "UNKNOWN"
+        from .admission_decisions import evaluate_decisions
+        decisions = evaluate_decisions(dims, version=manifest["version"], symbol=s,
+            evidence_ids=[e["evidence_id"] for e in evidence if e["subject"] == s],
+            research_authorized=uses["research_backtest"] == "ALLOWED")
         rows.append({"symbol": s, "dimensions": dims,
                      "levels": {level: dims[key] for level, key in LEVELS.items()},
-                     "fields": fields.get(s, {}), "standard_allowed": False,
+                     "fields": fields.get(s, {}), "decisions": decisions,
+                     "raw_lineage": {"raw_version":raw.get("raw_version", manifest.get("raw_version")),
+                         "file_sha256":raw.get("source_sha256"), "manifest_sha256":manifest_hash},
+                     "quality": {"input":raw.get("input"), "accepted":raw.get("accepted"),
+                         "rejected":len(raw.get("rejected", [])), "duplicates":raw.get("duplicates")},
+                     "standard_allowed": False,
                      "strict_pit_allowed": False, "formal_adjustment_allowed": False})
-    catalog = research.view(scope, symbol) if research else {"calendars": [], "actions": [], "factors": []}
+    history = research.admission_history(scope, symbol) if research else []
+    research_allowed = sources.authorized_sources(scope, "research_backtest") if sources else {}
+    catalog = research.view(scope, symbol, research_allowed) if research and research_allowed else {
+        "calendars": [], "actions": [], "factors": []}
     return {"version": manifest["version"], "scope": manifest["scope"],
+            "evaluated_at": datetime.now(timezone.utc).isoformat(),
             "source": source_name, "sources": [declared] if declared else [{"source_id": "TDX_LOCAL", "source_name": source_name,
              "source_type": "LOCAL_HISTORY", "acquisition_method": "UNKNOWN", "original_format": "TDX_DAY_CANDIDATE",
              "market_scope": ["SSE", "SZSE"], "security_scope": "A_SHARE_CANDIDATE",
              "frequency": "DAILY", "acquisition_time": None, "source_version": manifest.get("raw_version"),
              "content_hash": None, "license_id": None, "evidence_references": [],
              "verification_status": "UNKNOWN"}],
-            "license_uses": uses, "authorization_target": ["personal_local", "persistence"],
+            "license_uses": uses, "authorization_target": ["personal_local", "persistence", "conversion"],
             "license_expiring_30d": registry.license_expiring(scope, license_id) if license_id else None, "formats": [asdict(CANDIDATE) |
              {"fingerprint": CANDIDATE.fingerprint}], "evidence": evidence, "rows": rows,
-            "field_dictionary": field_dictionary(), "dimensions": DIMENSIONS, **catalog,
+            "field_dictionary": field_dictionary(), "dimensions": DIMENSIONS, "admission_history": history, **catalog,
             "unresolved": ["正式数据许可及用途范围", "TDX 本地二进制规格和字段单位",
                            "市场完整历史日历与证券停复牌记录", "公司行为完整历史及首次可用时间"],
             "standard_allowed": False, "strict_pit_allowed": False, "formal_adjustment_allowed": False}

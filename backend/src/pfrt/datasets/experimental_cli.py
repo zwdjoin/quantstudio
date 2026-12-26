@@ -12,6 +12,9 @@ from pfrt.market.worker import Worker
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--root',type=Path,required=True)
+    p.add_argument('--evidence-bundle',type=Path)
+    p.add_argument('--evidence-trust-policy',type=Path)
+    p.add_argument('--evidence-root',type=Path)
     sub=p.add_subparsers(dest='command',required=True)
     imp=sub.add_parser('import')
     group=imp.add_mutually_exclusive_group(required=True)
@@ -37,7 +40,21 @@ def main():
     bak=sub.add_parser('backup');bak.add_argument('destination',type=Path)
     res=sub.add_parser('restore');res.add_argument('backup',type=Path)
     a=p.parse_args()
+    from .operation_authorization import require_operation, AuthorizedImportHandler
+    source_registry=None
+    config=(a.evidence_bundle,a.evidence_trust_policy,a.evidence_root)
+    if any(config):
+        if not all(config): raise SystemExit('All evidence options required')
+        from .evidence_registry import load_local_evidence
+        _,source_registry,_=load_local_evidence(*config)
     if a.command=='restore':
+        import sqlite3
+        if a.backup.is_symlink() or not a.backup.is_file(): raise SystemExit('Invalid backup')
+        with sqlite3.connect(a.backup.absolute().as_uri()+'?mode=ro',uri=True) as db:
+            versions=[r[0] for r in db.execute('SELECT id FROM versions')]
+        for version in versions:
+            require_operation(source_registry,'experimental',version,'personal_local','backup','persistence')
+        if not versions: raise SystemExit('Empty backup')
         ExperimentalStore.restore(a.backup,a.root)
         print('RESTORED');return
     sources=None
@@ -52,6 +69,10 @@ def main():
             raw,target=Path(path).resolve(),a.root.resolve()
             if raw.is_relative_to(target) or target.is_relative_to(raw):
                 raise SystemExit('Raw and experimental roots must be separate')
+    if a.command=='import':
+        versions=([v for _,v in sources.values()] if sources else [a.raw_version])
+        for version in versions:
+            require_operation(source_registry,'raw',version,'personal_local','persistence','conversion')
     store=ExperimentalStore(a.root,create=a.command=='import')
     if a.command=='task':
         if not re.fullmatch('[a-f0-9]{64}',a.queue_id): raise SystemExit('Invalid queue ID')
@@ -70,7 +91,7 @@ def main():
         path=a.root/('tasks-'+handler.config_id+'.sqlite')
         if not path.is_file(): raise SystemExit('Unknown queue')
         queue=TaskQueue(path)
-        print(encode({'task_id':Worker(queue,{'EXPERIMENTAL_IMPORT':handler}).run_once()}))
+        print(encode({'task_id':Worker(queue,{'EXPERIMENTAL_IMPORT':AuthorizedImportHandler(handler,source_registry)}).run_once()}))
         return
     if a.command=='import':
         identities=json.loads(a.identities.read_text())
@@ -83,7 +104,7 @@ def main():
         # Bind idempotency to identity evidence as well as the requested raw snapshot.
         key=hashlib.sha256(encode([request,identities,evidence]).encode()).hexdigest()
         task,_=queue.enqueue('EXPERIMENTAL_IMPORT',request,key)
-        worker=Worker(queue,{'EXPERIMENTAL_IMPORT':handler})
+        worker=Worker(queue,{'EXPERIMENTAL_IMPORT':AuthorizedImportHandler(handler,source_registry)})
         while queue.get(task['task_id'])['state'] in ('queued','running'):
             if worker.run_once() is None: break
         result=queue.get(task['task_id'])
@@ -92,8 +113,13 @@ def main():
     elif a.command=='versions':
         print(encode({'active':store.active(),'versions':[m['version'] for m in store.versions()]}))
     elif a.command=='select':
+        require_operation(source_registry,'experimental',a.version,'personal_local','persistence')
         store.select(a.version,a.expected);print('SELECTED')
     elif a.command=='backup':
+        versions=[m['version'] for m in store.versions()]
+        if not versions: raise SystemExit('Empty store')
+        for version in versions:
+            require_operation(source_registry,'experimental',version,'personal_local','backup','persistence')
         store.backup(a.destination);print('BACKED_UP')
 
 

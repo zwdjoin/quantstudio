@@ -56,6 +56,12 @@ try{
  await page.getByText('日历覆盖与缺失日期').waitFor();
  await page.getByRole('button',{name:'公司行为与复权证据中心'}).click();
  await page.getByText('公司行为时间线').waitFor();
+ await page.getByRole('button',{name:'PIT 与质量重放'}).click();
+ await page.getByLabel('决策时刻（含时区）').fill('2025-01-03T00:00:00Z');
+ await page.getByLabel('业务日期').fill('2025-01-02');
+ await page.getByLabel('历史标的池 ID').fill('test');
+ await page.getByRole('button',{name:'重放历史版本'}).click();
+ await page.getByRole('alert').filter({hasText:'重放不可用'}).waitFor();
  await page.getByText('数据证据与标准化工作台').click();
  await page.getByText('字段证据与 Standard 准入评估').click();
  await page.getByLabel('证券独立版本').selectOption(opts[1]);
