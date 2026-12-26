@@ -1,0 +1,158 @@
+"""Read-only TDX candidate inspection. No financial units are inferred here.
+
+The local Raw store preserves numeric values, not the original float bit pattern.
+The original file is required when inspecting exact bytes.
+"""
+from contextlib import closing
+from datetime import date
+import hashlib
+import math
+import re
+import sqlite3
+import struct
+
+import duckdb
+
+from .day_store import bucket, manifest_at, verified_path
+
+RECORD = struct.Struct("<5IfII")
+BITS = struct.Struct("<8I")
+FORMAT = "tdx-candidate-little-endian-v1"
+
+
+def inspect_bytes(raw: bytes) -> list[dict]:
+    if not isinstance(raw, bytes) or not raw or len(raw) > 64 * 1024**2:
+        raise ValueError("TDX_FILE_SIZE")
+    if len(raw) % RECORD.size:
+        raise ValueError("TDX_TRUNCATED")
+    rows = []
+    previous = None
+    for index, values in enumerate(RECORD.iter_unpack(raw)):
+        day, o, h, low, c, amount, volume, tail = values
+        flags = []
+        try:
+            parsed = date(day // 10000, day // 100 % 100, day % 100).isoformat()
+        except ValueError:
+            parsed = None
+            flags.append("INVALID_DATE")
+        if previous is not None and day <= previous:
+            flags.append("DATE_ORDER")
+        previous = day
+        if not low <= min(o, c) <= max(o, c) <= h or low == 0:
+            flags.append("OHLC")
+        if not math.isfinite(amount) or amount < 0:
+            flags.append("AMOUNT")
+        words = BITS.unpack_from(raw, index * RECORD.size)
+        rows.append(dict(source_row=index, trade_date=parsed, date_raw=day,
+                         open_raw=o, high_raw=h, low_raw=low, close_raw=c,
+                         amount_raw=amount, amount_bits=words[5], volume_raw=volume,
+                         tail_raw=tail, flags=flags))
+    return rows
+
+
+def read_raw_symbol(directory, version: str, symbol: str) -> list[dict]:
+    """Read one committed Raw partition, checking its checksum before access."""
+    if not re.fullmatch(r"[a-f0-9]{64}", version) or not re.fullmatch(r"(sh|sz|bj)[0-9]{6}", symbol):
+        raise ValueError("TDX_RAW_QUERY")
+    root, manifest = manifest_at(directory, version)
+    if symbol not in manifest["hashes"]:
+        raise ValueError("TDX_SYMBOL_NOT_IN_VERSION")
+    part = manifest["parts"][bucket(symbol)]
+    path = verified_path(root, part)
+    with duckdb.connect() as db:
+        db.execute("SET threads=2")
+        db.execute("SET memory_limit='256MB'")
+        cursor = db.execute("""SELECT source_row,trade_date,open_raw,high_raw,low_raw,
+            close_raw,amount_raw,volume_raw,tail_raw,quality FROM read_parquet(?)
+            WHERE symbol=? ORDER BY source_row""", [str(path), symbol])
+        columns = [c[0] for c in cursor.description]
+        return [dict(zip(columns, row)) for row in cursor.fetchall()]
+
+
+def verify_original(raw: bytes, expected_sha256: str, stored: list[dict]) -> list[dict]:
+    """Bind original bytes to the Raw ledger and compare all stored numeric fields."""
+    if hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError("TDX_ORIGINAL_FINGERPRINT")
+    rows = inspect_bytes(raw)
+    # Raw storage may quarantine structurally invalid rows. Never silently drop them.
+    if len(rows) != len(stored):
+        raise ValueError("TDX_RAW_ROW_COUNT")
+    for row, saved in zip(rows, stored):
+        for key in ("source_row", "open_raw", "high_raw", "low_raw", "close_raw",
+                    "volume_raw", "tail_raw"):
+            if row[key] != saved[key]:
+                raise ValueError("TDX_RAW_MISMATCH")
+        if str(row["date_raw"]) != str(saved["trade_date"]):
+            raise ValueError("TDX_RAW_DATE_MISMATCH")
+        a, b = row["amount_raw"], saved["amount_raw"]
+        if not math.isfinite(a) or not math.isfinite(b) or a != b:
+            raise ValueError("TDX_RAW_AMOUNT_MISMATCH")
+    return rows
+
+
+def compare_terminal(rows: list[dict], reference: dict, *, symbol: str) -> dict:
+    """Compare an independently supplied terminal export under explicit hypotheses.
+
+    Matching a rounded display is evidence for review, never automatic admission.
+    Decimal strings and displayed precision are required for every reference value.
+    """
+    from decimal import Decimal, InvalidOperation
+
+    required = {"symbol", "trade_date", "open", "high", "low", "close",
+                "volume", "turnover", "price_divisor", "volume_multiplier",
+                "amount_multiplier", "display_decimals", "reference_id"}
+    if not isinstance(reference, dict) or set(reference) != required:
+        raise ValueError("TDX_REFERENCE_SCHEMA")
+    if (not re.fullmatch(r"(sh|sz|bj)[0-9]{6}", str(reference["symbol"]))
+            or reference["symbol"] != symbol):
+        raise ValueError("TDX_REFERENCE_SYMBOL")
+    if not isinstance(reference["reference_id"], str) or not reference["reference_id"].strip():
+        raise ValueError("TDX_REFERENCE_ID")
+    try:
+        on = date.fromisoformat(reference["trade_date"]).isoformat()
+        if any(not isinstance(reference[k], str) for k in ("price_divisor", "volume_multiplier", "amount_multiplier")):
+            raise ValueError("TDX_REFERENCE_SCALE")
+        factors = [Decimal(reference[k]) for k in
+                   ("price_divisor", "volume_multiplier", "amount_multiplier")]
+        if any(not x.is_finite() or x <= 0 for x in factors):
+            raise ValueError("TDX_REFERENCE_SCALE")
+        decimals = reference["display_decimals"]
+        fields = ("open", "high", "low", "close", "volume", "turnover")
+        if not isinstance(decimals, dict) or set(decimals) != set(fields):
+            raise ValueError("TDX_REFERENCE_PRECISION")
+        if any(type(n) is not int or not 0 <= n <= 12 for n in decimals.values()):
+            raise ValueError("TDX_REFERENCE_PRECISION")
+        matches = [r for r in rows if r["trade_date"] == on]
+        if len(matches) != 1 or matches[0]["flags"]:
+            raise ValueError("TDX_REFERENCE_ROW")
+        row = matches[0]
+        price, volume, amount = factors
+        values = {k: Decimal(row[k + "_raw"]) / price for k in fields[:4]}
+        values["volume"] = Decimal(row["volume_raw"]) * volume
+        values["turnover"] = Decimal.from_float(row["amount_raw"]) * amount
+        bits = row["amount_bits"]
+        if bits >= 0x7f7fffff:
+            raise ValueError("TDX_REFERENCE_AMOUNT_RANGE")
+        # Adjacent positive binary32 values give the representation uncertainty.
+        def float_at(word):
+            return Decimal.from_float(struct.unpack("<f", struct.pack("<I", word))[0])
+        center = float_at(bits)
+        lower = float_at(max(0, bits - 1))
+        upper = float_at(bits + 1)
+        float_error = max(center - lower, upper - center) * amount / 2
+        results = {}
+        for field in fields:
+            if not isinstance(reference[field], str):
+                raise ValueError("TDX_REFERENCE_DECIMAL_STRING")
+            expected = Decimal(reference[field])
+            if not expected.is_finite() or expected < 0:
+                raise ValueError("TDX_REFERENCE_VALUE")
+            tolerance = Decimal(10) ** -decimals[field] / 2
+            if field == "turnover":
+                tolerance += float_error
+            results[field] = abs(values[field] - expected) <= tolerance
+    except (InvalidOperation, TypeError, OverflowError) as exc:
+        raise ValueError("TDX_REFERENCE_VALUE") from exc
+    return {"fields_match": results, "matches": all(results.values()),
+            "semantic_status": "PENDING_INDEPENDENT_REVIEW",
+            "standard_publication_allowed": False}
