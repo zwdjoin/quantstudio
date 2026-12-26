@@ -16,7 +16,6 @@ def matrix(manifest):
     for symbol,report in manifest['reports'].items():
         terminal=report.get('terminal_evidence',{})
         checks=terminal.get('comparisons',[])
-        dates=[c.get('trade_date',c.get('date')) for c in checks]
         identity=manifest['identities'].get(symbol,{})
         entries={}
         descriptions={
@@ -26,15 +25,18 @@ def matrix(manifest):
             'price_adjustment':'价格复权及其他变换状态','timezone':'交易日时区及归属',
             'available_at':'历史首次可用时间'}
         for field,description in descriptions.items():
-            matches=[c.get('fields_match',{}).get(field) for c in checks
-                     if field in c.get('fields_match',{})]
+            field_checks=[c for c in checks if field in c.get('fields_match',{})]
+            matches=[c['fields_match'][field] for c in field_checks]
+            sample_dates=[c.get('trade_date',c.get('date')) for c in field_checks]
             status=('CONFLICTED' if False in matches else 'PARTIALLY_VERIFIED' if matches else 'UNKNOWN')
             entries[field]={'field':field,'description':description,'unit':'UNKNOWN',
                 'precision':'UNKNOWN','market':symbol[:2].upper(),'security_type':'A_SHARE',
                 'status':status,'sources':['THS display comparison; display mode not independently verified'] if matches else [],
-                'sample_dates':dates if matches else [],
+                'sample_dates':sample_dates,
                 'method':'display tolerance comparison' if matches else 'no sufficient evidence',
-                'evidence_date':manifest['imported_at'][:10] if matches else None,
+                # Import time is only the local recording time, not when THS evidence was observed.
+                'recorded_at':manifest.get('imported_at'),
+                'evidence_date':None,
                 'unresolved':['historical and cross-market semantics','official specification and authorization']}
             refs=terminal.get('references',[])
             if matches and refs:
