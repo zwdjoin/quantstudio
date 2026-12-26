@@ -176,7 +176,7 @@ try {
     await raw.locator('code').first().waitFor();
     for (const symbol of ['sh600000','sz000001','bj920001']) {
       await raw.getByLabel('市场与代码').fill(symbol);
-      await raw.getByRole('button',{name:'查询当前版本样本'}).click();
+      await raw.getByRole('button',{name:'查询 Raw 版本'}).click();
       await raw.locator('tbody tr').first().waitFor();
       assert.equal(await raw.locator('tbody tr').count(),20);
     }
