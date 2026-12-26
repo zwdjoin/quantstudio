@@ -5,10 +5,12 @@ import hashlib
 import os
 from pathlib import Path
 import re
-import shutil
+import stat
 import subprocess
 import tempfile
 import urllib.request
+import urllib.parse
+import http.client
 
 HEX = re.compile(r"[0-9a-f]{64}")
 
@@ -19,11 +21,39 @@ class TimestampPolicy:
     crl_bundle: Path
     policy_oid: str
     version: str
-    openssl: str = "openssl"
+    openssl: str = ""
+    openssl_sha256: str = ""
+    ca_sha256: str = ""
+    crl_sha256: str = ""
+    trusted_uid: int = 0
 
     def __post_init__(self):
         if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", self.policy_oid) or not self.version:
             raise ValueError("TSA_POLICY")
+        if not Path(self.openssl).is_absolute() or not HEX.fullmatch(self.openssl_sha256):
+            raise ValueError("TSA_TOOL_POLICY")
+        if not HEX.fullmatch(self.ca_sha256) or not HEX.fullmatch(self.crl_sha256):
+            raise ValueError("TSA_TRUST_POLICY")
+
+
+def _protected_file(path, *, executable=False, expected_hash=None, trusted_uid=0):
+    path = Path(path)
+    if not path.is_absolute() or path != path.resolve(strict=True):
+        raise ValueError("TSA_PATH")
+    for parent in path.parents:
+        info = parent.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid not in (0, trusted_uid) or (info.st_mode & 0o022 and not (info.st_uid == 0 and info.st_mode & stat.S_ISVTX)):
+            raise ValueError("TSA_PATH_PERMISSIONS")
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid not in (0, trusted_uid)
+                or info.st_mode & 0o022 or (executable and not info.st_mode & 0o111)):
+            raise ValueError("TSA_FILE_PERMISSIONS")
+        data = stream.read()
+    if expected_hash and hashlib.sha256(data).hexdigest() != expected_hash:
+        raise ValueError("TSA_FILE_DIGEST")
+    return data
 
 
 def _run(policy, args, root):
@@ -31,10 +61,8 @@ def _run(policy, args, root):
            "OPENSSL_CONF": os.devnull, "SSL_CERT_FILE": str(root / "trust.pem"),
            "SSL_CERT_DIR": str(root / "empty")}
     try:
-        executable = shutil.which(policy.openssl)
-        if not executable:
-            raise OSError()
-        result = subprocess.run([executable, *args], capture_output=True, timeout=20, env=env)
+        _protected_file(policy.openssl, executable=True, expected_hash=policy.openssl_sha256, trusted_uid=policy.trusted_uid)
+        result = subprocess.run([policy.openssl, *args], capture_output=True, timeout=20, env=env)
     except (OSError, subprocess.TimeoutExpired):
         raise ValueError("TSA_TOOL_UNAVAILABLE") from None
     if result.returncode:
@@ -60,7 +88,9 @@ def make_query(sha256, policy):
 
 def request_timestamp(query, endpoint, *, timeout=15):
     """Explicit operator-configured HTTPS endpoint; sends only the query."""
-    if not endpoint.startswith("https://") or len(query) > 65536:
+    parsed = urllib.parse.urlsplit(endpoint)
+    if (parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password
+            or parsed.fragment or not 0 < len(query) <= 65536 or not 0 < timeout <= 60):
         raise ValueError("TSA_ENDPOINT")
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, *args, **kwargs):
@@ -70,14 +100,18 @@ def request_timestamp(query, endpoint, *, timeout=15):
     try:
         with urllib.request.build_opener(NoRedirect).open(req, timeout=timeout) as response:
             token = response.read(1048577)
-    except (OSError, ValueError):
+    except (OSError, ValueError, http.client.HTTPException):
         raise ValueError("TSA_UNAVAILABLE") from None
     if len(token) > 1048576:
         raise ValueError("TSA_RESPONSE_SIZE")
     return token
 
 
-def verify_timestamp(sha256, query, response, policy, *, now=None):
+def _utcnow():
+    return datetime.now(timezone.utc)
+
+
+def verify_timestamp(sha256, query, response, policy):
     """Verify nonce, imprint, signer chain and current CRLs offline. Fail closed."""
     if not isinstance(sha256, str) or not HEX.fullmatch(sha256):
         raise ValueError("TSA_DIGEST")
@@ -86,7 +120,8 @@ def verify_timestamp(sha256, query, response, policy, *, now=None):
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         (root / "empty").mkdir(mode=0o700)
-        ca, crl = Path(policy.ca_bundle).read_bytes(), Path(policy.crl_bundle).read_bytes()
+        ca = _protected_file(policy.ca_bundle, expected_hash=policy.ca_sha256, trusted_uid=policy.trusted_uid)
+        crl = _protected_file(policy.crl_bundle, expected_hash=policy.crl_sha256, trusted_uid=policy.trusted_uid)
         _write(root, "trust.pem", ca + b"\n" + crl)
         _write(root, "query", query)
         _write(root, "response", response)
@@ -110,15 +145,23 @@ def verify_timestamp(sha256, query, response, policy, *, now=None):
     if not match:
         raise ValueError("TSA_TIME")
     value = match.group(1).decode("ascii")
+    parts = re.fullmatch(r"([A-Z][a-z]{2} +[0-9]{1,2} [0-9]{2}:[0-9]{2}:[0-9]{2})(?:\.([0-9]+))? ([0-9]{4})", value)
+    if not parts:
+        raise ValueError("TSA_TIME")
     try:
-        stamp = datetime.strptime(value.split(".")[0], "%b %d %H:%M:%S %Y").replace(tzinfo=timezone.utc)
+        stamp = datetime.strptime(parts.group(1) + " " + parts.group(3), "%b %d %H:%M:%S %Y").replace(tzinfo=timezone.utc)
     except ValueError:
         raise ValueError("TSA_TIME") from None
-    now = now or datetime.now(timezone.utc)
+    fraction = parts.group(2) or ""
+    stamp = stamp.replace(microsecond=int((fraction + "000000")[:6]))
+    accuracy_match = re.search(rb"Accuracy: (.+)", detail)
+    timestamp_text = stamp.strftime("%Y-%m-%dT%H:%M:%S") + ("." + fraction if fraction else "") + "+00:00"
+    now = _utcnow()
     if now.tzinfo is None or stamp > now + timedelta(seconds=30):
         raise ValueError("TSA_FUTURE_TIME")
     return dict(nonce=format(int(nonce.group(1), 16), "x"), message_sha256=sha256, token_sha256=hashlib.sha256(response).hexdigest(),
-                query_sha256=hashlib.sha256(query).hexdigest(), timestamp=stamp.isoformat(),
+                query_sha256=hashlib.sha256(query).hexdigest(), timestamp=timestamp_text,
+                accuracy=accuracy_match.group(1).decode("ascii") if accuracy_match else None,
                 policy_oid=policy.policy_oid, policy_version=policy.version,
                 trust_sha256=hashlib.sha256(ca).hexdigest(),
                 crl_sha256=hashlib.sha256(crl).hexdigest(), strict_pit_allowed=False)
