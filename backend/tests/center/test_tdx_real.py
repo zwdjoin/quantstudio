@@ -82,6 +82,9 @@ class RealInspectionTests(unittest.TestCase):
         result = compare_terminal(inspect_bytes(self.raw), ref, symbol="sh600000")
         self.assertTrue(result["fields_match"]["turnover"])
         self.assertEqual(result["differences"]["turnover"]["difference"], "0.5")
+        ref["display_quantum"]["turnover"] = "1000000000"
+        with self.assertRaisesRegex(ValueError, "PRECISION"):
+            compare_terminal(inspect_bytes(self.raw), ref, symbol="sh600000")
 
     def test_nonfinite_amount(self):
         raw = struct.pack("<5IfII", 20240102, 1, 2, 1, 2, float("nan"), 1, 0)
