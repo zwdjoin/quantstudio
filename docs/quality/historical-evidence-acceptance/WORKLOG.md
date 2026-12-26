@@ -36,3 +36,7 @@
 ## 既有其他来源
 
 沿用 [既有国内来源调查](../data-sources/DOMESTIC-SOURCE-RESEARCH-20261222.md)。Tushare、AKShare、BaoStock 仍需账户权限、接口覆盖和数据许可核查。现有 CSV/SQLite 适配器只是本地格式入口，不能证明数据授权。本轮没有新增供应商或调用这些服务。
+
+## 后续核验
+
+本阶段之后的本地逐行 Raw、实验转换与有限公开参考核验见 [0.4 核验记录](LOCAL-EVIDENCE-04.md)。历史报告保留原有结论。

@@ -33,3 +33,16 @@ authorization, source documents, actual calendar provenance, timestamps or
 independent references. LOCAL_AUTHORIZED inputs therefore remain BLOCKED
 pending separate evidence review. It cannot grant Standard Dataset or PIT
 admission.
+
+## Local TDX audit
+
+`python scripts/acceptance/tdx_local_audit.py --help` describes the separate
+read-only local audit. Supply an authorized source file, explicit symbol,
+optional Raw and experimental versions, and optional private reference JSON.
+The output must be a new file in a private directory outside the repository.
+Exit 1 reports differences, including reference rounding mismatches. The
+reference schema requires a symbol, source, price basis, display conversion
+factors and decimal precision for each field. Optional event references contain
+a symbol, source and dated event types. A matching event date does not establish
+complete corporate-action coverage or historical availability. Detailed inputs
+and outputs must remain local.
