@@ -4,12 +4,12 @@ import {createChart, CandlestickSeries, HistogramSeries, LineSeries} from 'light
 
 type Version = {version:string; source:string; quality_status:string; pit_status:string; imported_at:string; parent:string|null; symbols:string[]};
 type Security = {symbol:string; name:string};
-type Bar = {trade_date:string; open:string; high:string; low:string; close:string; volume:string; turnover:string;
+export type Bar = {trade_date:string; open:string; high:string; low:string; close:string; volume:string; turnover:string;
   ma5:number|null; ma10:number|null; ma20:number|null};
 type Envelope = {scope:string; version:string; source:string; quality_status:string; pit_status:string; rows:Bar[]};
 type Request = (path:string, body?:unknown, method?:string, signal?:AbortSignal)=>Promise<any>;
 
-function Charts({rows, theme, averages}:{rows:Bar[]; theme:string; averages:boolean}) {
+export function Charts({rows, theme, averages}:{rows:Bar[]; theme:string; averages:boolean}) {
   const price=useRef<HTMLDivElement>(null), volume=useRef<HTMLDivElement>(null), turnover=useRef<HTMLDivElement>(null);
   const [detail, setDetail]=useState<Bar|null>(null);
   useEffect(()=>{

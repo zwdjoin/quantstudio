@@ -52,3 +52,15 @@
 新增 fail-closed PR CI 检查器 `scripts/acceptance/pr_merge_gate.py`，Auto Merge 只能在当前 PR head 的所有检查通过、预期 PR workflow 成功且 head SHA 未变化后请求，并固定到该 SHA。主分支保护当前没有 required status checks/required approvals，helper 无法替代平台规则强制执行；未改保护规则。PR #96 的 Auto Merge 早于 CI 完成，事后 PR CI 和 main CI 均通过；具体时间和影响见 CI 合并门禁报告。
 
 补充登记了 Tushare Pro 日线接口的提供方专属字段单位证据（成交量手、成交额千元人民币）；它不适用于 TDX `.day`，也没有确认精度、逐行 PIT 或持久化权利。准入测试明确断言 TDX 量额单位仍为 UNKNOWN。验收、Evidence 测试、金融回归、Web 构建及 mock 浏览器预览均已运行；详细命令见最终验收矩阵。
+
+## TDX 本地研究方向调整（2026-12-26）
+
+用户确认以本地通达信为个人研究主来源，普通研究不等待严格 PIT；此指令只调整产品研发优先级，不形成供应商许可，也不改变 Standard、PIT 或实盘门禁。基于 main `f615ba97e84e2e206d501614cd647b1c6faebc31` 建立 `feature/tdx-primary-local-research`。
+
+新增只读 DAY 资产盘点程序 `scripts/tdx_asset_inventory.py`，输出要求仓库外私有路径并使用 0600 文件权限；公开方法记录见 [本地资产盘点](LOCAL-ASSET-INVENTORY.md)。本次用户授权目录仅发现 DAY 文件；不据文件名前缀推断资产类型，不推断未发现的分钟线、证券主数据、公司行为、复权因子或备份存在。完整路径、逐文件哈希、标识及具体资产计数只保存在本机私有报告。
+
+新增 `tdx_local_source` 单文件只读查询，来源 SHA-256 作为字节版本；行情 API 在显式配置本地源时提供资产列表、日线和 MA5/10/20 查询。界面明确展示 LOCAL_REAL、候选价格缩放、量额 UNKNOWN、证券身份 SOURCE_CODE_ONLY、PIT NOT_VERIFIED；文件不进入 Standard 或正式 Center 数据集。
+
+新增 `tdx_candidate_backtest` 复用现有公式和回测引擎，在调用者明确提供价格除数、交易成本和日期范围后，对固定文件版本运行 LOCAL_REAL_NON_PIT candidate 研究；输出显示数据版本、范围、参数与限制，不造 `available_at`。缺失交易日、上市/退市、公司行为、历史修订、存活者偏差和授权均未验证，因此结果不是 VERIFIED_RESEARCH 准入，也不是严格 PIT 回测。实际本地运行摘要保存在仓库外；原始文件未改动、未入库、未上传。
+
+截至本记录，新增/相关 Python 测试、金融回归（384 tests）、M1.2（32）、research（15）、Level 2B（31）、Center/证据/acceptance（72）及本地新增接口/盘点（7）已通过；Level 2 和浏览器 HTTP 回归尚待完整结果。Web review build 通过，存在既有 bundle size 提示。记录仅适用于本分支和本机环境。

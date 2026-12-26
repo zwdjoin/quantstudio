@@ -49,6 +49,22 @@ class Bars(BaseModel):
  price_view:str=Field(default='raw',max_length=16)
  anchor:str=''
  version:str=Field(default='',max_length=32)
+class LocalTdxResearchBacktest(BaseModel):
+ model_config=ConfigDict(extra='forbid')
+ symbol:str=Field(pattern=r'^(sh|sz|bj)[0-9]{6}$')
+ source_version:str=Field(pattern=r'^[a-f0-9]{64}$')
+ start:str=Field(min_length=10,max_length=10)
+ end:str=Field(min_length=10,max_length=10)
+ formula:str=Field(min_length=1,max_length=512)
+ initial_cash:str=Field(min_length=1,max_length=32)
+ quantity:int=Field(ge=1,le=1000000,strict=True)
+ commission_per_fill:str=Field(min_length=1,max_length=32)
+ slippage_bps:str=Field(min_length=1,max_length=32)
+ buy_fee_bps:str=Field(min_length=1,max_length=32)
+ sell_fee_bps:str=Field(min_length=1,max_length=32)
+ price_divisor:str=Field(min_length=1,max_length=32)
+ volume_multiplier:str=Field(min_length=1,max_length=32)
+ turnover_multiplier:str=Field(min_length=1,max_length=32)
 class IndicatorRequest(BaseModel):
  model_config=ConfigDict(extra='forbid')
  version:str=Field(min_length=32,max_length=32,pattern=r'^[a-f0-9]{32}$')
@@ -232,6 +248,50 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
     # Filesystem, SQLite and DuckDB exceptions can contain private paths.
     raise HTTPException(503,'LOCAL_DAY_UNAVAILABLE') from None
   return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/local-tdx/assets')
+ async def local_tdx_assets(q:str=Parameter(default='',max_length=100),offset:int=Parameter(default=0,ge=0,le=1000000),limit:int=Parameter(default=50,ge=1,le=100)):
+  if local_day_source is None:raise HTTPException(403,'LOCAL_TDX_SOURCE_DISABLED')
+  from pfrt.datasets.tdx_local_source import list_assets
+  try:result=await work(lambda:list_assets(local_day_source,query=q,offset=offset,limit=limit))
+  except ValueError:raise HTTPException(422,'LOCAL_TDX_QUERY_INVALID') from None
+  except Exception:raise HTTPException(503,'LOCAL_TDX_SOURCE_UNAVAILABLE') from None
+  return JSONResponse(result,headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/local-tdx/bars')
+ async def local_tdx_bars(symbol:str,start:str='0001-01-01',end:str='9999-12-31'):
+  if local_day_source is None:raise HTTPException(403,'LOCAL_TDX_SOURCE_DISABLED')
+  from pfrt.datasets.tdx_local_source import query_bars
+  if not re.fullmatch(r'(sh|sz|bj)[0-9]{6}',symbol):raise HTTPException(422,'LOCAL_TDX_QUERY_INVALID')
+  try:
+   from pfrt.datasets.experimental_real import day as valid_day
+   start,end=valid_day(start),valid_day(end)
+   if start>end:raise ValueError('LOCAL_TDX_QUERY_INVALID')
+  except (TypeError,ValueError):raise HTTPException(422,'LOCAL_TDX_QUERY_INVALID') from None
+  try:result=await work(lambda:query_bars(local_day_source,symbol,start='0001-01-01',end=end))
+  except KeyError:raise HTTPException(404,'LOCAL_TDX_SYMBOL_NOT_FOUND') from None
+  except ValueError:raise HTTPException(422,'LOCAL_TDX_QUERY_INVALID') from None
+  except Exception:raise HTTPException(503,'LOCAL_TDX_SOURCE_UNAVAILABLE') from None
+  from pfrt.indicators import calc
+  closes=[float(row['close']) for row in result['rows']]
+  averages={f'ma{n}':calc('MA',closes,n) for n in (5,10,20)}
+  for index,row in enumerate(result['rows']):
+   for name,values in averages.items():row[name]=values[index]
+  result['rows']=[row for row in result['rows'] if row['trade_date']>=start]
+  result['requested_range']={'start':start,'end':end,'indicator_warmup':'all observed rows through end'}
+  return JSONResponse(result,headers={'Cache-Control':'no-store'})
+ @app.post('/api/v1/local-tdx/research-backtest')
+ async def local_tdx_research_backtest(body:LocalTdxResearchBacktest):
+  if local_day_source is None:raise HTTPException(403,'LOCAL_TDX_SOURCE_DISABLED')
+  from pfrt.datasets.tdx_candidate_backtest import run_candidate_backtest
+  def run():
+   try:return run_candidate_backtest(source_root=local_day_source,**body.model_dump())
+   except KeyError:raise HTTPException(404,'LOCAL_TDX_SYMBOL_NOT_FOUND') from None
+   except ValueError as exc:
+    code=str(exc)
+    if code=='LOCAL_TDX_SOURCE_VERSION_CHANGED':raise HTTPException(409,code) from None
+    if re.fullmatch(r'[A-Z][A-Z0-9_]{0,63}',code):raise HTTPException(422,code) from None
+    raise HTTPException(422,'LOCAL_TDX_BACKTEST_INVALID') from None
+   except Exception:raise HTTPException(503,'LOCAL_TDX_BACKTEST_UNAVAILABLE') from None
+  return JSONResponse(await work(run,timeout=request_seconds),headers={'Cache-Control':'no-store'})
  @app.get('/api/v1/local-day')
  async def local_day_summary():
   return await local_day_read()
