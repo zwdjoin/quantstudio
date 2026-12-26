@@ -2,7 +2,7 @@
 
 关联 TASK-DATA-0023、0040、0082 及现有证据/PIT 门禁测试。用户确认本切片仅使用合成数据。生产部署、密钥托管与外部 TSA 采购尚未授权。
 
-## 拓扑
+## 目标部署拓扑（尚未部署）
 
 ```
 Data Plane (业务 UID) → 签名归档 → Trust Plane (验证 UID)
@@ -11,6 +11,8 @@ Key Plane (密钥保管 UID) → 限定签名接口
 Audit Plane (审计 UID) ← 只读验证及锚点历史
 PIT Controller → 只读证据检查，strict_pit_allowed=false
 ```
+
+以下为目标权限矩阵。独立签名接口、审计服务和跨 UID ACL 尚未部署。
 
 | 主体 | 权限 | 禁止 |
 | --- | --- | --- |
