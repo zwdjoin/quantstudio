@@ -300,6 +300,37 @@ class TrustRegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(PermissionError, "SCOPE"):
             self.append("OTHER_ADMIN", "REVOKE", dict(verification_hash=ref, reason="test"))
 
+    def test_versioned_anchor_detects_registry_rollback_and_failed_cas(self):
+        from pfrt.datasets.versioned_anchor import VersionedAnchor
+        anchor_dir = Path(self.tmp.name) / "separate"
+        anchor_dir.mkdir(mode=0o700)
+        anchor = VersionedAnchor.create(anchor_dir / "anchor.sqlite", self.head)
+        old = Path(self.tmp.name) / "old.sqlite"
+        shutil.copy2(self.path, old)
+        facade = AnchoredTrustRegistry(self.registry, anchor)
+        env, sig = self.envelope("ARCHIVE_VERIFIER", "VERIFY", self.verification())
+        self.head = facade.append(env, sig, raw=self.raw, metadata=self.meta)
+        self.seq += 1
+        env, sig = self.envelope("AUDITOR", "AUDIT", {})
+        with self.assertRaisesRegex(ValueError, "HEAD_MISMATCH"):
+            AnchoredTrustRegistry(TrustRegistry(old, self.policy), anchor).read(env, sig)
+        env, sig = self.envelope("ARCHIVE_VERIFIER", "VERIFY", self.verification(self.statement(2)))
+        with patch.object(anchor, "compare_and_swap", return_value=False):
+            with self.assertRaisesRegex(RuntimeError, "ANCHOR_UPDATE_FAILED"):
+                facade.append(env, sig, raw=self.raw, metadata=self.meta)
+        env, sig = self.envelope("AUDITOR", "AUDIT", {})
+        with self.assertRaisesRegex(ValueError, "HEAD_MISMATCH"):
+            facade.read(env, sig)
+
+    def test_registry_rejects_symlink_and_public_permissions(self):
+        link = Path(self.tmp.name) / "link.sqlite"
+        link.symlink_to(self.path)
+        with self.assertRaises(PermissionError):
+            TrustRegistry(link, self.policy)
+        self.path.chmod(0o644)
+        with self.assertRaises(PermissionError):
+            TrustRegistry(self.path, self.policy)
+
     def test_key_separation_and_private_file(self):
         with self.assertRaisesRegex(ValueError, "KEY_SEPARATION"):
             TrustPolicy("registry", {"one": self.policy.principals["AUDITOR"],
