@@ -11,7 +11,7 @@ from .model import day, number
 from .standard_model import Instrument, InstrumentAlias, InstrumentName
 from .trust_registry import digest
 
-DOMAINS = ("BAR", "FINANCIAL", "ACTION", "IDENTITY", "POOL")
+DOMAINS = ("BAR", "FINANCIAL", "ACTION", "IDENTITY", "POOL", "CALENDAR", "SUSPENSION")
 RULE = "evidence-replay-v1"
 
 
@@ -92,6 +92,17 @@ class ReplayRecord:
             if not p.get("pool_id") or not isinstance(p.get("members"), list) or not all(
                     isinstance(m, str) and m for m in p["members"]) or len(set(p["members"])) != len(p["members"]):
                 raise ValueError("REPLAY_POOL")
+        elif self.domain == "CALENDAR":
+            from .trading_calendar import calendars_from_data
+            if p.get('evidence_status') not in ('OFFICIAL_VERIFIED', 'SYNTHETIC'):
+                raise ValueError('REPLAY_CALENDAR_EVIDENCE')
+            cal = calendars_from_data([p]).get(p['calendar_id'], p['version'])
+            if not cal or not cal.lookup(self.effective_from):
+                raise ValueError('REPLAY_CALENDAR_RANGE')
+        elif self.domain == "SUSPENSION":
+            if (not p.get('instrument_id') or p.get('state') not in ('SUSPENDED', 'RESUMED')
+                    or not p.get('source_notice_id') or p.get('effective_date') != self.effective_from):
+                raise ValueError('REPLAY_SUSPENSION_EVIDENCE')
         elif self.domain == "ACTION":
             from .evidence_research import parse_terms
             terms = parse_terms(p)
@@ -243,7 +254,7 @@ def replay(records, *, scope, registry, authorized_sources, as_of, business_date
     report = {"rule_version":RULE, "scope_version":scope.version, "as_of":as_of,
               "business_date":business_date, "timezone":timezone, "pool_id":pool_id,
               "formula_version":formula_version, "members":sorted(members) if not blocked else [],
-              "selected":[r for r in selected if r["domain"] == "POOL"
+              "selected":[r for r in selected if r["domain"] in ("POOL", "CALENDAR")
                   or r["payload"].get("instrument_id") in members
                   or r["domain"] == "ACTION" and r["payload"].get("action", {}).get("instrument_id") in members] if not blocked else [], "lineage":lineage,
               "metrics":metrics if not blocked else [], "factor_results":factor_results if not blocked else [],

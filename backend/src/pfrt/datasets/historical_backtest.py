@@ -14,6 +14,28 @@ RULE = "historical-research-v1"
 MAX_SESSIONS = 60
 MAX_RECORDS = 5000
 
+DEPENDENCY_PROOFS = {"IDENTITY":"SOURCE", "BAR":"SEMANTICS", "CALENDAR":"CALENDAR",
+                     "SUSPENSION":"CALENDAR", "ACTION":"ACTION", "FACTOR":"PIT",
+                     "AVAILABILITY":"AVAILABILITY"}
+
+
+def evaluate_dependencies(declarations, *, instrument, start, end, scope, registry, authorized_sources):
+    """Check declared coverage independently; a declaration never grants admission."""
+    if not isinstance(declarations, dict) or not declarations:
+        raise ValueError("DEPENDENCIES_REQUIRED")
+    results = {}
+    for domain, subject in declarations.items():
+        if domain not in DEPENDENCY_PROOFS or not isinstance(subject, str) or not subject:
+            raise ValueError("DEPENDENCY_INVALID")
+        proof = registry.verified(scope, DEPENDENCY_PROOFS[domain], subject)
+        details = proof["details"] if proof else {}
+        results[domain] = bool(details.get("complete") is True
+            and details.get("instrument") == instrument
+            and details.get("start") == start and details.get("end") == end
+            and details.get("source_id") in authorized_sources
+            and authorized_sources[details["source_id"]] == details.get("source_version"))
+    return results
+
 
 def historical_backtest(*, spec, records, scope, registry, authorized_sources):
     """Execute a signed catalog run using information visible at each close.
@@ -35,6 +57,12 @@ def historical_backtest(*, spec, records, scope, registry, authorized_sources):
     try:
         instrument = spec["instrument"]
         start, end = day(spec["start"]), day(spec["end"])
+        dependency_results = None
+        if "dependencies" in spec:
+            dependency_results = evaluate_dependencies(spec["dependencies"], instrument=instrument,
+                start=start, end=end, scope=scope, registry=registry, authorized_sources=authorized_sources)
+            if not all(dependency_results.values()):
+                return blocked("STRATEGY_DEPENDENCY_UNKNOWN")
         cutoff = timestamp(spec["as_of"])
         sessions = spec["sessions"]
         if (not isinstance(sessions, list) or not 1 <= len(sessions) <= MAX_SESSIONS
@@ -136,6 +164,7 @@ def historical_backtest(*, spec, records, scope, registry, authorized_sources):
         }
         body = {"status": "RESEARCH_ONLY", "rule_version": RULE, "version": scope.version,
                 "run_id": spec["run_id"], "spec_sha256": digest(spec), "lineage": lineage,
+                "declared_dependencies": dependency_results,
                 "result": result, "strict_pit_allowed": False, "standard_allowed": False}
         return body | {"sha256": digest(body)}
     except (KeyError, TypeError, ValueError, ArithmeticError):
