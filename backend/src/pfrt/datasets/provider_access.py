@@ -83,6 +83,7 @@ def load_local_providers(path):
     import json
     from pathlib import Path
     from .local_tabular import CsvProvider, SqliteProvider
+    from .official_calendar_provider import OfficialCalendarPlanProvider
     from .provider import Authorization
     from .registry import ProviderRegistry
     config=json.loads(Path(path).read_text(encoding='utf-8'))
@@ -92,10 +93,11 @@ def load_local_providers(path):
     registry=ProviderRegistry(synthetic=False)
     entries={}
     for entry in config['providers']:
-        if not isinstance(entry,dict) or set(entry)!={'type','path','authorization','capabilities'}:
+        if not isinstance(entry,dict) or entry.get('type') not in ('CSV','SQLITE','EXCHANGE_CALENDAR_PLAN'):
             raise ValueError('PROVIDER_CONFIG')
-        cls={'CSV':CsvProvider,'SQLITE':SqliteProvider}.get(entry['type'])
-        if cls is None:raise ValueError('PROVIDER_TYPE')
+        expected={'type','authorization','capabilities'}
+        if entry['type']!='EXCHANGE_CALENDAR_PLAN':expected.add('path')
+        if set(entry)!=expected:raise ValueError('PROVIDER_CONFIG')
         auth=dict(entry['authorization'])
         if not isinstance(auth.get('datasets'),list) or auth.get('synthetic',False) is not False:
             raise ValueError('PROVIDER_AUTH')
@@ -104,7 +106,13 @@ def load_local_providers(path):
         capabilities=frozenset(tuple(pair) for pair in entry['capabilities'])
         if len(capabilities)!=1:raise ValueError('PROVIDER_SOURCE_SCOPE')
         dataset,frequency=next(iter(capabilities))
-        registry.register(cls(entry['path'],authorization,dataset,frequency),capabilities=capabilities,purposes={'read'})
+        if entry['type']=='EXCHANGE_CALENDAR_PLAN':
+            if (dataset,frequency)!=('calendar_plan','1d'):raise ValueError('PROVIDER_SOURCE_SCOPE')
+            provider=OfficialCalendarPlanProvider(authorization)
+        else:
+            cls={'CSV':CsvProvider,'SQLITE':SqliteProvider}[entry['type']]
+            provider=cls(entry['path'],authorization,dataset,frequency)
+        registry.register(provider,capabilities=capabilities,purposes={'read'})
         entries[authorization.provider_id]=(entry['type'],capabilities)
     return registry,policy,entries
 
@@ -114,13 +122,14 @@ def describe_providers(registry,policy,entries):
     for source,(kind,capabilities) in sorted(entries.items()):
         scopes=[]
         for dataset,frequency in sorted(capabilities):
+            grant=None
             try:
                 grant=registry.require(source,dataset,frequency,'read')
                 ready=policy.allowed(source,dataset,'read_local')
             except PermissionError:ready=False
             scopes.append({'dataset':dataset,'frequency':frequency,'read_ready':ready,
                            'stable_cursor':getattr(registry._entries[source].provider,'stable_cursor',False) is True,
-                           'ingest_ready':ready and grant.raw_retention_allowed is True and policy.allowed(source,dataset,'retain_local')
+                           'ingest_ready':ready and grant is not None and grant.raw_retention_allowed is True and policy.allowed(source,dataset,'retain_local')
                            and callable(getattr(registry._entries[source].provider,'verify_complete',None))
                            and callable(getattr(registry._entries[source].provider,'source_fingerprint',None)),
                            'uses':{use:ready and policy.allowed(source,dataset,use) for use in sorted(USES)}})
@@ -148,7 +157,7 @@ def check_provider(catalog,source,enabled=lambda source:True):
             if any(Path(str(provider.path)+suffix).exists() for suffix in ('-wal','-journal')):raise ValueError('SOURCE_ACTIVE_JOURNAL')
             with closing(sqlite3.connect(provider.path.as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
                 validate_table(db)
-        else:
+        elif entries[source][0]!='EXCHANGE_CALENDAR_PLAN':
             import csv
             import os
             with os.fdopen(os.open(provider.path,os.O_RDONLY|os.O_NOFOLLOW),encoding='utf-8-sig',newline='') as f:
