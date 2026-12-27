@@ -31,6 +31,10 @@ export function StrategyApiWorkbench({ service, version, asOf, instrumentId, onO
   const curve = run?.result.equity_curve || [];
   const values = curve.map(p => p.equity === null ? null : Number(p.equity));
   const known = values.filter((v): v is number => v !== null && Number.isFinite(v));
+  const completeEquity = curve.length > 0 && known.length === curve.length && known[0] > 0;
+  const totalReturn = completeEquity ? (known.at(-1)! / known[0] - 1) * 100 : null;
+  let peak = -Infinity, maxDrawdown = 0;
+  for (const value of known) { peak = Math.max(peak, value); if (peak > 0) maxDrawdown = Math.min(maxDrawdown, (value / peak - 1) * 100); }
   const min = Math.min(...known), max = Math.max(...known);
   const points = values.map((v, i) => v === null ? '' : `${i * 100 / Math.max(1, values.length - 1)},${95 - (v - min) * 90 / Math.max(1, max - min)}`).filter(Boolean).join(' ');
   return <section className="prototype-strategy">
@@ -51,6 +55,7 @@ export function StrategyApiWorkbench({ service, version, asOf, instrumentId, onO
         <div className="strategy-results"><h3>回测结果</h3>{run ? <>
           <p>{run.status} · {run.result.source} · {run.result.license} · {run.result.quality_status}</p>
           <p>期末权益 {run.result.equity ?? '未知'} CNY · 现金 {run.result.cash} · 持仓 {run.result.position}</p>
+          <dl aria-label="回测区间统计"><dt>区间收益</dt><dd>{totalReturn===null?'未知估值，无法计算':`${totalReturn.toFixed(2)}% · 按首末已知权益`}</dd><dt>区间最大回撤</dt><dd>{completeEquity?`${maxDrawdown.toFixed(2)}% · 按逐日权益峰值`:'未知估值，无法计算'}</dd></dl>
           <section className="equity-demo"><h3>权益曲线</h3><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points={points}/></svg></section>
           <h3>成交记录</h3><table><thead><tr><th>日期</th><th>方向</th><th>价格</th><th>数量</th><th>手续费</th></tr></thead><tbody>{run.result.fills.map((f,i) => <tr key={i}><td>{f.fill_date}</td><td>{f.side}</td><td>{f.price}</td><td>{f.quantity}</td><td>{f.commission}</td></tr>)}</tbody></table>
           <p>{run.result.limitations.join(' · ')}</p>
