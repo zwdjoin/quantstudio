@@ -19,6 +19,7 @@ def main():
  p.add_argument('--local-provider-config',type=Path,help='Trusted local provider configuration; never sent to the browser')
  p.add_argument('--local-calendar-config',type=Path,help='Trusted local versioned calendar evidence')
  p.add_argument('--local-historical-identity-store',type=Path,help='Private read-only historical identity observations')
+ p.add_argument('--local-historical-event-dir',type=Path,help='Private read-only official event candidates')
  p.add_argument('--local-quality-evidence',type=Path,help='Trusted scoped security status and source watermark evidence')
  a=p.parse_args()
  if any((a.evidence_bundle,a.evidence_trust_policy,a.evidence_root)) and not all((a.evidence_bundle,a.evidence_trust_policy,a.evidence_root)):raise SystemExit('All three evidence options are required')
@@ -37,5 +38,5 @@ def main():
  calendars=load_calendars(a.local_calendar_config) if a.local_calendar_config else None
  catalog=load_local_providers(a.local_provider_config) if a.local_provider_config else None
  registry=load_registry(a.local_source_authorization) if a.local_source_authorization else None
- app=create_market_app(a.root/'data',a.version,a.root/'preferences.sqlite',token,code,a.port,local_day_root=a.local_day_root,local_day_source=a.local_day_source,local_worker_enabled=a.enable_local_worker,local_backup_root=a.local_backup_root,local_restore_root=a.local_restore_root,local_source_registry=registry,provider_catalog=catalog,calendar_catalog=calendars,quality_evidence=quality_evidence,experimental_real_root=a.experimental_real_root,evidence_registry=evidence,source_registry=sources,research_catalog=research,historical_identity_store=a.local_historical_identity_store,web_origin='http://127.0.0.1:'+str(a.web_port));uvicorn.run(app,host='127.0.0.1',port=a.port,access_log=False)
+ app=create_market_app(a.root/'data',a.version,a.root/'preferences.sqlite',token,code,a.port,local_day_root=a.local_day_root,local_day_source=a.local_day_source,local_worker_enabled=a.enable_local_worker,local_backup_root=a.local_backup_root,local_restore_root=a.local_restore_root,local_source_registry=registry,provider_catalog=catalog,calendar_catalog=calendars,quality_evidence=quality_evidence,experimental_real_root=a.experimental_real_root,evidence_registry=evidence,source_registry=sources,research_catalog=research,historical_identity_store=a.local_historical_identity_store,historical_event_dir=a.local_historical_event_dir,web_origin='http://127.0.0.1:'+str(a.web_port));uvicorn.run(app,host='127.0.0.1',port=a.port,access_log=False)
 if __name__=='__main__':main()

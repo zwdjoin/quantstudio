@@ -59,6 +59,14 @@ try{
  await page.getByRole('link',{name:'交易所公告'}).waitFor();
  await page.getByRole('button',{name:'公司行为与复权证据中心'}).click();
  await page.getByText('公司行为时间线').waitFor();
+ await page.getByRole('button',{name:'证券历史验证'}).click();
+ await page.getByLabel('依赖字段').fill('open,close');
+ const history=page.waitForResponse(r=>r.url().includes('/experimental/security-history?'));
+ await page.getByRole('button',{name:'验证历史范围'}).click();
+ const review=await (await history).json();
+ assert.equal(review.review.status,'BLOCKED');
+ assert.equal(review.review.backtest_execution_allowed,false);
+ await page.getByText('范围结论 BLOCKED', {exact:false}).waitFor();
  await page.getByRole('button',{name:'PIT 与质量重放'}).click();
  await page.getByLabel('决策时刻（含时区）').fill('2025-01-03T00:00:00Z');
  await page.getByLabel('业务日期').fill('2025-01-02');

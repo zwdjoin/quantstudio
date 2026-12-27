@@ -114,6 +114,17 @@ class ResearchCatalog:
                 if Scope(**r["scope"]) == scope and r["kind"] == "PIT"
                 and "replay_record" in r["payload"]]
 
+    def security_history_evidence(self, scope):
+        """Read independently reviewed history bundles from the existing registry."""
+        events, coverages = [], []
+        for item in self._records(scope, "PIT"):
+            history = item.get("security_history")
+            if not isinstance(history, dict):
+                continue
+            events.extend(history.get("events", []))
+            coverages.extend(history.get("coverages", []))
+        return events, coverages
+
     def calendar_coverage(self, scope, rows, instrument, listed_from, listed_until=None, authorized_sources=None):
         reports = []
         proof = self.registry.verified(scope, "SOURCE", instrument)
