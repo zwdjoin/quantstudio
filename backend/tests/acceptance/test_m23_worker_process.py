@@ -2,8 +2,12 @@
 import multiprocessing
 import os
 from pathlib import Path
+import subprocess
+import sys
 import threading
 import time
+
+import pytest
 
 from pfrt.market.execution import ExecutionResult
 from pfrt.market.task_queue import TaskQueue
@@ -77,3 +81,50 @@ def test_isolated_crash_and_fenced_commit(tmp_path):
     Worker(queue, {"COMMIT": Commit()}, isolate_handlers=True).run_once()
     assert marker.read_text() == "committed"
     assert queue.get(task["task_id"])["state"] == "succeeded"
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX process status check")
+def test_parent_crash_stops_child_and_expired_lease_recovers(tmp_path):
+    queue = TaskQueue(tmp_path / "queue.sqlite", lease_seconds=1)
+    marker = tmp_path / "started"
+    task, _ = queue.enqueue("SLOW", {"marker": str(marker)}, "restart")
+    script = tmp_path / "worker.py"
+    script.write_text('''
+import os, sys, time
+from pathlib import Path
+from pfrt.market.execution import ExecutionResult
+from pfrt.market.task_queue import TaskQueue
+from pfrt.market.worker import Worker
+class Slow:
+    def execute(self, request, context):
+        Path(request["marker"]).write_text(str(os.getpid()))
+        time.sleep(30)
+        return ExecutionResult("succeeded")
+if __name__ == "__main__":
+    Worker(TaskQueue(sys.argv[1], lease_seconds=1), {"SLOW": Slow()},
+           isolate_handlers=True).run_once()
+''')
+    parent = subprocess.Popen([sys.executable, str(script), str(queue.path)])
+    try:
+        wait_for_marker(marker)
+        child = int(marker.read_text())
+        parent.kill()
+        parent.wait(timeout=5)
+        until = time.monotonic() + 10
+        while time.monotonic() < until:
+            status = subprocess.run(["ps", "-p", str(child), "-o", "stat="],
+                                    capture_output=True, text=True).stdout.strip()
+            if not status or status.startswith("Z"):
+                break
+            time.sleep(0.05)
+        else:
+            pytest.fail("task process survived its parent")
+        # A new worker can reclaim the expired lease and finish the same task.
+        time.sleep(1.2)
+        Worker(queue, {"SLOW": Commit()}, isolate_handlers=True).run_once()
+        result = queue.get(task["task_id"])
+        assert result["state"] == "succeeded" and result["attempts"] == 2
+    finally:
+        if parent.poll() is None:
+            parent.kill()
+            parent.wait(timeout=5)
