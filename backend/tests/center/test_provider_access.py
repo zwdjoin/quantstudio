@@ -138,3 +138,34 @@ class ProviderAccessTests(unittest.TestCase):
         pages=access.batches('csv',REQUEST)
         next(pages);state[0]=False
         with self.assertRaises(PermissionError):next(pages)
+
+
+class ProviderDiagnosticsTests(unittest.TestCase):
+    setUp = ProviderAccessTests.setUp
+    # Reuse generated local fixtures; no real provider or credentials are used.
+    def test_health_distinguishes_readability_and_retention(self):
+        from pfrt.datasets.provider_access import provider_diagnostics
+        auth = Authorization('csv','project-test-only',('daily',),verified=True,synthetic=True,
+                             raw_retention_allowed=True)
+        registry = ProviderRegistry(synthetic=True)
+        registry.register(CsvProvider(self.csv,auth,'daily','1d'),
+                          capabilities={('daily','1d')},purposes={'read'})
+        evidence = self.evidence + [UsageEvidence('csv','daily','retain_local','b'*64,'operator','APPROVED')]
+        catalog = (registry, UsagePolicy(evidence), {'csv':self.entries['csv']})
+        result = provider_diagnostics(catalog, 'csv')
+        self.assertEqual(result['status'], 'AVAILABLE')
+        cap = result['capabilities'][0]
+        self.assertTrue(cap['read_authorized'])
+        self.assertTrue(cap['raw_ingest_ready'])
+        self.assertFalse(result['completeness_verified'])
+        self.assertEqual(cap['financial_semantics'], 'NOT VERIFIED')
+        self.assertNotIn(str(self.csv), str(result))
+        no_retention = [e for e in self.evidence if e.use != 'retain_local']
+        limited = (registry, UsagePolicy(no_retention), {'csv':self.entries['csv']})
+        self.assertFalse(provider_diagnostics(limited, 'csv')['capabilities'][0]['raw_ingest_ready'])
+        with self.assertRaises(PermissionError):
+            provider_diagnostics(catalog, 'csv', enabled=lambda _: False)
+        self.csv.unlink()
+        failed = provider_diagnostics(catalog, 'csv')
+        self.assertEqual(failed['status'], 'UNAVAILABLE')
+        self.assertFalse(failed['capabilities'][0]['raw_ingest_ready'])

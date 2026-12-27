@@ -217,6 +217,10 @@ def check_provider_only_api(tmp):
     async def scenario():
         await app.router.startup()
         try:
+            status,probe=await call('/api/v1/data-center/providers/csv/check',{'probe':True})
+            assert status==200 and probe['status']=='AVAILABLE'
+            assert probe['capabilities'][0]['raw_ingest_ready'] is True
+            assert probe['completeness_verified'] is False
             payload=request()
             status,result=await call('/api/v1/data-center/provider-imports',payload)
             assert status==200
