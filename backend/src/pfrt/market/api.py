@@ -456,12 +456,12 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  @app.post('/api/v1/data-center/providers/{source}/check')
  async def data_center_provider_check(source:str):
   if provider_catalog is None:raise HTTPException(404,'PROVIDER_NOT_FOUND')
-  from pfrt.datasets.provider_access import check_provider,provider_enabled,audit_preview
+  from pfrt.datasets.provider_access import provider_diagnostics,provider_enabled,audit_preview
   def check():
    safe_source=source if source in provider_catalog[2] else 'UNKNOWN'
    path=Path(root)/'provider-audit.sqlite'
    try:
-    result=check_provider(provider_catalog,source,enabled=lambda s:provider_enabled(path,s))
+    result=provider_diagnostics(provider_catalog,source,enabled=lambda s:provider_enabled(path,s))
    except KeyError:
     audit_preview(path,safe_source,'CONNECTION','NOT_FOUND',operation='CHECK_CONNECTION')
     raise HTTPException(404,'PROVIDER_NOT_FOUND') from None
