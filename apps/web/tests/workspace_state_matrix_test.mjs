@@ -75,6 +75,7 @@ try {
     // Data dataset list and preview long-content scrolling; importing is an operation, not an initial request.
     await install('getDatasets', async function () { await new Promise(resolve => setTimeout(resolve, 200)); return Array.from({ length: 100 }, (_, i) => ({ id: `LONG-DS-${i}`, name: `合成数据集 ${i}`, version: `DEMO-${i}`, rows: i + 1, quality: '演示检查', source: 'SYNTHETIC / DEMO', updatedAt: '2026-12-21' })); });
     await nav('数据中心').click();
+    assert.equal(await page.getByRole('region',{name:'数据运营'}).count(),0,'Demo data center must not mount API Worker operations');
     await page.getByText('数据集加载中', { exact: true }).waitFor();
     await page.getByText('数据集（100）', { exact: true }).waitFor();
     const datasetScroll = await page.locator('.data-workarea aside').evaluate(el => ({ overflow: el.scrollHeight > el.clientHeight, buttonVisible: [...el.querySelectorAll('button')].some(b => b.getBoundingClientRect().height > 0) }));
