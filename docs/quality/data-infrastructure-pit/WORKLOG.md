@@ -46,3 +46,5 @@
 验证：后端全量回归 585 passed、71 subtests passed；新增 API 边界及证据定向回归 32 passed。金融驱动 385 passed，complete=false；Web 构建及 experimental HTTP 浏览器回归通过。最终提交的 CI 状态以对应运行记录为准。
 
 首次 PR CI 因 M1.2 固定测试绑定要求测试数完全一致而失败。新增 API 测试移至独立的 M1.7 pytest 套件，保留原有绑定；M1.2 重新执行通过。另实际暂存两份停复牌公告候选，未推断完整停牌区间。
+
+第二次 CI 发现财务驱动在安装 pytest 前扫描中心测试。M1.7 pytest 测试移至现有 acceptance 目录，保留财务驱动的依赖边界；本地财务驱动通过，M1.7 验收 8 passed。
