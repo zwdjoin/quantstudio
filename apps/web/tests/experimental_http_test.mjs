@@ -108,6 +108,17 @@ try{
  const schedule=page.waitForResponse(r=>r.url().endsWith('/data-operations/schedule'));
  await operations.getByRole('button',{name:'启用每日增量'}).click();
  assert.equal((await schedule).status(),200);
+ await operations.getByRole('button',{name:'查看脱敏结构'}).click();
+ await operations.getByText('INSPECTED',{exact:false}).waitFor();
+ await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:/策略实验室/}).click();
+ const factors=page.getByRole('region',{name:'因子研究'});
+ const defined=page.waitForResponse(r=>r.url().endsWith('/factor-research/evaluate'));
+ await factors.getByRole('button',{name:'计算或验证定义'}).click();
+ assert.equal((await defined).status(),200);
+ await factors.getByRole('button',{name:'生成合成因子分析输入'}).click();
+ const analyzed=page.waitForResponse(r=>r.url().endsWith('/factor-research/evaluate'));
+ await factors.getByRole('button',{name:'计算或验证定义'}).click();
+ assert.equal((await analyzed).status(),200);
  assert.deepEqual(errors,[]);
  console.log('Experimental HTTP browser regression passed');
 }finally{

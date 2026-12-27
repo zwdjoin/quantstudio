@@ -326,7 +326,7 @@ class QualityHandler:
             calendar_completeness="NOT VERIFIED", unit_status="UNVERIFIED", pit_eligible=False))
 
 
-def make_worker(config, queue):
+def make_worker(config, queue, *, max_runtime_seconds=3600):
     def permission():
         authorize(config)
     with closing(queue._db()) as db:
@@ -339,7 +339,7 @@ def make_worker(config, queue):
         handlers["LOCAL_BACKUP"] = AuthorizedBackup(config)
     if config.get("restore_root"):
         handlers["LOCAL_RESTORE"] = AuthorizedBackup(config, restore=True)
-    return Worker(queue, handlers)
+    return Worker(queue, handlers, max_runtime_seconds=max_runtime_seconds)
 
 
 def next_daily(now, hhmm, zone):
@@ -373,6 +373,7 @@ class Scheduler:
             db.execute("CREATE TABLE IF NOT EXISTS ops_schedules (id TEXT PRIMARY KEY, time TEXT NOT NULL, zone TEXT NOT NULL, enabled INTEGER NOT NULL, due TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS ops_runtime (id TEXT PRIMARY KEY, heartbeat TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS ops_evidence_gaps (version TEXT NOT NULL, dependency TEXT NOT NULL, status TEXT NOT NULL, requirement TEXT NOT NULL, checked_at TEXT NOT NULL, PRIMARY KEY(version,dependency))")
+            db.execute("CREATE TABLE IF NOT EXISTS ops_notification_ack (event_id INTEGER PRIMARY KEY, acknowledged_at TEXT NOT NULL)")
 
     def set_daily(self, hhmm, zone, enabled=True, now=None):
         import re
@@ -408,8 +409,9 @@ class Scheduler:
             if not self.queue.source_settings()["accept_new_tasks"]:
                 continue
             key = "ops-daily-" + hashlib.sha256(row["due"].encode()).hexdigest()
-            self.queue.enqueue("OPS_SYNC", {}, key)
-            self.queue.enqueue("LOCAL_QUALITY", {}, "ops-quality-" + hashlib.sha256(row["due"].encode()).hexdigest())
+            sync, _ = self.queue.enqueue("OPS_SYNC", {}, key)
+            self.queue.enqueue("LOCAL_QUALITY", {}, "ops-quality-" + hashlib.sha256(row["due"].encode()).hexdigest(),
+                               depends_on=sync["task_id"])
             due = stamp(next_daily(now, row["time"], row["zone"]))
             with closing(self.queue._db()) as db, db:
                 db.execute("UPDATE ops_schedules SET due=? WHERE id='daily' AND due=? AND enabled=1 AND time=? AND zone=?",
@@ -469,10 +471,23 @@ class Operations:
         with closing(self.queue._db()) as db:
             gaps = [dict(r) for r in db.execute("SELECT * FROM ops_evidence_gaps WHERE version=? ORDER BY dependency",
                     (assets["datasets"][0]["version"],))] if assets["datasets"] else []
+            notices = [dict(r) for r in db.execute("""SELECT e.event_id,e.task_id,e.at,e.code
+                FROM task_events e LEFT JOIN ops_notification_ack a ON a.event_id=e.event_id
+                WHERE e.state='failed' AND a.event_id IS NULL ORDER BY e.event_id DESC LIMIT 100""")]
         return dict(enabled=True, assets=assets, tasks=tasks, evidence_gaps=gaps,
+            notifications=notices,
             source=self.queue.source_settings(), scheduling=self.scheduler.status(),
             backups=backup_inventory(self.config.get("backup_root")),
             backup_enabled=bool(self.config.get("backup_root")), restore_enabled=bool(self.config.get("restore_root")))
+
+    def acknowledge(self, event_id):
+        if type(event_id) is not int or event_id < 1:
+            raise ValueError("NOTIFICATION_ID")
+        with closing(self.queue._db()) as db, db:
+            cur = db.execute("""INSERT OR IGNORE INTO ops_notification_ack
+                SELECT event_id,? FROM task_events WHERE event_id=? AND state='failed'""",
+                (stamp(datetime.now(UTC)), event_id))
+            return bool(cur.rowcount)
 
     def recheck_gaps(self):
         """Create conservative follow-up tasks. Only verified rights can resolve authorization."""

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 import threading
+import time
 import uuid
 from datetime import datetime, timezone
 import sys
@@ -19,7 +20,7 @@ _CODES = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
 class Worker:
     def __init__(self, queue, handlers: dict[str, Callable], *, heartbeat_seconds=None,
                  max_attempts=4, retry_base_seconds=2, retry_cap_seconds=300,
-                 poll_seconds=0.05):
+                 poll_seconds=0.05, max_runtime_seconds=None):
         if not isinstance(handlers, dict) or not handlers or not all(callable(getattr(h,"execute",None)) for h in handlers.values()):
             raise ValueError("HANDLERS")
         if heartbeat_seconds is None:
@@ -34,6 +35,9 @@ class Worker:
             raise ValueError("RETRY_LIMIT")
         if not isinstance(poll_seconds, (int, float)) or not 0.001 <= poll_seconds <= 5:
             raise ValueError("POLL_INTERVAL")
+        if max_runtime_seconds is not None and (isinstance(max_runtime_seconds, bool) or
+                not isinstance(max_runtime_seconds, (int, float)) or not 0 < max_runtime_seconds <= 86400):
+            raise ValueError("TASK_RUNTIME_LIMIT")
         self.queue = queue
         self.handlers = dict(handlers)
         self.heartbeat_seconds = float(heartbeat_seconds)
@@ -41,6 +45,7 @@ class Worker:
         self.retry_base_seconds = retry_base_seconds
         self.retry_cap_seconds = retry_cap_seconds
         self.poll_seconds = float(poll_seconds)
+        self.max_runtime_seconds = max_runtime_seconds
         self._stop = threading.Event()
         self._gate = threading.Lock()
         self.worker_id=uuid.uuid4().hex
@@ -95,6 +100,14 @@ class Worker:
                         return
             heartbeat=threading.Thread(target=renew,name='pfrt-task-lease',daemon=True)
             heartbeat.start()
+            started = time.monotonic()
+            timed_out = False
+            def cancelled():
+                nonlocal timed_out
+                if self.max_runtime_seconds is not None and time.monotonic()-started >= self.max_runtime_seconds:
+                    timed_out = True
+                    return True
+                return self._cancelled(ident, lease_lost)
             from contextlib import contextmanager
             @contextmanager
             def fenced_commit():
@@ -116,15 +129,27 @@ class Worker:
                 payload = task["payload"]
                 context=ExecutionContext(
                     task_id=ident,execution_id=uuid.uuid4().hex,generation=attempt,worker_id=self.worker_id,
-                    cancellation_token=CancellationToken(lambda:self._cancelled(ident,lease_lost)),
+                    cancellation_token=CancellationToken(cancelled),
                     lease_guard=lambda:self.queue.lease_valid(ident,attempt),
                     progress_reporter=lambda value:self.queue.set_progress(ident,value,attempt),
                     commit_guard=fenced_commit,checkpoint_guard=fenced_checkpoint)
                 value = handler.execute(payload,context)
                 if not isinstance(value,ExecutionResult):
                     raise TypeError("HANDLER_RESULT_REQUIRED")
+                # A non-cooperative handler can return after its deadline.
+                # A final publication already committed must retain its outcome.
+                if self.max_runtime_seconds is not None and time.monotonic()-started >= self.max_runtime_seconds:
+                    current = self.queue.get(ident)
+                    if current and not current["commit_started"]:
+                        timed_out = True
+                    elif current and current["commit_started"] and value.status == "succeeded":
+                        timed_out = False
+                if timed_out:
+                    self.queue.finish(ident,error_code="TASK_TIMEOUT",attempt=attempt)
+                    return ident
                 if value.status=='cancelled':
-                    if self._stop.is_set(): self.queue.abandon(ident,attempt)
+                    if timed_out: self.queue.finish(ident,error_code='TASK_TIMEOUT',attempt=attempt)
+                    elif self._stop.is_set(): self.queue.abandon(ident,attempt)
                     else: self.queue.finish(ident,error_code='TASK_CANCELLED',attempt=attempt)
                     return ident
                 if value.status!='succeeded':
@@ -140,7 +165,8 @@ class Worker:
                     return ident
                 self.queue.finish(ident, result=result,attempt=attempt)
             except TaskCancelled:
-                if self._stop.is_set(): self.queue.abandon(ident,attempt)
+                if timed_out: self.queue.finish(ident,error_code='TASK_TIMEOUT',attempt=attempt)
+                elif self._stop.is_set(): self.queue.abandon(ident,attempt)
                 else: self.queue.finish(ident,error_code="TASK_CANCELLED",attempt=attempt)
             except Exception as exc:
                 code = getattr(exc, "error_code", None)
