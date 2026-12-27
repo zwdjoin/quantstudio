@@ -43,4 +43,4 @@
 
 真实执行：6 份年度公告区间解析匹配；40 条历史身份点观察；2 份行为公告候选；7 个 Raw 样本的计划日期对照。计划及候选不构成实际开市、历史可用时间或正式准入证明。详细证据保存在私有目录。
 
-验证：后端全量回归首次 583 passed、71 subtests passed；新增后续测试见最终 CI。金融驱动 385 passed，complete=false；Web 构建及 experimental HTTP 浏览器回归通过。最终提交的全量回归与 CI 状态以对应运行记录为准。
+验证：后端全量回归 585 passed、71 subtests passed；新增 API 边界及证据定向回归 32 passed。金融驱动 385 passed，complete=false；Web 构建及 experimental HTTP 浏览器回归通过。最终提交的 CI 状态以对应运行记录为准。
