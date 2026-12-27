@@ -233,7 +233,7 @@ def _error_code(exc):
 
 def ingest(directory, destination, *, task_id=None, execution_id=None, generation=1,
            worker_id=None, cancelled=lambda: False, progress=lambda value: None,
-           commit_guard=None):
+           commit_guard=None, expected_source_fingerprint=None):
     source, root = external_root(directory), external_root(destination)
     if source == root or source in root.parents or root in source.parents:
         raise ValueError('OVERLAPPING_ROOTS')
@@ -258,11 +258,13 @@ def ingest(directory, destination, *, task_id=None, execution_id=None, generatio
         return _ingest_locked(source, store, root, run_id=run_id, task_id=task_id,
                               execution_id=execution_id, generation=generation,
                               worker_id=worker_id, cancelled=cancelled,
-                              progress=progress, commit_guard=commit_guard)
+                              progress=progress, commit_guard=commit_guard,
+                              expected_source_fingerprint=expected_source_fingerprint)
 
 
 def _ingest_locked(source, store, root, *, run_id, task_id, execution_id,
-                   generation, worker_id, cancelled, progress, commit_guard):
+                   generation, worker_id, cancelled, progress, commit_guard,
+                   expected_source_fingerprint=None):
     with closing(store.db()) as db, duckdb.connect() as reader:
         reader.execute("set threads=2")
         reader.execute("set memory_limit='512MB'")
@@ -298,6 +300,8 @@ def _ingest_locked(source, store, root, *, run_id, task_id, execution_id,
             if not groups:
                 raise ValueError('NO_VALID_INPUTS')
             source_fingerprint = fingerprint(['raw-v2', hashes, errors])
+            if expected_source_fingerprint is not None and source_fingerprint != expected_source_fingerprint:
+                raise ValueError('SOURCE_CHANGED')
             _record_state(store, run_id, task_id, execution_id, generation, worker_id,
                           'RECEIVED', {'files':len(hashes),'rejected':dict(errors)},
                           source_fingerprint=source_fingerprint)

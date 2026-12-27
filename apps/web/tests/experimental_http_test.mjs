@@ -27,6 +27,7 @@ try{
  await wait(api+'/api/v1/experimental/versions',server);await wait(web,vite);
  browser=await chromium.launch({headless:true,executablePath:browserExecutable(),args:['--no-sandbox']});
  const context=await browser.newContext();
+ assert.equal((await context.request.get(api+'/api/v1/data-operations',{headers:{Origin:web}})).status(),401);
  assert.equal((await context.request.post(api+'/session',{headers:{Origin:web},data:{enrollment_code:code}})).status(),200);
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  await page.goto(web);await page.getByRole('button',{name:'真实行情',exact:false}).first().click();
@@ -96,7 +97,18 @@ try{
  await page.getByLabel('证券独立版本').selectOption(opts[1]);
  await page.getByLabel('真实实验成交额').waitFor();
  await page.getByLabel('MA5 / MA10 / MA20').uncheck();await page.getByLabel('MA5 / MA10 / MA20').check();
- await page.getByText('版本质量与来源').click();assert.deepEqual(errors,[]);
+ await page.getByText('版本质量与来源').click();
+ await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:/数据中心/}).click();
+ const operations=page.getByRole('region',{name:'数据运营'});
+ await operations.getByText('tdx-local',{exact:false}).first().waitFor();
+ const synced=page.waitForResponse(r=>r.url().endsWith('/data-operations/tasks')&&r.request().method()==='POST');
+ await operations.getByRole('button',{name:'增量更新'}).click();
+ assert.equal((await synced).status(),200);
+ await operations.getByText('OPS_SYNC',{exact:false}).waitFor();
+ const schedule=page.waitForResponse(r=>r.url().endsWith('/data-operations/schedule'));
+ await operations.getByRole('button',{name:'启用每日增量'}).click();
+ assert.equal((await schedule).status(),200);
+ assert.deepEqual(errors,[]);
  console.log('Experimental HTTP browser regression passed');
 }finally{
  if(browser)await browser.close();
