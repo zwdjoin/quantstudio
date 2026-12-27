@@ -1,5 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {PitReplayView} from './PitReplayView';
+import {CalendarPlansView} from './CalendarPlansView';
+import {HistoricalIdentityView} from './HistoricalIdentityView';
 
 type Request = (path:string, body?:unknown, method?:string, signal?:AbortSignal)=>Promise<any>;
 const areas = ['数据授权中心','TDX 格式与字段规范中心','交易日历中心','公司行为与复权证据中心','PIT 与质量重放'];
@@ -45,6 +47,8 @@ export function EvidenceCenterView({request, version, symbol}:{request:Request;v
       <button onClick={()=>{S('');M('');U('')}}>清除筛选</button>
     </div>
     <nav className="toolbar">{areas.map((name,i)=><button key={name} aria-pressed={area===i} onClick={()=>A(i)}>{name}</button>)}</nav>
+    {area===0&&<HistoricalIdentityView request={request}/>}
+    {area===2&&<CalendarPlansView request={request}/>}
     {area===4&&<PitReplayView request={request} version={version}/>}
     {error&&<p role="alert">{error}</p>}
     {!data&&!error&&<p>暂无证据报告</p>}

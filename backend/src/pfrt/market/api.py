@@ -176,7 +176,7 @@ class APIBoundary:
   except asyncio.TimeoutError:
    if not started:await reject('REQUEST_DEADLINE',504)
    else:raise
-def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,local_worker_enabled=False,web_origin=WEB,local_backup_root=None,local_restore_root=None,local_source_registry=None,provider_catalog=None,calendar_catalog=None,quality_evidence=None,quality_synthetic=False,experimental_real_root=None,evidence_registry=None,source_registry=None,research_catalog=None):
+def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,local_worker_enabled=False,web_origin=WEB,local_backup_root=None,local_restore_root=None,local_source_registry=None,provider_catalog=None,calendar_catalog=None,quality_evidence=None,quality_synthetic=False,experimental_real_root=None,evidence_registry=None,source_registry=None,research_catalog=None,historical_identity_store=None):
  if len(native_token)<32 or len(web_code)<32:raise ValueError('EPHEMERAL_SECRET_LENGTH')
  if local_restore_root is not None and local_backup_root is None:raise ValueError('BACKUP_ROOT_REQUIRED')
  if local_backup_root is not None:
@@ -365,6 +365,28 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   result=await work(read)
   if result is None:raise HTTPException(404,'QUALITY_REPORT_NOT_FOUND')
   return JSONResponse(result,headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/data-center/historical-identity')
+ async def historical_identity(exchange:str,code:str,on:str):
+  from pfrt.datasets.historical_identity import query_observations
+  if historical_identity_store is None:raise HTTPException(404,'IDENTITY_STORE_NOT_CONFIGURED')
+  try:result=await work(lambda:query_observations(historical_identity_store,exchange,code,on))
+  except (ValueError,TypeError):raise HTTPException(422,'IDENTITY_QUERY_INVALID') from None
+  except Exception:raise HTTPException(503,'IDENTITY_STORE_UNAVAILABLE') from None
+  return JSONResponse(result,headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/data-center/calendar-plans')
+ async def data_center_calendar_plans():
+  from pfrt.datasets.official_calendar import NOTICES
+  return JSONResponse({'items':[n.summary() for n in NOTICES]},headers={'Cache-Control':'no-store'})
+ @app.get('/api/v1/data-center/calendar-plans/{exchange}/{year}')
+ async def data_center_calendar_plan(exchange:str,year:int,start:str,end:str):
+  from pfrt.datasets.official_calendar import get_notice
+  notice=get_notice(exchange,year)
+  if notice is None:raise HTTPException(404,'CALENDAR_PLAN_NOT_FOUND')
+  try:rows=notice.query(start,end)
+  except (ValueError,TypeError):raise HTTPException(422,'CALENDAR_QUERY_INVALID') from None
+  from collections import Counter
+  return JSONResponse({'notice':notice.summary(),'items':rows,'coverage':dict(Counter(r['state'] for r in rows)),
+                       'actual_sessions_verified':False,'security_suspensions_verified':False},headers={'Cache-Control':'no-store'})
  @app.get('/api/v1/data-center/calendars')
  async def data_center_calendars():
   return JSONResponse({'items':calendar_catalog.summaries() if calendar_catalog else []},headers={'Cache-Control':'no-store'})

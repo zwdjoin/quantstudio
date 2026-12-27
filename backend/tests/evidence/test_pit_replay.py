@@ -268,3 +268,19 @@ def test_tdx_candidate_requires_raw_mapping_and_availability(signed, monkeypatch
     raw["close_raw"] = 1050
     with pytest.raises(ValueError, match="TDX_AVAILABILITY_EVIDENCE"):
         prepare_candidate(**args)
+
+
+def test_calendar_and_suspension_replay_requires_scoped_evidence(signed):
+    records=fixtures()
+    bad=record("CALENDAR","calendar",{"evidence_status":"UNKNOWN"})
+    assert run(records+[bad],signed(records+[bad]))["status"]=="BLOCKED"
+    suspension=record("SUSPENSION","s",dict(instrument_id="i",state="SUSPENDED",
+        source_notice_id="test-notice",effective_date="2025-01-01"))
+    registry=signed(records+[suspension])
+    assert run(records+[suspension],registry)["status"]=="RESEARCH_ONLY"
+    future=replace(suspension,record_id="s:future",revision=2,revised_at="2025-01-04T00:00:00Z",
+        published_at="2025-01-04T00:00:00Z",first_available_at="2025-01-04T00:01:00Z",
+        received_at="2025-01-04T00:02:00Z",ingested_at="2025-01-04T00:03:00Z",
+        payload=suspension.payload|{"state":"RESUMED"})
+    reg=signed(records+[suspension,future])
+    assert run(records+[suspension],reg)["sha256"]==run(records+[suspension,future],reg)["sha256"]

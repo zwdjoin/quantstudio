@@ -54,6 +54,9 @@ try{
  await page.getByText('标准字段字典').waitFor();
  await page.getByRole('button',{name:'交易日历中心'}).click();
  await page.getByText('日历覆盖与缺失日期').waitFor();
+ await page.getByText('交易所年度休市计划').waitFor();
+ await page.getByText('计划开市不代表实际成交', {exact:false}).waitFor();
+ await page.getByRole('link',{name:'交易所公告'}).waitFor();
  await page.getByRole('button',{name:'公司行为与复权证据中心'}).click();
  await page.getByText('公司行为时间线').waitFor();
  await page.getByRole('button',{name:'PIT 与质量重放'}).click();
