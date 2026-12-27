@@ -4,7 +4,7 @@ import { chromium } from 'playwright-core';
 import { browserExecutable } from './browser_executable.mjs';
 
 const cwd = new URL('../', import.meta.url).pathname;
-const server = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', '5184', '--strictPort'], { cwd, stdio: 'ignore' });
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '5184', '--strictPort'], { cwd, stdio: 'ignore' });
 const browser = await chromium.launch({ headless: true, executablePath: browserExecutable() });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
@@ -33,6 +33,12 @@ await page.route('http://127.0.0.1:8785/api/v1/preferences', async route => {
   if (route.request().method() === 'PUT') { const body = JSON.parse(route.request().postData() || '{}'); preferences = { revision: preferences.revision + 1, workspace: body.workspace }; await route.fulfill({ status: 200, contentType: 'application/json', headers, body: JSON.stringify(preferences) }); return; }
   await route.fulfill({ status: 200, contentType: 'application/json', headers, body: JSON.stringify(preferences) });
 });
+await page.route('http://127.0.0.1:8785/api/v1/screens**', async route => route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'http://127.0.0.1:5184','access-control-allow-credentials':'true'},body:JSON.stringify({screens:[]})}));
+await page.route('http://127.0.0.1:8785/api/v1/research-runs**', async route => route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'http://127.0.0.1:5184','access-control-allow-credentials':'true'},body:JSON.stringify({runs:[],has_more:false})}));
+await page.route('http://127.0.0.1:8785/api/v1/backtest-runs**', async route => route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'http://127.0.0.1:5184','access-control-allow-credentials':'true'},body:JSON.stringify({runs:[]})}));
+await page.route('http://127.0.0.1:8785/api/v1/versions?**', async route => route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'http://127.0.0.1:5184','access-control-allow-credentials':'true'},body:JSON.stringify({versions:[{version,source:'synthetic-m11',license:'project-test-only',quality_status:'VALIDATED_SYNTHETIC',synthetic:true}],returned_count:1})}));
+await page.route('http://127.0.0.1:8785/api/v1/data-center/calendars', async route => route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'http://127.0.0.1:5184','access-control-allow-credentials':'true'},body:JSON.stringify({items:[{calendar_id:'fixture-cal',version:'calendar-v1',market:'XSHG',asset_type:'equity',start:'2024-01-01',end:'2024-01-05',evidence_status:'SYNTHETIC'}]})}));
+await page.route('http://127.0.0.1:8785/api/v1/data-center/quality/reports?**', async route => route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'http://127.0.0.1:5184','access-control-allow-credentials':'true'},body:JSON.stringify({items:[]})}));
 await page.route('http://127.0.0.1:8785/api/v1/query', async route => {
   const request = JSON.parse(route.request().postData() || '{}');
   await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://127.0.0.1:5184', 'access-control-allow-credentials': 'true' }, body: JSON.stringify({ version: request.version, rows: [], returned_count: 0, completeness: 'COMPLETE' }) });
@@ -59,15 +65,16 @@ try {
   assert.equal(await page.locator('header .test').innerText(), 'API · SYNTHETIC VALIDATION');
   await search.fill(''); queryCounts.clear();
   await search.fill('6'); await search.fill('60'); await search.fill('600519');
-  await page.getByRole('option', { name: /600519.*贵州茅台/ }).waitFor();
+  const apiResult=page.locator('.dashboard').locator('article').filter({hasText:'600519'});
+  await apiResult.waitFor();
   await new Promise(resolve => setTimeout(resolve, 220));
   assert.equal(queryCounts.get('600519'), 1, 'debounced API search should make one request for the settled query');
   assert.equal(queryCounts.has('6') || queryCounts.has('60'), false, 'superseded query requests should be cancelled before dispatch');
-  await page.getByRole('option', { name: /600519.*贵州茅台/ }).getByRole('button', { name: '加入自选' }).click();
-  await page.getByText('Preferences API · revision 1', { exact: false }).waitFor();
+  await apiResult.getByRole('button', { name: '加入自选' }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('[role=option]')].some(option => [...option.querySelectorAll('button')].some(button => button.textContent === '加入自选' && button.disabled)));
   assert.deepEqual(preferences.workspace.groups['我的自选'], ['INS_SYN_00001'], 'Dashboard add must persist via Preferences workspace groups');
-  await page.getByRole('option', { name: /600519.*贵州茅台/ }).waitFor();
-  await page.getByRole('option', { name: /600519.*贵州茅台/ }).locator('button').first().click();
+  await apiResult.waitFor();
+  await apiResult.getByRole('button', { name: '查看行情' }).click();
   await page.getByRole('heading', { level: 2, name: /600519.*贵州茅台/ }).waitFor();
   await page.getByText('INS_SYN_00001', { exact: true }).waitFor();
   await page.getByText(version, { exact: true }).waitFor();
@@ -75,6 +82,20 @@ try {
   assert.equal(await page.locator('.prototype-market-chart .data-status.state-error').count(), 0, await page.locator('.prototype-market-chart').innerText());
   await page.getByText('API 主数据 · synthetic validation dataset').waitFor();
   assert.equal(await page.locator('.prototype-market-chart .market-subchart').count(), 4, 'API bars should populate the existing four-chart workspace');
+  await page.getByRole('button',{name:'在研究中心使用此证券'}).click();
+  await page.getByLabel('研究证券范围').waitFor();
+  assert.equal(await page.getByLabel('研究证券范围').inputValue(),'INS_SYN_00001','market security identity must pass to API research');
+  assert.equal(await page.getByLabel('研究数据版本').inputValue(),version,'market data version must pass to API research');
+  await page.getByRole('button',{name:'用当前证券打开策略工作台'}).click();
+  await page.getByLabel('回测标的').waitFor();
+  assert.equal(await page.getByLabel('回测标的').inputValue(),'INS_SYN_00001','Research instrument must pass to existing API backtest engine');
+  assert.equal(await page.getByLabel('数据版本').inputValue(),version,'Research data version must pass to backtest');
+  await page.getByRole('button',{name:'在 QC 查看此证券版本'}).click();
+  await page.getByLabel('质量检查证券标识').waitFor();
+  assert.equal(await page.getByLabel('质量检查证券标识').inputValue(),'INS_SYN_00001','Strategy security identity must pass to QC');
+  await page.getByText(version,{exact:true}).first().waitFor();
+  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'▥ 行情'}).click();
+  await page.getByRole('button',{name:'★ 已加入自选'}).waitFor();
   await page.getByRole('button', { name: '★ 已加入自选' }).click();
   await page.getByRole('button', { name: '☆ 加入自选' }).waitFor();
   assert.deepEqual(preferences.workspace.groups['我的自选'], [], 'Market remove must update the same Preferences watchlist');
@@ -88,7 +109,7 @@ try {
   await page.getByRole('status').filter({ hasText: '没有匹配证券 · API 主数据' }).waitFor();
   await search.fill('failure');
   await page.getByText(/API 搜索失败：AUTH_REQUIRED/).waitFor();
-  await page.getByRole('listbox', { name: '证券搜索结果' }).getByRole('button', { name: '重试', exact: true }).click();
+  await page.getByRole('button', { name: '重试', exact: true }).click();
   await page.getByRole('option', { name: /600519.*贵州茅台/ }).waitFor();
   await search.fill('multiple');
   await page.locator('[aria-label="证券搜索结果"] [role=option]').nth(1).waitFor();
@@ -117,7 +138,7 @@ try {
   assert.equal(contract.code, '600519'); assert.equal(contract.version, 'b'.repeat(32)); assert.equal(contract.synthetic, true); assert.equal(contract.source, 'API');
   assert.equal(contract.cancelled, true); assert.equal(contract.timedOut, true); assert.equal(contract.demoSource, 'SYNTHETIC / DEMO'); assert.equal(contract.demoCount, 1);
   assert.deepEqual(errors, []);
-  console.log('API security master search contract, no-result, 401 retry, multi-result, and Dashboard-to-market context: PASS (synthetic contract fixture; not live backend integration)');
+  console.log('API security master and Dashboard → Market → Research → Strategy → QC context handoff, API failure isolation, and watchlist persistence: PASS (synthetic contract fixture; not live backend integration)');
 } finally {
   await browser.close();
   server.kill('SIGTERM');

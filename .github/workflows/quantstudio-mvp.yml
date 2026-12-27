@@ -78,6 +78,15 @@ jobs:
       - name: Run real HTTP import and restart check
         run: npm run test:import:http --prefix apps/web
 
+      - name: Run API QC workspace report lifecycle check
+        run: npm run test:qc:workspace --prefix apps/web
+
+      - name: Run API Dashboard market snapshot check
+        run: npm run test:dashboard:api --prefix apps/web
+
+      - name: Run API security master and market context check
+        run: npm run test:security-master:api --prefix apps/web
+
       - name: Run synthetic Worker and Data Center HTTP check
         run: npm run test:import:http --prefix apps/web
         env:

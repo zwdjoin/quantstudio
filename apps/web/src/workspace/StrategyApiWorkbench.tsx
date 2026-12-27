@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { StrategyService, BacktestRun, BacktestSummary } from '../services/strategy';
 
-export function StrategyApiWorkbench({ service, version, asOf, instrumentId }: { service: StrategyService; version: string; asOf: string; instrumentId?: string }) {
+export function StrategyApiWorkbench({ service, version, asOf, instrumentId, onOpenQc }: { service: StrategyService; version: string; asOf: string; instrumentId?: string; onOpenQc?: (instrumentId:string,version:string)=>void }) {
   const [definition, setDefinition] = useState({ version, instrumentId: instrumentId || '', start: '2024-01-02', end: '2024-01-08', asOf, formula: 'MA(C,2)', initialCash: '1000', quantity: 10, commissionPerFill: '1' });
   const [name, setName] = useState('日线研究回测');
   const [runs, setRuns] = useState<BacktestSummary[]>([]);
@@ -34,7 +34,7 @@ export function StrategyApiWorkbench({ service, version, asOf, instrumentId }: {
   const min = Math.min(...known), max = Math.max(...known);
   const points = values.map((v, i) => v === null ? '' : `${i * 100 / Math.max(1, values.length - 1)},${95 - (v - min) * 90 / Math.max(1, max - min)}`).filter(Boolean).join(' ');
   return <section className="prototype-strategy">
-    <header><div><h2>策略实验室</h2><small>API · 合成日线研究回测 · 单标的 / 原始价格</small></div>
+    <header><div><h2>策略实验室</h2><small>API · 合成日线研究回测 · 单标的 / 原始价格</small></div><button disabled={!definition.instrumentId||!definition.version||!onOpenQc} onClick={()=>onOpenQc?.(definition.instrumentId,definition.version)}>在 QC 查看此证券版本</button>
       <button disabled={busy || !definition.version || !definition.instrumentId} onClick={() => void action(async () => { setRun(await service.run(name, definition)); await refresh(); setNotice('同步运行完成'); })}>运行日线回测</button>
       <button disabled={busy || !run} onClick={() => void action(async () => { if (!run) return; const r = await service.replay(run.id); setRun(r.replay); await refresh(); setNotice(r.matches_original ? '复现完成，账本结果一致' : '复现结果与原运行不同'); })}>复现回测</button>
     </header>

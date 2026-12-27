@@ -6,16 +6,20 @@
 - Working branch: `feature/m3-unified-workstation-integration`.
 - Audit scope: all six workspaces and Web/Tauri/API/data paths; see `M3_INTEGRATION_AUDIT.md` and `M3_API_MAPPING.md`.
 - Current implementation checkpoint: fixed the API-mode market navigation leak. It now uses API security master and reports empty/error results without Demo fallback. Updated the cross-platform browser launcher in existing Web tests to detect `/usr/bin/chromium` on Linux while preserving macOS and Playwright fallback paths.
+- Follow-up checkpoint: wired the existing synthetic Center quality report API into the API QC workspace: calendar selection, version/instrument/date/as-of inputs, report execution, history, detail, and explicit UNDETERMINED/issue counts. Added contract and browser coverage. This does not accept Raw/provider QC or real-data admission.
+- Dashboard checkpoint: API mode now has a separate version-bound snapshot view that queries up to 20 master records and daily bars, computes breadth only from that bounded sample, supports API master search, and writes/removes API watchlist entries. Demo-only news/activity/industry cards are absent in API mode; the global API notification affordance is disabled and labeled unavailable.
+- Cross-workspace checkpoint: the API Market workspace now opens API Research with the selected stable `instrument_id` and its master-data version prefilled. The browser regression exercises Dashboard search → Market bars/watchlist → Research context and checks both fields. No new pool-write API was invented; research still uses its existing bounded screening/run APIs.
+- Strategy/QC checkpoint: the existing API backtest workspace receives the same instrument/version; its QC handoff reloads the requested security identity in that version and prefills QC's instrument plus matching data version. This keeps the report explicitly scoped and still requires a separate user-submitted check.
 
 ## Workspace status
 
 | Workspace | API path exists | Audit result | M3 completion |
 |---|---|---|---|
-| Dashboard | Partial (master search/watchlist) | overview, activity, breadth remain Demo | Open |
+| Dashboard | Yes (bounded API snapshot/search/watchlist) | API mode is isolated from Demo cards; no index/news/task/industry API or full-market breadth | Open |
 | Market | Yes (versioned daily synthetic bars; separate local TDX view) | API-mode navigation leak fixed and regression passed; some API features remain explicitly unavailable | Open |
-| Research | Yes (bounded screening/run snapshots/replay) | primary default page remains Demo; coverage bounded | Open |
-| Strategy | Yes (bounded synthetic backtest) | primary default page remains Demo; strategy catalog/version flow incomplete | Open |
-| QC | Partial | API metadata/evidence reads exist; simulated default; execution/history incomplete | Open |
+| Research | Yes (bounded screening/run snapshots/replay) | API mode can receive stable selected instrument/version from Market; factor breadth and complete project lifecycle remain incomplete | Open |
+| Strategy | Yes (bounded synthetic backtest) | API Research hands stable instrument/version to the existing workbench; strategy catalog/version breadth remains incomplete | Open |
+| QC | Yes (synthetic Center report lifecycle) | API mode now runs and reads report history/detail; wider Raw/provider QC and independent admission remain incomplete | Open |
 | Data | Yes (Center, imports, versions, worker operations) | real operational view exists alongside simulated import path | Open |
 
 ## Limits and next work
@@ -26,16 +30,21 @@ Cloud runs will use only fixed synthetic fixtures. No local TDX records, derived
 
 - `npm ci --cache /workspace/quantstudio/.npm-cache` — passed; 27 Web packages installed. npm reported one unapproved `esbuild` install script; Vite build nevertheless completed.
 - `npm run build` (apps/web) — passed; TypeScript and Vite production build. Existing chunk warning: main JS about 686 kB (>500 kB threshold).
-- `npm run test:security-master:api` (apps/web) — passed; synthetic browser route coverage includes API selection, watchlist persistence, API bars and navigation back into API market without Demo.
+- `npm run test:security-master:api` (apps/web) — current branch checks Dashboard → Market → Research → Strategy → QC context handoff and verifies stable instrument ID plus selected data version at each transition.
+- `npm run test:qc:workspace` (apps/web) — passed; synthetic UI report run, history/detail, UNDETERMINED evidence and API failure isolation.
+- `npm run test:dashboard:api` (apps/web) — passed; synthetic versioned master search and daily-bar sample, saved API watchlist, and Demo-card isolation.
+- `node tests/data_qc_contract_test.mjs` (apps/web) — passed; synthetic service requests validate versions/calendars/report provenance, history, detail, and errors.
 - `npm run test:market:service` (apps/web) — passed; synthetic contract/error/cancellation/quality coverage.
 - `env TMPDIR=/dev/shm PFRT_PYTHON=/workspace/quantstudio/.venv/bin/python npm run test:import:http` — passed; synthetic `.day`/CSV import, publish/query, dropped-response idempotent retry, watchlist/search persistence, immutable versions, PIT/fundamentals/indicators and API/Web restart.
+- `env TMPDIR=/dev/shm PFRT_TEST_LOCAL_WORKER=1 PFRT_PYTHON=/workspace/quantstudio/.venv/bin/python npm run test:import:http` — passed; real synthetic Worker/LocalDayUpdateHandler publication, Data Center quality/backup/restore, three-market Raw archive, dropped-response idempotent retry, PIT/fundamental/indicator checks and restart persistence.
 - `PYTHONPATH=backend/tests/market .venv/bin/python -m pytest backend/tests/market -q` — passed, 32 tests. FastAPI `on_event` deprecation warnings remain.
 - `node tests/research_service_browser_test.mjs` — passed; synthetic research API workspace save/restore, run snapshot/history and error isolation.
-- `PFRT_PYTHON=/workspace/quantstudio/.venv/bin/python npm run test:research:http` — passed; real local synthetic FastAPI/Chromium screening, formula, replay and persistence across API restart.
+- `PFRT_PYTHON=/workspace/quantstudio/.venv/bin/python npm run test:research:http` — passed on current branch; real local synthetic FastAPI/Chromium screening, saved configurations/runs, existing backtest engine and ledger replay, and persistence across API restart. Updated only the QC metadata button locator after the UI label became explicit.
 - Cross-platform Chromium checks passed: `workspace_shell_test.mjs`, `shell_geometry_test.mjs`, `data_status_browser_test.mjs`, `data_status_component_browser_test.mjs`, `initial_retry_test.mjs`, `prototype_error_state_test.mjs`, `market_chart_interaction_test.mjs`, `market_indicator_data_test.mjs`, `workspace_state_matrix_test.mjs`, `visual_target_test.mjs`, `watchlist_fundamentals_contract_test.mjs`, and `strategy_service_contract_test.mjs`. Updated legacy test launchers to use the existing browser detector; corrected stale expectations/locators for the current 10-item navigation.
+- `git diff --check` — passed after QC integration edits; CI validation is pending on Draft PR #119.
 - Full `PYTHONPATH=backend/tests/market:backend/tests/center .venv/bin/python -m pytest backend/tests -q` — first completed with 478 passed, 164 failed, 21 errors (69 subtests passed). The environment exposes `/tmp/.git`; repository path-fence tests rejected pytest's default `/tmp/pytest-of-agent/...` temporary roots. This was an invalid environment run, not a clean code result.
 - Environment-corrected full coverage: installed the CI-declared `pytz==2026.6` into the local `.venv`; `env TMPDIR=/dev/shm PYTHONPATH=backend/tests/market:backend/tests/center .venv/bin/python -m pytest backend/tests -q --ignore=backend/tests/center/test_trusted_time.py` — 651 passed, 71 subtests passed. The ignored module was run separately with `env TMPDIR=/var/tmp/quantstudio-m3-tests PYTHONPATH=backend/tests/market:backend/tests/center .venv/bin/python -m pytest backend/tests/center/test_trusted_time.py -q` using approved `/var/tmp` access — 12 passed. This split avoids `/tmp/.git` path-fence collisions and `/dev/shm`'s `noexec` mount without changing tests or production safety code.
 - `RUSTUP_HOME=/workspace/quantstudio/.rustup CARGO_HOME=/workspace/quantstudio/.cargo .../cargo check --locked` — blocked by missing system `glib-2.0` development package. Rust 1.101 is installed in this workspace; no sudo is available to install OS packages.
 - Initial invocations also exposed the outdated UI label, stale 9-item navigation expectation/ambiguous market locator, missing `PYTHONPATH`, and an integration script's `PFRT_PYTHON` variable requirement; these were corrected and relevant checks rerun. The repository CI already declares `pytest==9.2.0 pytz==2026.6`; no dependency manifest change was needed.
 
-Next: continue closing the audited workspace gaps through existing services, starting with Dashboard source separation and QC/Data unified mode. Do not mark REQ/TASK accepted based on a bounded slice.
+Next: continue the Research → Strategy transition by passing the selected API instrument and exact version into the existing backtest workbench, then verify result/ledger and QC evidence handoff. Do not mark REQ/TASK accepted based on a bounded slice.
