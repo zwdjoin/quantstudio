@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import type { MarketService } from '../services/market';
+import { MarketDataError, type MarketService } from '../services/market';
 import type { SecurityMasterRecord, SecurityMasterService } from '../services/securityMaster';
 import type { WatchlistService, WatchlistSnapshot } from '../services/watchlist';
 
 type Props = { securityService: SecurityMasterService; marketService: MarketService; watchlistService: WatchlistService; searchText: string; onSearch: (value:string)=>void; version: string; asOf: string; onSelect:(record:SecurityMasterRecord,version:string,asOf:string,receivedAt:string)=>void; onWatchlistSnapshot:(snapshot:WatchlistSnapshot)=>void; onNavigate:(section:string)=>void };
-type Sample = { record:SecurityMasterRecord; close:number|null; change:number|null; source:string; receivedAt:string };
+type Sample = { record:SecurityMasterRecord; close:number|null; change:number|null; source:string; receivedAt:string; error?:string };
 
 export function ApiDashboardOverview({securityService,marketService,watchlistService,searchText,onSearch,version,asOf,onSelect,onWatchlistSnapshot,onNavigate}:Props) {
   const [records,R]=useState<SecurityMasterRecord[]>([]),[masterVersion,V]=useState(''),[masterTime,MT]=useState(''),[total,Total]=useState(0);
@@ -16,9 +16,11 @@ export function ApiDashboardOverview({securityService,marketService,watchlistSer
       if(searchText.trim()){S([]);return}
       const start=new Date(Date.parse(asOf.slice(0,10)+'T00:00:00Z')-45*86400000).toISOString().slice(0,10);
       const values=await Promise.all(result.records.slice(0,20).map(async record=>{
-        const market=await marketService.getBars({instrumentId:record.instrumentId,start,end:asOf.slice(0,10),asOf,version:result.version,priceView:'raw',anchor:'',period:'1d'},controller.signal);
-        const bars=market.bars.filter(bar=>bar.close!==null),last=bars.at(-1),prior=bars.at(-2);
-        return {record,close:last?.close??null,change:last&&last.close!==null&&prior&&prior.close!==null?last.close-prior.close:null,source:market.source,receivedAt:market.receivedAt};
+        try{
+          const market=await marketService.getBars({instrumentId:record.instrumentId,start,end:asOf.slice(0,10),asOf,version:result.version,priceView:'raw',anchor:'',period:'1d'},controller.signal);
+          const bars=market.bars.filter(bar=>bar.close!==null),last=bars.at(-1),prior=bars.at(-2);
+          return {record,close:last?.close??null,change:last&&last.close!==null&&prior&&prior.close!==null?last.close-prior.close:null,source:market.source,receivedAt:market.receivedAt};
+        }catch(reason){if(reason instanceof MarketDataError&&reason.status===401)throw reason;return {record,close:null,change:null,source:'API',receivedAt:'',error:reason instanceof Error?reason.message:String(reason)}}
       }));
       if(active)S(values);
     }).catch(reason=>{if(active&&!controller.signal.aborted){R([]);S([]);const message=reason instanceof Error?reason.message:'API 市场快照读取失败';AuthRequired(Boolean(reason&&typeof reason==='object'&&'status' in reason&&(reason as {status?:number}).status===401));E(searchText.trim()?`API 搜索失败：${message}`:message)}}).finally(()=>{if(active&&!controller.signal.aborted)L(false)}),180);
@@ -39,10 +41,10 @@ export function ApiDashboardOverview({securityService,marketService,watchlistSer
         <section className="dash-row dash-top" aria-label="API 市场摘要">
           <article className="dash-panel"><h3>主数据目录</h3><strong>{total}</strong><p>{records.length} 条已读取 · {records.length<total?'分页样本':'当前目录完整'}</p><small>版本 {masterVersion} · 来源合成验证</small></article>
           <article className="dash-panel"><h3>日线样本涨跌</h3><p>上涨 {breadth.up} · 下跌 {breadth.down} · 平盘 {breadth.flat} · 无可比前值 {breadth.unknown}</p><small>按最多 20 条当前版本证券样本的最近两根日线计算，不代表全市场统计。</small></article>
-          <article className="dash-panel"><h3>数据上下文</h3><p>查询时点 {asOf}</p><p>证券主数据接收 {masterTime||'—'}</p><p>行情来源 {samples[0]?.source||'无样本'}</p></article>
+          <article className="dash-panel"><h3>数据上下文</h3><p>查询时点 {asOf}</p><p>证券主数据接收 {masterTime||'—'}</p><p>行情来源 {samples.find(row=>row.source)?.source||'无样本'}</p><p>行情失败样本 {samples.filter(row=>row.error).length}</p></article>
         </section>
         {searchText.trim()?<section className="dash-panel" role="listbox" aria-label="证券搜索结果"><h3>证券搜索结果</h3>{records.map(record=><article key={record.instrumentId} role="option"><b>{record.code} · {record.name}</b><span> {record.exchange} · {record.status} · {record.instrumentId}</span><button onClick={()=>onSelect(record,masterVersion,on,masterTime)}>查看行情</button><button disabled={busy||Boolean(watchlist?.items.some(item=>item.instrumentId===record.instrumentId))} onClick={()=>void mutate(()=>watchlistService.add(record.instrumentId,'我的自选'))}>加入自选</button></article>)}{records.length===0&&<p role="status">没有匹配证券 · API 主数据</p>}</section>:<>
-          <section className="dash-panel"><h3>版本化证券日线样本 ({samples.length})</h3>{samples.map(row=><article className="watch-line" key={row.record.instrumentId}><span>{row.record.code}</span><button className="watch-open" onClick={()=>onSelect(row.record,masterVersion,on,row.receivedAt)}>{row.record.name}</button><span>{row.close??'缺失'}</span><span className={row.change===null?'':row.change>=0?'up':'down'}>{row.change===null?'无前值':row.change.toFixed(2)}</span><span>{row.record.exchange} · {row.record.status}</span><button disabled={busy||Boolean(watchlist?.items.some(item=>item.instrumentId===row.record.instrumentId))} onClick={()=>void mutate(()=>watchlistService.add(row.record.instrumentId,'我的自选'))}>加入自选</button></article>)}{samples.length===0&&<p>当前版本无可读取的日线样本。</p>}</section>
+          <section className="dash-panel"><h3>版本化证券日线样本 ({samples.length})</h3>{samples.map(row=><article className="watch-line" key={row.record.instrumentId}><span>{row.record.code}</span><button className="watch-open" onClick={()=>onSelect(row.record,masterVersion,on,row.receivedAt)}>{row.record.name}</button><span>{row.error?'行情读取失败':row.close??'缺失'}</span><span className={row.change===null?'':row.change>=0?'up':'down'}>{row.error?row.error:row.change===null?'无前值':row.change.toFixed(2)}</span><span>{row.record.exchange} · {row.record.status}</span><button disabled={busy||Boolean(watchlist?.items.some(item=>item.instrumentId===row.record.instrumentId))} onClick={()=>void mutate(()=>watchlistService.add(row.record.instrumentId,'我的自选'))}>加入自选</button></article>)}{samples.length===0&&<p>当前版本无可读取的日线样本。</p>}</section>
           <section className="dash-panel watch-panel"><h3>我的关注 · API Preferences</h3>{watchlist?.items.map(item=><article key={item.instrumentId}><button onClick={()=>onSelect(item,item.masterVersion,on,watchlist.receivedAt)}>{item.code} · {item.name}</button><span>{item.exchange} · {item.status} · {item.instrumentId}</span><button disabled={busy} onClick={()=>void mutate(()=>watchlistService.remove(item.instrumentId,'我的自选'))}>移除</button></article>)}{watchlist&&!watchlist.items.length&&<p>自选列表为空，可从上方版本化样本加入。</p>}</section>
         </>}
       </>}

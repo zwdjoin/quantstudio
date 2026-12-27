@@ -14,6 +14,7 @@
 - Research/strategy checkpoint: API strategy workbench now exposes the existing factor definition/analyze and append-only strategy catalog endpoints. Users can validate definitions, save versioned strategy declarations, and load an exact stored version; generated analysis inputs remain explicitly synthetic and `research_eligible=false` is not overridden. Research screening rows and the selected pool context can hand the stable security ID plus chosen version directly into the API backtest workbench, which then keeps the QC version handoff.
 - Backtest result checkpoint: the existing engine supplies a daily equity curve and fills but no summary metrics. API Strategy UI now derives interval return and peak-to-trough drawdown from that engine curve only when every mark is known; incomplete valuations render as unavailable. No engine or gate behavior changed.
 - QC calendar checkpoint: calendar selection now keys on both calendar ID and immutable calendar version. The executed report displays the selected calendar version; a same-ID/two-version browser fixture verifies request and report preserve the selected version.
+- Dashboard failure checkpoint: individual API daily-bar sample failures now remain visible per security while other successfully loaded samples and master search remain available; the sample is counted as unknown for breadth and never replaced with Demo data.
 
 ## Workspace status
 
@@ -44,6 +45,7 @@ Cloud runs will use only fixed synthetic fixtures. No local TDX records, derived
 - `npm run test:experimental:http` — passed with the API factor definition, strategy declaration save/version read, Worker UI and experimental HTTP fixture; generated factor inputs remain synthetic.
 - `npm run test:security-master:api` — passed with synthetic API backtest fixture; validates Research → Strategy ID/version handoff, equity-curve interval return/drawdown display, then Strategy → QC context.
 - `npm run test:qc:workspace` and `node tests/data_qc_contract_test.mjs` — passed with two versions of one calendar ID; selected calendar version is retained by the QC request/report.
+- `npm run test:dashboard:api` — passed with an injected 503 for one security's daily bars; the other sample still renders, the failure is visible, and Demo market cards remain absent.
 - `npm run test:qc:workspace` and `node tests/data_qc_contract_test.mjs` — passed; report lifecycle/history/detail, explicit UNDETERMINED evidence and API error isolation.
 - `node tests/workspace_state_matrix_test.mjs` (with Vite on `127.0.0.1:5173`) — passed; mode isolation, status/retry, long-content scroll and page-state checks at 1440/1920. `git diff --check` — passed.
 - CI run `52138739855` exposed two harness defects in `experimental_http_test.mjs`: fixed-port collision/orphan Vite and a Worker step running in Demo mode. Both were corrected and the full test now passes locally; CI must rerun on the next push.
