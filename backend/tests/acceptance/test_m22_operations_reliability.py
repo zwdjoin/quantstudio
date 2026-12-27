@@ -58,3 +58,16 @@ def test_noncooperative_late_result_is_not_success(tmp_path):
     task,_=queue.enqueue("SLOW",{},"slow")
     Worker(queue,{"SLOW":Slow()},max_runtime_seconds=0.01).run_once()
     assert queue.get(task["task_id"])["error_code"]=="TASK_TIMEOUT"
+
+
+def test_committed_result_is_not_reclassified_as_timeout(tmp_path):
+    queue=TaskQueue(tmp_path/"queue.sqlite")
+    class Committed:
+        def execute(self, request, context):
+            with context.before_commit():
+                pass
+            time.sleep(0.25)
+            return ExecutionResult("succeeded")
+    task,_=queue.enqueue("COMMIT",{},"commit")
+    Worker(queue,{"COMMIT":Committed()},max_runtime_seconds=0.2).run_once()
+    assert queue.get(task["task_id"])["state"]=="succeeded"

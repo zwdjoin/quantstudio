@@ -142,6 +142,8 @@ class Worker:
                     current = self.queue.get(ident)
                     if current and not current["commit_started"]:
                         timed_out = True
+                    elif current and current["commit_started"] and value.status == "succeeded":
+                        timed_out = False
                 if timed_out:
                     self.queue.finish(ident,error_code="TASK_TIMEOUT",attempt=attempt)
                     return ident
