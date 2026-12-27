@@ -20,7 +20,7 @@ _CODES = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
 class Worker:
     def __init__(self, queue, handlers: dict[str, Callable], *, heartbeat_seconds=None,
                  max_attempts=4, retry_base_seconds=2, retry_cap_seconds=300,
-                 poll_seconds=0.05, max_runtime_seconds=None):
+                 poll_seconds=0.05, max_runtime_seconds=None, isolate_handlers=False):
         if not isinstance(handlers, dict) or not handlers or not all(callable(getattr(h,"execute",None)) for h in handlers.values()):
             raise ValueError("HANDLERS")
         if heartbeat_seconds is None:
@@ -46,6 +46,7 @@ class Worker:
         self.retry_cap_seconds = retry_cap_seconds
         self.poll_seconds = float(poll_seconds)
         self.max_runtime_seconds = max_runtime_seconds
+        self.isolate_handlers = bool(isolate_handlers)
         self._stop = threading.Event()
         self._gate = threading.Lock()
         self.worker_id=uuid.uuid4().hex
@@ -133,7 +134,22 @@ class Worker:
                     lease_guard=lambda:self.queue.lease_valid(ident,attempt),
                     progress_reporter=lambda value:self.queue.set_progress(ident,value,attempt),
                     commit_guard=fenced_commit,checkpoint_guard=fenced_checkpoint)
-                value = handler.execute(payload,context)
+                if self.isolate_handlers:
+                    from pfrt.market.worker_process import run_isolated
+                    deadline = None if self.max_runtime_seconds is None else started+self.max_runtime_seconds
+                    value, interruption = run_isolated(handler, task, self.queue, self.worker_id,
+                        deadline=deadline, stopping=self._stop.is_set, lease_lost=lease_lost)
+                    if interruption:
+                        if interruption == 'TASK_LEASE_LOST':
+                            return ident
+                        if interruption == 'WORKER_STOPPED' and self.queue.abandon(ident,attempt):
+                            return ident
+                        # A publication may already have committed. Retrying the
+                        # task checks its publication before writing again.
+                        self.queue.finish(ident,error_code=interruption,attempt=attempt)
+                        return ident
+                else:
+                    value = handler.execute(payload,context)
                 if not isinstance(value,ExecutionResult):
                     raise TypeError("HANDLER_RESULT_REQUIRED")
                 # A non-cooperative handler can return after its deadline.
