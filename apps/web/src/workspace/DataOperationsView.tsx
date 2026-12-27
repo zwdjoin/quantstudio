@@ -7,7 +7,7 @@ export function DataOperationsView({request,onOpenResearch}:{request:Request,onO
   const [data,D]=useState<any>(null),[error,E]=useState(''),[busy,B]=useState(false);
   const [time,T]=useState('16:30'),[zone,Z]=useState('Asia/Shanghai'),[backup,I]=useState('');
   const [expanded,X]=useState('');
-  const [detail,Detail]=useState<any>(null),[previous,Previous]=useState('');
+  const [detail,Detail]=useState<any>(null),[previous,Previous]=useState(''),[manifest,Manifest]=useState<any>(null);
   const [schema,Schema]=useState<any>(null),[schemaKind,SchemaKind]=useState('compare-raw');
   async function refresh(){const value=await request(base);D(value);}
   useEffect(()=>{
@@ -25,6 +25,10 @@ export function DataOperationsView({request,onOpenResearch}:{request:Request,onO
   }
   async function inspect(path:string){
     try{Detail(await request(base+path));E('')}catch(e){E(String(e))}
+  }
+  async function inspectManifest(version:string){
+    B(true);E('');Manifest(null);
+    try{Manifest(await request(base+'/versions/'+encodeURIComponent(version)+'/lineage'))}catch(e){E(String(e))}finally{B(false)}
   }
   if(!data?.enabled)return <section aria-label="数据运营"><h2>数据运营</h2>
     <p>{data?'运营服务未配置。请在本机启动已授权的运营程序。':'运营状态加载中'}</p>{error&&<p role="alert">{error}</p>}</section>;
@@ -63,9 +67,10 @@ export function DataOperationsView({request,onOpenResearch}:{request:Request,onO
       {expanded===task.task_id&&<pre>{JSON.stringify({result:task.result,events:detail?.events},null,2)}</pre>}
     </article>)}
     <h3>版本与备份</h3>{data.assets.version_page?.items.map((v:any)=><p key={v.version}>
-      {v.version.slice(0,16)} · {v.active?'活动版本':'历史版本'} {!v.active&&<>
+      {v.version.slice(0,16)} · {v.active?'活动版本':'历史版本'} <button disabled={busy} onClick={()=>void inspectManifest(v.version)}>查看 Manifest 与导入血缘</button> {!v.active&&<>
       <button disabled={busy} onClick={()=>void inspect('/versions/compare?'+new URLSearchParams({before:v.version,after:data.assets.version_page.active_version}))}>比较当前版本</button>
       <button disabled={busy} onClick={()=>{if(window.confirm('切换 Raw 活动版本？历史版本将保留。'))submit('LOCAL_ACTIVATE',{version:v.version,expected_active_version:data.assets.version_page.active_version})}}>切换版本</button></>}</p>)}
+    {manifest&&<section aria-label="版本 Manifest 与导入血缘"><h4>版本 Manifest 与导入血缘</h4><pre>{JSON.stringify(manifest,null,2)}</pre></section>}
     {detail?.before&&<pre>{JSON.stringify(detail,null,2)}</pre>}
     <button disabled={busy||!data.backup_enabled} onClick={()=>submit('LOCAL_BACKUP')}>创建独立备份</button>
     <label>备份 <select value={backup} onChange={e=>I(e.target.value)}><option value="">选择备份</option>

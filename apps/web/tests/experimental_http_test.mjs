@@ -104,6 +104,8 @@ try{
  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:/数据中心/}).click();
  const operations=page.getByRole('region',{name:'数据运营'});
  await operations.getByText('tdx-local',{exact:false}).first().waitFor();
+ const manifests=operations.getByRole('button',{name:'查看 Manifest 与导入血缘'});
+ if(await manifests.count()){const lineageResponse=page.waitForResponse(r=>r.url().includes('/api/v1/data-operations/versions/')&&r.url().endsWith('/lineage'));await manifests.first().click();assert.equal((await lineageResponse).status(),200,'Raw version lineage endpoint should be available');const lineage=page.getByRole('region',{name:'版本 Manifest 与导入血缘'});await lineage.waitFor();assert.match(await lineage.innerText(),/pit_eligible[\s\S]*false/,'Raw version lineage must preserve its current PIT-ineligible status')}
  const synced=page.waitForResponse(r=>r.url().endsWith('/data-operations/tasks')&&r.request().method()==='POST');
  await operations.getByRole('button',{name:'增量更新'}).click();
  assert.equal((await synced).status(),200);

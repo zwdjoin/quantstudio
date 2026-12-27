@@ -98,6 +98,23 @@ def install(app, work, config_path=None):
             return compare(ops.config["raw_root"], before, after)
         return await call(run)
 
+    @app.get("/api/v1/data-operations/versions/{version}/lineage")
+    async def version_lineage(version:str):
+        import re
+        if not re.fullmatch("[a-f0-9]{64}", version):
+            raise HTTPException(422, "CATALOG_QUERY_INVALID")
+        def run():
+            from pfrt.datasets.center_catalog import lineage
+            try:
+                return lineage(ops.config["raw_root"], version)
+            except ValueError as exc:
+                if str(exc) == "NO_VERSION":
+                    raise HTTPException(404, "CATALOG_VERSION_NOT_FOUND") from None
+                raise HTTPException(503, "CATALOG_UNAVAILABLE") from None
+            except Exception:
+                raise HTTPException(503, "CATALOG_UNAVAILABLE") from None
+        return await call(run)
+
     @app.get("/api/v1/data-operations/schema/{kind}")
     async def schema(kind:str):
         from .operations_schema import schema_view
