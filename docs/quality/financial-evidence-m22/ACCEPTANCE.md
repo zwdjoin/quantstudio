@@ -27,9 +27,11 @@
 
 签名证据可通过现有独立信任策略提供。即便有声明，Raw 观察不具备实验标准行情的逐区间指纹，不能据此授予研究执行权限。真实研究仍需完整证据、用途授权和现有执行快照门禁。
 
+本次 PIT 诊断显式选择交易所本地 15:30:00 作为假设策略决策时间，仅用于检查阻断，不代表历史可用时点。每个范围分别保存底层研究报告摘要和外层审计摘要，完整输出另有摘要。未验证 BAR 绑定时所有字段保持 NOT VERIFIED。
+
 ## 复现及安全
 
-运行 `PYTHONPATH=backend/src python scripts/acceptance/review_m22_financial_evidence.py --help` 查看参数。显式提供授权 Raw 根、版本、有限证券日期范围和仓库外私有输出。可选择经现有工具获取的候选公告目录，以及独立配置的签名证据包、策略和证据根。输出独占创建且权限 0600。默认不读取私有证据，不生成授权或签名。
+运行 `PYTHONPATH=backend/src python scripts/acceptance/review_m22_financial_evidence.py --help` 查看参数。显式提供授权 Raw 根、版本、有限证券日期范围和仓库外私有输出。启用 `--pit` 时必须提供 `--decision-time HH:MM:SS`。可选择经现有工具获取的候选公告目录，以及独立配置的签名证据包、策略和证据根。输出独占创建且权限 0600，禁止写入任何 Git 工作树或候选及证据目录。默认不读取私有证据，不生成授权或签名。
 
 `capture_calendar_notices.py` 和 `capture_m18_events.py` 仅获取公开来源，输出指定私有目录。历史发布时间缺失时保持空值。测试使用生成数据，不能代替真实准入。
 

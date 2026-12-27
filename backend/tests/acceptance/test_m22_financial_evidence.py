@@ -38,11 +38,12 @@ def test_raw_scope_and_missing_symbol_are_blocked(tmp_path):
     (source/"sh600000.day").write_bytes(DAY.pack(20250102,100,110,90,105,1000.,100,0))
     root=tmp_path/"raw"
     version=ingest(source,root)["version"]
-    report=audit_scope(root,version,"sh600000","2025-01-02","2025-01-03",pit=True)
+    report=audit_scope(root,version,"sh600000","2025-01-02","2025-01-03",pit=True,decision_time="15:30:00")
     assert report["eligibility"]=="BLOCKED"
     assert report["observation"]["records_in_range"]==1
     assert set(report["field_semantics"].values())=={"NOT VERIFIED"}
     assert report["authorization"]=="NOT VERIFIED"
+    assert report["decision_time"]=="15:30:00"
     assert not report["execution_allowed"] and not report["standard_allowed"]
     missing=audit_scope(root,version,"sz000001","2025-01-02","2025-01-03")
     assert missing["eligibility"]=="BLOCKED"
@@ -51,6 +52,10 @@ def test_raw_scope_and_missing_symbol_are_blocked(tmp_path):
         audit_scope(root,version,"600000","2025-01-02","2025-01-03")
     with pytest.raises(ValueError,match="AUDIT_RANGE"):
         audit_scope(root,version,"sh600000","2024-01-01","2025-12-31")
+    with pytest.raises(ValueError,match="AUDIT_DECISION_TIME"):
+        audit_scope(root,version,"sh600000","2025-01-02","2025-01-03",pit=True)
+    with pytest.raises(ValueError,match="AUDIT_DECISION_TIME"):
+        audit_scope(root,version,"sh600000","2025-01-02","2025-01-03",decision_time="15:30:00")
 
 
 def test_notice_candidate_cannot_authorize_history(tmp_path):
@@ -78,6 +83,47 @@ def test_cli_private_output_is_exclusive(tmp_path):
     result=subprocess.run(args,capture_output=True,text=True,check=True)
     assert json.loads(result.stdout)["eligibility"]=={"BLOCKED":1}
     assert output.stat().st_mode&0o777==0o600
+    body=json.loads(output.read_text())
+    from pfrt.datasets.trust_registry import digest
+    assert body["output_sha256"]==digest({k:v for k,v in body.items() if k!="output_sha256"})
     before=output.read_bytes()
     assert subprocess.run(args,capture_output=True).returncode!=0
     assert output.read_bytes()==before
+
+
+def test_unbound_bar_claims_cannot_verify_fields(tmp_path,monkeypatch):
+    from pfrt.datasets import financial_evidence_audit as audit
+    source=tmp_path/"source";source.mkdir()
+    (source/"sh600000.day").write_bytes(DAY.pack(20250102,100,110,90,105,1000.,100,0))
+    root=tmp_path/"raw";version=ingest(source,root)["version"]
+    monkeypatch.setattr(audit,"evaluate",lambda *a,**k:dict(
+        results=[dict(status="PASS",dimensions={"BAR":{"status":"PASS"}})],
+        gaps=[{"dependency":"BAR_FINGERPRINT"}],warnings=[],report_sha256="b"*64))
+    result=audit.audit_scope(root,version,"sh600000","2025-01-02","2025-01-03")
+    assert result["eligibility"]=="BLOCKED" and result["bar_binding"]=="NOT VERIFIED"
+    assert set(result["field_semantics"].values())=={"NOT VERIFIED"}
+    from pfrt.datasets.trust_registry import digest
+    assert result["audit_sha256"]==digest({k:v for k,v in result.items() if k!="audit_sha256"})
+    assert result["research_report_sha256"]=="b"*64
+
+
+def test_cli_rejects_worktree_and_evidence_outputs(tmp_path):
+    private=tmp_path/"private";private.mkdir(mode=0o700)
+    worktree=private/"worktree";worktree.mkdir(mode=0o700)
+    (worktree/".git").write_text("gitdir: example")
+    candidates=private/"candidates";candidates.mkdir(mode=0o700)
+    script=Path(__file__).resolve().parents[3]/"scripts/acceptance/review_m22_financial_evidence.py"
+    common=[sys.executable,str(script),"--authorized-local","--raw-root",str(tmp_path/"raw"),
+            "--version","a"*64,"--case","sh600000,2025-01-02,2025-01-03"]
+    result=subprocess.run(common+["--private-output",str(worktree/"report.json")],capture_output=True)
+    assert result.returncode and not (worktree/"report.json").exists()
+    result=subprocess.run(common+["--private-output",str(candidates/"report.json"),
+                                 "--candidate-directory",str(candidates)],capture_output=True)
+    assert result.returncode and not (candidates/"report.json").exists()
+    bundle=private/"bundle";policy=private/"policy";bundle.touch();policy.touch()
+    result=subprocess.run(common+["--private-output",str(candidates/"report.json"),
+        "--evidence-bundle",str(bundle),"--evidence-policy",str(policy),"--evidence-root",str(candidates)],
+        capture_output=True)
+    assert result.returncode and not (candidates/"report.json").exists()
+    result=subprocess.run(common+["--private-output",str(private/"report.json"),"--pit"],capture_output=True)
+    assert result.returncode and not (private/"report.json").exists()

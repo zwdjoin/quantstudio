@@ -12,6 +12,7 @@ from .evidence_registry import Scope
 from .official_calendar import get_notice, compare_observations
 from .research_scope import evaluate
 from .tdx_real import read_raw_symbol
+from .trust_registry import digest
 
 MARKETS = {"sh":"XSHG", "sz":"XSHE", "bj":"XBSE"}
 
@@ -99,13 +100,15 @@ def plan_comparison(exchange, start, end, dates):
 
 
 def audit_scope(raw_root, version, symbol, start, end, *, registry=None, sources=None, catalog=None,
-                pit=False, candidates=()):
+                pit=False, decision_time=None, candidates=()):
     if not isinstance(symbol,str) or not re.fullmatch(r"(sh|sz|bj)[0-9]{6}",symbol):
         raise ValueError("AUDIT_SYMBOL")
     from .security_history import bounds
     first, after=bounds(start,end)
     if (after-first).days > 366:
         raise ValueError("AUDIT_RANGE")
+    if pit and decision_time is None or not pit and decision_time is not None:
+        raise ValueError("AUDIT_DECISION_TIME")
     scope=Scope("TDX_LOCAL","raw",version)
     exchange=MARKETS[symbol[:2]]
     try:
@@ -119,7 +122,7 @@ def audit_scope(raw_root, version, symbol, start, end, *, registry=None, sources
         **{"from":start,"until":after.isoformat()})]),start=start,end=end,markets=[exchange],
         security_types=["EQUITY","ETF","FUND","INDEX","OTHER"],frequency="DAY",
         fields=["open","high","low","close","volume","turnover"],price_basis="RAW",
-        pit=pit,decision_time="16:00:00" if pit else None,data_version=version,
+        pit=pit,decision_time=decision_time,data_version=version,
         dependencies=dict(mode="BACKTEST",required=["actions","suspensions"],optional=[],conditional={}))
     # Raw observations do not contain normalized bar fingerprints. Therefore
     # signed BAR assertions cannot be accepted as bound to these observations.
@@ -132,23 +135,21 @@ def audit_scope(raw_root, version, symbol, start, end, *, registry=None, sources
     # or that the file belongs to this historical instrument.
     candidate_observations=[dict(event,raw_date_observed=event.get("effective_date") in dates)
                             for event in notices]
+    # This Raw-only diagnostic cannot reproduce the normalized experimental BAR
+    # fingerprints required by the signed review. Never promote field claims
+    # merely because their signatures and interval coverage passed.
     fields={field:"NOT VERIFIED" for field in
             ("trade_date","open","high","low","close","volume","turnover","price_basis")}
-    if result["dimensions"]["BAR"]["status"]=="PASS" and catalog is not None:
-        from .security_history import evaluate_security_history
-        events,coverages=catalog.security_history_evidence(scope)
-        review=evaluate_security_history(instrument=symbol,exchange=exchange,version=version,
-            start=start,end=end,fields=("open","high","low","close","volume","turnover"),
-            price_basis="RAW",events=[e for e in events if e.get("instrument")==symbol],
-            coverages=[c for c in coverages if c.get("instrument")==symbol],scope=scope,
-            registry=registry,sources=sources or {},domains=["BAR"])
-        fields.update(review["research_assessment"].get("field_status", {}))
-    return dict(symbol=symbol,start=start,end=end,scope_version=version,
+    eligibility=result["status"]
+    if eligibility=="PASS":
+        eligibility="BLOCKED"
+    body=dict(symbol=symbol,start=start,end=end,scope_version=version,
         observation=observed,structural_counts=counts,
         planned_calendar=plan_comparison(exchange,start,end,dates),
         notice_candidates=candidate_observations,
-        eligibility=result["status"],dimensions=result["dimensions"],
-        gaps=report["gaps"],warnings=report["warnings"],report_sha256=report["report_sha256"],
+        eligibility=eligibility,dimensions=result["dimensions"],bar_binding="NOT VERIFIED",
+        gaps=report["gaps"],warnings=report["warnings"],research_report_sha256=report["report_sha256"],
         field_semantics=fields,
         authorization="VERIFIED" if sources and "TDX_LOCAL" in sources else "NOT VERIFIED",
-        pit_requested=pit,execution_allowed=False,standard_allowed=False)
+        pit_requested=pit,decision_time=decision_time,execution_allowed=False,standard_allowed=False)
+    return body|{"audit_sha256":digest(body)}
