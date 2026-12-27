@@ -46,7 +46,7 @@ def private_config(path):
             raise PermissionError("OPERATIONS_CONFIG_PRIVATE")
         value = json.load(f)
     required = {"source", "raw_root", "queue", "raw_grant"}
-    optional = {"backup_root", "restore_root", "evidence_bundle", "evidence_policy", "evidence_root"}
+    optional = {"backup_root", "restore_root", "evidence_bundle", "evidence_policy", "evidence_root", "provider_management_db"}
     if not isinstance(value, dict) or not required <= set(value) or set(value) - required - optional:
         raise ValueError("OPERATIONS_CONFIG")
     config = {k: external_root(v) for k, v in value.items()}
@@ -54,7 +54,7 @@ def private_config(path):
     for protected in (path, config["raw_grant"], config.get("evidence_bundle"),
                       config.get("evidence_policy"), config.get("evidence_root")):
         separate_roots(config["queue"], protected)
-    for key in ("queue", "raw_grant", "evidence_bundle", "evidence_policy", "evidence_root"):
+    for key in ("queue", "raw_grant", "evidence_bundle", "evidence_policy", "evidence_root", "provider_management_db"):
         if key in config:
             separate_roots(config[key], config["source"], config["raw_root"], config.get("backup_root"),
                            config.get("restore_root"))
@@ -67,6 +67,11 @@ def private_config(path):
 
 
 def authorize(config):
+    if config.get("provider_management_db"):
+        from .provider_management import ProviderManagement
+        manager = ProviderManagement(config["provider_management_db"], tdx_source=config["source"])
+        if not manager.allowed("tdx-local"):
+            raise PermissionError("PROVIDER_DISABLED")
     return require_raw(load_scoped_registry(config["raw_grant"], config["source"]))
 
 

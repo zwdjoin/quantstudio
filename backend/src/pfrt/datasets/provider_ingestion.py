@@ -47,6 +47,8 @@ def validate(payload, catalog, enabled):
         raise PermissionError('PROVIDER_DISABLED')
     request=DataRequest(payload['dataset'],tuple(sorted(instruments)),payload['start'],payload['end'],payload['frequency'],batch_size=payload['batch_size'])
     registry, policy, _=catalog
+    guard=getattr(registry,'management_guard',None)
+    if guard:guard(payload['provider'],request.batch_size)
     grant=registry.require(payload['provider'],request.dataset,request.frequency,'read')
     if grant.raw_retention_allowed is not True:raise PermissionError('RAW_RETENTION_NOT_AUTHORIZED')
     if not callable(getattr(registry._entries[payload['provider']].provider,'verify_complete',None)):
