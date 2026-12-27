@@ -11,6 +11,8 @@ This ledger distinguishes code checks from formal requirement acceptance. Only s
 | Data trust | Explicit source, license, quality, version, as-of and failure state; no Demo fallback after API failure | Must be checked per workflow |
 | Tauri | Rust build and runtime smoke check | Rust/Cargo 1.101 installed in workspace; `cargo check --locked` blocked because GLib/GTK/WebKit development libraries are absent and the environment has no sudo; desktop OS acceptance still requires native hosts |
 | Security / permissions | Loopback authentication, authorization, safe local file boundary, logging and provider/license gates | Existing controls must be preserved; no broad security re-acceptance claimed |
-| PR / CI | Pushed branch, formal review, required CI and protected merge state | Draft PR #119 is open; the initial CI check was running at resume. New QC workspace check was added to workflow; updated CI result is pending. |
+| PR / CI | Pushed branch, formal review, required CI and protected merge state | Draft PR #119 remains open. CI run `52138739855` failed only at the experimental HTTP browser step after all preceding checks passed; local root cause fixes now pass the full browser test. CI must rerun after push. |
 
 For each new run, record exact command, exit status, environment, fixture scope and result here. Do not reuse historical PASS as current branch evidence. A synthetic pass does not accept real-data, complete PIT, Standard, production, macOS or Windows requirements.
+
+Latest branch checks: `npm run build` passed (existing >500 kB main bundle warning); API Dashboard, QC workspace, API security-master handoff, experimental HTTP browser, data/QC contract and workspace-state matrix checks passed with synthetic fixtures. The experimental browser test now reserves per-run ports and explicitly selects API mode for Worker UI and Demo mode for the separate factor prototype.

@@ -1,6 +1,7 @@
 import {chromium} from 'playwright-core';
 import {browserExecutable} from './browser_executable.mjs';
 import {spawn} from 'node:child_process';
+import {createServer} from 'node:net';
 import {randomBytes} from 'node:crypto';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -11,7 +12,8 @@ import assert from 'node:assert/strict';
 
 const root=resolve(fileURLToPath(new URL('../../..',import.meta.url)));
 const temp=await mkdtemp(join(tmpdir(),'qs-experimental-test-'));
-const apiPort=Number(process.env.EXPERIMENTAL_API_PORT||8795),webPort=Number(process.env.EXPERIMENTAL_WEB_PORT||5195);
+async function unusedPort(){return await new Promise((resolve,reject)=>{const server=createServer();server.once('error',reject);server.listen(0,'127.0.0.1',()=>{const address=server.address();server.close(error=>error?reject(error):resolve(address.port))})})}
+const apiPort=Number(process.env.EXPERIMENTAL_API_PORT||await unusedPort()),webPort=Number(process.env.EXPERIMENTAL_WEB_PORT||await unusedPort());
 const api='http://127.0.0.1:'+apiPort,web='http://127.0.0.1:'+webPort;
 const code=randomBytes(32).toString('hex');
 const env={...process.env,PFRT_NATIVE_TOKEN:randomBytes(32).toString('hex'),PFRT_WEB_ENROLLMENT:code,
@@ -23,7 +25,7 @@ let browser;
 try{
  const server=start(process.env.PFRT_PYTHON||'python3',[join(root,'backend/tests/center/serve_experimental_fixture.py'),
    '--root',temp,'--port',String(apiPort),'--web-port',String(webPort)],root);
- const vite=start('npm',['run','dev','--','--port',String(webPort),'--strictPort'],join(root,'apps/web'));
+ const vite=start(process.execPath,[join(root,'apps/web/node_modules/vite/bin/vite.js'),'--host','127.0.0.1','--port',String(webPort),'--strictPort'],join(root,'apps/web'));
  await wait(api+'/api/v1/experimental/versions',server);await wait(web,vite);
  browser=await chromium.launch({headless:true,executablePath:browserExecutable(),args:['--no-sandbox']});
  const context=await browser.newContext();
@@ -98,6 +100,7 @@ try{
  await page.getByLabel('真实实验成交额').waitFor();
  await page.getByLabel('MA5 / MA10 / MA20').uncheck();await page.getByLabel('MA5 / MA10 / MA20').check();
  await page.getByText('版本质量与来源').click();
+ await page.getByLabel('业务数据模式').selectOption('api');
  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:/数据中心/}).click();
  const operations=page.getByRole('region',{name:'数据运营'});
  await operations.getByText('tdx-local',{exact:false}).first().waitFor();
@@ -110,6 +113,7 @@ try{
  assert.equal((await schedule).status(),200);
  await operations.getByRole('button',{name:'查看脱敏结构'}).click();
  await operations.getByText('INSPECTED',{exact:false}).waitFor();
+ await page.getByLabel('业务数据模式').selectOption('demo');
  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:/策略实验室/}).click();
  const factors=page.getByRole('region',{name:'因子研究'});
  const defined=page.waitForResponse(r=>r.url().endsWith('/factor-research/evaluate'));
@@ -124,5 +128,6 @@ try{
 }finally{
  if(browser)await browser.close();
  for(const child of children)child.kill('SIGTERM');
- await delay(500);await rm(temp,{recursive:true,force:true});
+ await delay(500);for(const child of children)if(child.exitCode===null)child.kill('SIGKILL');
+ await rm(temp,{recursive:true,force:true});
 }
