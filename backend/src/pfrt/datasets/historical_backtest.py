@@ -8,7 +8,7 @@ from .model import day
 from .pit_replay import replay, ReplayRecord
 from .standard_preview import preview_bar
 from .trust_registry import digest
-from pfrt.backtest import _simulate_single_asset
+from pfrt.backtest import _simulate_single_asset, _money
 
 RULE = "historical-research-v1"
 MAX_SESSIONS = 60
@@ -37,7 +37,8 @@ def evaluate_dependencies(declarations, *, instrument, start, end, scope, regist
     return results
 
 
-def historical_backtest(*, spec, records, scope, registry, authorized_sources):
+def historical_backtest(*, spec, records, scope, registry, authorized_sources,
+                        parameters=None, execution_guard=False):
     """Execute a signed catalog run using information visible at each close.
 
     Calendar and action coverage must be independently reviewed. This model
@@ -54,6 +55,13 @@ def historical_backtest(*, spec, records, scope, registry, authorized_sources):
     proof = registry.verified(scope, "PIT", spec.get("run_id", ""))
     if not proof or proof["details"].get("backtest_sha256") != digest(spec):
         return blocked("BACKTEST_SPEC_EVIDENCE")
+    signed_spec_hash = digest(spec)
+    if parameters is not None:
+        if not execution_guard or not isinstance(parameters, dict) or set(parameters) - {
+                "formula", "initial_cash", "quantity", "commission_per_fill",
+                "slippage_bps", "buy_fee_bps", "sell_fee_bps"}:
+            return blocked("BACKTEST_PARAMETERS")
+        spec = spec | parameters
     try:
         instrument = spec["instrument"]
         start, end = day(spec["start"]), day(spec["end"])
@@ -79,8 +87,26 @@ def historical_backtest(*, spec, records, scope, registry, authorized_sources):
                     or d.get("end") != end or d.get("complete") is not True
                     or d.get("coverage_sha256") != digest(content)):
                 return blocked(kind + "_COVERAGE_UNKNOWN")
-        if spec["actions"] != []:
+        if not execution_guard and spec["actions"] != []:
             return blocked("CORPORATE_ACTION_MODEL_UNSUPPORTED")
+        actions = spec["actions"]
+        if not isinstance(actions, list) or len(actions) > MAX_SESSIONS:
+            return blocked("CORPORATE_ACTION_MODEL_UNSUPPORTED")
+        if execution_guard:
+            decisions = {s["date"]:timestamp(s["decision_at"]) for s in sessions}
+            ids = set()
+            for action in actions:
+                if (not isinstance(action, dict) or set(action) != {"id", "type", "record_date",
+                        "ex_date", "pay_date", "net_cash_per_share", "available_at"}
+                        or action["type"] != "CASH_DIVIDEND" or not isinstance(action["id"], str)
+                        or action["id"] in ids):
+                    return blocked("CORPORATE_ACTION_MODEL_UNSUPPORTED")
+                ids.add(action["id"])
+                record, ex, pay = (day(action[k]) for k in ("record_date", "ex_date", "pay_date"))
+                if (record not in decisions or ex not in decisions or not record < ex <= pay
+                        or timestamp(action["available_at"]) > decisions[record]):
+                    return blocked("CORPORATE_ACTION_TIMING")
+                _money(action["net_cash_per_share"], "DIVIDEND_AMOUNT", positive=True)
         if sessions[0]["date"] != start or sessions[-1]["date"] != end:
             return blocked("CALENDAR_RANGE")
         indexed = {}
@@ -107,6 +133,9 @@ def historical_backtest(*, spec, records, scope, registry, authorized_sources):
             if (len(identities) != 1 or identities[0].get("security_type") != "EQUITY"
                     or identities[0].get("currency") != "CNY"
                     or identities[0].get("market_id") not in ("SSE", "SZSE", "BSE")):
+                return blocked("BACKTEST_IDENTITY_SCOPE")
+            if execution_guard and identities[0]["market_id"] != {
+                    "sh":"SSE", "sz":"SZSE", "bj":"BSE"}.get(instrument[:2]):
                 return blocked("BACKTEST_IDENTITY_SCOPE")
             selected = [r for r in report["selected"] if r["domain"] == "BAR"
                         and r["payload"]["instrument_id"] == instrument and r["payload"]["trade_date"] == d]
@@ -139,6 +168,15 @@ def historical_backtest(*, spec, records, scope, registry, authorized_sources):
                     if key not in session:
                         return blocked("EXECUTION_RULES_UNKNOWN")
                     bar[key] = session[key]
+                if execution_guard:
+                    open_at = timestamp(session["open_at"])
+                    if (open_at.astimezone(ZoneInfo("Asia/Shanghai")).date().isoformat() != d
+                            or open_at >= at or timestamp(session["open_price_available_at"]) != open_at
+                            or timestamp(session["rules_available_at"]) > open_at
+                            or Decimal(str(session["open_price"])) != Decimal(str(bar["open"]))):
+                        return blocked("OPEN_PRICE_EVIDENCE")
+                    for key in ("open_at", "open_available_quantity"):
+                        bar[key] = session[key]
             bars.append(bar)
             lineage.append({"date": d, "replay_sha256": report["sha256"],
                             "bar_records": selected[0]["records"] if selected else []})
@@ -146,7 +184,8 @@ def historical_backtest(*, spec, records, scope, registry, authorized_sources):
             formula=spec["formula"], initial_cash=spec["initial_cash"], quantity=spec["quantity"],
             commission_per_fill=spec["commission_per_fill"], version=scope.version,
             as_of=spec["as_of"], _historical=True, slippage_bps=spec["slippage_bps"],
-            buy_fee_bps=spec["buy_fee_bps"], sell_fee_bps=spec["sell_fee_bps"])
+            buy_fee_bps=spec["buy_fee_bps"], sell_fee_bps=spec["sell_fee_bps"],
+            _execution_guard=execution_guard, _cash_actions=actions if execution_guard else ())
         peak = Decimal(result["initial_cash"])
         drawdown = Decimal(0)
         for mark in result["equity_curve"]:

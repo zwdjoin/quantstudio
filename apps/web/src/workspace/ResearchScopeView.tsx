@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from 'react';
+import {ResearchRunPanel} from './ResearchRunPanel';
 type Request=(path:string,body?:unknown,method?:string,signal?:AbortSignal)=>Promise<any>;
 const base='/api/v1/experimental/research-scopes';
 function nextDay(d:string) {const x=new Date(d+'T00:00:00Z');return Number.isNaN(x.valueOf())?'':new Date(x.valueOf()+86400000).toISOString().slice(0,10);}
@@ -72,7 +73,7 @@ export function ResearchScopeView({request,version,symbol,onEvidence}:{request:R
     }catch(e){Q(String(e));}finally{L(false);}
   }
   const pools=history.filter((s,i)=>history.findIndex(x=>x.universe_version===s.universe_version)===i);
-  return <section><h3>研究范围工作台</h3><p>范围评估只提供证据结论，执行权限保持关闭。</p>
+  return <section><h3>研究范围工作台</h3><p>范围评估提供证据结论，回测需另行通过快照和执行定义检查。</p>
     <fieldset disabled={busy} onChange={changed}><legend>研究范围</legend>
       <label>证券池类型 <select value={kind} onChange={e=>K(e.target.value)}>
         {['CUSTOM','CURRENT','HISTORICAL','HISTORICAL_WITH_DELISTED','HISTORICAL_INDEX'].map(v=><option key={v}>{v}</option>)}</select></label>
@@ -120,5 +121,6 @@ export function ResearchScopeView({request,version,symbol,onEvidence}:{request:R
       {history.map(s=><option key={s.snapshot_id} value={s.snapshot_id}>{s.snapshot_id.slice(0,12)}</option>)}</select></label>
     <button disabled={!snapshot||!other||busy} onClick={async()=>{try{C(await request(base+'/compare?'+new URLSearchParams({left:other,right:snapshot})));}catch(e){Q(String(e));}}}>比较快照</button>
     {compare&&<pre>{JSON.stringify(compare,null,2)}</pre>}
+    <ResearchRunPanel request={request} snapshot={snapshot} status={report?.status||""}/>
   </section>;
 }
