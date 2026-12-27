@@ -82,3 +82,18 @@ def test_private_append_only_results(monkeypatch,tmp_path):
     assert path.stat().st_mode & 0o077 == 0
     path.write_text('{"result_hash":"wrong"}')
     with pytest.raises(ValueError,match="INTEGRITY"):store.get(rid)
+
+
+def test_saved_run_reproduction_is_bound_and_rechecks_evidence(monkeypatch):
+    args, _, _ = setup_case(monkeypatch)
+    saved = execution.execute_research(**args)
+    kwargs = {k: args[k] for k in ("snapshot", "store", "registry", "sources", "catalog")}
+    report = execution.reproduce_run(saved, **kwargs)
+    assert report["status"] == "MATCH"
+    assert report["independent_implementation"] is False
+    altered = deepcopy(saved)
+    altered["parameters"]["quantity"] = 200
+    with pytest.raises(ValueError, match="INTEGRITY"):
+        execution.reproduce_run(altered, **kwargs)
+    monkeypatch.setattr(execution, "evaluate", lambda *a, **k: {"status": "BLOCKED"})
+    assert execution.reproduce_run(saved, **kwargs)["status"] == "BLOCKED"
