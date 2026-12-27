@@ -239,6 +239,8 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  install_experimental(app,experimental_real_root,work,evidence_registry,source_registry,research_catalog,historical_event_dir,research_snapshot_dir)
  from .data_operations import install as install_data_operations
  install_data_operations(app,work,operations_config)
+ from .factor_research import install as install_factor_research
+ install_factor_research(app,work,preferences)
  @app.exception_handler(ValueError)
  async def bad(req,exc):
   code=str(exc)
