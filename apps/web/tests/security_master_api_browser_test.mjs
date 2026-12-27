@@ -81,6 +81,8 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('.prototype-market-chart .market-subchart').length === 4 || Boolean(document.querySelector('.prototype-market-chart .data-status.state-error')), null, { timeout: 10000 });
   assert.equal(await page.locator('.prototype-market-chart .data-status.state-error').count(), 0, await page.locator('.prototype-market-chart').innerText());
   await page.getByText('API 主数据 · synthetic validation dataset').waitFor();
+  await page.getByLabel('API 图表指标').waitFor();
+  assert.equal(await page.getByLabel('Demo 图表指标').count(),0,'API market controls must not be labeled as Demo');
   assert.equal(await page.locator('.prototype-market-chart .market-subchart').count(), 4, 'API bars should populate the existing four-chart workspace');
   await page.getByRole('button',{name:'在研究中心使用此证券'}).click();
   await page.getByLabel('研究证券范围').waitFor();

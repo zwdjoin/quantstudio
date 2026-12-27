@@ -10,6 +10,7 @@
 - Dashboard checkpoint: API mode now has a separate version-bound snapshot view that queries up to 20 master records and daily bars, computes breadth only from that bounded sample, supports API master search, and writes/removes API watchlist entries. Demo-only news/activity/industry cards are absent in API mode; the global API notification affordance is disabled and labeled unavailable.
 - Cross-workspace checkpoint: the API Market workspace now opens API Research with the selected stable `instrument_id` and its master-data version prefilled. The browser regression exercises Dashboard search → Market bars/watchlist → Research context and checks both fields. No new pool-write API was invented; research still uses its existing bounded screening/run APIs.
 - Strategy/QC checkpoint: the existing API backtest workspace receives the same instrument/version; its QC handoff reloads the requested security identity in that version and prefills QC's instrument plus matching data version. This keeps the report explicitly scoped and still requires a separate user-submitted check.
+- Market copy checkpoint: the API chart's indicator control is now labeled `API 图表指标`; the browser contract asserts API and Demo controls are distinguishable while keeping the same bounded indicator calculations.
 
 ## Workspace status
 
@@ -31,6 +32,7 @@ Cloud runs will use only fixed synthetic fixtures. No local TDX records, derived
 - `npm ci --cache /workspace/quantstudio/.npm-cache` — passed; 27 Web packages installed. npm reported one unapproved `esbuild` install script; Vite build nevertheless completed.
 - `npm run build` (apps/web) — passed; TypeScript and Vite production build. Existing chunk warning: main JS about 686 kB (>500 kB threshold).
 - `npm run test:security-master:api` (apps/web) — current branch checks Dashboard → Market → Research → Strategy → QC context handoff and verifies stable instrument ID plus selected data version at each transition.
+- `npm run build` and `npm run test:security-master:api` rerun after the API/Demo chart-label correction — passed; Vite still reports the existing >500 kB main bundle warning.
 - `npm run test:qc:workspace` (apps/web) — passed; synthetic UI report run, history/detail, UNDETERMINED evidence and API failure isolation.
 - `npm run test:dashboard:api` (apps/web) — passed; synthetic versioned master search and daily-bar sample, saved API watchlist, and Demo-card isolation.
 - `node tests/data_qc_contract_test.mjs` (apps/web) — passed; synthetic service requests validate versions/calendars/report provenance, history, detail, and errors.
