@@ -11,8 +11,8 @@ const report={dataset_version:version,source:'synthetic-m11',classification:'SYN
 await page.route('http://127.0.0.1:8785/api/v1/**',async route=>{
   const url=new URL(route.request().url()),path=url.pathname;
   if(path.endsWith('/versions'))return route.fulfill({json:{versions:[{version,source:'synthetic-m11',license:'project-test-only',quality_status:'VALIDATED_SYNTHETIC',synthetic:true}],returned_count:1}});
-  if(path.endsWith('/data-center/calendars'))return route.fulfill({json:{items:[{calendar_id:'SSE-CN-EQUITY',version:'calendar-syn-1',market:'SSE',asset_type:'equity',start:'2024-01-01',end:'2024-12-31',evidence_status:'SYNTHETIC'}]}});
-  if(path.endsWith('/data-center/quality/reports')&&route.request().method()==='POST'){reportCalls++;if(failReport){failReport=false;return route.fulfill({status:503,json:{detail:'QUALITY_UNAVAILABLE'}})}reports=[{id:reportId,checked_at:report.checked_at}];return route.fulfill({json:{id:reportId,report}})}
+  if(path.endsWith('/data-center/calendars'))return route.fulfill({json:{items:[{calendar_id:'SSE-CN-EQUITY',version:'calendar-syn-1',market:'SSE',asset_type:'equity',start:'2024-01-01',end:'2024-12-31',evidence_status:'SYNTHETIC'},{calendar_id:'SSE-CN-EQUITY',version:'calendar-syn-2',market:'SSE',asset_type:'equity',start:'2025-01-01',end:'2025-12-31',evidence_status:'SYNTHETIC'}]}});
+  if(path.endsWith('/data-center/quality/reports')&&route.request().method()==='POST'){reportCalls++;if(failReport){failReport=false;return route.fulfill({status:503,json:{detail:'QUALITY_UNAVAILABLE'}})}const request=JSON.parse(route.request().postData()||'{}');reports=[{id:reportId,checked_at:report.checked_at}];return route.fulfill({json:{id:reportId,report:{...report,calendar_version:request.calendar_version}}})}
   if(path.endsWith('/data-center/quality/reports'))return route.fulfill({json:{items:reports}});
   if(path.endsWith('/data-center/quality/reports/'+reportId))return route.fulfill({json:report});
   if(path.endsWith('/data-operations'))return route.fulfill({json:{enabled:false}});
@@ -23,10 +23,12 @@ try{
  await page.getByLabel('业务数据模式').selectOption('api');
  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:/验证中心/}).click();
  await page.getByRole('button',{name:'生成质量报告'}).waitFor();
+ await page.getByLabel('交易日历').selectOption({label:'SSE · equity · calendar-syn-2 · SYNTHETIC'});
  await page.getByRole('button',{name:'生成质量报告'}).click();
  const result=page.getByRole('region',{name:'日历质量报告'});
  await result.getByText('SYNTHETIC_CENTER ·', {exact:false}).first().waitFor();
  await result.getByText(/无法判定 3/).waitFor();
+ assert.match(await result.locator('b').innerText(),/calendar-syn-2/,'report must preserve the selected calendar version');
  await page.getByRole('region',{name:'质量报告历史'}).getByRole('button').click();
  await result.getByText(/缺失 1/).waitFor();
  failReport=true;await page.getByRole('button',{name:'生成质量报告'}).click();
