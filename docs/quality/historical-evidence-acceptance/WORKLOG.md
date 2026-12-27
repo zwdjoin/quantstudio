@@ -124,3 +124,11 @@ M1.5 定向验收：`PYTHONPATH=backend/src:. .venv311/bin/pytest -q backend/tes
 新增公开脱敏记录 [M1.5 第二阶段验收](../data-inventory/M1.5-SECOND-STAGE-IDENTITY-AND-SEMANTICS.md)。来源原件、完整指纹、证券逐行明细和差异报告仅在本机 owner-only 目录。新增测试覆盖历史资料导出解析及其“不提升证券简称身份”的边界；完整测试、差异审查、提交和 PR 结果在后续追加，不覆盖上述历史证据。
 
 第二阶段本地回归完成：来源映射定向 11 passed；完整 acceptance 59 passed、11 subtests passed；M1.2 32 passed；financial driver 385 passed（`complete=false`、`external_release_allowed=false`）；research 15、backtest 9、Level 2 12、Level 2B 31、Center/Evidence 40 passed。Web review build、Chrome mock preview、HTTP import/restart、Worker/备份恢复、研究与 experimental HTTP、security-master API 浏览器契约均 PASS。HTTP 回归以 `PFRT_PYTHON=.venv311/bin/python` 执行；默认系统 Python 3.9 不兼容，重跑后通过。Level 2 完成耗时约 75 秒。`git diff --check` PASS。Web 既有 JS chunk >500 kB 警告及 FastAPI `on_event` 弃用告警仍存在，未扩大本阶段改动去处理。
+
+## M1.6 历史数据可信度与研究准入（2026-12-27）
+
+以 main `4b7e1b703258d9c9d06087d8fc08e4357d4d1c53` 为基线，复用 PR #99–#103 的 Raw、证券候选、字段证据、日历、公司行为、PIT 和研究准入实现。新增私有只读复核工具 `scripts/acceptance/review_m16_identity_candidates.py`，对 M1.5 12,282 个候选逐项分类；123 个冲突均为弱文件市场提示与来源市场相反（106 SSE hint/SZSE source，17 SZSE hint/SSE source），38 个上市日前对象为 1 ETF、37 FUND（7 个提前 8–90 天、31 个超过 90 天），4,401 个 UNKNOWN 全部没有已取得当前结构化来源候选。没有身份提升，Raw 和隔离记录未改动。逐证券复核输出保存于仓库外 0700 目录，文件为 0600。
+
+使用 SSE、SZSE 官方网站行情端点只读抽查 6 个证券样本（股票、ETF、指数；两市场），与 Raw 共 19,368 个交集日。价格候选缩放在不同类型间有差异；SSE 指数/早期量额及 SZSE ETF 量字段仍有不一致。响应结构/单位没有足够公开 TDX `.day` 格式证据，因此保留候选口径，不建立全市场单位结论。上交所参考对照中，sh600000 的 OHLC 显示精度边界内分别为 O/H/L 6,452、C 6,451；成交量精确匹配 5,755；成交额在 float32 半 ULP 内 6,436。六个样本细项见 `docs/quality/data-inventory/M1.6-HISTORICAL-TRUST-AND-RESEARCH-ADMISSION.md`；原始响应指纹和逐证券差异仅在本机。
+
+当前完整交易日历、证券生命周期、公司行为/复权、历史首次可用时间仍 NOT VERIFIED；严格 PIT BLOCKED。无真实 `VERIFIED_RESEARCH` 候选（0）；Standard、严格 PIT、实盘继续关闭。`PYTHONPATH=backend/src:backend/tests/center:backend/tests/market:. .venv311/bin/pytest -q backend/tests` 为 578 passed、71 subtests passed、264 既有 FastAPI `on_event` deprecation warnings；初次未加入两个测试子目录的 PYTHONPATH 时，两个跨目录测试模块收集失败，按项目现有测试导入方式重跑完整套件通过。`./.venv311/bin/python scripts/financial_test_driver.py /tmp/quantstudio-m16-financial.json` 为 385 passed，driver 保持既有 `complete=false`、`external_release_allowed=false`。新私有审计工具定向测试 4 passed。PR/CI 状态将在创建后补录。
