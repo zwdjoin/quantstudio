@@ -3,23 +3,34 @@
 from __future__ import annotations
 
 import argparse
+import http.client
 import hashlib
 import json
 import os
 from pathlib import Path
 import urllib.parse
 import urllib.request
+import time
 from datetime import datetime, timezone
 
 
 def _fetch(url: str, referer: str) -> tuple[bytes, dict, str]:
-    request = urllib.request.Request(url, headers={
-        "User-Agent": "Mozilla/5.0 QuantStudio local evidence collector",
-        "Accept": "application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/html,*/*",
-        "Referer": referer,
-    })
-    with urllib.request.urlopen(request, timeout=40) as response:
-        return response.read(), dict(response.headers), response.geturl()
+    last_error = None
+    for attempt in range(3):
+        request = urllib.request.Request(url, headers={
+            "User-Agent": "Mozilla/5.0 QuantStudio local evidence collector",
+            "Accept": "application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/html,*/*",
+            "Referer": referer,
+        })
+        try:
+            with urllib.request.urlopen(request, timeout=40) as response:
+                payload = response.read()
+                return payload, dict(response.headers), response.geturl()
+        except (OSError, urllib.error.URLError, http.client.IncompleteRead) as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(0.5 * (attempt + 1))
+    raise RuntimeError("PUBLIC_SOURCE_FETCH_FAILED") from last_error
 
 
 def _create(path: Path, content: bytes) -> None:
@@ -75,6 +86,88 @@ def main() -> int:
         "url": final, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data),
         "content_type": headers.get("Content-Type"), "etag": headers.get("ETag"),
         "last_modified": headers.get("Last-Modified")})
+    # Official SSE on-exchange fund catalogue. The category field distinguishes
+    # ETFs, LOFs, money-market funds and REITs; keep the original source rows.
+    fund_params = {"isPagination": "false", "sqlId": "COMMON_JJZWZ_JJLB_L",
+                   "CATEGORY": "F000", "type": "inParams", "jsonCallBack": "cb"}
+    fund_url = "https://query.sse.com.cn/commonQuery.do?" + urllib.parse.urlencode(fund_params)
+    data, headers, final = _fetch(fund_url, "https://etf.sse.com.cn/fundlist/")
+    name = "sse-listed-funds.jsonp"
+    _create(output / name, data)
+    sources.append({"name": name, "source": "SSE public listed-fund catalogue API",
+        "url": final, "query": fund_params, "sha256": hashlib.sha256(data).hexdigest(),
+        "bytes": len(data), "content_type": headers.get("Content-Type")})
+    parents = ["F000"]
+    seen_parents = set()
+    while parents:
+        parent = parents.pop(0)
+        if parent in seen_parents:
+            continue
+        seen_parents.add(parent)
+        category_params = {"isPagination": "false", "sqlId": "COMMON_JJZWZ_JJLB_JJLX_C",
+                           "CATEGORY_PARENT_CODE": parent, "jsonCallBack": "cb"}
+        category_url = "https://query.sse.com.cn/commonQuery.do?" + urllib.parse.urlencode(category_params)
+        data, headers, final = _fetch(category_url, "https://etf.sse.com.cn/fundlist/")
+        name = f"sse-fund-categories-{parent}.jsonp"
+        _create(output / name, data)
+        sources.append({"name": name, "source": "SSE public fund category catalogue API",
+            "url": final, "query": category_params, "sha256": hashlib.sha256(data).hexdigest(),
+            "bytes": len(data), "content_type": headers.get("Content-Type")})
+        start, end = data.find(b"("), data.rfind(b")")
+        if start < 0 or end <= start:
+            raise ValueError("SSE_FUND_CATEGORY_SHAPE")
+        response = json.loads(data[start + 1:end])
+        children = response.get("result")
+        if not isinstance(children, list):
+            raise ValueError("SSE_FUND_CATEGORY_SHAPE")
+        parents.extend(item["CATEGORY_CODE"] for item in children
+                       if item.get("CATEGORY_CODE") and item["CATEGORY_CODE"] not in seen_parents)
+        if len(seen_parents) + len(parents) > 100:
+            raise ValueError("SSE_FUND_CATEGORY_LIMIT")
+    index_params = {"isPagination": "false", "sqlId": "DB_SZZSLB_ZSLB",
+                    "jsonCallBack": "cb"}
+    index_url = "https://query.sse.com.cn/commonSoaQuery.do?" + urllib.parse.urlencode(index_params)
+    data, headers, final = _fetch(index_url, "https://www.sse.com.cn/market/sseindex/indexlist/")
+    name = "sse-index-catalogue.jsonp"
+    _create(output / name, data)
+    sources.append({"name": name, "source": "SSE public index catalogue API",
+        "url": final, "query": index_params, "sha256": hashlib.sha256(data).hexdigest(),
+        "bytes": len(data), "content_type": headers.get("Content-Type")})
+    for name, catalog_id, page, source in (
+        ("szse-all-fund-list.xlsx", "1105", "https://www.szse.cn/market/product/list/all/index.html",
+         "SZSE public all-fund catalogue XLSX"),
+        ("szse-etf-list.xlsx", "1945", "https://www.szse.cn/market/product/list/etfList/index.html",
+         "SZSE public ETF catalogue XLSX"),
+        ("szse-lof-list.xlsx", "1945_LOF", "https://www.szse.cn/market/product/list/lofFundList/index.html",
+         "SZSE public LOF catalogue XLSX"),
+        ("szse-reit-list.xlsx", "scsj_cpml_jj_jcssjjlb", "https://www.szse.cn/market/product/list/reits/index.html",
+         "SZSE public REIT catalogue XLSX"),
+    ):
+        fund_url = "https://www.szse.cn/api/report/ShowReport?" + urllib.parse.urlencode({
+            "SHOWTYPE": "xlsx", "CATALOGID": catalog_id, "random": "0.41782031"})
+        data, headers, final = _fetch(fund_url, page)
+        _create(output / name, data)
+        sources.append({"name": name, "source": source, "url": final,
+            "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data),
+            "content_type": headers.get("Content-Type")})
+    # SZSE exposes these as public XLSX catalogues.  The name-change feed
+    # identifies issuer-name events, not necessarily security short-name
+    # effective intervals; the suspension/delisting export may be empty.
+    for name, catalog_id, page, source in (
+        ("szse-name-change-history.xlsx", "SSGSGMXX",
+         "https://www.szse.cn/market/stock/changename/",
+         "SZSE public name-change history export"),
+        ("szse-suspension-delisting.xlsx", "1793_ssgs",
+         "https://www.szse.cn/market/stock/suspend/",
+         "SZSE public suspension/delisting export"),
+    ):
+        history_url = "https://www.szse.cn/api/report/ShowReport?" + urllib.parse.urlencode({
+            "SHOWTYPE": "xlsx", "CATALOGID": catalog_id})
+        data, headers, final = _fetch(history_url, page)
+        _create(output / name, data)
+        sources.append({"name": name, "source": source, "url": final,
+            "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data),
+            "content_type": headers.get("Content-Type")})
     for source in sources:
         source["acquired_at_utc"] = datetime.now(timezone.utc).isoformat()
         metadata = output / (source["name"] + ".meta.json")

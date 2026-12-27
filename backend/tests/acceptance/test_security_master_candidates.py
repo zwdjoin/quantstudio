@@ -1,7 +1,8 @@
 import pytest
 
 from pfrt.datasets.security_master_candidates import (
-    SecurityMasterRow, candidate_code, match_security_candidates, summarize_matches,
+    SecurityMasterRow, candidate_code, candidate_exchange_hint,
+    match_security_candidates, summarize_matches,
 )
 
 
@@ -10,16 +11,29 @@ def row(code, exchange="SSE", kind="EQUITY", name="Example", source="SSE"):
                              kind, name, "2020-01-01")
 
 
-def test_file_prefix_is_not_used_for_market_and_exact_official_code_confirms():
+def test_file_venue_hint_cannot_create_or_override_source_identity():
     result = match_security_candidates(("sh600001", "sz600001"), (row("600001"),))
-    assert all(item["status"] == "AUTO_CONFIRMED_CURRENT_IDENTITY" for item in result)
-    assert {item["candidates"][0].exchange for item in result} == {"SSE"}
+    assert result[0]["status"] == "AUTO_CONFIRMED_CURRENT_IDENTITY"
+    assert result[1]["status"] == "CONFLICT"
+    assert candidate_exchange_hint("sh600001") == "SSE"
+    assert candidate_exchange_hint("other600001") is None
     assert candidate_code("bj920001") == "920001"
 
 
 def test_same_code_across_markets_is_conflict():
     result = match_security_candidates(("sh000001",),
                                        (row("000001", "SSE"), row("000001", "SZSE")))
+    assert result[0]["status"] == "AUTO_CONFIRMED_CURRENT_IDENTITY"
+    assert result[0]["selected_candidate"].exchange == "SSE"
+    ambiguous = match_security_candidates(("xx000001",),
+                                         (row("000001", "SSE"), row("000001", "SZSE")))
+    assert ambiguous[0]["status"] == "CONFLICT"
+
+
+def test_same_market_type_collision_remains_conflict():
+    result = match_security_candidates(("sh000001",),
+                                       (row("000001", "SSE", "EQUITY"),
+                                        row("000001", "SSE", "INDEX")))
     assert result[0]["status"] == "CONFLICT"
 
 
@@ -46,9 +60,10 @@ def test_invalid_master_rows_fail_closed():
 
 
 def test_summary_counts_market_type_and_source_only_for_confirmed_rows():
-    matches = match_security_candidates(("sh600001", "sz000001", "bj000001"),
+    matches = match_security_candidates(("sh600001", "sz000001", "bj000001", "xx000001"),
                                         (row("600001", "SSE"), row("000001", "SZSE"),
                                          row("000001", "BSE")))
     summary = summarize_matches(matches)
-    assert summary["status_counts"] == {"AUTO_CONFIRMED_CURRENT_IDENTITY": 1, "CONFLICT": 2}
-    assert summary["confirmed_by_market"] == {"SSE": 1}
+    assert summary["status_counts"] == {"AUTO_CONFIRMED_CURRENT_IDENTITY": 3, "CONFLICT": 1}
+    assert summary["confirmed_by_market"] == {"BSE": 1, "SSE": 1, "SZSE": 1}
+    assert summary["confirmed_by_type"] == {"EQUITY": 3}
