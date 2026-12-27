@@ -8,7 +8,8 @@ from .contracts import ExperimentalBarsResponse
 from pfrt.datasets.validation_evidence import matrix, assess
 
 
-def install(app, root, work, evidence_registry=None, source_registry=None, research_catalog=None):
+def install(app, root, work, evidence_registry=None, source_registry=None, research_catalog=None,
+            historical_event_dir=None):
     store = ExperimentalStore(root) if root is not None else None
 
     def require():
@@ -157,6 +158,40 @@ def install(app, root, work, evidence_registry=None, source_registry=None, resea
             return {'version': version, 'symbol': symbol, 'reports': reports,
                     'listing_status': reports[0]['listing_status'] if reports else 'UNKNOWN'}
         return await read(load, version)
+
+    @app.get('/api/v1/experimental/security-history')
+    async def security_history(version:str, symbol:str, start:str, end:str,
+                               fields:str='open,close', price_basis:str='RAW', require_pit:bool=False,
+                               previous_version:str|None=None):
+        from pfrt.datasets.evidence_registry import Scope
+        from pfrt.datasets.security_history import evaluate_security_history
+        from pfrt.datasets.official_event_sources import load_candidates, candidate_view
+        if not SYMBOL.fullmatch(symbol) or len(fields)>100:
+            raise HTTPException(422,'QUERY_INVALID')
+        exchange={'sh':'XSHG','sz':'XSHE','bj':'XBSE'}[symbol[:2]]
+        def review(v):
+            require().manifest(v)
+            scope=Scope('TDX_LOCAL','experimental',v)
+            if not source_registry or 'TDX_LOCAL' not in source_registry.authorized_sources(scope,'personal_local'):
+                raise PermissionError('LOCAL_REAL_AUTHORIZATION_UNKNOWN')
+            allowed=source_registry.authorized_sources(scope,'research_backtest') if source_registry else {}
+            events,coverages=research_catalog.security_history_evidence(scope) if research_catalog else ([],[])
+            return evaluate_security_history(instrument=symbol,exchange=exchange,version=v,start=start,end=end,
+                fields=fields.split(','),price_basis=price_basis,events=events,coverages=coverages,
+                scope=scope,registry=evidence_registry,sources=allowed,require_pit=require_pit)
+        def load():
+            current=review(version)
+            candidates=candidate_view(load_candidates(historical_event_dir),exchange,symbol[2:],start,end) if historical_event_dir else []
+            comparison=None
+            if previous_version:
+                previous=review(previous_version)
+                comparison={'previous_sha256':previous['sha256'],'current_sha256':current['sha256'],
+                    'changes':{k:{'previous':previous['dimensions'][k],'current':v}
+                        for k,v in current['dimensions'].items() if previous['dimensions'][k]!=v}}
+            return {'review':current,'candidate_notices':candidates,'comparison':comparison,
+                    'candidate_identity_binding':'SOURCE_CODE_ONLY'}
+        try:return await read(load,version)
+        except (ValueError,TypeError):raise HTTPException(422,'HISTORY_QUERY_INVALID') from None
 
     def replay_version(version, as_of, business_date, pool_id):
         from pfrt.datasets.evidence_registry import Scope
