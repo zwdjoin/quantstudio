@@ -98,3 +98,13 @@ M1.3 验证：在已配置的仓库环境中，acceptance suite 为 44 tests、1
 本阶段状态（当前）：Raw 结构审计 PASS（对应 PR #99 快照）；本地证券身份、全字段语义、官方完整日历、停复牌、完整公司行为、严格 PIT 均 NOT VERIFIED/BLOCKED；供应商用途授权不由本地用户许可替代。Standard、实盘保持关闭。可继续完成无需外部授权的证据模型、质量分类、限定范围准入和合成回归；若要将任何实际证券升级为 VERIFIED_RESEARCH，仍需逐证券/逐字段/逐区间独立证据和经审查的用途权限。
 
 M1.4 当前切片测试：`PYTHONPATH=backend/src:. .venv311/bin/pytest -q backend/tests/acceptance/test_tdx_semantics.py` 为 14 passed；`PYTHONPATH=backend/src:. .venv311/bin/pytest -q backend/tests/acceptance` 为 48 passed、11 subtests passed；`git diff --check` 通过。真实数据侧只读核对既有审计 JSON，没有重新读取/导入全部 Raw 行或改动 Raw。尚未完成 M1.4 全量分类、独立真实数据准入、官方来源核验以及后续 PR CI。
+
+## M1.5 全市场证券身份候选（2026-12-27）
+
+基线 `4923dbe83667083760d5eee943eb72e6fa11117a` 对应 PR #101 merge；post-merge `QuantStudio MVP checks` 实际 PASS。复用 PR #100 `Instrument`/身份证据模型和 M1.4 候选机制，没有修改 Raw、没有写入应用证券主数据，也没有将候选自动提升成准入证据。
+
+实际从上交所公开查询接口获取 A 股/B 股/科创板 JSONP（分别 1,700/41/619 行），从深交所官方 `ShowReport` 获取 A 股列表 XLSX（2,906 条数据行），从北交所官方页面获取新旧代码对照表（248 行）。源文件及本地指纹只保存在仓库外私有目录。接口无登录墙；公开访问不等于获准再分发，来源许可和历史快照完整性未确认。映射规则按各来源自身代码字段解析；上交所 B 股记录携带公司 A 股代码时只使用 `B_STOCK_CODE`，防止 A/B 伪冲突。市场和类别均来自来源记录，文件名前缀不参与证券身份判定。
+
+对 Raw manifest 12,282 个标识生成候选，并只读扫描已有 192 个 Raw 分区、按证券计算 30,108,169 条记录的最早/最晚日期和数量，与来源上市日期比较。最终：当前身份唯一确认 5,680（SSE 2,359、SZSE 3,073、BSE 248），上市日期前有 Raw 行转人工复核 3，UNKNOWN 6,599，已取得来源间冲突 0。确认覆盖率 46.25%；确认类型均为来源明确的 EQUITY。没有匹配 ETF/其他基金/指数身份。旧代码、历史名称、完整退市时间及有效期间仍未完整覆盖。逐文件映射队列、日期边界、完整来源摘要与哈希在私有目录，仓库仅保留脱敏汇总。
+
+M1.5 定向验收：`PYTHONPATH=backend/src:. .venv311/bin/pytest -q backend/tests/acceptance/test_security_master_candidates.py backend/tests/acceptance/test_tdx_semantics.py`；全 acceptance 回归及 PR/merge 状态将在交付切片后记录。字段单位、真实 OHLC/量额交叉验证、历史证券身份、交易日历、公司行为和 VERIFIED_RESEARCH 均仍 NOT VERIFIED/BLOCKED；Standard/PIT/实盘继续关闭。
