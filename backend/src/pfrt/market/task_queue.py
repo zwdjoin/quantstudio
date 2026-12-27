@@ -67,6 +67,10 @@ class TaskQueue:
                     event_id INTEGER PRIMARY KEY AUTOINCREMENT, task_id TEXT NOT NULL,
                     at TEXT NOT NULL, state TEXT NOT NULL, code TEXT
                 );
+                CREATE TABLE IF NOT EXISTS task_dependencies(
+                    task_id TEXT NOT NULL, depends_on TEXT NOT NULL,
+                    PRIMARY KEY(task_id, depends_on)
+                );
                 CREATE TABLE IF NOT EXISTS source_settings(
                     source_id TEXT PRIMARY KEY, display_name TEXT NOT NULL,
                     accept_new_tasks INTEGER NOT NULL, updated_at TEXT NOT NULL
@@ -81,6 +85,8 @@ class TaskQueue:
                 if column not in columns: db.execute(f"ALTER TABLE tasks ADD COLUMN {column} {kind}")
             db.execute("CREATE INDEX IF NOT EXISTS tasks_created_order ON tasks(created_at DESC,task_id DESC)")
             db.execute("CREATE INDEX IF NOT EXISTS tasks_state_lease ON tasks(state,lease_until)")
+            db.execute("CREATE INDEX IF NOT EXISTS tasks_retry_parent ON tasks(retry_of)")
+            db.execute("CREATE INDEX IF NOT EXISTS task_events_state_id ON task_events(state,event_id)")
             db.execute('BEGIN IMMEDIATE')
             now=_stamp(_now())
             self._recover_expired(db, now, 'RECOVERED_ON_RESTART')
@@ -111,7 +117,7 @@ class TaskQueue:
             if sidecar.exists() and not sidecar.is_symlink(): os.chmod(sidecar,0o600,follow_symlinks=False)
         return db
 
-    def enqueue(self, kind, payload, idempotency_key):
+    def enqueue(self, kind, payload, idempotency_key, *, depends_on=None):
         if not isinstance(kind, str) or not _ID.fullmatch(kind): raise ValueError("TASK_KIND")
         if not isinstance(idempotency_key, str) or not _ID.fullmatch(idempotency_key): raise ValueError("IDEMPOTENCY_KEY")
         encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
@@ -122,7 +128,12 @@ class TaskQueue:
             previous = db.execute("SELECT * FROM tasks WHERE idempotency_key=?", (idempotency_key,)).fetchone()
             if previous:
                 if previous["kind"] != kind or previous["payload"] != encoded: raise ValueError("IDEMPOTENCY_CONFLICT")
+                dependency = db.execute("SELECT depends_on FROM task_dependencies WHERE task_id=?", (previous["task_id"],)).fetchone()
+                if (dependency[0] if dependency else None) != depends_on: raise ValueError("IDEMPOTENCY_CONFLICT")
                 return self._public(previous), False
+            if depends_on is not None and (not isinstance(depends_on, str) or
+                    not db.execute("SELECT 1 FROM tasks WHERE task_id=?", (depends_on,)).fetchone()):
+                raise ValueError("TASK_DEPENDENCY_UNKNOWN")
             if kind in ('LOCAL_FULL','LOCAL_INCREMENTAL'):
                 setting=db.execute("SELECT accept_new_tasks FROM source_settings WHERE source_id='tdx-local'").fetchone()
                 if setting and not setting[0]: raise PermissionError('SOURCE_DISABLED')
@@ -131,6 +142,8 @@ class TaskQueue:
             db.execute("INSERT INTO tasks(task_id,idempotency_key,kind,payload,state,created_at,updated_at,next_attempt_at) VALUES(?,?,?,?,?,?,?,?)",
                        (ident,idempotency_key,kind,encoded,"queued",now,now,now))
             db.execute("INSERT INTO task_events(task_id,at,state) VALUES(?,?,?)", (ident,now,"queued"))
+            if depends_on is not None:
+                db.execute("INSERT INTO task_dependencies VALUES(?,?)", (ident, depends_on))
             created = db.execute("SELECT * FROM tasks WHERE task_id=?", (ident,)).fetchone()
             return self._public(created), True
 
@@ -173,7 +186,15 @@ class TaskQueue:
             # it before a blocked BEGIN can incorrectly preserve an expired lease.
             now = _now(); stamp = _stamp(now)
             self._recover_expired(db, stamp, 'LEASE_EXPIRED')
-            row = db.execute("SELECT task_id FROM tasks WHERE state='queued' AND cancel_requested=0 AND next_attempt_at<=? ORDER BY created_at,task_id LIMIT 1",(stamp,)).fetchone()
+            blocked = db.execute("""SELECT DISTINCT t.task_id FROM tasks t JOIN task_dependencies d ON d.task_id=t.task_id
+                JOIN tasks parent ON parent.task_id=d.depends_on WHERE t.state='queued' AND parent.state IN ('failed','cancelled')""").fetchall()
+            for item in blocked:
+                db.execute("UPDATE tasks SET state='failed',error_code='DEPENDENCY_FAILED',updated_at=?,finished_at=? WHERE task_id=?", (stamp,stamp,item[0]))
+                db.execute("INSERT INTO task_events(task_id,at,state,code) VALUES(?,?,'failed','DEPENDENCY_FAILED')", (item[0],stamp))
+            row = db.execute("""SELECT t.task_id FROM tasks t WHERE t.state='queued' AND t.cancel_requested=0 AND t.next_attempt_at<=?
+                AND NOT EXISTS (SELECT 1 FROM task_dependencies d JOIN tasks parent ON parent.task_id=d.depends_on
+                                WHERE d.task_id=t.task_id AND parent.state!='succeeded')
+                ORDER BY t.created_at,t.task_id LIMIT 1""",(stamp,)).fetchone()
             if not row: db.commit(); return None
             ident=row[0]; until=_stamp(now+timedelta(seconds=self.lease_seconds))
             db.execute("UPDATE tasks SET state='running',attempts=attempts+1,lease_until=?,updated_at=?,started_at=COALESCE(started_at,?) WHERE task_id=? AND state='queued'",(until,stamp,stamp,ident))
@@ -325,6 +346,19 @@ class TaskQueue:
             now=_stamp(_now());ident=uuid.uuid4().hex
             db.execute('INSERT INTO tasks(task_id,idempotency_key,kind,payload,state,created_at,updated_at,next_attempt_at,retry_of) VALUES(?,?,?,?,?,?,?,?,?)',
                        (ident,key,previous['kind'],previous['payload'],'queued',now,now,now,task_id))
+            dependency=db.execute("SELECT depends_on FROM task_dependencies WHERE task_id=?", (task_id,)).fetchone()
+            if dependency:
+                parent = dependency[0]
+                # Follow the parent's explicit retry chain. A new child attempt
+                # must still wait for the latest parent attempt to succeed.
+                for _ in range(1000):
+                    child = db.execute("SELECT task_id FROM tasks WHERE retry_of=?", (parent,)).fetchone()
+                    if not child:
+                        break
+                    parent = child[0]
+                else:
+                    raise ValueError("TASK_RETRY_CHAIN_LIMIT")
+                db.execute("INSERT INTO task_dependencies VALUES(?,?)",(ident,parent))
             db.execute("INSERT INTO task_events(task_id,at,state,code) VALUES(?,?,?,?)",(ident,now,'queued','MANUAL_RETRY'))
             created=db.execute('SELECT * FROM tasks WHERE task_id=?',(ident,)).fetchone()
             return self._public(created),True

@@ -26,3 +26,7 @@ quantstudio-data --config CONFIG worker
 计划仅在 Worker 运行期间触发。使用 `task pause|resume|cancel|retry TASK_ID` 管理任务。版本切换需要目标版本和预期活动版本，冲突时拒绝切换。备份与恢复任务分别使用 `backup --key ID` 和 `restore --key ID --backup-id BACKUP_ID`。恢复写入新目录，不覆盖当前 Raw。
 
 本地 Web 服务可通过现有启动命令的 `--operations-config CONFIG` 参数启用运营视图。后台 Worker 单独启动。未配置时运营接口关闭。研究准入仍使用现有证据中心和研究范围工作台。运营任务不会开启 Standard、严格 PIT 或实盘。
+
+## 任务可靠性
+
+Worker 可使用 `--timeout-seconds` 设置单任务协作式截止时间，默认 3600 秒。已经完成最终提交的任务保留其提交结果。阻塞系统调用可能超过截止时间，必要时由操作人检查进程状态。每日质量任务等待同次增量成功，失败时记录依赖失败。失败通知保存在本地队列，可在运营工作台确认。重试失败子任务时会绑定父任务最新的显式重试版本。

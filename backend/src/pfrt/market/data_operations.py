@@ -84,6 +84,10 @@ def install(app, work, config_path=None):
     async def refresh_gaps():
         return await call(lambda: ops.recheck_gaps())
 
+    @app.post("/api/v1/data-operations/notifications/{event_id}/ack")
+    async def acknowledge(event_id:int):
+        return await call(lambda: {"acknowledged": ops.acknowledge(event_id)})
+
     @app.get("/api/v1/data-operations/versions/compare")
     async def compare(before:str, after:str):
         def run():
@@ -93,6 +97,13 @@ def install(app, work, config_path=None):
                 raise ValueError("CATALOG_QUERY_INVALID")
             return compare(ops.config["raw_root"], before, after)
         return await call(run)
+
+    @app.get("/api/v1/data-operations/schema/{kind}")
+    async def schema(kind:str):
+        from .operations_schema import schema_view
+        if kind not in ("raw-catalog", "raw-parquet", "queue", "compare-raw", "compare-queue", "source"):
+            raise HTTPException(422, "SCHEMA_VIEW_UNKNOWN")
+        return await call(lambda: schema_view(ops.config, kind))
 
     @app.get("/api/v1/data-operations/tasks/{task_id}/events")
     async def events(task_id:str):

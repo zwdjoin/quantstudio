@@ -7,9 +7,10 @@ export function ResearchRunPanel({request,snapshot,status}:{request:Request;snap
   const [definitions,D]=useState<any[]>([]),[selected,S]=useState(''),[parameters,P]=useState('{}');
   const [result,R]=useState<any>(null),[history,H]=useState<any[]>([]),[other,O]=useState('');
   const [comparison,C]=useState<any>(null),[error,E]=useState(''),[busy,B]=useState(false);
+  const [analysis,A]=useState<any>(null);
   useEffect(()=>{
     let active=true;
-    D([]);S('');P('{}');R(null);C(null);E('');O('');
+    D([]);S('');P('{}');R(null);C(null);A(null);E('');O('');
     if(snapshot&&status==='PASS') {
       request('/api/v1/experimental/research-run-definitions?'+new URLSearchParams({snapshot_id:snapshot}))
         .then(x=>{if(active)D(x.definitions)}).catch(e=>{if(active)E(String(e))});
@@ -18,10 +19,10 @@ export function ResearchRunPanel({request,snapshot,status}:{request:Request;snap
   },[request,snapshot,status]);
   async function refresh(){const h=await request(base);H(h.runs);}
   function select(id:string){
-    S(id);P(JSON.stringify(definitions.find(x=>x.run_id===id)?.parameters||{},null,2));R(null);C(null);
+    S(id);P(JSON.stringify(definitions.find(x=>x.run_id===id)?.parameters||{},null,2));R(null);C(null);A(null);
   }
   async function run(){
-    B(true);E('');R(null);C(null);
+    B(true);E('');R(null);C(null);A(null);
     try {
       const x=await request(base,{snapshot_id:snapshot,run_id:selected,parameters:JSON.parse(parameters),persist:true},'POST');
       R(x);if(x.status==='RESEARCH_ONLY')await refresh();
@@ -29,12 +30,18 @@ export function ResearchRunPanel({request,snapshot,status}:{request:Request;snap
   }
   async function open(id:string){
     if(!id)return;
-    B(true);E('');C(null);
+    B(true);E('');C(null);A(null);
     try{R(await request(base+'/'+id))}catch(e){E(String(e))}finally{B(false)}
   }
   async function compare(){
     B(true);E('');
     try{C(await request('/api/v1/experimental/research-run-compare?'+new URLSearchParams({left:other,right:result.result_hash})));}
+    catch(e){E(String(e))}finally{B(false)}
+  }
+  async function analyze(reference?:string){
+    B(true);E('');
+    try{A(await request('/api/v1/experimental/research-run-analysis/'+result.result_hash+
+      (reference?'?'+new URLSearchParams({reference}):'')))}
     catch(e){E(String(e))}finally{B(false)}
   }
   const marks=result?.replay?.result?.equity_curve||[];
@@ -58,6 +65,11 @@ export function ResearchRunPanel({request,snapshot,status}:{request:Request;snap
     {result?.replay&&<><h4>回测结果</h4><p>{result.instrument} · {result.start} – {result.end} · {result.price_basis}</p>
       <p>结果指纹 {result.result_hash}</p><p>{result.risks.join(' · ')}</p>
       <pre>{JSON.stringify(result.replay.result.metrics,null,2)}</pre>
+      <button disabled={busy} onClick={()=>void analyze()}>计算绩效分析</button>
+      {analysis&&<details open><summary>绩效指标及计算口径</summary><pre>{JSON.stringify(analysis,null,2)}</pre></details>}
+      {!!analysis?.drawdown_curve?.length&&<svg viewBox="0 0 600 120" role="img" aria-label="回撤曲线">
+        <polyline fill="none" stroke="currentColor" strokeWidth="2" points={analysis.drawdown_curve.map((p:any,i:number)=>
+          `${i*600/Math.max(1,analysis.drawdown_curve.length-1)},${Number(p.fraction)*110}`).join(' ')}/></svg>}
       {equities.length>0&&<svg viewBox="0 0 600 160" role="img" aria-label="净值曲线">
         {points.map((p:string|null,i:number)=>p&&i>0&&points[i-1]&&<polyline key={i} points={points[i-1]+' '+p}
           fill="none" stroke="currentColor" strokeWidth="2"/>)}</svg>}
@@ -66,6 +78,7 @@ export function ResearchRunPanel({request,snapshot,status}:{request:Request;snap
       <label>对比结果 <select value={other} onChange={e=>O(e.target.value)}><option value="">选择</option>
         {history.map(h=><option key={h.result_hash} value={h.result_hash}>{h.result_hash.slice(0,12)}</option>)}</select></label>
       <button disabled={!other||busy} onClick={()=>void compare()}>比较回测</button>
+      <button disabled={!other||busy} onClick={()=>void analyze(other)}>计算对照收益差异</button>
       {comparison&&<pre>{JSON.stringify(comparison,null,2)}</pre>}</>}
   </section>;
 }

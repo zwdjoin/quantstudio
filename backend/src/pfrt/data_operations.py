@@ -36,6 +36,7 @@ def main():
     p.add_argument("--disable", action="store_true")
     p = commands.add_parser("worker")
     p.add_argument("--once", action="store_true")
+    p.add_argument("--timeout-seconds", type=float, default=3600, help="Cooperative task deadline")
     args = parser.parse_args()
     try:
         config = private_config(args.config)
@@ -54,7 +55,7 @@ def main():
         elif args.command == "task":
             result = ops.control(args.task_id, args.action)
         elif args.command == "worker":
-            worker = make_worker(config, ops.queue)
+            worker = make_worker(config, ops.queue, max_runtime_seconds=args.timeout_seconds)
             stop = threading.Event()
             def beat():
                 while not stop.is_set():

@@ -8,6 +8,7 @@ export function DataOperationsView({request,onOpenResearch}:{request:Request,onO
   const [time,T]=useState('16:30'),[zone,Z]=useState('Asia/Shanghai'),[backup,I]=useState('');
   const [expanded,X]=useState('');
   const [detail,Detail]=useState<any>(null),[previous,Previous]=useState('');
+  const [schema,Schema]=useState<any>(null),[schemaKind,SchemaKind]=useState('compare-raw');
   async function refresh(){const value=await request(base);D(value);}
   useEffect(()=>{
     let live=true;
@@ -31,6 +32,10 @@ export function DataOperationsView({request,onOpenResearch}:{request:Request,onO
   return <section aria-label="数据运营" className="experimental-market">
     <h2>数据运营</h2><p>本地任务由独立 Worker 执行 · {data.scheduling.workers.some((w:any)=>w.recent)?'Worker 在线':'Worker 未连接'}</p>
     {error&&<p role="alert">{error}</p>}
+    {!!data.notifications?.length&&<section aria-label="运营失败通知"><h3>失败通知</h3>
+      {data.notifications.map((n:any)=><p key={n.event_id}>{n.at} · {n.code} · {n.task_id}
+        <button disabled={busy} onClick={()=>void post('/notifications/'+n.event_id+'/ack',{})}>确认</button></p>)}
+    </section>}
     <h3>数据资产</h3>{asset?<dl>
       <dt>来源 / 数据集</dt><dd>{asset.source} · {asset.dataset}</dd>
       <dt>版本</dt><dd>{asset.version}</dd><dt>文件 / 记录 / 分区</dt><dd>{asset.files} / {asset.records} / {asset.partitions}</dd>
@@ -70,5 +75,14 @@ export function DataOperationsView({request,onOpenResearch}:{request:Request,onO
     <button disabled={busy||!asset} onClick={()=>void post('/evidence-gaps/refresh',{})}>生成并重新检查补证任务</button>
     {data.evidence_gaps.map((g:any)=><p key={g.dependency}>{g.dependency} · {g.status} · {g.requirement}</p>)}
     <button onClick={onOpenResearch}>打开研究范围工作台</button>
+    <h3>数据库结构</h3>
+    <label>结构视图 <select value={schemaKind} onChange={e=>{SchemaKind(e.target.value);Schema(null)}}>
+      <option value="compare-raw">Raw 与源码比较</option><option value="compare-queue">运营队列与源码比较</option>
+      <option value="raw-catalog">Raw Catalog</option><option value="raw-parquet">Parquet 分区结构</option>
+      <option value="queue">运营队列</option><option value="source">源码定义</option>
+    </select></label>
+    <button disabled={busy} onClick={async()=>{B(true);E('');try{Schema(await request(base+'/schema/'+schemaKind))}
+      catch(e){E(String(e))}finally{B(false)}}}>查看脱敏结构</button>
+    {schema&&<pre>{JSON.stringify(schema,null,2)}</pre>}
   </section>;
 }

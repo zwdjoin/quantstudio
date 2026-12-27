@@ -113,6 +113,11 @@ def install(app, *, read, require, registry, sources, catalog, snapshot_dir=None
     async def compare_run(left:str,right:str):
         return await read(lambda:compare_runs(checked_run(left),checked_run(right)))
 
+    @app.get("/api/v1/experimental/research-run-analysis/{rid}")
+    async def run_analysis(rid:str, reference:str|None=None):
+        from pfrt.datasets.performance_analysis import analyze
+        return await read(lambda: analyze(checked_run(rid), checked_run(reference) if reference else None))
+
     @app.post("/api/v1/experimental/research-scopes/evaluate")
     async def evaluate_scope(body:ScopeRequest):
         definition,_=scope_definition(body.definition)
