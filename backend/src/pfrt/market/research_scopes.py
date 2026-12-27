@@ -109,6 +109,28 @@ def install(app, *, read, require, registry, sources, catalog, snapshot_dir=None
     async def get_run(rid:str):
         return await read(lambda:checked_run(rid))
 
+    @app.get("/api/v1/experimental/research-run-ledger-audit/{rid}")
+    async def audit_saved_ledger(rid:str):
+        from pfrt.datasets.research_ledger_audit import audit_ledger
+        def run():
+            saved=checked_run(rid)
+            scope=Scope("TDX_LOCAL","experimental",saved["versions"]["data"])
+            if not catalog:
+                raise HTTPException(403,"RESEARCH_CATALOG_DISABLED")
+            try:spec=catalog.backtest_run(scope,saved["run_id"])
+            except ValueError:raise HTTPException(404,"BACKTEST_RUN_UNKNOWN_OR_AMBIGUOUS") from None
+            return audit_ledger(saved,spec)
+        return await read(run)
+
+    @app.get("/api/v1/experimental/research-run-reproduction/{rid}")
+    async def reproduce_saved_run(rid:str):
+        from pfrt.datasets.research_execution import reproduce_run
+        def run():
+            saved=checked_run(rid)
+            return reproduce_run(saved, snapshot=checked_snapshot(saved["snapshot_id"]),
+                store=require(), registry=registry, sources=sources, catalog=catalog)
+        return await read(run)
+
     @app.get("/api/v1/experimental/research-run-compare")
     async def compare_run(left:str,right:str):
         return await read(lambda:compare_runs(checked_run(left),checked_run(right)))

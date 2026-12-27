@@ -114,6 +114,10 @@ def test_backup_restore_existing_handlers(config,monkeypatch):
     # The generated fixture has no real backup authorization. Exercise copying only
     # in this isolated test after separately testing the production denial above.
     c,_=config;ops=Operations(c);worker=make_worker(c,ops.queue)
+    # This test patches authorization in this interpreter. Spawned processes
+    # intentionally do not inherit monkeypatches; process lifecycle is covered
+    # separately by the M2.3 isolation tests.
+    worker.isolate_handlers=False
     monkeypatch.setattr("pfrt.datasets.data_operations.backup_authorize",lambda c:None)
     for kind,key in (("OPS_SYNC","sync"),("LOCAL_BACKUP","backup")):
         task,_=ops.enqueue(kind,{},key)

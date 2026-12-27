@@ -1,0 +1,343 @@
+{
+  "rule_version": "m23-diagnostics-v1",
+  "cases": [
+    {
+      "case_id": "S1",
+      "eligibility": "BLOCKED",
+      "dimension_status": {
+        "IDENTITY": "NOT VERIFIED",
+        "CALENDAR": "NOT VERIFIED",
+        "ACTION": "NOT VERIFIED",
+        "SUSPENSION": "NOT VERIFIED",
+        "BAR": "NOT VERIFIED",
+        "AVAILABILITY": "NOT VERIFIED"
+      },
+      "field_status": {
+        "trade_date": "NOT VERIFIED",
+        "open": "NOT VERIFIED",
+        "high": "NOT VERIFIED",
+        "low": "NOT VERIFIED",
+        "close": "NOT VERIFIED",
+        "volume": "NOT VERIFIED",
+        "turnover": "NOT VERIFIED",
+        "price_basis": "NOT VERIFIED"
+      },
+      "authorization": "NOT VERIFIED",
+      "blocker_counts": {
+        "EXTERNAL_EVIDENCE": 6,
+        "HISTORICAL_FACT": 2,
+        "USER_OR_PROVIDER": 1
+      },
+      "blocker_types": [
+        "ACTION",
+        "AUTHORIZATION",
+        "AVAILABILITY",
+        "BAR",
+        "CALENDAR",
+        "IDENTITY",
+        "PIT_BINDINGS",
+        "SUSPENSION",
+        "UNIVERSE"
+      ],
+      "has_observed_notice_candidate": false
+    },
+    {
+      "case_id": "S2",
+      "eligibility": "BLOCKED",
+      "dimension_status": {
+        "IDENTITY": "NOT VERIFIED",
+        "CALENDAR": "NOT VERIFIED",
+        "ACTION": "NOT VERIFIED",
+        "SUSPENSION": "NOT VERIFIED",
+        "BAR": "NOT VERIFIED",
+        "AVAILABILITY": "NOT VERIFIED"
+      },
+      "field_status": {
+        "trade_date": "NOT VERIFIED",
+        "open": "NOT VERIFIED",
+        "high": "NOT VERIFIED",
+        "low": "NOT VERIFIED",
+        "close": "NOT VERIFIED",
+        "volume": "NOT VERIFIED",
+        "turnover": "NOT VERIFIED",
+        "price_basis": "NOT VERIFIED"
+      },
+      "authorization": "NOT VERIFIED",
+      "blocker_counts": {
+        "EXTERNAL_EVIDENCE": 6,
+        "HISTORICAL_FACT": 2,
+        "USER_OR_PROVIDER": 1
+      },
+      "blocker_types": [
+        "ACTION",
+        "AUTHORIZATION",
+        "AVAILABILITY",
+        "BAR",
+        "CALENDAR",
+        "IDENTITY",
+        "PIT_BINDINGS",
+        "SUSPENSION",
+        "UNIVERSE"
+      ],
+      "has_observed_notice_candidate": false
+    },
+    {
+      "case_id": "S3",
+      "eligibility": "BLOCKED",
+      "dimension_status": {
+        "IDENTITY": "NOT VERIFIED",
+        "CALENDAR": "NOT VERIFIED",
+        "ACTION": "NOT VERIFIED",
+        "SUSPENSION": "NOT VERIFIED",
+        "BAR": "NOT VERIFIED",
+        "AVAILABILITY": "NOT VERIFIED"
+      },
+      "field_status": {
+        "trade_date": "NOT VERIFIED",
+        "open": "NOT VERIFIED",
+        "high": "NOT VERIFIED",
+        "low": "NOT VERIFIED",
+        "close": "NOT VERIFIED",
+        "volume": "NOT VERIFIED",
+        "turnover": "NOT VERIFIED",
+        "price_basis": "NOT VERIFIED"
+      },
+      "authorization": "NOT VERIFIED",
+      "blocker_counts": {
+        "EXTERNAL_EVIDENCE": 6,
+        "HISTORICAL_FACT": 2,
+        "USER_OR_PROVIDER": 1
+      },
+      "blocker_types": [
+        "ACTION",
+        "AUTHORIZATION",
+        "AVAILABILITY",
+        "BAR",
+        "CALENDAR",
+        "IDENTITY",
+        "PIT_BINDINGS",
+        "SUSPENSION",
+        "UNIVERSE"
+      ],
+      "has_observed_notice_candidate": false
+    },
+    {
+      "case_id": "S4",
+      "eligibility": "BLOCKED",
+      "dimension_status": {
+        "IDENTITY": "NOT VERIFIED",
+        "CALENDAR": "NOT VERIFIED",
+        "ACTION": "NOT VERIFIED",
+        "SUSPENSION": "NOT VERIFIED",
+        "BAR": "NOT VERIFIED",
+        "AVAILABILITY": "NOT VERIFIED"
+      },
+      "field_status": {
+        "trade_date": "NOT VERIFIED",
+        "open": "NOT VERIFIED",
+        "high": "NOT VERIFIED",
+        "low": "NOT VERIFIED",
+        "close": "NOT VERIFIED",
+        "volume": "NOT VERIFIED",
+        "turnover": "NOT VERIFIED",
+        "price_basis": "NOT VERIFIED"
+      },
+      "authorization": "NOT VERIFIED",
+      "blocker_counts": {
+        "EXTERNAL_EVIDENCE": 6,
+        "HISTORICAL_FACT": 2,
+        "USER_OR_PROVIDER": 1
+      },
+      "blocker_types": [
+        "ACTION",
+        "AUTHORIZATION",
+        "AVAILABILITY",
+        "BAR",
+        "CALENDAR",
+        "IDENTITY",
+        "PIT_BINDINGS",
+        "SUSPENSION",
+        "UNIVERSE"
+      ],
+      "has_observed_notice_candidate": true
+    },
+    {
+      "case_id": "S5",
+      "eligibility": "BLOCKED",
+      "dimension_status": {
+        "IDENTITY": "NOT VERIFIED",
+        "CALENDAR": "NOT VERIFIED",
+        "ACTION": "NOT VERIFIED",
+        "SUSPENSION": "NOT VERIFIED",
+        "BAR": "NOT VERIFIED",
+        "AVAILABILITY": "NOT VERIFIED"
+      },
+      "field_status": {
+        "trade_date": "NOT VERIFIED",
+        "open": "NOT VERIFIED",
+        "high": "NOT VERIFIED",
+        "low": "NOT VERIFIED",
+        "close": "NOT VERIFIED",
+        "volume": "NOT VERIFIED",
+        "turnover": "NOT VERIFIED",
+        "price_basis": "NOT VERIFIED"
+      },
+      "authorization": "NOT VERIFIED",
+      "blocker_counts": {
+        "EXTERNAL_EVIDENCE": 6,
+        "HISTORICAL_FACT": 2,
+        "USER_OR_PROVIDER": 1
+      },
+      "blocker_types": [
+        "ACTION",
+        "AUTHORIZATION",
+        "AVAILABILITY",
+        "BAR",
+        "CALENDAR",
+        "IDENTITY",
+        "PIT_BINDINGS",
+        "SUSPENSION",
+        "UNIVERSE"
+      ],
+      "has_observed_notice_candidate": true
+    },
+    {
+      "case_id": "S6",
+      "eligibility": "BLOCKED",
+      "dimension_status": {
+        "IDENTITY": "NOT VERIFIED",
+        "CALENDAR": "NOT VERIFIED",
+        "ACTION": "NOT VERIFIED",
+        "SUSPENSION": "NOT VERIFIED",
+        "BAR": "NOT VERIFIED",
+        "AVAILABILITY": "NOT VERIFIED"
+      },
+      "field_status": {
+        "trade_date": "NOT VERIFIED",
+        "open": "NOT VERIFIED",
+        "high": "NOT VERIFIED",
+        "low": "NOT VERIFIED",
+        "close": "NOT VERIFIED",
+        "volume": "NOT VERIFIED",
+        "turnover": "NOT VERIFIED",
+        "price_basis": "NOT VERIFIED"
+      },
+      "authorization": "NOT VERIFIED",
+      "blocker_counts": {
+        "EXTERNAL_EVIDENCE": 6,
+        "HISTORICAL_FACT": 2,
+        "USER_OR_PROVIDER": 1
+      },
+      "blocker_types": [
+        "ACTION",
+        "AUTHORIZATION",
+        "AVAILABILITY",
+        "BAR",
+        "CALENDAR",
+        "IDENTITY",
+        "PIT_BINDINGS",
+        "SUSPENSION",
+        "UNIVERSE"
+      ],
+      "has_observed_notice_candidate": false
+    },
+    {
+      "case_id": "S7",
+      "eligibility": "BLOCKED",
+      "dimension_status": {
+        "IDENTITY": "NOT VERIFIED",
+        "CALENDAR": "NOT VERIFIED",
+        "ACTION": "NOT VERIFIED",
+        "SUSPENSION": "NOT VERIFIED",
+        "BAR": "NOT VERIFIED",
+        "AVAILABILITY": "NOT VERIFIED"
+      },
+      "field_status": {
+        "trade_date": "NOT VERIFIED",
+        "open": "NOT VERIFIED",
+        "high": "NOT VERIFIED",
+        "low": "NOT VERIFIED",
+        "close": "NOT VERIFIED",
+        "volume": "NOT VERIFIED",
+        "turnover": "NOT VERIFIED",
+        "price_basis": "NOT VERIFIED"
+      },
+      "authorization": "NOT VERIFIED",
+      "blocker_counts": {
+        "EXTERNAL_EVIDENCE": 6,
+        "HISTORICAL_FACT": 2,
+        "USER_OR_PROVIDER": 1
+      },
+      "blocker_types": [
+        "ACTION",
+        "AUTHORIZATION",
+        "AVAILABILITY",
+        "BAR",
+        "CALENDAR",
+        "IDENTITY",
+        "PIT_BINDINGS",
+        "SUSPENSION",
+        "UNIVERSE"
+      ],
+      "has_observed_notice_candidate": false
+    },
+    {
+      "case_id": "S8",
+      "eligibility": "BLOCKED",
+      "dimension_status": {
+        "IDENTITY": "NOT VERIFIED",
+        "CALENDAR": "NOT VERIFIED",
+        "ACTION": "NOT VERIFIED",
+        "SUSPENSION": "NOT VERIFIED",
+        "BAR": "NOT VERIFIED",
+        "AVAILABILITY": "NOT VERIFIED"
+      },
+      "field_status": {
+        "trade_date": "NOT VERIFIED",
+        "open": "NOT VERIFIED",
+        "high": "NOT VERIFIED",
+        "low": "NOT VERIFIED",
+        "close": "NOT VERIFIED",
+        "volume": "NOT VERIFIED",
+        "turnover": "NOT VERIFIED",
+        "price_basis": "NOT VERIFIED"
+      },
+      "authorization": "NOT VERIFIED",
+      "blocker_counts": {
+        "EXTERNAL_EVIDENCE": 6,
+        "HISTORICAL_FACT": 2,
+        "USER_OR_PROVIDER": 1
+      },
+      "blocker_types": [
+        "ACTION",
+        "AUTHORIZATION",
+        "AVAILABILITY",
+        "BAR",
+        "CALENDAR",
+        "IDENTITY",
+        "PIT_BINDINGS",
+        "SUSPENSION",
+        "UNIVERSE"
+      ],
+      "has_observed_notice_candidate": true
+    }
+  ],
+  "shared_blockers": {
+    "IDENTITY": 8,
+    "CALENDAR": 8,
+    "ACTION": 8,
+    "SUSPENSION": 8,
+    "BAR": 8,
+    "AVAILABILITY": 8,
+    "UNIVERSE": 8,
+    "PIT_BINDINGS": 8,
+    "AUTHORIZATION": 8
+  },
+  "investigation_candidates": [
+    "S8",
+    "S4",
+    "S5"
+  ],
+  "execution_allowed": false,
+  "standard_allowed": false
+}

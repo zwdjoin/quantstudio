@@ -326,9 +326,17 @@ class QualityHandler:
             calendar_completeness="NOT VERIFIED", unit_status="UNVERIFIED", pit_eligible=False))
 
 
+class OperationsPermission:
+    """Importable authorization check for spawned worker processes."""
+    def __init__(self, config):
+        self.config = config
+
+    def __call__(self):
+        authorize(self.config)
+
+
 def make_worker(config, queue, *, max_runtime_seconds=3600):
-    def permission():
-        authorize(config)
+    permission = OperationsPermission(config)
     with closing(queue._db()) as db:
         kinds = {r[0] for r in db.execute("SELECT DISTINCT kind FROM tasks WHERE state IN ('queued','running','paused')")}
     if kinds - KINDS:
@@ -339,7 +347,7 @@ def make_worker(config, queue, *, max_runtime_seconds=3600):
         handlers["LOCAL_BACKUP"] = AuthorizedBackup(config)
     if config.get("restore_root"):
         handlers["LOCAL_RESTORE"] = AuthorizedBackup(config, restore=True)
-    return Worker(queue, handlers, max_runtime_seconds=max_runtime_seconds)
+    return Worker(queue, handlers, max_runtime_seconds=max_runtime_seconds, isolate_handlers=True)
 
 
 def next_daily(now, hhmm, zone):

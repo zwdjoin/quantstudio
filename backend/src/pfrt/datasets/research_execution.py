@@ -167,3 +167,26 @@ def compare_runs(a, b):
                 changes={k:dict(before=a[k], after=b[k]) for k in keys if a[k] != b[k]},
                 metrics=dict(before=a["replay"]["result"]["metrics"],
                              after=b["replay"]["result"]["metrics"]))
+
+
+def reproduce_run(saved, *, snapshot, store, registry, sources, catalog):
+    """Re-execute a saved run under the current evidence gate without persisting.
+
+    Matching hashes demonstrate deterministic replay with this implementation.
+    They do not constitute an independent financial implementation or grant access.
+    """
+    if (saved.get("status") != "RESEARCH_ONLY"
+            or digest({k: v for k, v in saved.items() if k != "result_hash"})
+            != saved.get("result_hash")
+            or saved.get("snapshot_id") != snapshot.get("snapshot_id")):
+        raise ValueError("RESEARCH_RUN_INTEGRITY")
+    result = execute_research(snapshot=snapshot, run_id=saved["run_id"],
+        parameters=saved["parameters"], store=store, registry=registry,
+        sources=sources, catalog=catalog)
+    status = ("BLOCKED" if result["status"] != "RESEARCH_ONLY" else
+              "MATCH" if result["result_hash"] == saved["result_hash"] else "DIFFERENT")
+    body = dict(status=status, original_hash=saved["result_hash"],
+                replay_hash=result.get("result_hash"),
+                reason=result.get("reason") if status == "BLOCKED" else None,
+                independent_implementation=False)
+    return body | {"report_hash": digest(body)}

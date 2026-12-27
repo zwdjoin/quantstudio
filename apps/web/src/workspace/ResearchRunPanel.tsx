@@ -7,10 +7,10 @@ export function ResearchRunPanel({request,snapshot,status}:{request:Request;snap
   const [definitions,D]=useState<any[]>([]),[selected,S]=useState(''),[parameters,P]=useState('{}');
   const [result,R]=useState<any>(null),[history,H]=useState<any[]>([]),[other,O]=useState('');
   const [comparison,C]=useState<any>(null),[error,E]=useState(''),[busy,B]=useState(false);
-  const [analysis,A]=useState<any>(null);
+  const [analysis,A]=useState<any>(null),[reproduction,V]=useState<any>(null),[ledgerAudit,L]=useState<any>(null);
   useEffect(()=>{
     let active=true;
-    D([]);S('');P('{}');R(null);C(null);A(null);E('');O('');
+    D([]);S('');P('{}');R(null);C(null);A(null);V(null);L(null);V(null);L(null);E('');O('');
     if(snapshot&&status==='PASS') {
       request('/api/v1/experimental/research-run-definitions?'+new URLSearchParams({snapshot_id:snapshot}))
         .then(x=>{if(active)D(x.definitions)}).catch(e=>{if(active)E(String(e))});
@@ -19,10 +19,10 @@ export function ResearchRunPanel({request,snapshot,status}:{request:Request;snap
   },[request,snapshot,status]);
   async function refresh(){const h=await request(base);H(h.runs);}
   function select(id:string){
-    S(id);P(JSON.stringify(definitions.find(x=>x.run_id===id)?.parameters||{},null,2));R(null);C(null);A(null);
+    S(id);P(JSON.stringify(definitions.find(x=>x.run_id===id)?.parameters||{},null,2));R(null);C(null);A(null);V(null);L(null);
   }
   async function run(){
-    B(true);E('');R(null);C(null);A(null);
+    B(true);E('');R(null);C(null);A(null);V(null);L(null);
     try {
       const x=await request(base,{snapshot_id:snapshot,run_id:selected,parameters:JSON.parse(parameters),persist:true},'POST');
       R(x);if(x.status==='RESEARCH_ONLY')await refresh();
@@ -30,7 +30,7 @@ export function ResearchRunPanel({request,snapshot,status}:{request:Request;snap
   }
   async function open(id:string){
     if(!id)return;
-    B(true);E('');C(null);A(null);
+    B(true);E('');C(null);A(null);V(null);L(null);
     try{R(await request(base+'/'+id))}catch(e){E(String(e))}finally{B(false)}
   }
   async function compare(){
@@ -42,6 +42,16 @@ export function ResearchRunPanel({request,snapshot,status}:{request:Request;snap
     B(true);E('');
     try{A(await request('/api/v1/experimental/research-run-analysis/'+result.result_hash+
       (reference?'?'+new URLSearchParams({reference}):'')))}
+    catch(e){E(String(e))}finally{B(false)}
+  }
+  async function audit(){
+    B(true);E('');L(null);
+    try{L(await request('/api/v1/experimental/research-run-ledger-audit/'+result.result_hash))}
+    catch(e){E(String(e))}finally{B(false)}
+  }
+  async function reproduce(){
+    B(true);E('');V(null);L(null);
+    try{V(await request('/api/v1/experimental/research-run-reproduction/'+result.result_hash))}
     catch(e){E(String(e))}finally{B(false)}
   }
   const marks=result?.replay?.result?.equity_curve||[];
@@ -66,6 +76,10 @@ export function ResearchRunPanel({request,snapshot,status}:{request:Request;snap
       <p>结果指纹 {result.result_hash}</p><p>{result.risks.join(' · ')}</p>
       <pre>{JSON.stringify(result.replay.result.metrics,null,2)}</pre>
       <button disabled={busy} onClick={()=>void analyze()}>计算绩效分析</button>
+      <button disabled={busy} onClick={()=>void reproduce()}>重新执行并核对指纹</button>
+      <button disabled={busy} onClick={()=>void audit()}>独立核对账本</button>
+      {ledgerAudit&&<details open><summary>账本核对 {ledgerAudit.status}</summary><pre>{JSON.stringify(ledgerAudit,null,2)}</pre></details>}
+      {reproduction&&<p role="status">复现 {reproduction.status} · {reproduction.reason||'同一引擎重放，独立实现验证仍需另行执行'}</p>}
       {analysis&&<details open><summary>绩效指标及计算口径</summary><pre>{JSON.stringify(analysis,null,2)}</pre></details>}
       {!!analysis?.drawdown_curve?.length&&<svg viewBox="0 0 600 120" role="img" aria-label="回撤曲线">
         <polyline fill="none" stroke="currentColor" strokeWidth="2" points={analysis.drawdown_curve.map((p:any,i:number)=>
