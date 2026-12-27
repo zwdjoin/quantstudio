@@ -70,7 +70,9 @@ try {
   await new Promise(resolve => setTimeout(resolve, 220));
   assert.equal(queryCounts.get('600519'), 1, 'debounced API search should make one request for the settled query');
   assert.equal(queryCounts.has('6') || queryCounts.has('60'), false, 'superseded query requests should be cancelled before dispatch');
+  const savedDashboardPreferences=page.waitForResponse(response=>response.url()==='http://127.0.0.1:8785/api/v1/preferences'&&response.request().method()==='PUT');
   await apiResult.getByRole('button', { name: '加入自选' }).click();
+  assert.equal((await savedDashboardPreferences).status(),200);
   await page.waitForFunction(() => [...document.querySelectorAll('[role=option]')].some(option => [...option.querySelectorAll('button')].some(button => button.textContent === '加入自选' && button.disabled)));
   assert.deepEqual(preferences.workspace.groups['我的自选'], ['INS_SYN_00001'], 'Dashboard add must persist via Preferences workspace groups');
   await apiResult.waitFor();

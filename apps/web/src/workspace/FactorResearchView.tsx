@@ -16,6 +16,10 @@ export function FactorResearchView({request}:{request:Request}) {
     B(true);E('');
     try{H((await request(base+'/strategies')).strategies)}catch(e){E(String(e))}finally{B(false)}
   }
+  async function open(version:string){
+    B(true);E('');
+    try{R(await request(base+'/strategies/'+encodeURIComponent(version)))}catch(e){E(String(e))}finally{B(false)}
+  }
   async function save(){
     B(true);E('');
     try{
@@ -34,7 +38,7 @@ export function FactorResearchView({request}:{request:Request}) {
       as_of:'2024-01-05T00:00:00Z',source_scope:'SYNTHETIC'}},null,2));
   }
   return <section aria-label="因子研究" className="experimental-market">
-    <h2>因子与策略研究</h2><p>实验性计算 · 输入时间和来源需独立核验，不授予研究执行权限。</p>
+    <h2>因子与策略研究</h2><p>实验性 API 计算 · 合成分析输入会明确标记 SYNTHETIC；结果不授予研究准入或交易执行权限。</p>
     <button onClick={()=>{I(JSON.stringify(sample,null,2));R(null)}}>因子定义示例</button>
     <button onClick={()=>{I(JSON.stringify(strategy,null,2));R(null)}}>策略定义示例</button>
     <label>研究请求 JSON<textarea rows={12} value={input} onChange={e=>I(e.target.value)}/></label>
@@ -44,6 +48,6 @@ export function FactorResearchView({request}:{request:Request}) {
     <button disabled={busy} onClick={()=>void list()}>刷新策略目录</button>
     {error&&<p role="alert">{error}</p>}
     {result&&<pre>{JSON.stringify(result,null,2)}</pre>}
-    {heads.map(h=><p key={h.version}>{h.name} · {h.status} · {h.version.slice(0,12)}</p>)}
+    {heads.map(h=><p key={h.version}>{h.name} · {h.status} · {h.version.slice(0,12)} <button disabled={busy} onClick={()=>void open(h.version)}>查看版本定义</button></p>)}
   </section>;
 }
