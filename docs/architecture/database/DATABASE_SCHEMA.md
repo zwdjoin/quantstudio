@@ -103,7 +103,7 @@ Raw manifest 到 day_parts/Parquet、task 到 publication、import run 到 event
 Store 开启 foreign_keys 和 synchronous=FULL，先 staging 写入并 fsync，再 rename、目录 fsync、SQLite 提交；失败留下的未登记文件不得视为可见版本。TaskQueue 使用 WAL、FULL、busy_timeout、BEGIN IMMEDIATE、租约恢复及提交守卫。Center 以 center_meta.visible_versions_v1 迁移可见性索引；TaskQueue 用 PRAGMA table_info 检查并增补列。不能据此声称存在统一迁移框架或所有库共享 schema_version。备份应包含一致性目录和引用的不可变文件，恢复到独立新目录并核对哈希、完整性和查询；禁止直接复制活跃 WAL 数据库作为一致备份。实际恢复演练需本机完成。
 
 ## 自动维护
-后续增加只读 Schema 导出：显式指定数据库和 Parquet 文件，SQLite mode=ro，提取 sqlite_schema、table_xinfo、foreign_key_list、index_list/index_xinfo、user_version；Parquet 仅提取 schema/footer，不扫描行情。默认不输出数据行、路径、凭据、私有指纹或可能包含敏感常量的 DDL；公开报告需审查。用合成库验证只读、缺失文件失败、复合键、索引、视图、迁移差异。此程序尚未实现，本轮仅归档设计。
+后续增加只读 Schema 导出：显式指定数据库和 Parquet 文件，SQLite mode=ro，提取 sqlite_schema、table_xinfo、foreign_key_list、index_list/index_xinfo、user_version；Parquet 仅提取 schema/footer，不扫描行情。默认不输出数据行、路径、凭据、私有指纹或可能包含敏感常量的 DDL；公开报告需审查。用合成库验证只读、缺失文件失败、复合键、索引、视图、迁移差异。程序已实现，见 [结构导出与比较手册](SCHEMA_TOOLING.md)。实际库有未提交 WAL 时拒绝检查，须使用授权备份得到的离线副本。
 
 ## 源码索引
 以下链接固定在核验基线：
