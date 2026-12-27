@@ -1,0 +1,105 @@
+"""Authenticated local operations API. No filesystem paths are accepted from HTTP."""
+from fastapi import HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+
+from pfrt.datasets.data_operations import Operations, authorize, private_config
+
+
+class StrictBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class TaskBody(StrictBody):
+    kind: str
+    payload: dict = Field(default_factory=dict)
+    key: str = Field(min_length=1, max_length=96, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+class ScheduleBody(StrictBody):
+    time: str
+    zone: str
+    enabled: bool
+
+
+class SourceBody(StrictBody):
+    name: str = Field(min_length=1, max_length=60)
+    accept_new_tasks: bool
+
+
+def install(app, work, config_path=None):
+    ops = Operations(private_config(config_path)) if config_path else None
+
+    async def call(fn):
+        if not ops:
+            raise HTTPException(403, "DATA_OPERATIONS_DISABLED")
+        try:
+            return await work(fn)
+        except PermissionError:
+            raise HTTPException(403, "DATA_OPERATIONS_AUTHORIZATION_UNKNOWN") from None
+        except OverflowError:
+            raise HTTPException(409, "QUEUE_FULL") from None
+        except (KeyError, OSError, RuntimeError):
+            raise HTTPException(503, "DATA_OPERATIONS_UNAVAILABLE") from None
+
+    @app.get("/api/v1/data-operations")
+    async def status():
+        if not ops:
+            return {"enabled": False}
+        return await call(ops.status)
+
+    @app.post("/api/v1/data-operations/tasks")
+    async def create(body:TaskBody):
+        def run():
+            task, created = ops.enqueue(body.kind, body.payload, body.key)
+            return {"task_id": task["task_id"], "state": task["state"], "created": created}
+        return await call(run)
+
+    @app.post("/api/v1/data-operations/tasks/{task_id}/{action}")
+    async def control(task_id:str, action:str):
+        def run():
+            result = ops.control(task_id, action)
+            if isinstance(result, tuple):
+                task, created = result
+                return {"task_id":task["task_id"], "created":created}
+            return {"changed":result}
+        return await call(run)
+
+    @app.post("/api/v1/data-operations/schedule")
+    async def schedule(body:ScheduleBody):
+        def run():
+            if body.enabled:
+                authorize(ops.config)
+            return ops.scheduler.set_daily(body.time, body.zone, body.enabled)
+        return await call(run)
+
+    @app.post("/api/v1/data-operations/source")
+    async def source(body:SourceBody):
+        def run():
+            if body.accept_new_tasks:
+                authorize(ops.config)
+            return ops.queue.update_source_settings(body.name, body.accept_new_tasks)
+        return await call(run)
+
+    @app.post("/api/v1/data-operations/evidence-gaps/refresh")
+    async def refresh_gaps():
+        return await call(lambda: ops.recheck_gaps())
+
+    @app.get("/api/v1/data-operations/versions/compare")
+    async def compare(before:str, after:str):
+        def run():
+            import re
+            from pfrt.datasets.center_catalog import compare
+            if not all(re.fullmatch("[a-f0-9]{64}", v) for v in (before, after)):
+                raise ValueError("CATALOG_QUERY_INVALID")
+            return compare(ops.config["raw_root"], before, after)
+        return await call(run)
+
+    @app.get("/api/v1/data-operations/tasks/{task_id}/events")
+    async def events(task_id:str):
+        def run():
+            from pfrt.datasets.data_operations import KINDS
+            task = ops.queue.get(task_id)
+            if not task or task["kind"] not in KINDS:
+                raise ValueError("OPS_TASK_UNKNOWN")
+            return {"events":ops.queue.events(task_id)}
+        return await call(run)

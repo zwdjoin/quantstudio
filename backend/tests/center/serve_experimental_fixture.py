@@ -1,5 +1,6 @@
 """Generated data only, for HTTP browser regression."""
 import argparse
+import json
 import os
 from pathlib import Path
 import sys
@@ -25,6 +26,16 @@ for j,symbol in enumerate(symbols):
         DAY.pack(20240100+i,1000+i+j,1200+i+j,900+i+j,1100+i+j,12345.5+j,200+j,7)
         for i in range(2,32)))
 raw=ingest(src,a.root/'raw')['version']
+grant=a.root/'generated-grant.json'
+grant.write_text(json.dumps(dict(source_root=str(src.resolve()),authorization=dict(
+    provider_id='tdx-local',license_id='synthetic-browser-fixture',datasets=['tdx-raw-day'],
+    verified=True,synthetic=False,evidence_sha256='a'*64,approved_by='test-operator',
+    raw_retention_allowed=True))))
+grant.chmod(0o600)
+ops_config=a.root/'generated-operations.json'
+ops_config.write_text(json.dumps(dict(source=str(src.resolve()),raw_root=str((a.root/'raw').resolve()),
+    queue=str((a.root/'ops.sqlite').resolve()),raw_grant=str(grant.resolve()))))
+ops_config.chmod(0o600)
 store=ExperimentalStore(a.root/'experimental',create=True)
 identities={s:{'name':'Generated '+str(i),'type':'A_SHARE','evidence':'generated test'}
             for i,s in enumerate(symbols)}
@@ -38,5 +49,5 @@ snapshots.mkdir(mode=0o700)
 app=create_market_app(a.root/'center',v,a.root/'prefs.sqlite',os.environ['PFRT_NATIVE_TOKEN'],
     os.environ['PFRT_WEB_ENROLLMENT'],a.port,web_origin='http://127.0.0.1:'+str(a.web_port),
     experimental_real_root=a.root/'experimental',evidence_registry=evidence,source_registry=sources,
-    research_snapshot_dir=snapshots)
+    research_snapshot_dir=snapshots,operations_config=ops_config)
 uvicorn.run(app,host='127.0.0.1',port=a.port,access_log=False,log_level='warning')
