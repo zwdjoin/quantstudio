@@ -58,6 +58,16 @@ def candidate_code(file_identifier: str) -> str | None:
     return match.group(1) if match else None
 
 
+def candidate_exchange_hint(file_identifier: str) -> str | None:
+    """Return a weak venue hint from the TDX file identifier, never an identity."""
+    if not isinstance(file_identifier, str):
+        return None
+    match = re.fullmatch(r"([A-Za-z]+)\d{6}", file_identifier)
+    if not match:
+        return None
+    return {"sh": "SSE", "sz": "SZSE", "bj": "BSE"}.get(match.group(1).lower())
+
+
 def match_security_candidates(file_identifiers: Iterable[str],
                               source_rows: Iterable[SecurityMasterRow]) -> list[dict]:
     rows = tuple(source_rows)
@@ -69,9 +79,26 @@ def match_security_candidates(file_identifiers: Iterable[str],
         code = candidate_code(file_id)
         candidates = by_code.get(code, []) if code else []
         current = [row for row in candidates if not row.historical_alias]
+        exchange_hint = candidate_exchange_hint(file_id)
+        exchanges = {row.exchange for row in current}
+        # A TDX prefix may disambiguate multiple independently sourced exact-code
+        # records only when it agrees with the venue explicitly stated by a source.
+        # It cannot create a candidate or override a source contradiction.
+        if exchange_hint and current:
+            matching = [row for row in current if row.exchange == exchange_hint]
+            if not matching:
+                output.append({"source_file_id": file_id, "candidate_code": code,
+                               "status": "CONFLICT", "candidates": candidates,
+                               "selected_candidate": None,
+                               "conflict_reason": "FILE_VENUE_HINT_DISAGREES_WITH_SOURCE"})
+                continue
+            if len(exchanges) > 1:
+                current = matching
         identities = {(row.exchange, row.code, row.instrument_type, row.name,
                        row.listed_date, row.delisted_date) for row in current}
-        if len(identities) == 1 and current:
+        if len(identities) == 1 and current and current[0].instrument_type == "UNKNOWN":
+            status = "MANUAL_REVIEW_UNCLASSIFIED_INSTRUMENT_TYPE"
+        elif len(identities) == 1 and current:
             status = "AUTO_CONFIRMED_CURRENT_IDENTITY"
         elif len(identities) > 1:
             status = "CONFLICT"
@@ -80,7 +107,9 @@ def match_security_candidates(file_identifiers: Iterable[str],
         else:
             status = "UNKNOWN"
         output.append({"source_file_id": file_id, "candidate_code": code,
-                       "status": status, "candidates": candidates})
+                       "status": status, "candidates": candidates,
+                       "selected_candidate": current[0] if status == "AUTO_CONFIRMED_CURRENT_IDENTITY" else None,
+                       "conflict_reason": "SOURCE_ROWS_DISAGREE" if status == "CONFLICT" else None})
     return output
 
 
@@ -94,13 +123,14 @@ def summarize_matches(matches: Iterable[dict]) -> dict:
     for item in items:
         if item["status"] != "AUTO_CONFIRMED_CURRENT_IDENTITY":
             continue
-        chosen = [row for row in item["candidates"] if not row.historical_alias]
-        if chosen:
-            row = chosen[0]
+        row = item.get("selected_candidate")
+        if row is None:
+            chosen = [candidate for candidate in item["candidates"] if not candidate.historical_alias]
+            row = chosen[0] if chosen else None
+        if row is not None:
             by_market[row.exchange] += 1
             by_type[row.instrument_type] += 1
-            for source_id in {candidate.source_id for candidate in chosen}:
-                by_source[source_id] += 1
+            by_source[row.source_id] += 1
     return {"file_count": len(items), "status_counts": dict(sorted(counts.items())),
             "confirmed_by_market": dict(sorted(by_market.items())),
             "confirmed_by_type": dict(sorted(by_type.items())),

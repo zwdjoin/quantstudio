@@ -108,3 +108,19 @@ M1.4 当前切片测试：`PYTHONPATH=backend/src:. .venv311/bin/pytest -q backe
 对 Raw manifest 12,282 个标识生成候选，并只读扫描已有 192 个 Raw 分区、按证券计算 30,108,169 条记录的最早/最晚日期和数量，与来源上市日期比较。最终：当前身份唯一确认 5,680（SSE 2,359、SZSE 3,073、BSE 248），上市日期前有 Raw 行转人工复核 3，UNKNOWN 6,599，已取得来源间冲突 0。确认覆盖率 46.25%；确认类型均为来源明确的 EQUITY。没有匹配 ETF/其他基金/指数身份。旧代码、历史名称、完整退市时间及有效期间仍未完整覆盖。逐文件映射队列、日期边界、完整来源摘要与哈希在私有目录，仓库仅保留脱敏汇总。
 
 M1.5 定向验收：`PYTHONPATH=backend/src:. .venv311/bin/pytest -q backend/tests/acceptance/test_security_master_candidates.py backend/tests/acceptance/test_tdx_semantics.py`；全 acceptance 回归及 PR/merge 状态将在交付切片后记录。字段单位、真实 OHLC/量额交叉验证、历史证券身份、交易日历、公司行为和 VERIFIED_RESEARCH 均仍 NOT VERIFIED/BLOCKED；Standard/PIT/实盘继续关闭。
+
+## M1.5 第二阶段：证券身份扩展和历史身份证据（2026-12-27）
+
+基于 main `7a8cc3a6c40ae38b1652254e6a1676b1c0191cb7` 创建 `feature/m15-security-master-expansion`。启动时确认 PR #102 已合并，post-merge main CI run `52040920794` PASS。复用 PR #99 Raw、PR #100 身份/证据模型、PR #101 研究范围评估器及 PR #102 映射，不更改 Raw、应用正式证券主数据或准入状态。
+
+公开和私有详细结果共用审计批次 `bb226168-ae1d-4cd1-9159-74c69d6b0fce`。新增实际取得的上交所基金和指数来源、递归基金类别树、深交所基金总表和 ETF/LOF/REIT 分类表，以及深交所名称变更和暂停/终止上市导出。深交所三个基金分类列表与总表代码/名称完全相符（ETF 786、LOF 284、REIT 32）；名称变更资料有 1,773 行，但公司全称字段不能当证券简称的完整有效期；暂停/终止上市公开导出为空，不据此推断没有历史事件。
+
+对全部 12,282 个 Raw 文件重新运行映射：当前来源候选 7,720、弱市场提示/来源冲突 123、上市日前记录复核 38、UNKNOWN 4,401。较上一轮净增确认 2,040；其中 105 个既有自动候选因来源市场与文件前缀提示冲突而降级，不掩盖冲突。来源支持类别为 EQUITY 5,512、ETF 1,654、FUND 365、INDEX 157、REIT 32。候选不是正式证券主数据记录，历史名称/代码区间、退市和证券生命周期完整性继续 NOT VERIFIED。
+
+对 sh600000 全 6,452 条 Raw 日线与上交所官网日线端点取日期交集：Open/High/Low 各 6,452 条在本地整数除以 100 后精确匹配，Close 6,451 条精确匹配；成交量精确匹配 5,755 条，6,441 条相对差异小于 1%，2020 年起 1,688 条全部精确。成交额 6,436 条在 float32 半 ULP 内，16 条超过 1 ULP、11 条相对差异超过 1%。未改写原始行情；单只股票的交叉核验不能证明 TDX 官方规范、全市场单位、许可或历史发布时间。TDX 成交量和成交额单位仍 UNKNOWN，差异未解释。
+
+只读复核 430,013 条隔离数据触发条件：ZERO_ACTIVITY 429,556 中量额均零 428,940、仅量零 45、仅额零 571；OHLC 445 条的异常条件存在重叠；DATE 12 条均为记录顺序相对前序最大日期回退/重复。未解除任何隔离，未把零量额推断为停牌或把 OHLC/日期异常自动修复。现有研究准入评估器对一个单日 sh600000 scope 返回 BLOCKED（source/calendar/authorization）；真实 VERIFIED_RESEARCH 候选为 0，Standard、严格 PIT 和实盘仍关闭。
+
+新增公开脱敏记录 [M1.5 第二阶段验收](../data-inventory/M1.5-SECOND-STAGE-IDENTITY-AND-SEMANTICS.md)。来源原件、完整指纹、证券逐行明细和差异报告仅在本机 owner-only 目录。新增测试覆盖历史资料导出解析及其“不提升证券简称身份”的边界；完整测试、差异审查、提交和 PR 结果在后续追加，不覆盖上述历史证据。
+
+第二阶段本地回归完成：来源映射定向 11 passed；完整 acceptance 59 passed、11 subtests passed；M1.2 32 passed；financial driver 385 passed（`complete=false`、`external_release_allowed=false`）；research 15、backtest 9、Level 2 12、Level 2B 31、Center/Evidence 40 passed。Web review build、Chrome mock preview、HTTP import/restart、Worker/备份恢复、研究与 experimental HTTP、security-master API 浏览器契约均 PASS。HTTP 回归以 `PFRT_PYTHON=.venv311/bin/python` 执行；默认系统 Python 3.9 不兼容，重跑后通过。Level 2 完成耗时约 75 秒。`git diff --check` PASS。Web 既有 JS chunk >500 kB 警告及 FastAPI `on_event` 弃用告警仍存在，未扩大本阶段改动去处理。
