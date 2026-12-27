@@ -1,10 +1,11 @@
+import { browserExecutable } from './browser_executable.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
 
 const cwd = new URL('../', import.meta.url).pathname;
 const server = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', '5184', '--strictPort'], { cwd, stdio: 'ignore' });
-const browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+const browser = await chromium.launch({ headless: true, executablePath: browserExecutable() });
 const page = await browser.newPage();
 const version = 'c'.repeat(32);
 const query = { instrumentId: 'INS_SYN_00000', start: '2024-01-02', end: '2024-01-04', asOf: '2025-01-01T00:00:00Z', version, priceView: 'raw', anchor: '2024-01-04', period: '1d' };

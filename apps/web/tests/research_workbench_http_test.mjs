@@ -122,7 +122,7 @@ try {
   await page.getByText('复现完成，账本结果一致',{exact:true}).waitFor();
   assert.equal(screens.screens[0].name,'HTTP 合成筛选'); assert.equal(formulas.formulas[0].name,'HTTP MA 三'); assert.equal(runs.count,2);
   const original=runs.runs.find(x=>!x.replay_of); const originalDetail=await fetch(`http://127.0.0.1:8785/api/v1/research-runs/${original.id}`,{headers}).then(r=>r.json()); assert.equal(originalDetail.result.rows[0].instrument_id,'INS_SYN_00002');
-  await page.getByLabel('证券主数据模式').selectOption('api');
+  await page.getByLabel('业务数据模式').selectOption('api');
   await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'研究中心'}).click();
   await page.getByRole('heading',{name:'研究中心 · 版本化条件筛选'}).waitFor();
   const currentVersion=(await fetch('http://127.0.0.1:8785/api/v1/versions?limit=10',{headers}).then(r=>r.json())).versions[0].version;

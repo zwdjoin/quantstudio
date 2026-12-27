@@ -1,9 +1,10 @@
+import { browserExecutable } from './browser_executable.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
 const cwd = new URL('../', import.meta.url).pathname;
 const server = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', '5185', '--strictPort'], { cwd, stdio: 'ignore' });
-const browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+const browser = await chromium.launch({ headless: true, executablePath: browserExecutable() });
 const page = await browser.newPage();
 try {
   let ready = false; for (let i = 0; i < 80; i++) { try { if ((await fetch('http://127.0.0.1:5185')).ok) { ready = true; break; } } catch {} await new Promise(r => setTimeout(r, 250)); }

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
+import { browserExecutable } from './browser_executable.mjs';
 
 const cwd = new URL('../', import.meta.url).pathname;
 const server = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', '5184', '--strictPort'], { cwd, stdio: 'ignore' });
-const browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+const browser = await chromium.launch({ headless: true, executablePath: browserExecutable() });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
@@ -54,7 +55,9 @@ try {
   await search.fill('600519');
   await page.getByRole('option', { name: /600519.*贵州茅台/ }).waitFor();
   await page.getByText('沪市 · DEMO', { exact: true }).waitFor();
-  await page.getByLabel('证券主数据模式').selectOption('api');
+  await page.getByLabel('业务数据模式').selectOption('api');
+  assert.equal(await page.locator('header .test').innerText(), 'API · SYNTHETIC VALIDATION');
+  await search.fill(''); queryCounts.clear();
   await search.fill('6'); await search.fill('60'); await search.fill('600519');
   await page.getByRole('option', { name: /600519.*贵州茅台/ }).waitFor();
   await new Promise(resolve => setTimeout(resolve, 220));
@@ -76,6 +79,10 @@ try {
   await page.getByRole('button', { name: '☆ 加入自选' }).waitFor();
   assert.deepEqual(preferences.workspace.groups['我的自选'], [], 'Market remove must update the same Preferences watchlist');
   assert.equal(await page.locator('.prototype-market-head').getByText('SYNTHETIC / DEMO · 非真实行情').count(), 0, 'API chart must not use the DEMO market label');
+  await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: /工作台/ }).click();
+  await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: '▥ 行情' }).click();
+  await page.getByText('API 主数据 · synthetic validation dataset').waitFor();
+  assert.equal(await page.locator('.prototype-market-head .demo-pill').count(), 0, 'API mode must not route global market navigation into the Demo adapter');
   await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: /工作台/ }).click();
   await search.fill('none');
   await page.getByRole('status').filter({ hasText: '没有匹配证券 · API 主数据' }).waitFor();

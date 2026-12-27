@@ -1,7 +1,8 @@
+import { browserExecutable } from './browser_executable.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
-const browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+const browser = await chromium.launch({ headless: true, executablePath: browserExecutable() });
 const base = process.env.WEB_URL || 'http://127.0.0.1:5173';
 try {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
@@ -101,7 +102,7 @@ try {
     await page.getByRole('textbox', { name: 'Dashboard 证券搜索' }).fill('600519');
     await page.getByRole('option').getByText('贵州茅台').click();
     await page.getByRole('heading', { level: 2, name: /600519.*贵州茅台/ }).waitFor();
-    await nav('行情$').click();
+    await nav('^▥ 行情$').click();
     await page.getByRole('heading', { level: 2, name: /600519.*贵州茅台/ }).waitFor();
     await page.close();
   }

@@ -1,7 +1,8 @@
+import { browserExecutable } from './browser_executable.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
-const browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+const browser = await chromium.launch({ headless: true, executablePath: browserExecutable() });
 const page = await browser.newPage({ viewport: { width: 900, height: 720 } });
 try {
   await page.goto((process.env.WEB_URL || 'http://127.0.0.1:5173') + '/tests/data_status_harness.html');

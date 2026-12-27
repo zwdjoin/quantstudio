@@ -348,7 +348,7 @@ try {
   assert.equal(historicalFacts.version, initialVersion);
   assert.equal(historicalFacts.rows.length, 2);
   assert.ok(historicalFacts.rows.every(row => row.value === '1234.125'));
-  await page.getByLabel('证券主数据模式').selectOption('api');
+  await page.getByLabel('业务数据模式').selectOption('api');
   await page.getByLabel('API 集成工作区').selectOption('基本面');
   await page.getByRole('heading', { name: '基本面事实查询' }).waitFor();
   await page.getByRole('button', { name: '查询基本面' }).click();

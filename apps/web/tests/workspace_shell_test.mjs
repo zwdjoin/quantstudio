@@ -1,14 +1,15 @@
+import { browserExecutable } from './browser_executable.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
-const browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+const browser = await chromium.launch({ headless: true, executablePath: browserExecutable() });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 try {
   await page.goto(process.env.WEB_URL || 'http://127.0.0.1:5173', { waitUntil: 'domcontentloaded' });
   await page.getByRole('navigation', { name: '业务导航' }).waitFor();
-  assert.equal(await page.getByRole('navigation', { name: '业务导航' }).getByRole('button').count(), 9);
+  assert.equal(await page.getByRole('navigation', { name: '业务导航' }).getByRole('button').count(), 10);
   const nav = page.getByRole('navigation', { name: '业务导航' });
   await nav.getByRole('button', { name: /工作台/ }).click();
   await page.getByText('市场涨跌分布', { exact: true }).waitFor();
