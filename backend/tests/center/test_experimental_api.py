@@ -145,7 +145,7 @@ class ExperimentalAPI(unittest.IsolatedAsyncioTestCase):
             self.app=original
 
 
-    async def test_historical_backtest_signed_http(self):
+    async def test_historical_backtest_requires_snapshot_even_with_signed_spec(self):
         from pfrt.datasets.evidence_research import ResearchCatalog
         from pfrt.datasets.evidence_registry import Scope
         from pfrt.datasets.pit_replay import ReplayRecord
@@ -201,10 +201,8 @@ class ExperimentalAPI(unittest.IsolatedAsyncioTestCase):
         try:
             path=f'/api/v1/experimental/historical-backtest?version={self.version}&run_id=run'
             status,report,_=await self.request(path)
-            self.assertEqual(status,200)
-            self.assertEqual(report['status'],'RESEARCH_ONLY',report)
-            self.assertEqual(len(report['result']['fills']),1)
-            self.assertFalse(report['strict_pit_allowed'])
+            self.assertEqual(status,403)
+            self.assertIn('RESEARCH_SNAPSHOT_REQUIRED',report['detail'])
             self.assertEqual((await self.request(path,auth=''))[0],401)
         finally:
             await self.app.router.shutdown()

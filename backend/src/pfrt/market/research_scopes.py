@@ -4,6 +4,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from pfrt.datasets.evidence_registry import Scope
 from pfrt.datasets.research_scope import ResearchSnapshots, evaluate, observe_experimental, scope_definition
+from pfrt.datasets.research_execution import MODEL, PARAMETERS, ResearchRuns, compare_runs, execute_research
+from pfrt.datasets.trust_registry import digest
 
 
 class ScopeRequest(BaseModel):
@@ -11,6 +13,14 @@ class ScopeRequest(BaseModel):
     definition:dict
     persist:bool=False
     previous:str|None=Field(default=None,pattern=r"^[a-f0-9]{64}$")
+
+
+class RunRequest(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    snapshot_id:str=Field(pattern=r"^[a-f0-9]{64}$")
+    run_id:str=Field(min_length=1,max_length=128)
+    parameters:dict|None=None
+    persist:bool=False
 
 
 def install(app, *, read, require, registry, sources, catalog, snapshot_dir=None):
@@ -33,6 +43,75 @@ def install(app, *, read, require, registry, sources, catalog, snapshot_dir=None
         require().manifest(version)
         authorized(version,"personal_local")
         return item
+
+    def run_bound(sid, run_id, parameters=None, persist=False):
+        item=checked_snapshot(sid)
+        version=item["report"]["definition"]["data_version"]
+        authorized(version,"research_backtest")
+        if persist:
+            authorized(version,"persistence")
+            store()
+        result=execute_research(snapshot=item,run_id=run_id,parameters=parameters,
+            store=require(),registry=registry,sources=sources,catalog=catalog)
+        if persist and result["status"]=="RESEARCH_ONLY":
+            ResearchRuns(store().root).put(result)
+        return result
+
+    def checked_run(rid):
+        if not (store().root/"runs").exists():
+            raise HTTPException(404,"RESEARCH_RUN_NOT_FOUND")
+        try:result=ResearchRuns(store().root).get(rid)
+        except FileNotFoundError:raise HTTPException(404,"RESEARCH_RUN_NOT_FOUND") from None
+        checked_snapshot(result["snapshot_id"])
+        authorized(result["versions"]["data"],"research_backtest")
+        return result
+
+    @app.post("/api/v1/experimental/research-runs")
+    async def create_run(body:RunRequest):
+        return await read(lambda:run_bound(body.snapshot_id,body.run_id,body.parameters,body.persist))
+
+    @app.get("/api/v1/experimental/research-run-definitions")
+    async def list_definitions(snapshot_id:str):
+        def run():
+            item=checked_snapshot(snapshot_id)
+            report=item["report"];version=report["definition"]["data_version"]
+            scope,_=authorized(version,"research_backtest")
+            rows=[]
+            if catalog and registry and report["status"]=="PASS":
+                for payload in catalog._records(scope,"PIT"):
+                    spec=payload.get("backtest_run")
+                    if not isinstance(spec,dict):continue
+                    proof=registry.verified(scope,"PIT",spec.get("run_id",""))
+                    if (proof and proof["details"].get("backtest_sha256")==digest(spec)
+                            and spec.get("research_report_sha256")==report["report_sha256"]
+                            and spec.get("data_version")==version and spec.get("execution_model")==MODEL
+                            and PARAMETERS<=set(spec)):
+                        rows.append(dict(run_id=spec["run_id"],parameters={k:spec[k] for k in PARAMETERS}))
+            return dict(definitions=rows)
+        return await read(run)
+
+    @app.get("/api/v1/experimental/research-runs")
+    async def list_runs():
+        def run():
+            if not snapshots or not (snapshots.root/"runs").exists():return dict(runs=[])
+            rows=[]
+            for item in ResearchRuns(snapshots.root).list():
+                try:
+                    checked_snapshot(item["snapshot_id"])
+                    authorized(item["versions"]["data"],"research_backtest")
+                except PermissionError:continue
+                rows.append(dict(result_hash=item["result_hash"],snapshot_id=item["snapshot_id"],
+                                 run_id=item["run_id"],versions=item["versions"]))
+            return dict(runs=rows)
+        return await read(run)
+
+    @app.get("/api/v1/experimental/research-runs/{rid}")
+    async def get_run(rid:str):
+        return await read(lambda:checked_run(rid))
+
+    @app.get("/api/v1/experimental/research-run-compare")
+    async def compare_run(left:str,right:str):
+        return await read(lambda:compare_runs(checked_run(left),checked_run(right)))
 
     @app.post("/api/v1/experimental/research-scopes/evaluate")
     async def evaluate_scope(body:ScopeRequest):

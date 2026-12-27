@@ -6,7 +6,7 @@ It is not a market rules engine or an execution/trading interface.
 from __future__ import annotations
 
 from datetime import date
-from decimal import Decimal, InvalidOperation, ROUND_CEILING, ROUND_FLOOR
+from decimal import Decimal, InvalidOperation, ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP
 from typing import Any, Dict, Iterable, List, Mapping, Optional
 
 from pfrt.indicators import evaluate, VERSION as INDICATOR_VERSION
@@ -46,6 +46,8 @@ def _simulate_single_asset(
     version: str, as_of: str, _historical: bool = False, slippage_bps: Any = "0",
     buy_fee_bps: Any = "0", sell_fee_bps: Any = "0",
     _snapshot_research: bool = False, signal_start: Optional[str] = None,
+    _execution_guard: bool = False,
+    _cash_actions: Iterable[Mapping[str, Any]] = (),
 ) -> Dict[str, Any]:
     """Run a long-only close-vs-formula rule with next-observed-daily-open fills.
 
@@ -69,6 +71,11 @@ def _simulate_single_asset(
         raise ValueError("BACKTEST_COST")
     if _historical and _snapshot_research:
         raise ValueError("BACKTEST_VISIBILITY_MODE")
+    if _execution_guard and not _historical:
+        raise ValueError("BACKTEST_VISIBILITY_MODE")
+    actions = list(_cash_actions)
+    if actions and not _execution_guard:
+        raise ValueError("BACKTEST_ACTION_MODE")
     if not isinstance(version, str) or len(version) != (32 if not _historical and not _snapshot_research else 64) or any(c not in "0123456789abcdef" for c in version):
         raise ValueError("BACKTEST_VERSION")
     if _snapshot_research:
@@ -137,6 +144,12 @@ def _simulate_single_asset(
                 raise ValueError("BACKTEST_LIMIT")
             execution = dict(tick=tick, upper=upper, lower=lower,
                 buy=raw["open_buy_allowed"], sell=raw["open_sell_allowed"])
+            if _execution_guard:
+                capacity = raw.get("open_available_quantity")
+                open_at = utc(raw.get("open_at"))
+                if type(capacity) is not int or capacity < 0 or open_at >= available_at:
+                    raise ValueError("BACKTEST_OPEN_EVIDENCE")
+                execution.update(capacity=capacity, open_at=open_at)
         normalized.append({"trade_date": day, "status": status, "open": open_price, "close": close,
                            "available_at": available_at, "execution":execution})
         dates.append(day)
@@ -151,7 +164,18 @@ def _simulate_single_asset(
     fills: List[Dict[str, Any]] = []
     marks: List[Dict[str, Any]] = []
     orders: List[Dict[str, Any]] = []
+    entitlements, receivables, distributions = {}, {}, []
     for index, bar in enumerate(normalized):
+        for action in actions:
+            aid = action["id"]
+            if action["ex_date"] == bar["trade_date"]:
+                amount = (Decimal(action["net_cash_per_share"]) * entitlements[aid]).quantize(
+                    Decimal("0.01"), rounding=ROUND_HALF_UP)
+                receivables[aid] = amount
+            if action["pay_date"] <= bar["trade_date"] and aid in receivables:
+                amount = receivables.pop(aid)
+                cash += amount
+                distributions.append(dict(action_id=aid, paid_on=bar["trade_date"], amount=format(amount, "f")))
         if pending is not None:
             order = pending
             pending = None
@@ -160,13 +184,21 @@ def _simulate_single_asset(
             else:
                 price = bar["open"]
                 execution = bar["execution"]
+                fill_time = ({"fill_at": execution["open_at"]} if _execution_guard else
+                             {"bar_available_at": bar["available_at"]} if bar["available_at"] is not None else {})
                 if _historical:
                     side = order["side"].lower()
+                    if _execution_guard and utc(order["signal_available_at"]) >= execution["open_at"]:
+                        raise ValueError("BACKTEST_SIGNAL_NOT_VISIBLE")
                     tick = execution["tick"]
                     direction = Decimal(1) if side == "buy" else Decimal(-1)
                     price = ((price * (1 + direction * slip / 10000) / tick)
                              .to_integral_value(rounding=ROUND_CEILING if side == "buy" else ROUND_FLOOR) * tick)
-                    if (not execution[side] or price <= 0 or execution["upper"] is not None and
+                    if _execution_guard and quantity > execution["capacity"]:
+                        orders.append({**order, "status":"REJECTED", "reason":"OPEN_CAPACITY",
+                                       "fill_date":bar["trade_date"]})
+                        price = None
+                    elif (not execution[side] or price <= 0 or execution["upper"] is not None and
                             not execution["lower"] <= price <= execution["upper"]):
                         orders.append({**order, "status":"REJECTED", "reason":"OPEN_RULE_OR_LIMIT",
                                        "fill_date":bar["trade_date"]})
@@ -181,7 +213,7 @@ def _simulate_single_asset(
                     else:
                         cash -= total
                         position = quantity
-                        fill = {**order, "status": "FILLED", "fill_date": bar["trade_date"], **({"bar_available_at": bar["available_at"]} if bar["available_at"] is not None else {}), "price": format(price, "f"), "quantity": quantity, "commission": format(fee, "f"), "cash_after": format(cash, "f"), "position_after": position}
+                        fill = {**order, "status": "FILLED", "fill_date": bar["trade_date"], **fill_time, "price": format(price, "f"), "quantity": quantity, "commission": format(fee, "f"), "cash_after": format(cash, "f"), "position_after": position}
                         fills.append(fill)
                         orders.append(fill)
                 elif order["side"] == "SELL":
@@ -192,12 +224,17 @@ def _simulate_single_asset(
                     else:
                         cash += proceeds
                         position = 0
-                        fill = {**order, "status": "FILLED", "fill_date": bar["trade_date"], **({"bar_available_at": bar["available_at"]} if bar["available_at"] is not None else {}), "price": format(price, "f"), "quantity": quantity, "commission": format(fee, "f"), "cash_after": format(cash, "f"), "position_after": position}
+                        fill = {**order, "status": "FILLED", "fill_date": bar["trade_date"], **fill_time, "price": format(price, "f"), "quantity": quantity, "commission": format(fee, "f"), "cash_after": format(cash, "f"), "position_after": position}
                         fills.append(fill)
                         orders.append(fill)
         close = bar["close"]
-        equity = cash if position == 0 else None if close is None else cash + close * position
-        marks.append({"trade_date": bar["trade_date"], "cash": format(cash, "f"), "position": position, "close": None if close is None else format(close, "f"), "equity": None if equity is None else format(equity, "f"), "mark_status": "UNKNOWN_SUSPENDED" if close is None else "VALUED"})
+        for action in actions:
+            if action["record_date"] == bar["trade_date"]:
+                entitlements[action["id"]] = position
+        balance = cash + sum(receivables.values(), Decimal(0))
+        equity = balance if position == 0 else None if close is None else balance + close * position
+        marks.append({"trade_date": bar["trade_date"], "cash": format(cash, "f"), "position": position, "close": None if close is None else format(close, "f"), "equity": None if equity is None else format(equity, "f"), "mark_status": "UNKNOWN_SUSPENDED" if close is None else "VALUED",
+                      **({"dividend_receivable": format(sum(receivables.values(), Decimal(0)), "f")} if _execution_guard else {})})
         indicator = values[index]
         if close is None or indicator is None or (_snapshot_research and signal_start and bar["trade_date"] < signal_start):
             continue
@@ -207,6 +244,8 @@ def _simulate_single_asset(
             pending = {"side": side, "signal_date": bar["trade_date"], "rule": "CLOSE_GT_FORMULA" if side == "BUY" else "CLOSE_LT_FORMULA", "formula": formula}
             if bar["available_at"] is not None:
                 pending["signal_available_at"] = bar["available_at"]
+                if _execution_guard:
+                    pending["submitted_at"] = bar["available_at"]
     if pending is not None:
         orders.append({**pending, "status": "PENDING", "reason": "NO_NEXT_BAR"})
     return {
@@ -216,11 +255,16 @@ def _simulate_single_asset(
         "cash": format(cash, "f"), "position": position,
         "equity": marks[-1]["equity"], "fills": fills, "orders": orders,
         "equity_curve": marks,
+        **({"distributions": distributions, "dividend_receivables": format(sum(receivables.values(), Decimal(0)), "f")}
+           if _execution_guard else {}),
         "status": "COMPLETED" if all(mark["equity"] is not None for mark in marks) else "COMPLETED_WITH_UNKNOWN_MARKS",
-        "model": ("LOCAL_REAL_NON_PIT_CANDIDATE_DAILY_NEXT_OBSERVED_OPEN_V1" if _snapshot_research else
+        "model": ("EVIDENCED_DAILY_OPEN_CAPACITY_V1" if _execution_guard else
+                  "LOCAL_REAL_NON_PIT_CANDIDATE_DAILY_NEXT_OBSERVED_OPEN_V1" if _snapshot_research else
                   "EVIDENCED_DAILY_NEXT_OPEN_RESEARCH_V1" if _historical else
                   "SYNTHETIC_DAILY_NEXT_OPEN_FIXED_QUANTITY_FIXED_FEE_V1"),
-        "limitations": (["local real snapshot research candidate", "not PIT and no available_at claimed",
+        "limitations": (["research simulation", "single asset", "raw prices and evidenced cash dividends only",
+                         "opening capacity and price are evidenced assumptions", "no automatic liquidation"]
+                        if _execution_guard else ["local real snapshot research candidate", "not PIT and no available_at claimed",
                           "single source code; security identity not verified", "price scale and basis are candidate assumptions",
                           "volume and turnover are not validated or used by this strategy",
                           "observed bars only; missing sessions are unknown", "calendar and corporate actions are unknown",

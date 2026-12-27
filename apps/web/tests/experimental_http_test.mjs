@@ -76,6 +76,8 @@ try{
  const saved=page.waitForResponse(r=>r.url().includes('/research-scopes/evaluate'));
  await page.getByRole('button',{name:'保存研究快照'}).click();
  const firstSnapshot=(await (await saved).json()).snapshot.snapshot_id;
+ await page.getByRole('region',{name:'历史研究回测'}).getByText('请先保存 PASS 研究范围快照。').waitFor();
+ assert.equal(await page.getByRole('button',{name:'执行并保存研究结果'}).isDisabled(),true);
  const again=page.waitForResponse(r=>r.url().includes('/research-scopes/evaluate'));
  await page.getByRole('button',{name:'使用当前数据版本重新验证并创建快照'}).click();
  const nextSnapshot=(await (await again).json()).snapshot;

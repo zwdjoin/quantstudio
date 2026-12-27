@@ -284,3 +284,55 @@ def test_calendar_and_suspension_replay_requires_scoped_evidence(signed):
         payload=suspension.payload|{"state":"RESUMED"})
     reg=signed(records+[suspension,future])
     assert run(records+[suspension],reg)["sha256"]==run(records+[suspension,future],reg)["sha256"]
+
+
+def test_guarded_research_open_capacity_dividend_and_reproducibility(signed):
+    """Synthetic signed execution evidence; never a real-data acceptance claim."""
+    from pfrt.datasets.historical_backtest import historical_backtest
+    from pfrt.datasets.trust_registry import digest
+    records = fixtures()
+    records[0] = replace(records[0], payload=records[0].payload | {"instrument_id":"sh600000"})
+    records[1] = replace(records[1], payload=records[1].payload | {"members":["sh600000"]})
+    records[2] = replace(records[2], payload=records[2].payload | {"instrument_id":"sh600000"})
+    dates = ["2025-01-02", "2025-01-03", "2025-01-06", "2025-01-07"]
+    for d, close in zip(dates[1:], ["12", "11", "10"]):
+        base = records[2]
+        records.append(replace(base, record_id="BAR:i:"+d, logical_key="i:"+d,
+            effective_from=d, published_at=d+"T08:00:00Z", first_available_at=d+"T08:01:00Z",
+            received_at=d+"T08:02:00Z", ingested_at=d+"T08:03:00Z",
+            payload=base.payload | {"trade_date":d,"close":close}))
+    sessions = [dict(date=d, decision_at=d+"T15:00:00Z", status="TRADING",
+        tick_size="0.01", limit_up=None, limit_down=None, limit_mode="NO_LIMIT", lot_size=100,
+        open_buy_allowed=True, open_sell_allowed=True, open_at=d+"T01:30:00Z",
+        open_price_available_at=d+"T01:30:00Z", rules_available_at=d+"T01:00:00Z",
+        open_price="10", open_available_quantity=100) for d in dates]
+    actions = [dict(id="cash-1",type="CASH_DIVIDEND",record_date=dates[2],
+        ex_date=dates[3],pay_date=dates[3],net_cash_per_share="0.25",
+        available_at=dates[1]+"T08:00:00Z")]
+    spec = dict(run_id="run",instrument="sh600000",pool_id="pool",start=dates[0],end=dates[-1],
+        as_of=dates[-1]+"T15:00:00Z",sessions=sessions,actions=actions,calendar_subject="cal",
+        action_subject="actions",formula="MA(C,2)",initial_cash="10000",quantity=100,
+        commission_per_fill="1",slippage_bps="10",buy_fee_bps="2",sell_fee_bps="5")
+    coverage = dict(source_id="source",source_version="v1",instrument="sh600000",
+                    start=dates[0],end=dates[-1],complete=True)
+    proofs = [("PIT","run",dict(backtest_sha256=digest(spec))),
+        ("CALENDAR","cal",coverage | dict(coverage_sha256=digest(sessions))),
+        ("ACTION","actions",coverage | dict(coverage_sha256=digest(actions))),
+        ("SOURCE","sh600000",dict(source_id="source",source_version="v1",
+             listing=dict(instrument="sh600000",market="SSE",listed_from="2020-01-01")))]
+    for bar in records[2:]:
+        common = dict(record_sha256=bar.fingerprint())
+        proofs.extend([("FORMAT",bar.record_id,common | dict(verified=True)),
+            ("SEMANTICS",bar.record_id,common | dict(units_verified=True,price_precision=2,turnover_precision=2)),
+            ("CALENDAR",bar.record_id,common | dict(trade_date=bar.payload["trade_date"],
+                                                    is_trading_day=True,market="SSE"))])
+    args=dict(spec=spec,records=records,scope=SCOPE,registry=signed(records,proofs),
+              authorized_sources={"source":"v1"},execution_guard=True)
+    result=historical_backtest(**args)
+    assert result["status"]=="RESEARCH_ONLY",result
+    assert result==historical_backtest(**args)
+    assert result["result"]["distributions"]==[dict(action_id="cash-1",paid_on=dates[3],amount="25.00")]
+    assert result["result"]["fills"][0]["fill_date"]==dates[2]
+    assert historical_backtest(**args,parameters={"quantity":200})["result"]["orders"][0]["reason"]=="OPEN_CAPACITY"
+    assert historical_backtest(**args,parameters={"sessions":[]})["reason"]=="BACKTEST_PARAMETERS"
+    assert historical_backtest(**(args | {"spec":spec | {"actions":[]}}))["reason"]=="BACKTEST_SPEC_EVIDENCE"
