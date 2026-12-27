@@ -91,3 +91,41 @@ def test_dependency_proofs_fail_closed():
         'CALENDAR':True,'ACTION':False}
     assert not evaluate_dependencies({'CALENDAR':'good'},**(args|{'instrument':'other'}))['CALENDAR']
     with pytest.raises(ValueError):evaluate_dependencies({'UNKNOWN':'good'},**args)
+
+
+def test_calendar_api_auth_and_bounds():
+    import asyncio
+    path=Path(__file__).resolve().parents[1]/'market/test_api.py'
+    spec=importlib.util.spec_from_file_location('market_api_fixture',path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    async def check():
+        case=module.MarketAPI('test_native_web_authentication_boundaries')
+        await case.asyncSetUp()
+        try:
+            path='/api/v1/data-center/calendar-plans'
+            assert (await case.request(path,auth=''))[0]==401
+            status,body,_=await case.request(path)
+            assert status==200 and len(body['items'])==6
+            status,body,_=await case.request(path+'/XBSE/2025?start=2025-01-27&end=2025-02-05')
+            assert status==200 and not body['actual_sessions_verified']
+            assert body['coverage']['PLANNED_HOLIDAY']==8
+            assert (await case.request(path+'/XBSE/2025?start=2025-02-05&end=2025-01-27'))[0]==422
+            assert (await case.request(path+'/XBSE/2000?start=2000-01-01&end=2000-01-02'))[0]==404
+            assert (await case.request('/api/v1/data-center/historical-identity?exchange=XSHE&code=000001&on=2010-07-01'))[0]==404
+        finally:
+            await case.asyncTearDown()
+    asyncio.run(check())
+
+
+def test_suspension_staging_is_not_a_verified_interval(tmp_path):
+    from pfrt.datasets.suspension_notice import stage_suspension
+    import json
+    tmp_path.chmod(0o700)
+    fields=dict(exchange='XSHE',code='000099',state='SUSPENDED',effective_date='2025-01-02',
+                reason='test',evidence_fragments=['test notice'])
+    args=dict(source='https://www.szse.cn/test',document=b'test',text='test notice',
+              fields=fields,output=tmp_path/'candidate.json')
+    assert stage_suspension(**args)['admission'] is False
+    record=json.loads(args['output'].read_text())
+    assert record['available_at'] is None and record['instrument_id'] is None
+    with pytest.raises(ValueError):stage_suspension(**(args|{'text':'other'}))

@@ -42,17 +42,6 @@ class MarketAPI(unittest.IsolatedAsyncioTestCase):
   for kwargs,status in [({'auth':''},401),({'origin':WEB},401),({'origin':'http://evil.invalid'},403),({'host':'evil.invalid:8785'},403),({'origin':'null'},403)]:
    self.assertEqual((await self.request('/api/v1/preferences',**kwargs))[0],status)
   self.assertEqual((await self.request('/api/v1/preferences'))[0],200)
- async def test_m17_calendar_plan_and_identity_boundaries(self):
-  path='/api/v1/data-center/calendar-plans'
-  self.assertEqual((await self.request(path,auth=''))[0],401)
-  status,body,_=await self.request(path)
-  self.assertEqual(status,200);self.assertEqual(len(body['items']),6)
-  status,body,_=await self.request(path+'/XBSE/2025?start=2025-01-27&end=2025-02-05')
-  self.assertEqual(status,200);self.assertFalse(body['actual_sessions_verified'])
-  self.assertEqual(body['coverage']['PLANNED_HOLIDAY'],8)
-  self.assertEqual((await self.request(path+'/XBSE/2025?start=2025-02-05&end=2025-01-27'))[0],422)
-  self.assertEqual((await self.request(path+'/XBSE/2000?start=2000-01-01&end=2000-01-02'))[0],404)
-  self.assertEqual((await self.request('/api/v1/data-center/historical-identity?exchange=XSHE&code=000001&on=2010-07-01'))[0],404)
  async def test_one_use_cookie_pairing_and_no_credential_echo(self):
   status,body,h=await self.request('/session',{'enrollment_code':CODE},origin=WEB,auth='');self.assertEqual(status,200);cookie=h[b'set-cookie'].decode();self.assertIn('HttpOnly',cookie);self.assertIn('SameSite=strict',cookie);self.assertNotIn(CODE,json.dumps(body));self.assertEqual((await self.request('/api/v1/preferences',origin=WEB,auth='',cookie=cookie.split(';')[0]))[0],200);self.assertEqual((await self.request('/session',{'enrollment_code':CODE},origin=WEB,auth=''))[0],401)
  async def test_schema_limits_and_explicit_historical_time(self):
