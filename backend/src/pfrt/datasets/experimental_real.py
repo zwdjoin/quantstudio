@@ -267,6 +267,25 @@ class ExperimentalStore:
             db.execute('INSERT OR REPLACE INTO active VALUES(1,?)',(version,))
         return {'version':version,'skipped':False}
 
+    def observe(self, version, symbol, start, end, fingerprint=False):
+        """Read-only coverage diagnostic, not evidence of complete trading history."""
+        self.manifest(version)
+        if not SYMBOL.fullmatch(symbol) or day(start)>day(end):raise ValueError('QUERY_INVALID')
+        with self.db() as db:
+            count,first,last=db.execute(
+                'SELECT count(*),min(day),max(day) FROM bars WHERE version=? AND symbol=? AND day BETWEEN ? AND ?',
+                (version,symbol,start,end)).fetchone()
+            result=dict(records_in_range=count,first=first,last=last,completeness='NOT VERIFIED')
+            if fingerprint:
+                from .trust_registry import canonical
+                h=hashlib.sha256(canonical(['experimental-bars-v1',version,symbol,start,end])+b'\n')
+                for (payload,) in db.execute(
+                    'SELECT payload FROM bars WHERE version=? AND symbol=? AND day BETWEEN ? AND ? ORDER BY day',
+                    (version,symbol,start,end)):
+                    h.update(canonical(json.loads(payload))+b'\n')
+                result['sha256']=h.hexdigest()
+        return result
+
     def query(self, version, symbol, start='0001-01-01', end='9999-12-31'):
         m = self.manifest(version)
         if not SYMBOL.fullmatch(symbol) or day(start) > day(end): raise ValueError('QUERY_INVALID')

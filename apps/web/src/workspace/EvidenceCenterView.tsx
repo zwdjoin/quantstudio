@@ -3,9 +3,10 @@ import {PitReplayView} from './PitReplayView';
 import {CalendarPlansView} from './CalendarPlansView';
 import {HistoricalIdentityView} from './HistoricalIdentityView';
 import {SecurityHistoryView} from './SecurityHistoryView';
+import {ResearchScopeView} from './ResearchScopeView';
 
 type Request = (path:string, body?:unknown, method?:string, signal?:AbortSignal)=>Promise<any>;
-const areas = ['数据授权中心','TDX 格式与字段规范中心','交易日历中心','公司行为与复权证据中心','PIT 与质量重放','证券历史验证'];
+const areas = ['数据授权中心','TDX 格式与字段规范中心','交易日历中心','公司行为与复权证据中心','PIT 与质量重放','证券历史验证','研究范围工作台'];
 const levelNames = ['Raw Imported','Format Verified','Semantics Verified','Calendar Verified',
   'Corporate Actions Verified','Authorization Verified','PIT Verified'];
 
@@ -14,7 +15,7 @@ function Status({value}:{value:string}) {
   return <strong style={{color}}>{value||'UNKNOWN'}</strong>;
 }
 
-export function EvidenceCenterView({request, version, symbol}:{request:Request;version:string;symbol:string}) {
+export function EvidenceCenterView({request, version, symbol,onSelectSymbol}:{request:Request;version:string;symbol:string;onSelectSymbol:(s:string,v:string)=>void}) {
   const [area,A]=useState(0), [data,D]=useState<any>(null), [error,E]=useState('');
   const [coverage,C]=useState<any>(null);
   const [market,M]=useState(''), [selected,S]=useState(''), [source,U]=useState('');
@@ -51,6 +52,8 @@ export function EvidenceCenterView({request, version, symbol}:{request:Request;v
     {area===0&&<HistoricalIdentityView request={request}/>}
     {area===2&&<CalendarPlansView request={request}/>}
     {area===5&&<SecurityHistoryView request={request} version={version} symbol={symbol}/>}
+    {area===6&&<ResearchScopeView request={request} version={version} symbol={symbol}
+      onEvidence={(s,v)=>{onSelectSymbol(s,v);A(5);}}/>}
     {area===4&&<PitReplayView request={request} version={version}/>}
     {error&&<p role="alert">{error}</p>}
     {!data&&!error&&<p>暂无证据报告</p>}

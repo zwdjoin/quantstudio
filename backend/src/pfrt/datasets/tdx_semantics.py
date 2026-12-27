@@ -4,7 +4,7 @@ This module records claims. It never infers an exchange, instrument type, unit,
 calendar state, or price basis from a filename or from a neighboring security.
 """
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date
 from enum import Enum
 from typing import Iterable
 
@@ -267,15 +267,16 @@ def evaluate_research_scope(*, source_id: str, dataset_version: str, instrument_
                   == (source_id, dataset_version, instrument_id, field)
                   and item.effective_from <= end
                   and (item.effective_to is None or item.effective_to > start)]
-        probe = first
-        covered = True
-        while probe <= last:
-            resolution = resolve_field(source_id, dataset_version, instrument_id, field,
-                                       probe.isoformat(), scoped)
-            if resolution.status is not EvidenceStatus.VERIFIED:
-                covered = False
-                break
-            probe += timedelta(days=1)
+        # Resolution changes only at an interval boundary. Check every boundary,
+        # including exclusive ends, rather than scanning every calendar day.
+        probes = {first}
+        for item in claims:
+            for boundary in (item.effective_from, item.effective_to):
+                if boundary is not None and start <= boundary <= end:
+                    probes.add(_day(boundary))
+        covered = all(resolve_field(source_id, dataset_version, instrument_id, field,
+                                    probe.isoformat(), scoped).status is EvidenceStatus.VERIFIED
+                      for probe in probes)
         field_results[field] = ("VERIFIED" if covered else
             "CONFLICTED" if any(item.status is EvidenceStatus.CONFLICTED for item in claims)
             else "UNKNOWN")

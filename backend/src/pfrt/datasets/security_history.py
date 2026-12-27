@@ -52,6 +52,17 @@ def _covers(intervals, start, end):
     return False
 
 
+def _uncovered(intervals,start,end):
+    cursor=start; missing=[]
+    for a,b in sorted(intervals):
+        a=max(a,start);b=min(b,end)
+        if b<=cursor or a>=end:continue
+        if a>cursor:missing.append((cursor,a))
+        cursor=max(cursor,b)
+    if cursor<end:missing.append((cursor,end))
+    return [{"start":a.isoformat(),"end":(b-timedelta(days=1)).isoformat()} for a,b in missing]
+
+
 def _payload_valid(domain, payload, start, end, fields, basis):
     if not isinstance(payload,dict):return False
     if domain=="IDENTITY":
@@ -143,7 +154,7 @@ def _research_review(scope,instrument,exchange,version,start,end,fields,basis,re
 
 
 def evaluate_security_history(*, instrument, exchange, version, start, end, fields, price_basis,
-                              events, coverages, scope, registry, sources, require_pit=False):
+                              events, coverages, scope, registry, sources, require_pit=False, domains=None):
     """Review signed evidence for exactly one instrument and data version.
 
     A PASS is a bounded evidence review. Execution and publication remain
@@ -156,9 +167,11 @@ def evaluate_security_history(*, instrument, exchange, version, start, end, fiel
     fields=tuple(sorted(set(fields)))
     if not fields or not set(fields)<=BAR_FIELDS or price_basis not in ("RAW","FORWARD","BACKWARD"):
         raise ValueError("HISTORY_FIELDS")
-    required=list(BASE)
-    if require_pit:required.append("AVAILABILITY")
-    if price_basis!="RAW":required.append("FACTOR")
+    if domains is not None and not set(domains)<=set(PROOFS):
+        raise ValueError("HISTORY_DOMAINS")
+    required=[d for d in BASE if domains is None or d in set(domains)|{"IDENTITY","CALENDAR","BAR"}]
+    if require_pit or domains and "AVAILABILITY" in domains:required.append("AVAILABILITY")
+    if price_basis!="RAW" or domains and "FACTOR" in domains:required.append("FACTOR")
     if len(events)>100000 or len(coverages)>10000:raise ValueError("HISTORY_LIMIT")
     indexed={}
     for event in events:
@@ -167,7 +180,7 @@ def evaluate_security_history(*, instrument, exchange, version, start, end, fiel
         indexed[h]=event
     results={}; reviewed_events=[]
     for domain in required:
-        intervals=[]; issues=[]; accepted=[]; event_intervals=[]; assertions=[]
+        intervals=[]; issues=[]; accepted=[]; event_intervals=[]; assertions=[]; source_refs=set()
         candidates=[c for c in coverages if c.get("domain")==domain and
                     (c.get("instrument"),c.get("exchange"),c.get("version"))==(instrument,exchange,version)]
         for c in candidates:
@@ -190,6 +203,9 @@ def evaluate_security_history(*, instrument, exchange, version, start, end, fiel
                     if x<a or y>b or not _trusted(e,PROOFS[domain],"event_sha256",scope=scope,registry=registry,sources=sources):
                         issues.append("EVENT_UNVERIFIED");valid=False;continue
                     payload=e.get("payload")
+                    if (domain=="BAR" and isinstance(payload,dict) and
+                        (not set(fields)<=set(payload.get("fields",[])) or payload.get("price_basis")!=price_basis)):
+                        issues.append("FIELD_OR_BASIS_NOT_VERIFIED");valid=False;continue
                     if (not e.get("event_id") or
                         (domain=="IDENTITY" and isinstance(payload,dict) and
                          payload.get("symbol") not in (instrument,instrument.removeprefix("sh").removeprefix("sz").removeprefix("bj"))) or
@@ -203,6 +219,7 @@ def evaluate_security_history(*, instrument, exchange, version, start, end, fiel
                     intervals.append((a,b));event_intervals.extend(local)
                     assertions.append((a,b,{event_hash(e):(x,y) for x,y,e in local}))
                     accepted.append(c["evidence_subject"])
+                    source_refs.add((c["source"],c["source_version"]))
             except (ValueError,TypeError,KeyError,ArithmeticError):
                 issues.append("EVIDENCE_INVALID")
         # Different signed assertions for the same effective interval are conflicts.
@@ -242,7 +259,8 @@ def evaluate_security_history(*, instrument, exchange, version, start, end, fiel
         if not covered:issues.append("RANGE_NOT_COVERED")
         status="FAIL" if any(x in issues for x in ("CONFLICT","SUSPENSION_OVERLAP","EVENT_SCOPE","EVENT_PAYLOAD")) else (
             "PASS" if covered and not issues else "NOT VERIFIED" if not accepted else "BLOCKED")
-        results[domain]=dict(status=status,coverage=covered,evidence=sorted(set(accepted)),issues=sorted(set(issues)))
+        results[domain]=dict(status=status,coverage=covered,evidence=sorted(set(accepted)),issues=sorted(set(issues)),
+            uncovered=_uncovered(intervals,first,last),sources=[dict(source=s,version=v) for s,v in sorted(source_refs)])
         if status=="PASS":reviewed_events.extend(e for _,_,e in unique.values())
     status="FAIL" if any(r["status"]=="FAIL" for r in results.values()) else (
         "PASS" if all(r["status"]=="PASS" for r in results.values()) else "BLOCKED")
@@ -251,7 +269,5 @@ def evaluate_security_history(*, instrument, exchange, version, start, end, fiel
                 dimensions=results,status=status,backtest_execution_allowed=False,
                 strict_pit_allowed=False,standard_allowed=False)
     report["research_assessment"]=_research_review(scope,instrument,exchange,version,start,end,fields,
-        price_basis,results,reviewed_events,sources) if status=="PASS" else {
-            "status":"BLOCKED","blockers":[{"dimension":k,"status":v["status"]}
-                for k,v in results.items() if v["status"]!="PASS"]}
+        price_basis,results,reviewed_events,sources)
     return report|{"sha256":digest(report)}
