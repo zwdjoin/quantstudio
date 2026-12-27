@@ -333,9 +333,9 @@ def test_guarded_research_open_capacity_dividend_and_reproducibility(signed):
     assert result==historical_backtest(**args)
     # Independent accounting check over the generated guarded ledger.
     from pfrt.datasets.research_ledger_audit import audit_ledger
-    run = dict(status="RESEARCH_ONLY", replay=result, parameters=spec)
+    run = dict(status="RESEARCH_ONLY", replay=result, parameters=spec, versions=dict(signed_spec=digest(spec)))
     run["result_hash"] = digest(run)
-    assert audit_ledger(run)["status"] == "PASS"
+    assert audit_ledger(run, spec)["status"] == "PASS"
     assert result["result"]["distributions"]==[dict(action_id="cash-1",paid_on=dates[3],amount="25.00")]
     assert result["result"]["fills"][0]["fill_date"]==dates[2]
     assert historical_backtest(**args,parameters={"quantity":200})["result"]["orders"][0]["reason"]=="OPEN_CAPACITY"
