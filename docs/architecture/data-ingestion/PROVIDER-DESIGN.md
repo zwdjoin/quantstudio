@@ -24,3 +24,17 @@
 ## 只读诊断增量
 
 现有 Provider 检查接口返回分项能力、读取和留存权限、指纹与完整性接口支持情况。`raw_ingest_ready` 仅表示可尝试接入，实际写入前仍核对授权、指纹、完整性及版本。源可访问不证明数据完整、字段语义或历史时间。禁用和未授权来源不执行探测。诊断不返回路径、凭据或行情。
+
+## M2.4.2 持久化管理
+
+`ProviderManagement` 复用现有适配器配置及授权，管理本地 CSV、SQLite、交易所计划转录和 TDX DAY。注册仅绑定服务启动时由操作员配置的来源，不能通过 HTTP 指定任意路径或授权。未配置的 ID 不可注册。当前远程描述符仅登记 HTTPS 元数据，未安装适配器时不可启用或发起请求。
+
+管理元数据保存在独立 SQLite，默认使用现有 `provider-audit.sqlite`。新增配置版本及事件表，保留旧启停和访问事件表。更新使用期望版本进行并发检查。来源绑定变化后，已注册来源须显式提交新配置版本，旧绑定不可继续读取。写入拒绝非管理数据库。回退代码前备份管理库，旧版本可忽略新增表，保留审计记录。没有 Raw Schema 迁移。
+
+本地路径通过既有 `--local-provider-config` 或 TDX 启动配置提供。修改来源路径需操作员修改受保护配置、重启并重新提交版本。远程端点由 `--local-provider-descriptors` 指定的私有 JSON 提供，格式为 `{"providers":[{"id":"vendor","endpoint":"https://example.org/api"}]}`。端点只作描述，不能包含用户信息、查询参数或片段。配置变更同样需要显式提交新配置版本。
+
+`--provider-credential-dir` 指定操作员所有的私有目录，每个别名对应一个仅所有者可读写的普通文件。解析时重新读取以支持轮换，拒绝符号链接、硬链接和不安全权限。未指定目录时使用 `QUANTSTUDIO_CREDENTIAL_<alias>` 环境变量，变更服务环境后需重启。接口不返回凭据。当前无远程调用，凭据引用不会授予数据用途权限。
+
+认证接口前缀为 `/api/v1/data-center/provider-management`。支持列表、详情、注册、配置更新、启停、能力、健康检查、配置版本及事件查询。注册请求为 `{"configuration":{"max_batch_size":10000,"update_policy":"manual","credential_ref":null}}`，配置更新另需 `expected_revision`。启停请求为 `{"enabled":false}`。健康检查仅验证授权和来源访问，完整性、字段语义与历史可用时间仍需独立验证。批量上限作用于分页适配器，TDX 文件接入不使用该参数。更新策略为配置声明，当前不自动创建调度任务。
+
+独立 Data Operations 与 Web 需要共享启停状态时，使用同一私有路径配置服务的 `--provider-management-db` 和运营配置的 `provider_management_db`。未配置共享路径的独立运营进程继续使用原有授权机制。运营进程仍独立校验 TDX 来源授权。

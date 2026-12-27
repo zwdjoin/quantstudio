@@ -176,7 +176,7 @@ class APIBoundary:
   except asyncio.TimeoutError:
    if not started:await reject('REQUEST_DEADLINE',504)
    else:raise
-def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,local_worker_enabled=False,web_origin=WEB,local_backup_root=None,local_restore_root=None,local_source_registry=None,provider_catalog=None,calendar_catalog=None,quality_evidence=None,quality_synthetic=False,experimental_real_root=None,evidence_registry=None,source_registry=None,research_catalog=None,historical_identity_store=None,historical_event_dir=None,research_snapshot_dir=None,operations_config=None):
+def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,local_worker_enabled=False,web_origin=WEB,local_backup_root=None,local_restore_root=None,local_source_registry=None,provider_catalog=None,calendar_catalog=None,quality_evidence=None,quality_synthetic=False,experimental_real_root=None,evidence_registry=None,source_registry=None,research_catalog=None,historical_identity_store=None,historical_event_dir=None,research_snapshot_dir=None,operations_config=None,provider_descriptors=None,provider_management_db=None,provider_credential_dir=None):
  if len(native_token)<32 or len(web_code)<32:raise ValueError('EPHEMERAL_SECRET_LENGTH')
  if local_restore_root is not None and local_backup_root is None:raise ValueError('BACKUP_ROOT_REQUIRED')
  if local_backup_root is not None:
@@ -239,6 +239,21 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  install_experimental(app,experimental_real_root,work,evidence_registry,source_registry,research_catalog,historical_event_dir,research_snapshot_dir)
  from .data_operations import install as install_data_operations
  install_data_operations(app,work,operations_config)
+ from pfrt.datasets.provider_management import ProviderManagement, CredentialReferences
+ from .provider_management_api import install as install_provider_management
+ provider_manager=ProviderManagement(provider_management_db or Path(root)/'provider-audit.sqlite',provider_catalog,
+     tdx_source=local_day_source,tdx_registry=local_source_registry,remote_descriptors=provider_descriptors,
+     credentials=CredentialReferences(directory=provider_credential_dir))
+ if provider_catalog is not None:
+  provider_catalog[0].management_guard=provider_manager.require_batch
+ install_provider_management(app,provider_manager,work)
+ def provider_allowed(source):
+  return provider_manager.allowed(source)
+ def require_managed_tdx():
+  from pfrt.datasets.local_source_policy import require_raw
+  if not provider_allowed('tdx-local'):raise PermissionError('PROVIDER_DISABLED')
+  return require_raw(local_source_registry)
+
  from .factor_research import install as install_factor_research
  install_factor_research(app,work,preferences)
  @app.exception_handler(ValueError)
@@ -415,7 +430,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   from pfrt.datasets.provider_access import describe_providers,provider_enabled
   def read():
    items=describe_providers(*provider_catalog)
-   for item in items:item['enabled']=provider_enabled(Path(root)/'provider-audit.sqlite',item['id'])
+   for item in items:item['enabled']=provider_allowed(item['id'])
    return items
   return JSONResponse({'items':await work(read)},headers={'Cache-Control':'no-store'})
  @app.put('/api/v1/data-center/providers/{source}/settings')
@@ -423,7 +438,10 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   if provider_catalog is None or source not in provider_catalog[2]:raise HTTPException(404,'PROVIDER_NOT_FOUND')
   from pfrt.datasets.provider_access import set_provider_enabled
   def update():
-   set_provider_enabled(Path(root)/'provider-audit.sqlite',source,body.enabled)
+   if provider_manager.detail(source)['registered']:
+    try:provider_manager.set_enabled(source,body.enabled)
+    except PermissionError:raise HTTPException(403,'PROVIDER_NOT_READY') from None
+   else:set_provider_enabled(provider_manager.path,source,body.enabled)
    return {'id':source,'enabled':body.enabled}
   return JSONResponse(await work(update),headers={'Cache-Control':'no-store'})
  @app.post('/api/v1/data-center/providers/{source}/preview')
@@ -434,23 +452,23 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   def read():
    safe_source=source if source in provider_catalog[2] else 'UNKNOWN'
    try:
-    if not provider_enabled(Path(root)/'provider-audit.sqlite',source):raise PermissionError('PROVIDER_DISABLED')
+    if not provider_allowed(source):raise PermissionError('PROVIDER_DISABLED')
     request=DataRequest(body.dataset,tuple(body.instruments),body.start,body.end,body.frequency,body.cursor,100)
-    result=preview_page(provider_catalog,source,request,enabled=lambda s:provider_enabled(Path(root)/'provider-audit.sqlite',s))
-    if not provider_enabled(Path(root)/'provider-audit.sqlite',source):raise PermissionError('PROVIDER_DISABLED')
+    result=preview_page(provider_catalog,source,request,enabled=provider_allowed)
+    if not provider_allowed(source):raise PermissionError('PROVIDER_DISABLED')
    except KeyError:
-    audit_preview(Path(root)/'provider-audit.sqlite',safe_source,body.dataset,'NOT_FOUND')
+    audit_preview(provider_manager.path,safe_source,body.dataset,'NOT_FOUND')
     raise HTTPException(404,'PROVIDER_NOT_FOUND') from None
    except PermissionError:
-    audit_preview(Path(root)/'provider-audit.sqlite',safe_source,body.dataset,'DENIED')
+    audit_preview(provider_manager.path,safe_source,body.dataset,'DENIED')
     raise HTTPException(403,'PROVIDER_NOT_AUTHORIZED') from None
    except (ValueError,TypeError):
-    audit_preview(Path(root)/'provider-audit.sqlite',safe_source,body.dataset,'INVALID')
+    audit_preview(provider_manager.path,safe_source,body.dataset,'INVALID')
     raise HTTPException(422,'PROVIDER_QUERY_INVALID') from None
    except Exception:
-    audit_preview(Path(root)/'provider-audit.sqlite',safe_source,body.dataset,'FAILED')
+    audit_preview(provider_manager.path,safe_source,body.dataset,'FAILED')
     raise HTTPException(503,'PROVIDER_UNAVAILABLE') from None
-   audit_preview(Path(root)/'provider-audit.sqlite',safe_source,body.dataset,'SUCCESS',len(result['records']))
+   audit_preview(provider_manager.path,safe_source,body.dataset,'SUCCESS',len(result['records']))
    return result
   return JSONResponse(await work(read),headers={'Cache-Control':'no-store'})
  @app.post('/api/v1/data-center/providers/{source}/check')
@@ -459,9 +477,9 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   from pfrt.datasets.provider_access import provider_diagnostics,provider_enabled,audit_preview
   def check():
    safe_source=source if source in provider_catalog[2] else 'UNKNOWN'
-   path=Path(root)/'provider-audit.sqlite'
+   path=provider_manager.path
    try:
-    result=provider_diagnostics(provider_catalog,source,enabled=lambda s:provider_enabled(path,s))
+    result=provider_diagnostics(provider_catalog,source,enabled=provider_allowed)
    except KeyError:
     audit_preview(path,safe_source,'CONNECTION','NOT_FOUND',operation='CHECK_CONNECTION')
     raise HTTPException(404,'PROVIDER_NOT_FOUND') from None
@@ -568,7 +586,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   from pfrt.market.worker import Worker
   from pfrt.datasets.update_handler import LocalDayUpdateHandler,LocalQualityHandler,LocalActivationHandler
   from pfrt.datasets.local_source_policy import require_raw
-  authorize=lambda:require_raw(local_source_registry)
+  authorize=require_managed_tdx
   handlers={}
   if local_day_source is not None:
    handlers.update({'LOCAL_FULL':LocalDayUpdateHandler(local_day_source,local_day_root,authorize=authorize),
@@ -577,12 +595,12 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   if provider_catalog is not None:
    from pfrt.datasets.provider_ingestion import ProviderIngestHandler
    from pfrt.datasets.provider_access import provider_enabled
-   handlers['PROVIDER_INGEST']=ProviderIngestHandler(provider_catalog,local_day_root,lambda s:provider_enabled(Path(root)/'provider-audit.sqlite',s))
+   handlers['PROVIDER_INGEST']=ProviderIngestHandler(provider_catalog,local_day_root,provider_allowed)
   app.state.local_worker=Worker(task_queue,handlers)
   if provider_catalog is not None:
    from pfrt.datasets.provider_ingestion import ProviderIngestHandler
    from pfrt.datasets.provider_access import provider_enabled
-   app.state.local_worker.handlers['PROVIDER_INGEST']=ProviderIngestHandler(provider_catalog,local_day_root,lambda s:provider_enabled(Path(root)/'provider-audit.sqlite',s))
+   app.state.local_worker.handlers['PROVIDER_INGEST']=ProviderIngestHandler(provider_catalog,local_day_root,provider_allowed)
   if local_backup_root is not None:
    from pfrt.datasets.center_backup import LocalBackupHandler
    app.state.local_worker.handlers['LOCAL_BACKUP']=LocalBackupHandler(local_day_root,local_backup_root,local_restore_root)
@@ -609,7 +627,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   from pfrt.datasets.provider_access import provider_enabled
   try:
    body=await request.json()
-   normalized,_=await work(lambda:validate(body,provider_catalog,lambda s:provider_enabled(Path(root)/'provider-audit.sqlite',s)))
+   normalized,_=await work(lambda:validate(body,provider_catalog,provider_allowed))
    task,created=await work(lambda:task_queue.enqueue('PROVIDER_INGEST',normalized,'provider-'+normalized['operation_id']))
   except PermissionError:raise HTTPException(403,'PROVIDER_NOT_AUTHORIZED') from None
   except (ValueError,TypeError,KeyError,OverflowError):raise HTTPException(422,'PROVIDER_IMPORT_INVALID') from None
@@ -678,7 +696,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   if kind in ('LOCAL_FULL','LOCAL_INCREMENTAL','LOCAL_ACTIVATE','LOCAL_QUALITY') and local_day_source is None:raise HTTPException(409,'LOCAL_SOURCE_DISABLED')
   if kind in ('LOCAL_FULL','LOCAL_INCREMENTAL','LOCAL_ACTIVATE'):
    from pfrt.datasets.local_source_policy import require_raw
-   try:require_raw(local_source_registry)
+   try:require_managed_tdx()
    except PermissionError:raise HTTPException(403,'SOURCE_NOT_AUTHORIZED') from None
   allowed={'LOCAL_FULL':{'mode':'full'},'LOCAL_INCREMENTAL':{'mode':'incremental'},'LOCAL_QUALITY':{}}
   if local_backup_root is not None:allowed['LOCAL_BACKUP']={}
@@ -709,12 +727,12 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   previous=await work(lambda:task_queue.get(task_id))
   if previous and previous['kind'] in ('LOCAL_FULL','LOCAL_INCREMENTAL','LOCAL_ACTIVATE'):
    from pfrt.datasets.local_source_policy import require_raw
-   try:require_raw(local_source_registry)
+   try:require_managed_tdx()
    except PermissionError:raise HTTPException(403,'SOURCE_NOT_AUTHORIZED') from None
   if previous and previous['kind']=='PROVIDER_INGEST':
    from pfrt.datasets.provider_ingestion import validate
    from pfrt.datasets.provider_access import provider_enabled
-   try:await work(lambda:validate(previous['payload'],provider_catalog,lambda s:provider_enabled(Path(root)/'provider-audit.sqlite',s)))
+   try:await work(lambda:validate(previous['payload'],provider_catalog,provider_allowed))
    except PermissionError:raise HTTPException(403,'PROVIDER_NOT_AUTHORIZED') from None
    except (ValueError,TypeError,KeyError):raise HTTPException(422,'PROVIDER_IMPORT_INVALID') from None
   try:task,created=await work(lambda:task_queue.retry(task_id))

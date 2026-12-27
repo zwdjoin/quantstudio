@@ -58,9 +58,12 @@ class ProviderAccess:
 
     def batches(self,source,request,*,cancelled=lambda:False):
         if not self.enabled(source):raise PermissionError('PROVIDER_DISABLED')
+        guard=getattr(self.registry,'management_guard',None)
+        if guard:guard(source,request.batch_size)
         self.policy.require(source,request.dataset,'read_local')
         iterator=iter(self.registry.fetch_batches(source,request,cancelled=cancelled))
         for _ in range(self.max_pages):
+            if guard:guard(source,request.batch_size)
             with self._lock:
                 while time.monotonic()<self._next:
                     if cancelled():raise RuntimeError('PROVIDER_CANCELLED')

@@ -17,6 +17,9 @@ def main():
  p.add_argument('--local-restore-root',type=Path,help='Authorize independent new restore directories')
  p.add_argument('--local-source-authorization',type=Path,help='Trusted local Raw usage authorization JSON')
  p.add_argument('--local-provider-config',type=Path,help='Trusted local provider configuration; never sent to the browser')
+ p.add_argument('--provider-credential-dir',type=Path,help='Private local credential alias directory')
+ p.add_argument('--provider-management-db',type=Path,help='Private provider metadata database shared with Data Operations')
+ p.add_argument('--local-provider-descriptors',type=Path,help='Private remote endpoint metadata; does not enable remote access')
  p.add_argument('--local-calendar-config',type=Path,help='Trusted local versioned calendar evidence')
  p.add_argument('--local-historical-identity-store',type=Path,help='Private read-only historical identity observations')
  p.add_argument('--local-research-snapshot-dir',type=Path,help='Private independent directory for research scope snapshots')
@@ -39,6 +42,8 @@ def main():
  quality_evidence=load_quality_evidence(a.local_quality_evidence) if a.local_quality_evidence else None
  calendars=load_calendars(a.local_calendar_config) if a.local_calendar_config else None
  catalog=load_local_providers(a.local_provider_config) if a.local_provider_config else None
+ from pfrt.datasets.provider_management import load_remote_descriptors
+ descriptors=load_remote_descriptors(a.local_provider_descriptors) if a.local_provider_descriptors else None
  registry=load_registry(a.local_source_authorization) if a.local_source_authorization else None
- app=create_market_app(a.root/'data',a.version,a.root/'preferences.sqlite',token,code,a.port,local_day_root=a.local_day_root,local_day_source=a.local_day_source,local_worker_enabled=a.enable_local_worker,local_backup_root=a.local_backup_root,local_restore_root=a.local_restore_root,local_source_registry=registry,provider_catalog=catalog,calendar_catalog=calendars,quality_evidence=quality_evidence,experimental_real_root=a.experimental_real_root,evidence_registry=evidence,source_registry=sources,research_catalog=research,historical_identity_store=a.local_historical_identity_store,historical_event_dir=a.local_historical_event_dir,research_snapshot_dir=a.local_research_snapshot_dir,operations_config=a.operations_config,web_origin='http://127.0.0.1:'+str(a.web_port));uvicorn.run(app,host='127.0.0.1',port=a.port,access_log=False)
+ app=create_market_app(a.root/'data',a.version,a.root/'preferences.sqlite',token,code,a.port,local_day_root=a.local_day_root,local_day_source=a.local_day_source,local_worker_enabled=a.enable_local_worker,local_backup_root=a.local_backup_root,local_restore_root=a.local_restore_root,local_source_registry=registry,provider_catalog=catalog,provider_descriptors=descriptors,provider_management_db=a.provider_management_db,provider_credential_dir=a.provider_credential_dir,calendar_catalog=calendars,quality_evidence=quality_evidence,experimental_real_root=a.experimental_real_root,evidence_registry=evidence,source_registry=sources,research_catalog=research,historical_identity_store=a.local_historical_identity_store,historical_event_dir=a.local_historical_event_dir,research_snapshot_dir=a.local_research_snapshot_dir,operations_config=a.operations_config,web_origin='http://127.0.0.1:'+str(a.web_port));uvicorn.run(app,host='127.0.0.1',port=a.port,access_log=False)
 if __name__=='__main__':main()
