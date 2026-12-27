@@ -176,13 +176,21 @@ class APIBoundary:
   except asyncio.TimeoutError:
    if not started:await reject('REQUEST_DEADLINE',504)
    else:raise
-def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,local_worker_enabled=False,web_origin=WEB,local_backup_root=None,local_restore_root=None,local_source_registry=None,provider_catalog=None,calendar_catalog=None,quality_evidence=None,quality_synthetic=False,experimental_real_root=None,evidence_registry=None,source_registry=None,research_catalog=None,historical_identity_store=None,historical_event_dir=None):
+def create_market_app(root,version,preferences,native_token,web_code,port=8785,request_seconds=15,query_seconds=5,*,local_day_root=None,local_day_source=None,local_worker_enabled=False,web_origin=WEB,local_backup_root=None,local_restore_root=None,local_source_registry=None,provider_catalog=None,calendar_catalog=None,quality_evidence=None,quality_synthetic=False,experimental_real_root=None,evidence_registry=None,source_registry=None,research_catalog=None,historical_identity_store=None,historical_event_dir=None,research_snapshot_dir=None):
  if len(native_token)<32 or len(web_code)<32:raise ValueError('EPHEMERAL_SECRET_LENGTH')
  if local_restore_root is not None and local_backup_root is None:raise ValueError('BACKUP_ROOT_REQUIRED')
  if local_backup_root is not None:
   from pfrt.datasets.center_backup import separate_roots
   if local_day_root is None:raise ValueError('LOCAL_DAY_ROOT_REQUIRED')
   separate_roots(local_day_root,local_day_source,local_backup_root,local_restore_root)
+ if research_snapshot_dir is not None:
+  destination=Path(research_snapshot_dir).resolve()
+  for protected in (root,preferences,experimental_real_root,local_day_root,local_day_source,local_backup_root,
+                    local_restore_root,historical_event_dir,getattr(evidence_registry,'root',None)):
+   if protected is None:continue
+   protected=Path(protected).resolve()
+   if destination==protected or destination.is_relative_to(protected) or protected.is_relative_to(destination):
+    raise ValueError('RESEARCH_STORE_OVERLAP')
  if not isinstance(web_origin,str) or not re.fullmatch(r'http://127\.0\.0\.1:[0-9]{1,5}',web_origin):raise ValueError('WEB_ORIGIN')
  center=Center(root)
  version=version or center.latest_version()
@@ -228,7 +236,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   try:return await asyncio.wait_for(asyncio.shield(future),timeout=timeout or query_seconds)
   except (asyncio.TimeoutError,TimeoutError):raise HTTPException(504,'QUERY_DEADLINE')
  from .experimental import install as install_experimental
- install_experimental(app,experimental_real_root,work,evidence_registry,source_registry,research_catalog,historical_event_dir)
+ install_experimental(app,experimental_real_root,work,evidence_registry,source_registry,research_catalog,historical_event_dir,research_snapshot_dir)
  @app.exception_handler(ValueError)
  async def bad(req,exc):
   code=str(exc)

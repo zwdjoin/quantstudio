@@ -31,8 +31,12 @@ identities={s:{'name':'Generated '+str(i),'type':'A_SHARE','evidence':'generated
 first=store.import_raw(a.root/'raw',raw,identities)['version']
 second=store.import_raw(a.root/'raw',raw,identities,expected=first,end='2024-01-25')['version']
 from evidence_fixture import test_rights
-evidence,sources=test_rights(a.root/'test-evidence',[first,second])
+evidence,sources=test_rights(a.root/'test-evidence',[first,second],
+    operations=('personal_local','research_backtest','persistence'))
+snapshots=a.root/'scope-snapshots'
+snapshots.mkdir(mode=0o700)
 app=create_market_app(a.root/'center',v,a.root/'prefs.sqlite',os.environ['PFRT_NATIVE_TOKEN'],
     os.environ['PFRT_WEB_ENROLLMENT'],a.port,web_origin='http://127.0.0.1:'+str(a.web_port),
-    experimental_real_root=a.root/'experimental',evidence_registry=evidence,source_registry=sources)
+    experimental_real_root=a.root/'experimental',evidence_registry=evidence,source_registry=sources,
+    research_snapshot_dir=snapshots)
 uvicorn.run(app,host='127.0.0.1',port=a.port,access_log=False,log_level='warning')

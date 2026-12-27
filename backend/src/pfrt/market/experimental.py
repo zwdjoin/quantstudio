@@ -9,7 +9,7 @@ from pfrt.datasets.validation_evidence import matrix, assess
 
 
 def install(app, root, work, evidence_registry=None, source_registry=None, research_catalog=None,
-            historical_event_dir=None):
+            historical_event_dir=None, research_snapshot_dir=None):
     store = ExperimentalStore(root) if root is not None else None
 
     def require():
@@ -28,12 +28,16 @@ def install(app, root, work, evidence_registry=None, source_registry=None, resea
                     if not source_registry or 'TDX_LOCAL' not in source_registry.authorized_sources(scope, 'personal_local'):
                         raise PermissionError('LOCAL_REAL_AUTHORIZATION_UNKNOWN')
                 return fn()
-            except (ValueError, PermissionError): raise
+            except (ValueError, PermissionError, HTTPException): raise
             except Exception: raise RuntimeError('LOCAL_REAL_UNAVAILABLE') from None
         try: result = await work(safe)
         except PermissionError: raise HTTPException(403,'LOCAL_REAL_AUTHORIZATION_UNKNOWN') from None
         except RuntimeError: raise HTTPException(503,'LOCAL_REAL_UNAVAILABLE') from None
         return JSONResponse(result, headers={'Cache-Control':'no-store'})
+
+    from .research_scopes import install as install_research_scopes
+    install_research_scopes(app,read=read,require=require,registry=evidence_registry,
+        sources=source_registry,catalog=research_catalog,snapshot_dir=research_snapshot_dir)
 
     @app.get('/api/v1/experimental/versions')
     async def versions():
