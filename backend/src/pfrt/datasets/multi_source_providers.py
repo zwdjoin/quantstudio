@@ -94,11 +94,12 @@ def _bar(source, license_id, instrument, day, open_, high, low, close, volume,
         raise ValueError("PROVIDER_OHLC_INVALID")
     if Decimal(values["low"]) > min(Decimal(values["open"]), Decimal(values["close"]), Decimal(values["high"])):
         raise ValueError("PROVIDER_OHLC_INVALID")
+    turnover_value = _decimal(turnover, optional=True)
     row = {
         "source": source, "license": license_id, "instrument_id": instrument,
         "trade_date": _date(day), **values, "volume": _decimal(volume),
-        "turnover": _decimal(turnover, optional=True),
-        "source_volume_unit": volume_unit, "source_turnover_unit": turnover_unit if turnover is not None else "UNAVAILABLE",
+        "turnover": turnover_value,
+        "source_volume_unit": volume_unit, "source_turnover_unit": turnover_unit if turnover_value is not None else "UNAVAILABLE",
         "source_price_unit": "CNY", "price_basis": price_basis, "source_independence": source_independence,
         "upstream_source": upstream_source or source,
         "response_sha256": response_hash,
