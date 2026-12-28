@@ -84,3 +84,7 @@ These endpoints are only called by Local Market, Evidence/Research scope and rep
 - `GET /api/v1/data-center/quality/reports` is a Center report family. LocalDay quality and Worker `LOCAL_QUALITY` are a separate Raw local-store check. Provider `/check` is a connection/access check. There is no Provider-specific broad QC report endpoint in this UI route set, and no claim that Provider Raw is Standard-published or research-eligible.
 - API data served by the market app is constrained to `synthetic-m11`, `project-test-only`, `VALIDATED_SYNTHETIC`. Real-provider routes are capability/authorization gated; those routes existing does not mean this cloud session had an authorized provider.
 - This close-out changes UI error/loading recovery and exercises existing task/version/source-setting operations; it adds no backend route or changes to the request/response schema documented above.
+
+## Close-out verification
+
+The UI error/retry and Data Center operation regressions are covered by application commit `f8db4d876f601ac56b20d7e13deac2ca33a6d27a`; full CI run `52256140714` passed, including Web, HTTP browser suites and Linux Tauri/Xvfb. No API route or schema changed in this close-out. Final documentation Head and CI are tracked in `M3_QA_ACCEPTANCE.md`.

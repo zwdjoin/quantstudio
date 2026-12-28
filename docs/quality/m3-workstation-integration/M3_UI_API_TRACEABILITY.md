@@ -79,3 +79,5 @@ The eight previously partial rows that already had complete supported UI paths w
 ## Count and current conclusions
 
 The 38 capability rows above classify as **28 Integrated (bounded), 7 Partial, 2 Not implemented, and 1 External-condition blocked**. “Integrated” does not mean broad production scope. LocalDay Raw quality is integrated as its own configured-store/Worker capability; it is separate from Center QC and does not establish Provider QC. Provider-specific broad QC report UI/API is currently absent. Real-data eligibility is blocked on authorized evidence; no data was accessed in this audit.
+
+Close-out evidence: application commit `f8db4d876f601ac56b20d7e13deac2ca33a6d27a` passed CI run `52256140714`; UI stale-state/error/retry regression is in the import and experimental HTTP browser tests. Final evidence-only documentation Head and its CI are recorded in the QA ledger.

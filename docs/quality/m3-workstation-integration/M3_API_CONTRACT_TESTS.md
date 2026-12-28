@@ -39,4 +39,4 @@ No tests were deleted or weakened. Generated fixtures are synthetic even where t
 
 ## Final revision evidence
 
-- The previous review checkpoint was implementation commit `8012102acb65e5930d26d9ad69ebcb657f8fea47`, CI `52246159377` PASS. The current close-out includes additional Data Operations error recovery, Raw version activation and LocalDay source-setting regression evidence; final commit and CI are recorded in the latest progress/QA checkpoint after push.
+- Application close-out commit `f8db4d876f601ac56b20d7e13deac2ca33a6d27a` passed full CI run `52256140714`, including Web, backend, HTTP browser, Linux Tauri build and Xvfb startup. The six-document evidence-only follow-up and its final Head CI are recorded in the QA ledger after push.
