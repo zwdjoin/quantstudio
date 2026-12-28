@@ -17,7 +17,7 @@ from .provider_ingestion import canonical, hashed
 from .registry import DataRequest
 from pfrt.market.execution import ExecutionResult, TaskCancelled
 
-VERSION='remote-capture-v1'
+VERSION='remote-capture-v2'
 
 
 def _private_dir(path):
@@ -83,7 +83,7 @@ def capture(payload,catalog,manager,workspace,context):
     auth=catalog[0]._entries[source].authorization
     binding=capture_binding(payload,catalog,manager)
     root=_private_dir(workspace)
-    name=hashed([source,payload['operation_id']])
+    name=hashed([VERSION,source,payload['operation_id']])
     stage=root/(name+'.partial.sqlite')
     final=root/(name+'.sqlite')
     def check():
@@ -162,7 +162,7 @@ def capture(payload,catalog,manager,workspace,context):
             if count>100000:raise ValueError('CAPTURE_RECORD_LIMIT')
             summary=dict(operation_id=payload['operation_id'],provider=source,records=count,
                          pages=db.execute('SELECT count(*) FROM capture_pages').fetchone()[0],
-                         source_version='LOCAL_CAPTURE',independence='NOT_VERIFIED',standard_published=False)
+                         source_version='LOCAL_CAPTURE',independence='NOT_VERIFIED',source_completeness='NOT_VERIFIED',\n                         field_semantics='SOURCE_NATIVE_UNVERIFIED',standard_published=False)
             with context.before_commit():
                 db.execute('UPDATE capture_meta SET summary=?',(canonical(summary),))
                 db.commit()
@@ -218,7 +218,7 @@ def export_reference(catalog,manager,workspace,provider,operation_id,symbol,sour
     catalog[0].require(provider,'daily','1d','read')
     if not manager.allowed(provider):raise PermissionError('CAPTURE_PROVIDER_DISABLED')
     root=_private_dir(Path(workspace)/'captures')
-    path=root/(hashed([provider,operation_id])+'.sqlite')
+    path=root/(hashed([VERSION,provider,operation_id])+'.sqlite')
     info=path.lstat()
     if not stat.S_ISREG(info.st_mode) or info.st_uid!=os.getuid() or stat.S_IMODE(info.st_mode)&0o377:
         raise PermissionError('CAPTURE_FILE_PRIVATE')
@@ -230,8 +230,8 @@ def export_reference(catalog,manager,workspace,provider,operation_id,symbol,sour
         binding,done,summary=db.execute('SELECT binding,done,summary FROM capture_meta').fetchone()
         if binding!=capture_binding(scope,catalog,manager):raise ValueError('CAPTURE_BINDING_CHANGED')
         if not done or not summary:raise ValueError('CAPTURE_INCOMPLETE')
-        rows=[dict(date=d,open=o,high=h,low=l,close=c,volume=v,turnover=t)
-              for d,o,h,l,c,v,t in db.execute('SELECT trade_date,open,high,low,close,volume,turnover FROM bars ORDER BY trade_date')]
+        rows=[dict(date=d,open=o,high=h,low=l,close=c,volume=v,turnover=t,source_volume_unit=vu,source_turnover_unit=tu,source_price_unit=pu,source_price_basis=pb,upstream_source=upstream,source_independence=independence)
+              for d,o,h,l,c,v,t,vu,tu,pu,pb,upstream,independence in db.execute('SELECT trade_date,open,high,low,close,volume,turnover,source_volume_unit,source_turnover_unit,source_price_unit,price_basis,upstream_source,source_independence FROM bars ORDER BY trade_date')]
     # A symbol label is a candidate until separately verified by signed identity evidence.
     payload=canonical(dict(symbol=symbol,source_id=source_id,price_basis='RAW',rows=rows)).encode()
     if len(payload)>16*1024*1024:raise ValueError('CAPTURE_EXPORT_LIMIT')
