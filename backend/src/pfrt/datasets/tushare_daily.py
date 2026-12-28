@@ -163,7 +163,10 @@ class TushareDailyProvider:
                         values[name]=str(value)
                     rows.append(dict(instrument_id=instrument,trade_date=d.isoformat(),
                         open=values['open'],high=values['high'],low=values['low'],close=values['close'],
-                        volume=values['vol'],turnover=values['amount'],response_sha256=response_hash))
+                        volume=values['vol'],turnover=values['amount'],response_sha256=response_hash,
+                        source_volume_unit='hands',source_turnover_unit='thousand_yuan',
+                        source_price_unit='CNY',price_basis='UNADJUSTED',
+                        upstream_source='tushare_pro',source_independence='NOT_VERIFIED'))
                 rows.sort(key=lambda r:r['trade_date'])
             except (KeyError, TypeError, InvalidOperation, OverflowError, ValueError):
                 raise ValueError('REMOTE_RESPONSE_INVALID') from None
