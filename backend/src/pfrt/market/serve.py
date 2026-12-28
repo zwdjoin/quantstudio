@@ -37,11 +37,13 @@ def main():
  if a.enable_local_worker and (a.local_day_root is None or (a.local_day_source is None and a.local_provider_config is None)):raise SystemExit('--enable-local-worker requires --local-day-root and a source or provider config')
  from pfrt.datasets.local_source_policy import load_registry
  from pfrt.datasets.provider_access import load_local_providers
+ from pfrt.datasets.provider_management import CredentialReferences
  from pfrt.datasets.trading_calendar import load_calendars
  from pfrt.datasets.quality_evidence import load_quality_evidence
  quality_evidence=load_quality_evidence(a.local_quality_evidence) if a.local_quality_evidence else None
  calendars=load_calendars(a.local_calendar_config) if a.local_calendar_config else None
- catalog=load_local_providers(a.local_provider_config) if a.local_provider_config else None
+ provider_credentials=CredentialReferences(directory=a.provider_credential_dir) if a.provider_credential_dir else CredentialReferences()
+ catalog=load_local_providers(a.local_provider_config,credentials=provider_credentials) if a.local_provider_config else None
  from pfrt.datasets.provider_management import load_remote_descriptors
  descriptors=load_remote_descriptors(a.local_provider_descriptors) if a.local_provider_descriptors else None
  registry=load_registry(a.local_source_authorization) if a.local_source_authorization else None
