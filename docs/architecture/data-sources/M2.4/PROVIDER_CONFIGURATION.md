@@ -18,6 +18,8 @@ cp config/providers.example.json ~/.config/quantstudio/providers.json
 chmod 600 ~/.config/quantstudio/providers.json
 printf '%s' 'PASTE_YOUR_PROVIDER_TOKEN_HERE' > ~/.config/quantstudio/provider-credentials/TUSHARE
 chmod 600 ~/.config/quantstudio/provider-credentials/TUSHARE
+printf '%s' 'PASTE_XUEQIU_XQ_A_TOKEN_HERE' > ~/.config/quantstudio/provider-credentials/XUEQIU
+chmod 600 ~/.config/quantstudio/provider-credentials/XUEQIU
 ```
 
 Start the service with the existing local configuration flags:
@@ -33,7 +35,7 @@ The token is not needed to load the application. A missing token leaves the cred
 
 ## Authorization remains fail-closed
 
-The example intentionally uses `license_id: UNVERIFIED`, `verified: false`, `raw_retention_allowed: false`, and an empty `usage_evidence` list. It cannot fetch or ingest data. After an account/token is obtained, update only the credential file. Do not change authorization flags to make the adapter work. The exact provider terms, dataset scope, local retention, normalization/derivation, display, backup, automation and any commercial-use rights must be reviewed and entered as scoped evidence before access is enabled.
+The example intentionally uses `license_id: UNVERIFIED`, `verified: false`, `raw_retention_allowed: false`, and an empty `usage_evidence` list. It cannot fetch or ingest data. After an account/token is obtained, place it in the matching credential file. A token only resolves authentication; it does not authorize data use. Keep the provider blocked until the relevant terms and scoped usage evidence have been reviewed and approved. Do not change authorization flags just to make the adapter work. The exact provider terms, dataset scope, local retention, normalization/derivation, display, backup, automation and any commercial-use rights must be reviewed and entered as scoped evidence before access is enabled.
 
 Configuration JSON must be a regular file owned by the current user with permissions no broader than `0600`; symlinks and files larger than 1 MiB are rejected. Credential directories must be user-owned and private (`0700` or stricter); credential files must be regular, user-owned, single-link files with permissions no broader than `0600` and a maximum size of 8 KiB.
 
@@ -56,4 +58,4 @@ These adapters currently provide bounded daily-bar retrieval and metadata-only h
 
 AKShare's selected `stock_zh_a_hist_sina` wrapper currently uses Sina as its upstream and supports an explicit historical date range. It must be treated as a library/interface path to Sina, not as an independent sixth-party observation. The direct Sina adapter uses the bounded K-line JSON endpoint (latest 1,970 bars); use the AKShare/Sina wrapper when an older date range is required. AKShare's current interface names have changed over time; the adapter targets the documented `stock_zh_a_hist_sina` API and its returned English column names. The adapter records this lineage.
 
-The adapters need provider-specific authorization evidence for each dataset and use (read, retention, derivation, display, backup and any external/cloud use) before the operator can enable them. Public endpoint availability, an SDK license, or possession of a token does not prove those rights. No live data request is made during configuration loading or health checks.
+The adapters need provider-specific authorization evidence for each dataset and use (read, retention, derivation, display, backup and any external/cloud use) before the operator can enable them. Public endpoint availability, an SDK license, or possession of a token does not prove those rights. No live data request is made during configuration loading or passive provider-management diagnostics. Explicit remote health-probe tasks, previews and reference captures do make bounded upstream requests.
