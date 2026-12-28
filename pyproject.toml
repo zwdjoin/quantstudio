@@ -12,7 +12,7 @@ dependencies = ["fastapi==0.128.8", "uvicorn==0.39.0", "pydantic==2.13.5", "duck
 [project.optional-dependencies]
 akshare = ["akshare>=1.20.97; python_full_version >= '3.11.5'"]
 baostock = ["baostock>=0.9.4"]
-market-providers = ["akshare>=1.20.97; python_version >= '3.11'", "baostock>=0.9.4"]
+market-providers = ["akshare>=1.20.97; python_full_version >= '3.11.5'", "baostock>=0.9.4"]
 
 [project.scripts]
 pfrt-service = "pfrt.__main__:main"
