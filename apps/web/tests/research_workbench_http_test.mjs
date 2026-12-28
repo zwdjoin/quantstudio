@@ -82,7 +82,12 @@ try {
   await page.getByLabel('指标图例').getByText('MA(C,3)',{exact:false}).waitFor();
   await page.getByLabel('API 集成工作区').selectOption('量化研究');
   await page.getByRole('button',{name:'运行日线回测'}).click();
+  await page.getByRole('status').getByText(/BACKTEST_CORPORATE_ACTION_UNSUPPORTED/).waitFor();
+  assert.equal(await page.locator('.workspace-shell').getAttribute('data-instrument-id'),'INS_SYN_00000','backtest must keep the selected Research security and surface engine limitations');
+  await page.getByLabel('回测标的').fill('INS_SYN_00001');
+  await page.getByRole('button',{name:'运行日线回测'}).click();
   await page.getByText('期末权益 1019 CNY',{exact:false}).waitFor();
+  await page.waitForFunction(()=>document.querySelector('.workspace-shell')?.getAttribute('data-instrument-id')==='INS_SYN_00001');
   await page.getByRole('button',{name:'复现回测'}).click();
   await page.getByText('复现完成，账本结果一致',{exact:true}).waitFor();
   const headers={Origin:'tauri://localhost',Authorization:`Bearer ${token}`};
@@ -197,6 +202,7 @@ try {
   assert.ok(apiScreens.screens.some(x=>x.name==='ResearchService HTTP 合成筛选'));
   assert.ok(apiRuns.runs.some(x=>x.name==='ResearchService HTTP 合成筛选'&&x.status==='COMPLETED'));
   await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'策略实验室'}).click();
+  await page.getByText('● 已连接',{exact:false}).waitFor();
   await page.getByLabel('数据版本').fill(currentVersion);
   const dailyBacktest=page.locator('section.indicator-panel').filter({has:page.getByRole('heading',{name:'单标的日线策略研究'})});
   await dailyBacktest.getByLabel('回测标的').fill('INS_SYN_00001');
