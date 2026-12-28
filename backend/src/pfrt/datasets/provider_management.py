@@ -301,11 +301,20 @@ class ProviderManagement:
                   if kind=='TUSHARE_DAILY' else (['trade_date','open','high','low','close','volume','turnover']
                   if kind in ('AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY')
                   else (['instrument_id','trade_date'] if kind in ('CSV','SQLITE') else None))))
+        native_units = {
+            'TUSHARE_DAILY': {'volume':'hands','turnover':'thousand_yuan','price':'CNY'},
+            'AKSHARE_DAILY': {'volume':'shares','turnover':'yuan','price':'CNY'},
+            'BAOSTOCK_DAILY': {'volume':'shares','turnover':'yuan','price':'CNY'},
+            'SINA_DAILY': {'volume':'shares','turnover':'UNAVAILABLE','price':'CNY'},
+            'EASTMONEY_DAILY': {'volume':'hands','turnover':'yuan','price':'CNY'},
+            'XUEQIU_DAILY': {'volume':'shares','turnover':'yuan','price':'CNY'},
+        }.get(kind)
         return dict(id=source, datasets=[dict(dataset=d, frequency=f) for d,f in binding['scopes']],
                     markets=None, coverage='UNKNOWN', acquisition='LOCAL_DIRECTORY' if tdx else
                     ('REMOTE_API' if kind in ('REMOTE_API','TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY') else 'LOCAL_CONFIGURED'),
                     incremental=tdx or bool(adapter and callable(getattr(adapter,'verify_complete',None))),
-                    revision_detection=tdx,
+                    revision_detection=tdx, native_units=native_units,
+                    source_completeness='NOT_VERIFIED' if kind in ('TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY') else None,
                     fields=fields, financial_semantics='NOT VERIFIED', adapter_available=binding['adapter'],
                     resumable=bool(getattr(adapter,'stable_cursor',False)) if not tdx else False,
                     task_recovery=tdx)
