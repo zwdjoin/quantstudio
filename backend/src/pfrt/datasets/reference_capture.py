@@ -125,7 +125,9 @@ def capture(payload,catalog,manager,workspace,context):
               CREATE TABLE IF NOT EXISTS capture_meta(binding TEXT NOT NULL, cursor TEXT, done INTEGER NOT NULL, summary TEXT);
               CREATE TABLE IF NOT EXISTS bars(id INTEGER PRIMARY KEY, instrument_id TEXT NOT NULL,
                 trade_date TEXT NOT NULL, open TEXT, high TEXT, low TEXT, close TEXT, volume TEXT,
-                turnover TEXT, response_sha256 TEXT NOT NULL, UNIQUE(instrument_id,trade_date));
+                turnover TEXT, response_sha256 TEXT NOT NULL, source_volume_unit TEXT,
+                source_turnover_unit TEXT, source_price_unit TEXT, price_basis TEXT,
+                upstream_source TEXT, source_independence TEXT, UNIQUE(instrument_id,trade_date));
               CREATE TABLE IF NOT EXISTS capture_scope(payload TEXT NOT NULL);
               CREATE TABLE IF NOT EXISTS capture_pages(sequence INTEGER PRIMARY KEY, response_hashes TEXT NOT NULL,
                 content_hash TEXT NOT NULL, rows_count INTEGER NOT NULL, captured_at TEXT NOT NULL);
@@ -147,8 +149,8 @@ def capture(payload,catalog,manager,workspace,context):
                 if next_cursor is not None and next_cursor==cursor:raise ValueError('CAPTURE_CURSOR')
                 with context.before_checkpoint():
                     for r in rows:
-                        db.execute('INSERT INTO bars(instrument_id,trade_date,open,high,low,close,volume,turnover,response_sha256) VALUES(?,?,?,?,?,?,?,?,?)',
-                            tuple(r[k] for k in ('instrument_id','trade_date','open','high','low','close','volume','turnover','response_sha256')))
+                        db.execute('INSERT INTO bars(instrument_id,trade_date,open,high,low,close,volume,turnover,response_sha256,source_volume_unit,source_turnover_unit,source_price_unit,price_basis,upstream_source,source_independence) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                            tuple(r.get(k) for k in ('instrument_id','trade_date','open','high','low','close','volume','turnover','response_sha256','source_volume_unit','source_turnover_unit','source_price_unit','price_basis','upstream_source','source_independence')))
                     seq=db.execute('SELECT count(*) FROM capture_pages').fetchone()[0]+1
                     db.execute('INSERT INTO capture_pages VALUES(?,?,?,?,?)',(seq,canonical(sorted({r['response_sha256'] for r in rows})),
                                hashed(rows),len(rows),datetime.now(timezone.utc).isoformat()))
@@ -162,7 +164,8 @@ def capture(payload,catalog,manager,workspace,context):
             if count>100000:raise ValueError('CAPTURE_RECORD_LIMIT')
             summary=dict(operation_id=payload['operation_id'],provider=source,records=count,
                          pages=db.execute('SELECT count(*) FROM capture_pages').fetchone()[0],
-                         source_version='LOCAL_CAPTURE',independence='NOT_VERIFIED',source_completeness='NOT_VERIFIED',\n                         field_semantics='SOURCE_NATIVE_UNVERIFIED',standard_published=False)
+                         source_version='LOCAL_CAPTURE',independence='NOT_VERIFIED',source_completeness='NOT_VERIFIED',
+                         field_semantics='SOURCE_NATIVE_UNVERIFIED',standard_published=False)
             with context.before_commit():
                 db.execute('UPDATE capture_meta SET summary=?',(canonical(summary),))
                 db.commit()
