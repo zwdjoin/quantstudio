@@ -43,6 +43,13 @@ def main():
         if name == "activate":
             p.add_argument("--version", required=True)
             p.add_argument("--expected-active", required=True)
+    p = commands.add_parser("investigate")
+    p.add_argument("--key", required=True)
+    p.add_argument("--run", required=True)
+    p.add_argument("--symbol", action="append", default=[])
+    p.add_argument("--rule", action="append", choices=("OHLC","ORDER","PRICE_JUMP"))
+    p.add_argument("--start", type=int)
+    p.add_argument("--end", type=int)
     p = commands.add_parser("quality-report")
     p.add_argument("run_id")
     p = commands.add_parser("quality-list")
@@ -102,6 +109,14 @@ def main():
             if not args.disable:
                 authorize(config)
             result = ops.scheduler.set_daily(args.time, args.zone, not args.disable, scan_only=args.scan_only)
+        elif args.command == "investigate":
+            payload = dict(run_id=args.run, symbols=args.symbol)
+            for key in ("start","end","rule"):
+                value = getattr(args,key)
+                if value is not None:
+                    payload["rules" if key=="rule" else key] = value
+            task, created = ops.enqueue("LOCAL_INVESTIGATE", payload, args.key)
+            result = dict(task=task, created=created)
         elif args.command in ("quality-report", "quality-list", "quality-rules", "quality-review"):
             from pfrt.datasets import quality_engine
             authorize(config)

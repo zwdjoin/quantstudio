@@ -25,7 +25,7 @@ from .tdx_real import read_raw_symbol, verify_original
 from .update_handler import LocalDayUpdateHandler, LocalActivationHandler
 
 UTC = timezone.utc
-KINDS = frozenset({"OPS_SCAN", "OPS_PLAN_EXECUTE", "OPS_SYNC", "LOCAL_QUALITY", "LOCAL_ACTIVATE", "LOCAL_BACKUP", "LOCAL_RESTORE"})
+KINDS = frozenset({"OPS_SCAN", "OPS_PLAN_EXECUTE", "OPS_SYNC", "LOCAL_QUALITY", "LOCAL_INVESTIGATE", "LOCAL_ACTIVATE", "LOCAL_BACKUP", "LOCAL_RESTORE"})
 GAP_REQUIREMENTS = {
     "IDENTITY": "Historical identity and effective-date evidence",
     "CALENDAR": "Exchange calendar with date coverage and revisions",
@@ -46,18 +46,21 @@ def private_config(path):
             raise PermissionError("OPERATIONS_CONFIG_PRIVATE")
         value = json.load(f)
     required = {"source", "raw_root", "queue", "raw_grant"}
-    optional = {"backup_root", "restore_root", "evidence_bundle", "evidence_policy", "evidence_root", "provider_management_db"}
+    optional = {"backup_root", "restore_root", "evidence_bundle", "evidence_policy", "evidence_root", "provider_management_db", "governance_store"}
     if not isinstance(value, dict) or not required <= set(value) or set(value) - required - optional:
         raise ValueError("OPERATIONS_CONFIG")
     config = {k: external_root(v) for k, v in value.items()}
     separate_roots(config["source"], config["raw_root"], config.get("backup_root"), config.get("restore_root"))
     for protected in (path, config["raw_grant"], config.get("evidence_bundle"),
-                      config.get("evidence_policy"), config.get("evidence_root")):
+                      config.get("evidence_policy"), config.get("evidence_root"), config.get("governance_store")):
         separate_roots(config["queue"], protected)
-    for key in ("queue", "raw_grant", "evidence_bundle", "evidence_policy", "evidence_root", "provider_management_db"):
+    for key in ("queue", "raw_grant", "evidence_bundle", "evidence_policy", "evidence_root", "provider_management_db", "governance_store"):
         if key in config:
             separate_roots(config[key], config["source"], config["raw_root"], config.get("backup_root"),
                            config.get("restore_root"))
+    if config.get("governance_store"):
+        for key in ("raw_grant", "evidence_bundle", "evidence_policy", "evidence_root", "provider_management_db"):
+            separate_roots(config["governance_store"], config.get(key))
     if config.get("restore_root") and not config.get("backup_root"):
         raise ValueError("BACKUP_ROOT_REQUIRED")
     evidence = {"evidence_bundle", "evidence_policy", "evidence_root"} & set(config)
@@ -344,6 +347,46 @@ class QualityHandler:
             unit_status="UNVERIFIED", pit_eligible=False, standard_allowed=False))
 
 
+def investigation_request(payload):
+    from .anomaly_governance import RULES
+    from .day_audit import valid_date
+    if not isinstance(payload, dict) or set(payload)-{'run_id','symbols','start','end','rules'}:
+        raise ValueError('GOVERNANCE_REQUEST')
+    if not isinstance(payload.get('run_id'), str) or not re.fullmatch('[a-f0-9]{64}', payload['run_id']):
+        raise ValueError('GOVERNANCE_REQUEST')
+    symbols, rules = payload.get('symbols', []), payload.get('rules', list(RULES))
+    if (not isinstance(symbols,list) or len(symbols)>1000 or
+            not all(isinstance(s,str) and re.fullmatch('(sh|sz|bj)[0-9]{6}',s) for s in symbols) or
+            not isinstance(rules,list) or not rules or not all(isinstance(r,str) for r in rules) or len(set(rules))!=len(rules) or set(rules)-set(RULES)):
+        raise ValueError('GOVERNANCE_REQUEST')
+    if any(type(payload[k]) is not int or not valid_date(payload[k])
+           for k in ('start','end') if k in payload) or (
+           'start' in payload and 'end' in payload and payload['start']>payload['end']):
+        raise ValueError('GOVERNANCE_REQUEST')
+    return payload
+
+
+class InvestigationHandler:
+    def __init__(self, config):
+        self.config = config
+
+    def execute(self, request, context):
+        if not self.config.get('governance_store'):
+            return ExecutionResult('failed', code='GOVERNANCE_DISABLED', retryable=False)
+        authorize(self.config)
+        request = investigation_request(request)
+        def check():
+            context.cancellation_token.raise_if_cancelled()
+            context.check_lease()
+            authorize(self.config)
+        from .anomaly_governance import analyze
+        result = analyze(self.config['raw_root'], self.config['queue'], request['run_id'],
+                         self.config['governance_store'], symbols=request.get('symbols',()),
+                         start=request.get('start'), end=request.get('end'),
+                         rules=request.get('rules',('OHLC','ORDER','PRICE_JUMP')), check=check)
+        return ExecutionResult('succeeded', {k:result[k] for k in ('id','counts','partitions','publication')})
+
+
 class OperationsPermission:
     """Importable authorization check for spawned worker processes."""
     def __init__(self, config):
@@ -363,6 +406,8 @@ def make_worker(config, queue, *, max_runtime_seconds=3600):
     handlers = {"OPS_SCAN":ScanHandler(config), "OPS_PLAN_EXECUTE":QualityCheckedSync(config, PlannedSyncHandler(config)),
                 "OPS_SYNC":QualityCheckedSync(config, SyncHandler(config)), "LOCAL_QUALITY":QualityHandler(config),
                 "LOCAL_ACTIVATE":LocalActivationHandler(config["raw_root"], permission)}
+    if config.get("governance_store"):
+        handlers["LOCAL_INVESTIGATE"] = InvestigationHandler(config)
     if config.get("backup_root"):
         handlers["LOCAL_BACKUP"] = AuthorizedBackup(config)
     if config.get("restore_root"):
@@ -498,6 +543,10 @@ class Operations:
             ScanPlans(self.queue).execution_spec(payload["plan_id"], payload["allow_historical"])
             if key != "plan-" + payload["plan_id"]:
                 raise ValueError("PLAN_IDEMPOTENCY_KEY")
+        if kind == "LOCAL_INVESTIGATE":
+            if not self.config.get("governance_store"):
+                raise PermissionError("GOVERNANCE_DISABLED")
+            investigation_request(payload)
         if kind == "LOCAL_QUALITY":
             from .day_audit import valid_date
             if (set(payload) - {"version", "start", "end", "full"} or
@@ -517,7 +566,7 @@ class Operations:
             if not self.queue.source_settings()["accept_new_tasks"]:
                 raise PermissionError("SOURCE_DISABLED")
             authorize(self.config)
-        elif kind in ("LOCAL_ACTIVATE", "LOCAL_QUALITY"):
+        elif kind in ("LOCAL_ACTIVATE", "LOCAL_QUALITY", "LOCAL_INVESTIGATE"):
             authorize(self.config)
         elif kind in ("LOCAL_BACKUP", "LOCAL_RESTORE"):
             if not self.config.get("backup_root") or kind == "LOCAL_RESTORE" and not self.config.get("restore_root"):
