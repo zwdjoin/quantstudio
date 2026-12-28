@@ -279,3 +279,19 @@ def test_cancel_cannot_hide_raw_publication_after_queue_crash(setup):
     result = PlannedSyncHandler(c).execute(dict(plan_id=ident, allow_historical=False), context)
     assert result.status == 'succeeded'
     assert not plans.cancel(ident, raw_root=c['raw_root'])
+
+
+def test_source_switch_blocks_queued_and_direct_scan(setup):
+    import os
+    import subprocess
+    import sys
+    c, ops, plans = setup
+    (c['source']/'sh600000.day').write_bytes(row(20240102))
+    task, _ = ops.enqueue('OPS_SCAN', {}, 'scan-disabled')
+    ops.queue.update_source_settings('disabled', False)
+    make_worker(c, ops.queue).run_once()
+    assert ops.queue.get(task['task_id'])['state'] == 'failed'
+    result = subprocess.run([sys.executable, '-m', 'pfrt.data_operations', '--config',
+        str(c['queue'].parent/'config.json'), 'scan'], capture_output=True, text=True,
+        env=os.environ.copy())
+    assert result.returncode != 0 and 'SOURCE_DISABLED' in result.stderr
