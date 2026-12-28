@@ -17,6 +17,7 @@
 - Dashboard failure checkpoint: individual API daily-bar sample failures now remain visible per security while other successfully loaded samples and master search remain available; the sample is counted as unknown for breadth and never replaced with Demo data.
 - Dashboard provenance checkpoint: API overview displays both security-master receipt time and market-sample receipt time, plus source and per-security failure count.
 - Market period checkpoint: API 周K/月K now aggregate the selected version's validated daily bars in the shared Market Service; API source/version/as-of are preserved and the view labels the aggregate as derived. Intraday remains explicitly unavailable with an API error.
+- Factor research checkpoint: FactorResearchView can submit a clearly synthetic forward-outcome sample to the existing outcomes API and display daily/mean IC. The response's `research_eligible=false` is shown as returned; it is not promoted to real research evidence.
 - Data lineage checkpoint: Data Operations now exposes a read-only, path-free Raw version lineage endpoint over its already authorized Raw Catalog. The UI shows Manifest/import provenance and preserves `pit_eligible=false`; the general Data Center route can remain disabled independently.
 
 ## Workspace status
@@ -52,6 +53,7 @@ Cloud runs will use only fixed synthetic fixtures. No local TDX records, derived
 - `npm run build` and `npm run test:dashboard:api` — passed after adding separate master and market receipt timestamps.
 - `npm run test:market:service` — passed for daily, derived weekly/monthly OHLCV aggregation and explicit intraday-unavailable behavior. `npm run test:security-master:api` — passed with API Market period switching in the cross-workspace route.
 - `npm run test:experimental:http` — passed against the real synthetic API/Worker fixture; opened Raw Manifest lineage and asserted PIT remains ineligible.
+- `npm run test:experimental:http` — passed API factor define → synthetic analyze → forward outcomes/IC, strategy declaration save/version read; asserted `research_eligible=false` remains visible.
 - `env TMPDIR=/dev/shm PYTHONPATH=backend/tests/market:backend/tests/center .venv/bin/python -m pytest backend/tests/acceptance/test_m21_data_operations.py -q` — 10 passed (existing worker/Raw operations regression module).
 - `npm run test:qc:workspace` and `node tests/data_qc_contract_test.mjs` — passed; report lifecycle/history/detail, explicit UNDETERMINED evidence and API error isolation.
 - `node tests/workspace_state_matrix_test.mjs` (with Vite on `127.0.0.1:5173`) — passed; mode isolation, status/retry, long-content scroll and page-state checks at 1440/1920. `git diff --check` — passed.
