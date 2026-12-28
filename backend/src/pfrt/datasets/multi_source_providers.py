@@ -93,14 +93,22 @@ def _bar(source, license_id, instrument, day, open_, high, low, close, volume,
         raise ValueError("PROVIDER_OHLC_INVALID")
     if Decimal(values["low"]) > min(Decimal(values["open"]), Decimal(values["close"]), Decimal(values["high"])):
         raise ValueError("PROVIDER_OHLC_INVALID")
-    return {
+    row = {
         "source": source, "license": license_id, "instrument_id": instrument,
         "trade_date": _date(day), **values, "volume": _decimal(volume),
         "turnover": _decimal(turnover, optional=True),
         "source_volume_unit": volume_unit, "source_turnover_unit": turnover_unit if turnover is not None else "UNAVAILABLE",
         "source_price_unit": "CNY", "price_basis": price_basis, "source_independence": "NOT_VERIFIED",
-        "response_sha256": response_hash or hashlib.sha256(json.dumps([source, instrument, _date(day), values, str(volume), str(turnover)], sort_keys=True).encode()).hexdigest(), "upstream_source": source,
+        "upstream_source": source,
+        "response_sha256": response_hash,
+        "response_hash_kind": "RAW_HTTP_RESPONSE" if response_hash else "NORMALIZED_ADAPTER_ROW",
     }
+    if not response_hash:
+        stable = {key: value for key, value in row.items() if key != "response_sha256"}
+        row["response_sha256"] = hashlib.sha256(
+            json.dumps(stable, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+        ).hexdigest()
+    return row
 
 
 class _RemoteBase:
