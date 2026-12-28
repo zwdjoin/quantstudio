@@ -329,9 +329,8 @@ class AKShareDailyProvider(_RemoteBase):
             rows.append(_bar(self.authorization.provider_id, self.authorization.license_id,
                 instrument, row.get("date"), row.get("open"), row.get("high"), row.get("low"),
                 row.get("close"), row.get("volume"), row.get("amount"),
-                volume_unit="shares", response_hash=None))
-            rows[-1]["upstream_source"] = "sina"
-            rows[-1]["source_independence"] = "NOT_INDEPENDENT_AKSHARE_WRAPPER"
+                volume_unit="shares", response_hash=None, upstream_source="sina",
+                source_independence="NOT_INDEPENDENT_AKSHARE_WRAPPER"))
         return self._finish(rows, request)
 
 
