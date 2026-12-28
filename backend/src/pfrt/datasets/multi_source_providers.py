@@ -96,7 +96,7 @@ def _bar(source, license_id, instrument, day, open_, high, low, close, volume,
         "trade_date": _date(day), **values, "volume": _decimal(volume),
         "turnover": _decimal(turnover, optional=True),
         "source_volume_unit": volume_unit, "price_basis": price_basis,
-        "response_sha256": response_hash,
+        "response_sha256": response_hash, "upstream_source": source,
     }
 
 
@@ -161,7 +161,7 @@ class EastmoneyDailyProvider(_RemoteBase):
 
     def fetch_page(self, request):
         instrument, code, start, end = self._request(request)
-        market = "1" if instrument.startswith("XSHG:") else "0" if instrument.startswith("XSHE:") else "2"
+        if instrument.startswith("XBSE:"):\n            raise ValueError("EASTMONEY_MARKET_UNSUPPORTED")\n        market = "1" if instrument.startswith("XSHG:") else "0"
         params = urlencode({
             "secid": market + "." + code, "fields1": "f1,f2,f3,f4,f5,f6",
             "fields2": "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61",
@@ -197,7 +197,7 @@ class SinaDailyProvider(_RemoteBase):
 
     def fetch_page(self, request):
         instrument, code, start, end = self._request(request)
-        symbol = ("sh" if instrument.startswith("XSHG:") else "sz" if instrument.startswith("XSHE:") else "bj") + code
+        if instrument.startswith("XBSE:"):\n            raise ValueError("SINA_MARKET_UNSUPPORTED")\n        symbol = ("sh" if instrument.startswith("XSHG:") else "sz") + code
         params = urlencode({"symbol": symbol, "scale": "240", "ma": "no",
                             "datalen": str(request.batch_size)})
         url = "https://quotes.sina.cn/cn/api/json_v2.php/CN_MarketData.getKLineData?" + params
@@ -291,7 +291,7 @@ class AKShareDailyProvider(_RemoteBase):
             rows.append(_bar(self.authorization.provider_id, self.authorization.license_id,
                 instrument, row.get("日期"), row.get("开盘"), row.get("最高"), row.get("最低"),
                 row.get("收盘"), row.get("成交量"), row.get("成交额"),
-                volume_unit="hands", response_hash=None))
+                volume_unit="hands", response_hash=None))\n            rows[-1]["upstream_source"] = "eastmoney"\n            rows[-1]["source_independence"] = "NOT_INDEPENDENT_AKSHARE_WRAPPER"
         return self._finish(rows, request)
 
 
@@ -310,7 +310,7 @@ class BaoStockDailyProvider(_RemoteBase):
 
     def fetch_page(self, request):
         instrument, code, start, end = self._request(request)
-        market = "sh" if instrument.startswith("XSHG:") else "sz" if instrument.startswith("XSHE:") else "bj"
+        if instrument.startswith("XBSE:"):\n            raise ValueError("BAOSTOCK_MARKET_UNSUPPORTED")\n        market = "sh" if instrument.startswith("XSHG:") else "sz"
         client = self.client or importlib.import_module("baostock")
         self._wait()
         login = client.login()
