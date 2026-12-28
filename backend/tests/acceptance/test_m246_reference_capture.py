@@ -123,6 +123,7 @@ def test_worker_resume_and_export(setup,tmp_path):
     assert result['rows'][0]['source_volume_unit']=='hands'
     assert result['rows'][0]['source_turnover_unit']=='thousand_yuan'
     assert result['rows'][0]['source_price_basis']=='UNADJUSTED'
+    assert result['rows'][0]['response_hash_kind']=='RAW_HTTP_RESPONSE'
 
 
 def test_capture_binding_and_export_permissions(setup,tmp_path):
