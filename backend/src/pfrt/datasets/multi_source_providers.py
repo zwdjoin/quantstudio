@@ -253,7 +253,7 @@ class XueqiuDailyProvider(_RemoteBase):
                             "indicator": "kline"})
         self._wait()
         token = self.credentials.resolve(self.credential_ref)
-        if "\\r" in token or "\\n" in token:
+        if "\r" in token or "\n" in token:
             raise PermissionError("XUEQIU_COOKIE_INVALID")
         cookie = token if token.startswith("xq_a_token=") else "xq_a_token=" + token
         if "xq_a_token=" not in cookie:
