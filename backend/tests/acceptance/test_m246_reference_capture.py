@@ -119,7 +119,7 @@ def test_worker_resume_and_export(setup,tmp_path):
     assert len(transport.calls)==count
     result=json.loads(export_reference(catalog,manager,root,'test-ts','sample','sh600000','test-source'))
     assert len(result['rows'])==3
-    assert result['price_basis']=='RAW'
+    assert result['price_basis']=='RAW'\n    assert result['rows'][0]['source_volume_unit']=='hands'\n    assert result['rows'][0]['source_turnover_unit']=='thousand_yuan'\n    assert result['rows'][0]['source_price_basis']=='UNADJUSTED'
 
 
 def test_capture_binding_and_export_permissions(setup,tmp_path):
