@@ -59,7 +59,7 @@ export function StrategyApiWorkbench({ service, version, asOf, instrumentId, onO
           <section className="equity-demo"><h3>权益曲线</h3><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points={points}/></svg></section>
           <h3>成交记录</h3><table><thead><tr><th>日期</th><th>方向</th><th>价格</th><th>数量</th><th>手续费</th></tr></thead><tbody>{run.result.fills.map((f,i) => <tr key={i}><td>{f.fill_date}</td><td>{f.side}</td><td>{f.price}</td><td>{f.quantity}</td><td>{f.commission}</td></tr>)}</tbody></table>
           <p>{run.result.limitations.join(' · ')}</p>
-        </> : <p>尚无运行结果。策略版本管理、研究关联和独立实验接口尚未提供。</p>}</div>
+        </> : <p>尚无回测结果。编辑当前参数后可提交到现有 API 回测引擎；已保存的回测快照列在左侧历史中。</p>}</div>
       </main>
     </div>
   </section>;

@@ -106,6 +106,7 @@ try {
   assert.equal(await page.getByLabel('研究数据版本').inputValue(),version,'market data version must pass to API research');
   await page.getByRole('button',{name:'用当前证券打开策略工作台'}).click();
   await page.getByLabel('回测标的').waitFor();
+  await page.getByText('尚无回测结果。编辑当前参数后可提交到现有 API 回测引擎；已保存的回测快照列在左侧历史中。').waitFor();
   assert.equal(await page.getByLabel('回测标的').inputValue(),'INS_SYN_00001','Research instrument must pass to existing API backtest engine');
   assert.equal(await page.getByLabel('数据版本').inputValue(),version,'Research data version must pass to backtest');
   const backtest=page.waitForResponse(response=>response.url().endsWith('/api/v1/backtest-runs')&&response.request().method()==='POST');
