@@ -29,7 +29,7 @@ pfrt-service \
   --provider-credential-dir ~/.config/quantstudio/provider-credentials
 ```
 
-The token is not needed to load the application. A missing token leaves the credentialed provider blocked and is reported as a configuration problem. AKShare and BaoStock require their optional Python packages (`pip install -e '.[market-providers]'`) in the backend environment; the adapters import them lazily. Their `check()` methods verify local package/configuration availability only and do not make an implicit network request.
+The token is not needed to load the application. A missing token leaves the credentialed provider blocked and is reported as a configuration problem. AKShare and BaoStock require their optional Python packages (`pip install -e '.[market-providers]'`) in the backend environment; the adapters import them lazily. Current AKShare releases require Python 3.11.5 or newer; on older Python versions the optional extra deliberately skips AKShare. Their `check()` methods verify local package/configuration availability only and do not make an implicit network request.
 
 ## Authorization remains fail-closed
 
