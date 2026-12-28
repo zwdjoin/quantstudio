@@ -22,16 +22,16 @@ printf '%s' 'PASTE_XUEQIU_XQ_A_TOKEN_HERE' > ~/.config/quantstudio/provider-cred
 chmod 600 ~/.config/quantstudio/provider-credentials/XUEQIU
 ```
 
-Start the service with the existing local configuration flags:
+Install the project in the backend environment with `pip install -e '.[market-providers]'` (or install only the provider extras you need), then start the market service with the local configuration flags. The market service launcher is `quantstudio-market-service`; `pfrt-service` is only the minimal health service and does not accept provider configuration flags:
 
 ```sh
-pfrt-service \
+quantstudio-market-service \
   --root /path/to/quantstudio-data \
   --local-provider-config ~/.config/quantstudio/providers.json \
   --provider-credential-dir ~/.config/quantstudio/provider-credentials
 ```
 
-The token is not needed to load the application. A missing token leaves the credentialed provider blocked and is reported as a configuration problem. AKShare and BaoStock require their optional Python packages (`pip install -e '.[market-providers]'`) in the backend environment; the adapters import them lazily. Current AKShare releases require Python 3.11.5 or newer; on older Python versions the optional extra deliberately skips AKShare. Their `check()` methods verify local package/configuration availability only and do not make an implicit network request.
+The market service also requires the existing runtime session credentials `PFRT_NATIVE_TOKEN` and `PFRT_WEB_ENROLLMENT` to be provisioned in its process environment; these are separate from market-data provider credentials. The provider token is not needed to load the application. A missing token leaves the credentialed provider blocked and is reported as a configuration problem. AKShare and BaoStock require their optional Python packages (`pip install -e '.[market-providers]'`) in the backend environment; the adapters import them lazily. Current AKShare releases require Python 3.11.5 or newer; on older Python versions the optional extra deliberately skips AKShare. Their `check()` methods verify local package/configuration availability only and do not make an implicit network request.
 
 ## Authorization remains fail-closed
 
