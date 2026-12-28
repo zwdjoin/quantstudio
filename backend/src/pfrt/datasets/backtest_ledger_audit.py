@@ -4,6 +4,7 @@ This validates saved cash, position and equity marks against fills. It does not
 regenerate signals, validate market evidence, or certify research eligibility.
 """
 from decimal import Decimal, InvalidOperation
+from datetime import datetime, timezone
 
 
 MODEL = "SYNTHETIC_DAILY_NEXT_OPEN_FIXED_QUANTITY_FIXED_FEE_V1"
@@ -36,6 +37,17 @@ def audit_backtest_run(run):
     def check(ok, code, date=None):
         if not ok:
             issues.append({"code": code, "date": date})
+
+    check(result.get("version") == definition.get("version"), "VERSION_BINDING")
+    check(result.get("instrument_id") == definition.get("instrument_id"), "INSTRUMENT_BINDING")
+    def timestamp(value):
+        try:
+            parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            return parsed.astimezone(timezone.utc) if parsed.tzinfo else None
+        except (ValueError, TypeError):
+            return None
+    result_as_of, definition_as_of = timestamp(result.get("as_of")), timestamp(definition.get("as_of"))
+    check(result_as_of is not None and result_as_of == definition_as_of, "AS_OF_BINDING")
 
     initial = _decimal(result.get("initial_cash"))
     starting_cash = _decimal(definition.get("initial_cash"))

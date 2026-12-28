@@ -4,9 +4,10 @@ from pfrt.datasets.backtest_ledger_audit import audit_backtest_run
 
 
 def sample_run():
-    definition = {"initial_cash": "1000", "quantity": 2, "commission_per_fill": "1"}
+    definition = {"version": "a" * 32, "instrument_id": "INS_SYN_00001", "as_of": "2025-01-01T00:00:00Z", "initial_cash": "1000", "quantity": 2, "commission_per_fill": "1"}
     result = {
         "model": "SYNTHETIC_DAILY_NEXT_OPEN_FIXED_QUANTITY_FIXED_FEE_V1",
+        "version": "a" * 32, "instrument_id": "INS_SYN_00001", "as_of": "2025-01-01T00:00:00+00:00",
         "initial_cash": "1000", "quantity": 2, "commission_per_fill": "1",
         "cash": "1000", "position": 0, "equity": "1000",
         "equity_curve": [
@@ -44,3 +45,17 @@ def test_independent_ledger_audit_fails_closed_for_unsupported_models():
     report = audit_backtest_run(run)
     assert report["status"] == "UNSUPPORTED"
     assert report["reason"] == "LEDGER_MODEL_UNSUPPORTED"
+
+
+
+def test_independent_ledger_audit_binds_identity_version_and_pit():
+    for field, changed, code in (
+        ("instrument_id", "INS_SYN_OTHER", "INSTRUMENT_BINDING"),
+        ("version", "b" * 32, "VERSION_BINDING"),
+        ("as_of", "2025-01-02T00:00:00Z", "AS_OF_BINDING"),
+    ):
+        run = sample_run()
+        run["result"][field] = changed
+        report = audit_backtest_run(run)
+        assert report["status"] == "FAIL"
+        assert code in {issue["code"] for issue in report["issues"]}
