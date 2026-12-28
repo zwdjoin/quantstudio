@@ -163,7 +163,7 @@ class TushareDailyProvider:
                         values[name]=str(value)
                     rows.append(dict(instrument_id=instrument,trade_date=d.isoformat(),
                         open=values['open'],high=values['high'],low=values['low'],close=values['close'],
-                        volume=values['vol'],turnover=values['amount'],response_sha256=response_hash,
+                        volume=values['vol'],turnover=values['amount'],response_sha256=response_hash,\n                        response_hash_kind='RAW_HTTP_RESPONSE',
                         source_volume_unit='hands',source_turnover_unit='thousand_yuan',
                         source_price_unit='CNY',price_basis='UNADJUSTED',
                         upstream_source='tushare_pro',source_independence='NOT_VERIFIED'))
