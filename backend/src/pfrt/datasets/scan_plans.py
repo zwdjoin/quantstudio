@@ -2,6 +2,7 @@
 from contextlib import closing
 import json
 import re
+import sqlite3
 import uuid
 
 from .day_store import fingerprint
@@ -99,7 +100,8 @@ class ScanPlans:
         hashes = {f['file_id']:f['sha256'] for f in files}
         return dict(baseline=plan['baseline_version'], source_fingerprint=fingerprint(['raw-v2', hashes, {}]))
 
-    def cancel(self, ident):
+    def cancel(self, ident, *, raw_root):
+        from .catalog import external_root
         self._id(ident)
         # Serialize cancellation with task enqueue and the queue's publication fence.
         with self.queue._lock, closing(self.queue._db()) as db:
@@ -116,6 +118,18 @@ class ScanPlans:
             if any(t['state'] == 'succeeded' or t['commit_started'] for t in tasks):
                 db.commit()
                 return False
+            # A crash can occur after Raw commit but before the queue fence commits.
+            catalog = external_root(raw_root) / 'tdx-raw' / 'catalog.sqlite'
+            if catalog.is_symlink() or catalog.parent.is_symlink():
+                raise PermissionError('RAW_CATALOG_UNSAFE')
+            if tasks and catalog.is_file():
+                with closing(sqlite3.connect(catalog.as_uri() + '?mode=ro', uri=True)) as raw:
+                    if raw.execute("SELECT 1 FROM sqlite_master WHERE name='task_publications'").fetchone():
+                        for task in tasks:
+                            if raw.execute('SELECT 1 FROM task_publications WHERE task_id=?',
+                                           (task['task_id'],)).fetchone():
+                                db.commit()
+                                return False
             from .data_operations import stamp
             from datetime import datetime, timezone
             now = stamp(datetime.now(timezone.utc))

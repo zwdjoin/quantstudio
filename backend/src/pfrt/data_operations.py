@@ -64,7 +64,7 @@ def main():
             from pfrt.datasets.scan_plans import ScanPlans
             plans = ScanPlans(ops.queue)
             result = (plans.get(args.plan_id, offset=args.offset, limit=args.limit)
-                      if args.command == "plan-show" else {"cancelled":plans.cancel(args.plan_id)})
+                      if args.command == "plan-show" else {"cancelled":plans.cancel(args.plan_id, raw_root=config["raw_root"])})
         elif args.command == "scan-task":
             task, created = ops.enqueue("OPS_SCAN", {}, args.key)
             result = {"task":task, "created":created}

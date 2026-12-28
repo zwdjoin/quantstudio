@@ -66,7 +66,7 @@ def test_scan_execute_replay_and_historical_confirmation(setup):
     version = first['result']['version']
     task, created = ops.enqueue('OPS_PLAN_EXECUTE', dict(plan_id=ident, allow_historical=False), 'plan-'+ident)
     assert not created and task['task_id'] == first['task_id']
-    assert not plans.cancel(ident)
+    assert not plans.cancel(ident, raw_root=c["raw_root"])
     file.write_bytes(row(20240102, 112) + row(20240103))
     revision = scan(ops, c, 'scan-revision')
     with pytest.raises(PermissionError):
@@ -97,7 +97,7 @@ def test_cancel_and_revoke_before_execution(setup):
     (c['source']/'sh600000.day').write_bytes(row(20240102))
     ident = scan(ops, c, 'scan')
     task, _ = ops.enqueue('OPS_PLAN_EXECUTE', dict(plan_id=ident, allow_historical=False), 'plan-'+ident)
-    assert plans.cancel(ident)
+    assert plans.cancel(ident, raw_root=c["raw_root"])
     assert ops.queue.get(task['task_id'])['state'] == 'cancelled'
     with pytest.raises(PermissionError):
         plans.execution_spec(ident, False)
@@ -262,3 +262,20 @@ def test_source_change_between_plan_check_and_store_is_rejected(setup, monkeypat
     result = PlannedSyncHandler(c).execute(dict(plan_id=ident, allow_historical=False), context)
     assert result.status == 'failed' and result.code == 'PLAN_STALE'
     assert manifest_at(c['raw_root'])[1]['summary']['version'] == first['version']
+
+
+def test_cancel_cannot_hide_raw_publication_after_queue_crash(setup):
+    from contextlib import nullcontext
+    from pfrt.datasets.scan_plans import PlannedSyncHandler
+    from pfrt.market.execution import CancellationToken, ExecutionContext
+    c, ops, plans = setup
+    (c['source']/'sh600000.day').write_bytes(row(20240102))
+    ident = scan(ops, c, 'scan')
+    task, _ = ops.enqueue('OPS_PLAN_EXECUTE', dict(plan_id=ident, allow_historical=False), 'plan-'+ident)
+    ops.queue.claim()
+    # Simulate the Raw commit succeeding before the queue records completion.
+    context = ExecutionContext(task['task_id'], 'crash-attempt', 1, 'test',
+        CancellationToken(lambda:False), lambda:True, lambda value:True, nullcontext)
+    result = PlannedSyncHandler(c).execute(dict(plan_id=ident, allow_historical=False), context)
+    assert result.status == 'succeeded'
+    assert not plans.cancel(ident, raw_root=c['raw_root'])

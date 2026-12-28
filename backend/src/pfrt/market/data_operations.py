@@ -89,7 +89,7 @@ def install(app, work, config_path=None):
         def run():
             from pfrt.datasets.scan_plans import ScanPlans
             try:
-                return {"cancelled":ScanPlans(ops.queue).cancel(plan_id)}
+                return {"cancelled":ScanPlans(ops.queue).cancel(plan_id, raw_root=ops.config["raw_root"])}
             except KeyError:
                 raise HTTPException(404, "PLAN_NOT_FOUND") from None
             except ValueError:
