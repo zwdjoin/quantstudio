@@ -86,7 +86,8 @@ def _identity(code):
 
 
 def _bar(source, license_id, instrument, day, open_, high, low, close, volume,
-         turnover=None, *, volume_unit, turnover_unit="yuan", price_basis="UNADJUSTED", response_hash=None):
+         turnover=None, *, volume_unit, turnover_unit="yuan", price_basis="UNADJUSTED", response_hash=None,
+         upstream_source=None, source_independence="NOT_VERIFIED"):
     values = {name: _decimal(value) for name, value in (
         ("open", open_), ("high", high), ("low", low), ("close", close))}
     if Decimal(values["high"]) < max(Decimal(values["open"]), Decimal(values["close"]), Decimal(values["low"])):
