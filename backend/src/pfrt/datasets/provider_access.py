@@ -200,7 +200,7 @@ def check_provider(catalog,source,enabled=lambda source:True):
             if any(Path(str(provider.path)+suffix).exists() for suffix in ('-wal','-journal')):raise ValueError('SOURCE_ACTIVE_JOURNAL')
             with closing(sqlite3.connect(provider.path.as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
                 validate_table(db)
-        elif entries[source][0]!='EXCHANGE_CALENDAR_PLAN':
+        elif entries[source][0] not in ('EXCHANGE_CALENDAR_PLAN','TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY'):
             import csv
             with os.fdopen(os.open(provider.path,os.O_RDONLY|os.O_NOFOLLOW),encoding='utf-8-sig',newline='') as f:
                 fields=next(csv.reader(f),[])
@@ -212,7 +212,7 @@ def check_provider(catalog,source,enabled=lambda source:True):
     for dataset,frequency in capabilities:
         registry.require(source,dataset,frequency,'read')
         policy.require(source,dataset,'read_local')
-    return {'id':source,'status':'CONFIGURED' if entries[source][0]=='TUSHARE_DAILY' else 'AVAILABLE'}
+    return {'id':source,'status':'CONFIGURED' if entries[source][0] in ('TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY') else 'AVAILABLE'}
 
 
 def preview_page(catalog,source,request,*,enabled=lambda source:True):
