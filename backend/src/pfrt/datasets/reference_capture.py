@@ -52,7 +52,7 @@ def validate_capture(payload,catalog,manager):
     detail=manager.detail(source)
     adapter=catalog[0]._entries[source].provider
     if (not detail['registered'] or not manager.allowed(source) or
-            detail['configuration']['credential_ref']!=adapter.credential_ref):
+            detail['configuration']['credential_ref']!=getattr(adapter,'credential_ref',None)):
         raise PermissionError('CAPTURE_PROVIDER_DISABLED')
     if payload['instrument'] not in adapter.instruments:
         raise ValueError('CAPTURE_IDENTITY_UNKNOWN')
@@ -370,7 +370,7 @@ class ReferenceHealthHandler:
             detail=self.manager.detail(source)
             adapter=self.catalog[0]._entries[source].provider
             if (not detail['registered'] or not self.manager.allowed(source)
-                    or detail['configuration']['credential_ref']!=adapter.credential_ref):
+                    or detail['configuration']['credential_ref']!=getattr(adapter,'credential_ref',None)):
                 raise PermissionError('HEALTH_DISABLED')
             self.catalog[1].require(source,'daily','read_local')
             context.cancellation_token.raise_if_cancelled()
