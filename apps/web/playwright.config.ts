@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
+import { chromium } from 'playwright-core';
+import { existsSync } from 'node:fs';
 
-const launchOptions = process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {};
+const executablePath = process.env.CHROMIUM_EXECUTABLE || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath());
 
 export default defineConfig({
   testDir: './tests/ui-smoke',
@@ -14,7 +16,7 @@ export default defineConfig({
   outputDir: 'test-results',
   use: {
     baseURL: 'http://127.0.0.1:4173',
-    launchOptions,
+    launchOptions: { executablePath },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     ...devices['Desktop Chrome'],
