@@ -31,8 +31,8 @@ def request():
 class Frame:
     def to_dict(self, orient):
         assert orient == "records"
-        return [{"日期":"2024-01-02","开盘":"10","最高":"12","最低":"9",
-                 "收盘":"11","成交量":"100","成交额":"1100"}]
+        return [{"date":"2024-01-02","open":"10","high":"12","low":"9",
+                 "close":"11","volume":"100","amount":"1100"}]
 
 
 class FakeBao:
@@ -112,6 +112,9 @@ class MultiSourceAdapterTests(unittest.TestCase):
         self.assertEqual(rows[0]["turnover"], "1100")
         self.assertEqual(calls[0]["adjust"], "")
         self.assertEqual(calls[0]["period"], "daily")
+        self.assertEqual(calls[0]["symbol"], "sh600000")
+        self.assertEqual(rows[0]["upstream_source"], "sina")
+        self.assertEqual(rows[0]["source_independence"], "NOT_INDEPENDENT_AKSHARE_WRAPPER")
 
     def test_baostock_login_logout_and_raw_daily_contract(self):
         client = FakeBao()
