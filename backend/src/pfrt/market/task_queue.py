@@ -117,7 +117,7 @@ class TaskQueue:
             if sidecar.exists() and not sidecar.is_symlink(): os.chmod(sidecar,0o600,follow_symlinks=False)
         return db
 
-    def enqueue(self, kind, payload, idempotency_key, *, depends_on=None):
+    def enqueue(self, kind, payload, idempotency_key, *, depends_on=None, guard=None):
         if not isinstance(kind, str) or not _ID.fullmatch(kind): raise ValueError("TASK_KIND")
         if not isinstance(idempotency_key, str) or not _ID.fullmatch(idempotency_key): raise ValueError("IDEMPOTENCY_KEY")
         encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
@@ -125,6 +125,8 @@ class TaskQueue:
         now = _stamp(_now()); ident = uuid.uuid4().hex
         with self._lock, self._db() as db:
             db.execute('BEGIN IMMEDIATE')
+            if guard is not None:
+                guard(db)
             previous = db.execute("SELECT * FROM tasks WHERE idempotency_key=?", (idempotency_key,)).fetchone()
             if previous:
                 if previous["kind"] != kind or previous["payload"] != encoded: raise ValueError("IDEMPOTENCY_CONFLICT")

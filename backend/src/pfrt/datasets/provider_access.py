@@ -58,9 +58,12 @@ class ProviderAccess:
 
     def batches(self,source,request,*,cancelled=lambda:False):
         if not self.enabled(source):raise PermissionError('PROVIDER_DISABLED')
+        guard=getattr(self.registry,'management_guard',None)
+        if guard:guard(source,request.batch_size)
         self.policy.require(source,request.dataset,'read_local')
         iterator=iter(self.registry.fetch_batches(source,request,cancelled=cancelled))
         for _ in range(self.max_pages):
+            if guard:guard(source,request.batch_size)
             with self._lock:
                 while time.monotonic()<self._next:
                     if cancelled():raise RuntimeError('PROVIDER_CANCELLED')
@@ -242,3 +245,36 @@ def set_provider_enabled(path,source,enabled):
         db.execute('INSERT INTO provider_access_events VALUES(?,?,?,?,?,?)',
                    (datetime.now(timezone.utc).isoformat(),source,'SETTINGS','SET_ENABLED',
                     'ENABLED' if enabled else 'DISABLED',0))
+
+
+def provider_diagnostics(catalog, source, enabled=lambda source: True):
+    """Bounded local health probe with separate capability and permission results.
+
+    A successful probe does not establish completeness or financial semantics.
+    The existing check enforces read authorization before opening a source.
+    """
+    registry, policy, entries = catalog
+    if source not in entries:
+        raise KeyError('PROVIDER_NOT_FOUND')
+    if not enabled(source):
+        raise PermissionError('PROVIDER_DISABLED')
+    result = check_provider(catalog, source, enabled=enabled)
+    if not enabled(source):
+        raise PermissionError('PROVIDER_DISABLED')
+    _, capabilities = entries[source]
+    provider = registry._entries[source].provider
+    rows = []
+    for dataset, frequency in sorted(capabilities):
+        grant = registry.require(source, dataset, frequency, 'read')
+        policy.require(source, dataset, 'read_local')
+        retain = policy.allowed(source, dataset, 'retain_local') and grant.raw_retention_allowed is True
+        fingerprint = callable(getattr(provider, 'source_fingerprint', None))
+        complete = callable(getattr(provider, 'verify_complete', None))
+        rows.append(dict(dataset=dataset, frequency=frequency,
+            read_authorized=True, retain_authorized=retain,
+            source_fingerprint_supported=fingerprint, completeness_supported=complete,
+            resumable=getattr(provider, 'stable_cursor', False) is True,
+            raw_ingest_ready=result['status'] == 'AVAILABLE' and retain and fingerprint and complete,
+            financial_semantics='NOT VERIFIED'))
+    return result | dict(capabilities=rows, probe_scope='SOURCE_ACCESS_ONLY',
+                         completeness_verified=False)

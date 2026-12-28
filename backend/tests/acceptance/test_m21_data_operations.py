@@ -187,3 +187,18 @@ def test_existing_unrelated_database_is_never_migrated(config):
     with pytest.raises(ValueError,match="OPERATIONS_QUEUE_NOT_DEDICATED"):
         Operations(c)
     assert c["queue"].read_bytes()==before
+
+
+def test_shared_provider_switch_blocks_independent_operations(config):
+    from pfrt.datasets.provider_management import ProviderManagement
+    c, _ = config
+    audit = c['queue'].with_name('provider-audit.sqlite')
+    c = dict(c, provider_management_db=audit)
+    manager = ProviderManagement(audit, tdx_source=c['source'])
+    manager.register('tdx-local')
+    authorize(c)
+    manager.set_enabled('tdx-local', False)
+    with pytest.raises(PermissionError):
+        authorize(c)
+    manager.set_enabled('tdx-local', True)
+    authorize(c)

@@ -75,7 +75,7 @@ jobs:
         run: python -m pytest -q backend/tests/center/test_experimental_real.py backend/tests/center/test_experimental_api.py backend/tests/center/test_experimental_integration.py backend/tests/evidence
 
       - name: Run independent acceptance checks
-        run: python -m pytest -q backend/tests/acceptance
+        run: python -m pytest -q backend/tests/acceptance backend/tests/center/test_provider_management.py backend/tests/center/test_provider_management_api.py
 
       - name: Build Web review bundle
         run: npm run build --prefix apps/web -- --mode review
