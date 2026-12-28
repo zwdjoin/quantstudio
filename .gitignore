@@ -5,6 +5,7 @@
 *.py[cod]
 **/dist/
 **/playwright-report/
+**/playwright-business-report/
 **/test-results/
 **/target/
 .DS_Store

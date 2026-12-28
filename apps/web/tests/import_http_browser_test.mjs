@@ -80,10 +80,15 @@ async function startServer() {
 }
 
 async function startWeb() {
-  const child = spawnGroup('npm', ['run', 'dev', '--', '--mode', 'review', '--host', '127.0.0.1', '--port', String(webPort), '--strictPort'], {
+  const occupied = await fetch(webUrl).then(() => true).catch(() => false);
+  assert.equal(occupied, false, `port ${webPort} must be free for the isolated Vite app`);
+  const child = spawnGroup(resolve(webRoot, 'node_modules/.bin/vite'), ['--mode', 'review', '--host', '127.0.0.1', '--port', String(webPort), '--strictPort'], {
     cwd: webRoot,
     env: { ...process.env, VITE_PFRT_API_PORT:String(apiPort) },
   });
+  child.startupOutput = '';
+  child.stdout.on('data', data => { child.startupOutput += data.toString(); });
+  child.stderr.on('data', data => { child.startupOutput += data.toString(); });
   web = child;
   await waitFor(webUrl, 200, child, 'Vite Web');
   return child;
@@ -119,14 +124,35 @@ try {
   browser = await chromium.launch({ headless: true, executablePath: chromiumPath, args: ['--no-sandbox'] });
   let context = await browser.newContext();
   let page = await context.newPage();
+  const browserDiagnostics = { console: [], pageErrors: [], failedRequests: [], badResponses: [], apiResponses: [] };
+  page.on('console', message => browserDiagnostics.console.push({ type: message.type(), text: message.text() }));
+  page.on('pageerror', error => browserDiagnostics.pageErrors.push(String(error)));
+  page.on('requestfailed', request => browserDiagnostics.failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));
+  page.on('response', response => {
+    const item = { status: response.status(), url: response.url() };
+    if (new URL(response.url()).pathname.startsWith('/api/v1/')) browserDiagnostics.apiResponses.push(item);
+    if (response.status() >= 400) browserDiagnostics.badResponses.push(item);
+  });
   const initialBars = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/bars');
+  void initialBars.catch(() => {});
   await page.goto(webUrl);
+  assert.equal(await page.evaluate(() => typeof window.__PFRT), 'object', 'review-mode chart probe must be available after app load');
+  const indicatorResponse = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/indicators/evaluate');
+  void indicatorResponse.catch(() => {});
   await page.getByLabel('API 集成工作区').selectOption('行情');
   await pair(page);
+  const probeAfterPair = await page.evaluate(() => ({ type: typeof window.__PFRT, url: location.href }));
+  assert.equal(probeAfterPair.type, 'object', `review-mode chart probe must survive local API pairing (${JSON.stringify(probeAfterPair)})`);
   const initialBarsResponse = await initialBars;
   assert.equal(initialBarsResponse.status(), 200);
   const initialVersion = (await initialBarsResponse.json()).version;
-  await page.waitForFunction(version => window.__PFRT?.maVersion === version, initialVersion);
+  const indicatorResponseValue = await indicatorResponse;
+  const indicatorValue = await indicatorResponseValue.json();
+  try { await page.waitForFunction(version => window.__PFRT?.maVersion === version, initialVersion); }
+  catch (error) {
+    console.error('Initial market chart diagnostics:', JSON.stringify({ expectedVersion: initialVersion, indicatorVersion: indicatorValue.version, probeType: await page.evaluate(() => typeof window.__PFRT), probe: await page.evaluate(() => window.__PFRT), page: await page.evaluate(() => ({ url: location.href, title: document.title, scriptUrls: [...document.scripts].map(script => script.src) })), ...browserDiagnostics }, null, 2));
+    throw error;
+  }
   const plottedAverage = await page.evaluate(() => window.__PFRT.maSamples.find(point => point.time === '2024-01-04')?.value);
   assert.equal(plottedAverage, 11, 'MA(3) overlay must align with its final visible close');
   await page.getByLabel('指标周期').fill('2');
