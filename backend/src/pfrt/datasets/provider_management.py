@@ -131,7 +131,8 @@ class ProviderManagement:
                     location = fingerprint([getattr(adapter,'credential_ref',None),
                         adapter.instruments, adapter.interval])
                 self._bindings[source] = dict(kind=kind, scopes=sorted(capabilities),
-                    binding=fingerprint([kind, location, sorted(capabilities)]), adapter=True,\n                    credential_ref=getattr(adapter,'credential_ref',None))
+                    binding=fingerprint([kind, location, sorted(capabilities)]), adapter=True,
+                    credential_ref=getattr(adapter,'credential_ref',None))
         if tdx_source is not None:
             if 'tdx-local' in self._bindings:
                 raise ValueError('PROVIDER_ID_DUPLICATE')
@@ -218,7 +219,8 @@ class ProviderManagement:
 
     def register(self, source, settings=None):
         binding = self._binding(source)
-        defaults = dict(DEFAULTS, credential_ref=binding.get('credential_ref'))\n        config = validate_settings(defaults if settings is None else settings, kind=binding['kind'])
+        defaults = dict(DEFAULTS, credential_ref=binding.get('credential_ref'))
+        config = validate_settings(defaults if settings is None else settings, kind=binding['kind'])
         with self._write() as db:
             if self._latest(db, source):
                 raise FileExistsError('PROVIDER_ALREADY_REGISTERED')
