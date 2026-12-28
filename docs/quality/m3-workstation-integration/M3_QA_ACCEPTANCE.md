@@ -38,3 +38,5 @@ Strategy now exposes an authenticated independent ledger arithmetic audit for th
 The ledger audit also checks instrument, data-version and normalized PIT bindings; mismatch tests return FAIL. Targeted backend suite passed 15 tests.
 
 Malformed persisted mark shapes are rejected by the ledger audit; the targeted audit plus Research API suite passed 16 tests.
+
+Current branch backend regression: `env TMPDIR=/dev/shm PYTHONPATH=backend/tests/market:backend/tests/center:backend/src .venv/bin/python -m pytest backend/tests/market backend/tests/research/test_research_api.py -q` — 48 passed, 144 FastAPI deprecation warnings. PR #119 remains Draft at head `73af5292f671fe7d22d8b5c60453b6a2477196d8`; runs 52207588656, 52207694695 and 52207845138 were in progress at the latest check. Earlier runs 52206341498, 52206559071, 52206760581 and 52206962897 passed. Six-workspace acceptance remains open; no readiness claim is made from bounded synthetic coverage.
