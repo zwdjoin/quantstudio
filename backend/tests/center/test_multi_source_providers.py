@@ -1,6 +1,8 @@
 """Deterministic adapter contract tests. All upstream responses are synthetic."""
 import json
+import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 
 from pfrt.datasets.provider import Authorization
@@ -10,6 +12,7 @@ from pfrt.datasets.multi_source_providers import (
     SinaDailyProvider, XueqiuDailyProvider,
 )
 from pfrt.datasets.provider_management import CredentialReferences
+from pfrt.datasets.provider_access import load_local_providers
 
 
 def grant(provider):
@@ -124,6 +127,37 @@ class MultiSourceAdapterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             provider.fetch_page(DataRequest("daily", ("XSHG:600000","XSHE:000001"),
                 "2024-01-01","2024-01-31",batch_size=10))
+
+
+    def test_private_config_registers_all_six_adapters_but_grants_no_access(self):
+        types = ("TUSHARE_DAILY","AKSHARE_DAILY","BAOSTOCK_DAILY",
+                 "SINA_DAILY","EASTMONEY_DAILY","XUEQIU_DAILY")
+        providers = []
+        for index, kind in enumerate(types):
+            entry = {
+                "type": kind,
+                "authorization": {"provider_id": "provider-" + str(index),
+                    "license_id": "UNVERIFIED", "datasets": ["daily"],
+                    "verified": False, "synthetic": False, "raw_retention_allowed": False},
+                "capabilities": [["daily","1d"]],
+                "instruments": {"XSHG:600000":"600000"},
+                "requests_per_minute": 10,
+            }
+            if kind in ("TUSHARE_DAILY","XUEQIU_DAILY"):
+                entry["credential_ref"] = "TOKEN" + str(index)
+                if kind == "TUSHARE_DAILY":
+                    entry["instruments"] = {"XSHG:600000":"600000.SH"}
+            providers.append(entry)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "providers.json"
+            path.write_text(json.dumps({"providers":providers,"usage_evidence":[]}),encoding="utf-8")
+            path.chmod(0o600)
+            catalog = load_local_providers(path, credentials=CredentialReferences({}))
+        self.assertEqual(set(catalog[2]), {"provider-" + str(i) for i in range(6)})
+        self.assertTrue(all(not catalog[0].health(source) for source in catalog[2]))
+        for source in catalog[2]:
+            with self.assertRaises(PermissionError):
+                catalog[0].require(source,"daily","1d","read")
 
 
 if __name__ == "__main__":
