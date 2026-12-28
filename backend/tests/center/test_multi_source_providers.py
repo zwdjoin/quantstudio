@@ -175,6 +175,12 @@ class MultiSourceAdapterTests(unittest.TestCase):
             path.write_text(json.dumps({"providers":providers,"usage_evidence":[]}),encoding="utf-8")
             path.chmod(0o600)
             catalog = load_local_providers(path, credentials=CredentialReferences({}))
+            manager = ProviderManagement(Path(directory)/"providers.sqlite", catalog,
+                credentials=CredentialReferences({}))
+            manager.register("provider-5")
+            self.assertEqual(manager.detail("provider-5")["configuration"]["credential_ref"], "TOKEN5")
+            self.assertEqual(manager.detail("provider-5")["credential_status"], "MISSING")
+            self.assertFalse(manager.allowed("provider-5"))
         self.assertEqual(set(catalog[2]), {"provider-" + str(i) for i in range(6)})
         self.assertTrue(all(not catalog[0].health(source) for source in catalog[2]))
         for source in catalog[2]:
