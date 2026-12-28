@@ -299,7 +299,7 @@ class AKShareDailyProvider(_RemoteBase):
                 instrument, row.get("日期"), row.get("开盘"), row.get("最高"), row.get("最低"),
                 row.get("收盘"), row.get("成交量"), row.get("成交额"),
                 volume_unit="hands", response_hash=None))
-            rows[-1]["upstream_source"] = "eastmoney"
+            rows[-1]["upstream_source"] = "sina"
             rows[-1]["source_independence"] = "NOT_INDEPENDENT_AKSHARE_WRAPPER"
         return self._finish(rows, request)
 
