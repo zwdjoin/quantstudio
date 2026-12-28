@@ -47,7 +47,7 @@ def validate_capture(payload,catalog,manager):
     if not isinstance(payload['operation_id'],str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}',payload['operation_id']):
         raise ValueError('CAPTURE_OPERATION')
     source=payload['provider']
-    if source not in catalog[2] or catalog[2][source][0]!='TUSHARE_DAILY':
+    if source not in catalog[2] or catalog[2][source][0] not in ('TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY'):
         raise ValueError('CAPTURE_PROVIDER')
     detail=manager.detail(source)
     adapter=catalog[0]._entries[source].provider
@@ -368,7 +368,7 @@ class ReferenceHealthHandler:
             if not isinstance(request,dict) or set(request)!={'provider','instrument','date'}:
                 raise ValueError('HEALTH_SCOPE')
             source=request['provider']
-            if source not in self.catalog[2] or self.catalog[2][source][0]!='TUSHARE_DAILY':
+            if source not in self.catalog[2] or self.catalog[2][source][0] not in ('TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY'):
                 raise ValueError('HEALTH_SCOPE')
             detail=self.manager.detail(source)
             adapter=self.catalog[0]._entries[source].provider
