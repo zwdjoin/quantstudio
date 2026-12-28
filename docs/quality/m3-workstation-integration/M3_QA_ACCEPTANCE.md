@@ -135,7 +135,8 @@ The seven partial rows are limited by absent broader backend products or synthet
 | Web build | PASS | `npm run build --prefix apps/web`; TypeScript/Vite pass, existing large-entry warning remains. |
 | Browser UI regression | PASS | Preview, import/Worker/restart, QC, Dashboard, security-master context, Experimental HTTP and Research HTTP tests passed with synthetic fixtures. |
 | Linux Tauri | PENDING POST-SYNC CI | Local container lacks Cargo and GLib/GTK/WebKitGTK development packages. Do not infer native acceptance from Web build. |
-| Post-sync PR Head CI | PENDING | Merge+documentation commit must be pushed and its full CI must pass before PR is made Ready or merged. |
+| Main-synchronized implementation Head CI | PASS | Head `8809aab97c642d1c28621e9e1af2a96728ab1c19`, run `52263263210`: all backend, Level 2/2B, independent acceptance/provider, Web, browser/API and Linux Tauri/Xvfb steps passed. |
+| Final evidence-only docs Head CI | PENDING | This follow-up records the successful implementation CI above; its own current-Head CI must pass before PR is made Ready or merged. |
 | PR merge / main CI | NOT RUN | Keep PR #119 Draft until its post-sync Head checks pass; then use merge commit and verify the resulting main SHA and main CI. |
 
 An attempted monolithic `pytest backend/tests -q` invocation was interrupted during collection/execution; it is not recorded as passing. CI-aligned groups listed above passed, and final GitHub CI remains the merge gate.
