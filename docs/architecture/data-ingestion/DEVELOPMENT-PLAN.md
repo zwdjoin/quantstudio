@@ -63,3 +63,7 @@
 ### M2.4.2 实施检查点
 
 已实现持久化注册、配置版本和审计、共享启停、凭据引用、分项健康与认证 API。TDX 继续使用原有 DayStore 和 Worker。远程描述符尚无获取适配器，调度策略尚不自动执行。验证见 [M2.4.2 验收](../../quality/data-ingestion-m24/M242-ACCEPTANCE.md)。下一阶段从 M2.4.3 的只读变化发现开始。
+
+### M2.4.3-A 实施检查点
+
+[审计、设计与只读扫描验收](../../quality/data-ingestion-m24/M243A-AUDIT-DESIGN.md)覆盖 TDX 变化发现和计划预览。后续 B/C 继续复用现有 Worker 和发布栅栏，加入持久计划、执行时复核及恢复验收。
