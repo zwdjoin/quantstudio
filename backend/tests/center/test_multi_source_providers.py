@@ -1,0 +1,130 @@
+"""Deterministic adapter contract tests. All upstream responses are synthetic."""
+import json
+import unittest
+from types import SimpleNamespace
+
+from pfrt.datasets.provider import Authorization
+from pfrt.datasets.registry import DataRequest
+from pfrt.datasets.multi_source_providers import (
+    AKShareDailyProvider, BaoStockDailyProvider, EastmoneyDailyProvider,
+    SinaDailyProvider, XueqiuDailyProvider,
+)
+from pfrt.datasets.provider_management import CredentialReferences
+
+
+def grant(provider):
+    return Authorization(provider, "test-license", ("daily",), verified=True,
+        synthetic=False, evidence_sha256="a" * 64, approved_by="test-operator",
+        raw_retention_allowed=False)
+
+
+def request():
+    return DataRequest("daily", ("XSHG:600000",), "2024-01-01", "2024-01-31", batch_size=10)
+
+
+class Frame:
+    def to_dict(self, orient):
+        assert orient == "records"
+        return [{"日期":"2024-01-02","开盘":"10","最高":"12","最低":"9",
+                 "收盘":"11","成交量":"100","成交额":"1100"}]
+
+
+class FakeBao:
+    def __init__(self):
+        self.logged_out = False
+    def login(self):
+        return SimpleNamespace(error_code="0")
+    def query_history_k_data_plus(self, *args, **kwargs):
+        return FakeBaoResult()
+    def logout(self):
+        self.logged_out = True
+
+
+class FakeBaoResult:
+    error_code = "0"
+    def __init__(self):
+        self.rows = [["2024-01-02","10","12","9","11","100","1100"]]
+        self.index = 0
+    def next(self):
+        if self.index >= len(self.rows):
+            return False
+        self.index += 1
+        return True
+    def get_row_data(self):
+        return self.rows[self.index - 1]
+
+
+class MultiSourceAdapterTests(unittest.TestCase):
+    def test_eastmoney_mapping_units_and_raw_price_basis(self):
+        body = json.dumps({"data":{"klines":["2024-01-02,10,11,12,9,100,1100,0,0,0,0"]}}).encode()
+        calls = []
+        def transport(url, headers):
+            calls.append(url)
+            return body
+        provider = EastmoneyDailyProvider(grant("em"), {"XSHG:600000":"600000"}, transport=transport)
+        rows, cursor = provider.fetch_page(request())
+        self.assertIsNone(cursor)
+        self.assertEqual(rows[0]["close"], "11")
+        self.assertEqual(rows[0]["source_volume_unit"], "hands")
+        self.assertEqual(rows[0]["price_basis"], "UNADJUSTED")
+        self.assertIn("secid=1.600000", calls[0])
+        self.assertIn("fqt=0", calls[0])
+
+    def test_sina_preserves_missing_turnover(self):
+        body = json.dumps([{"day":"2024-01-02","open":"10","high":"12","low":"9",
+                            "close":"11","volume":"100"}]).encode()
+        provider = SinaDailyProvider(grant("sina"), {"XSHG:600000":"600000"},
+            transport=lambda url, headers: body)
+        rows, _ = provider.fetch_page(request())
+        self.assertIsNone(rows[0]["turnover"])
+        self.assertEqual(rows[0]["source_volume_unit"], "shares")
+
+    def test_xueqiu_requires_private_cookie_and_parses_kline(self):
+        body = json.dumps({"data":{"column":["timestamp","volume","open","high","low","close","amount"],
+            "item":[[1704153600000,100,10,12,9,11,1100]]}}).encode()
+        seen = []
+        def transport(url, headers):
+            seen.append(headers["Cookie"])
+            return body
+        credentials = CredentialReferences({"QUANTSTUDIO_CREDENTIAL_XQ":"synthetic-xq-token"})
+        provider = XueqiuDailyProvider(grant("xq"), {"XSHG:600000":"600000"},
+            "XQ", credentials=credentials, transport=transport)
+        provider.check()
+        rows, _ = provider.fetch_page(request())
+        self.assertEqual(rows[0]["close"], "11")
+        self.assertEqual(seen, ["xq_a_token=synthetic-xq-token"])
+        self.assertNotIn("synthetic-xq-token", repr(provider))
+
+    def test_akshare_wrapper_uses_unadjusted_daily_contract(self):
+        calls = []
+        class FakeAK:
+            def stock_zh_a_hist(self, **kwargs):
+                calls.append(kwargs)
+                return Frame()
+        provider = AKShareDailyProvider(grant("ak"), {"XSHG:600000":"600000"}, client=FakeAK())
+        rows, _ = provider.fetch_page(request())
+        self.assertEqual(rows[0]["turnover"], "1100")
+        self.assertEqual(calls[0]["adjust"], "")
+        self.assertEqual(calls[0]["period"], "daily")
+
+    def test_baostock_login_logout_and_raw_daily_contract(self):
+        client = FakeBao()
+        provider = BaoStockDailyProvider(grant("bs"), {"XSHG:600000":"600000"}, client=client)
+        rows, _ = provider.fetch_page(request())
+        self.assertTrue(client.logged_out)
+        self.assertEqual(rows[0]["volume"], "100")
+        self.assertEqual(rows[0]["source_volume_unit"], "shares")
+
+    def test_rejects_invalid_ohlc_and_multi_instrument_request(self):
+        body = json.dumps({"data":{"klines":["2024-01-02,10,11,8,9,100,1100"]}}).encode()
+        provider = EastmoneyDailyProvider(grant("em"), {"XSHG:600000":"600000"},
+            transport=lambda url, headers: body)
+        with self.assertRaises(ValueError):
+            provider.fetch_page(request())
+        with self.assertRaises(ValueError):
+            provider.fetch_page(DataRequest("daily", ("XSHG:600000","XSHE:000001"),
+                "2024-01-01","2024-01-31",batch_size=10))
+
+
+if __name__ == "__main__":
+    unittest.main()
