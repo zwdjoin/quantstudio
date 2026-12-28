@@ -16,6 +16,8 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("status")
     commands.add_parser("plan")
+    scan = commands.add_parser("scan", help="Read-only TDX change discovery")
+    scan.add_argument("--details", action="store_true", help="Include private file identifiers and fingerprints")
     commands.add_parser("gaps")
     for name in ("sync", "quality", "backup", "restore", "activate"):
         p = commands.add_parser(name)
@@ -40,9 +42,13 @@ def main():
     args = parser.parse_args()
     try:
         config = private_config(args.config)
-        ops = Operations(config)
+        ops = None if args.command == "scan" else Operations(config)
         if args.command == "status":
             result = ops.status()
+        elif args.command == "scan":
+            from pfrt.datasets.tdx_scan import scan_tdx, public_scan
+            plan = scan_tdx(config["source"], config["raw_root"], authorize=lambda: authorize(config))
+            result = public_scan(plan, details=args.details)
         elif args.command == "plan":
             authorize(config)
             result = public_plan(plan_incremental(config["source"], config["raw_root"]))

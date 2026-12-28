@@ -50,15 +50,22 @@ def inspect_bytes(raw: bytes) -> list[dict]:
     return rows
 
 
-def read_raw_symbol(directory, version: str, symbol: str) -> list[dict]:
+def read_raw_symbol(directory, version: str, symbol: str, *, snapshot=None, verified_parts=None) -> list[dict]:
     """Read one committed Raw partition, checking its checksum before access."""
     if not re.fullmatch(r"[a-f0-9]{64}", version) or not re.fullmatch(r"(sh|sz|bj)[0-9]{6}", symbol):
         raise ValueError("TDX_RAW_QUERY")
-    root, manifest = manifest_at(directory, version)
+    root, manifest = snapshot if snapshot is not None else manifest_at(directory, version)
+    if manifest["summary"]["version"] != version:
+        raise ValueError("TDX_RAW_VERSION")
     if symbol not in manifest["hashes"]:
         raise ValueError("TDX_SYMBOL_NOT_IN_VERSION")
     part = manifest["parts"][bucket(symbol)]
-    path = verified_path(root, part)
+    if verified_parts is not None and part["id"] in verified_parts:
+        path = verified_parts[part["id"]]
+    else:
+        path = verified_path(root, part)
+        if verified_parts is not None:
+            verified_parts[part["id"]] = path
     with duckdb.connect() as db:
         db.execute("SET threads=2")
         db.execute("SET memory_limit='256MB'")
