@@ -4,6 +4,8 @@
 **/__pycache__/
 *.py[cod]
 **/dist/
+**/playwright-report/
+**/test-results/
 **/target/
 .DS_Store
 .env

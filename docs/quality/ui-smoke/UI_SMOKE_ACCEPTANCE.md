@@ -1,0 +1,35 @@
+# UI Smoke Automation Acceptance
+
+## Executable checks
+
+| Check | Coverage | Evidence |
+|---|---|---|
+| Playwright Test | Six primary workspace entries; API mode 503 isolation; Local unsupported mode; recovery; narrow viewport; reload restoration; uncaught page exceptions | `apps/web/tests/ui-smoke/workspaces.spec.ts` |
+| Existing synthetic HTTP/browser checks | Dashboard/security-master, market contracts, Research runs/history, QC report lifecycle, Data import/Worker, experimental data | Existing `apps/web/tests/*.mjs` scripts invoked by `quantstudio-mvp.yml` |
+| Linux Tauri | Locked Rust build, Xvfb launch, visible PFRT window, minimum geometry, Alt+F4 close | `quantstudio-mvp.yml` Tauri steps |
+
+All UI fixtures are synthetic and deterministic. No real Provider or TDX dataset is required. A green browser suite does not establish real financial-data correctness or Tauri runtime compatibility on a developer's machine.
+
+## CI triggers and artifacts
+
+The workflow runs for pull requests, `main` pushes, daily at 06:17 UTC, and manual dispatch. On failure it uploads the Playwright HTML report, failure trace and screenshot, JUnit output, and JSON diagnostics with a 21-day retention period.
+
+## Current local execution
+
+| Command / check | Result | Notes |
+|---|---|---|
+| `npm run build --prefix apps/web` | PASS | TypeScript check and Vite production bundle. Existing >500 kB chunk warning remains. |
+| `CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:ui-smoke --prefix apps/web -- --workers=1` | PASS, 12/12 | All six workspace entries, API isolation, retry, Local unsupported, narrow viewport, no uncaught exception, mode/workspace reload restoration. |
+| `npm run test:preview:browser --prefix apps/web` | PASS | Synthetic preview, Raw Dataset lifecycle, storage UI. |
+| `npm run test:qc:workspace --prefix apps/web` | PASS | Report run, history/detail, undetermined evidence, API failure isolation. |
+| `npm run test:dashboard:api --prefix apps/web` | PASS | Versioned security search, bounded samples, watchlist and Demo-card isolation. |
+| `npm run test:security-master:api --prefix apps/web` | PASS | Dashboard → Market → Research → Strategy → QC context handoff; fixture based, not live backend. |
+| `PFRT_PYTHON=/tmp/quantstudio-ui-smoke-venv/bin/python npm run test:import:http --prefix apps/web` | PASS | Synthetic import, idempotent retry, persisted version and PIT bars across restart. |
+| `TMPDIR=/dev/shm PFRT_PYTHON=/tmp/quantstudio-ui-smoke-venv/bin/python PFRT_TEST_LOCAL_WORKER=1 npm run test:import:http --prefix apps/web` | PASS | Worker, LocalDay publication, backup/restore and three-market raw archive; generated fixtures only. |
+| `TMPDIR=/dev/shm PFRT_PYTHON=/tmp/quantstudio-ui-smoke-venv/bin/python npm run test:experimental:http --prefix apps/web` | PASS | Synthetic Experimental HTTP browser regression. |
+| `PFRT_PYTHON=/tmp/quantstudio-ui-smoke-venv/bin/python npm run test:research:http --prefix apps/web` | PASS | Synthetic Research run/replay, saved configuration and persistence across API restart. |
+| Local Linux Tauri build/window | NOT RUN | `cargo`/`rustc` and native GTK/WebKit development packages are unavailable in this environment. The workflow retains the locked Cargo build and Xvfb window/geometry/exit check; final evidence must come from GitHub CI. |
+
+The initial runs of import/Research/Experimental failed to start because `duckdb` was absent; installing the repository's editable backend package in `/tmp/quantstudio-ui-smoke-venv` resolved that prerequisite. The Worker/Experimental temporary-root check first hit the repository-path fence under `/tmp`; `/var/tmp` is read-only here, so reruns used authorized writable `/dev/shm` and passed. These environment failures are preserved in this record rather than counted as test assertion failures.
+
+CI status and the corresponding commit are recorded after GitHub Actions completes.

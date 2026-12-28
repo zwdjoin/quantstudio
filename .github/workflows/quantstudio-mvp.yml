@@ -6,6 +6,8 @@ on:
     branches:
       - main
       - integration/mvp-research-baseline
+  schedule:
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -49,6 +51,22 @@ jobs:
 
       - name: Install Chromium for browser checks
         run: apps/web/node_modules/.bin/playwright-core install --with-deps chromium
+
+      - name: Run deterministic UI smoke suite
+        run: npm run test:ui-smoke --prefix apps/web
+        env:
+          CI: 'true'
+
+      - name: Upload UI smoke diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-smoke-report-${{ github.run_id }}
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          if-no-files-found: warn
+          retention-days: 21
 
       - name: Run M1.2 market suite and required test bindings
         run: python scripts/m12_tests.py "$RUNNER_TEMP/market-tests.json"
@@ -98,11 +116,23 @@ jobs:
             }
             trap cleanup EXIT
             for attempt in $(seq 1 60); do
-              if xdotool search --onlyvisible --name "PFRT" >/dev/null 2>&1; then
-                sleep 2
+              window_id=$(xdotool search --onlyvisible --name "PFRT" 2>/dev/null | head -n 1 || true)
+              if [ -n "$window_id" ]; then
+                geometry=$(xdotool getwindowgeometry --shell "$window_id")
+                eval "$geometry"
+                test "$WIDTH" -ge 640
+                test "$HEIGHT" -ge 400
                 kill -0 "$app_pid"
-                echo "Tauri window appeared and remained running under Xvfb"
-                exit 0
+                xdotool key --window "$window_id" alt+F4
+                for close_attempt in $(seq 1 20); do
+                  if ! xdotool search --onlyvisible --name "PFRT" >/dev/null 2>&1 && ! kill -0 "$app_pid" 2>/dev/null; then
+                    echo "Tauri window started, met minimum geometry, and application exited under Xvfb"
+                    exit 0
+                  fi
+                  sleep 0.25
+                done
+                echo "Tauri window did not close after Alt+F4"
+                exit 1
               fi
               if ! kill -0 "$app_pid" 2>/dev/null; then
                 cat "$RUNNER_TEMP/tauri-linux.log"

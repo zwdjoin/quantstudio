@@ -185,3 +185,9 @@ Native acceptance is verified by CI run `52231569586` on commit `6af3d3a05dbf584
 - Local Tauri toolchain remains unavailable (`cargo` absent; GLib 2, GTK3 and WebKitGTK 4.1 pkg-config metadata absent). Native build and window startup must be verified by the post-merge-sync Linux CI.
 - Merged code Head `8809aab97c642d1c28621e9e1af2a96728ab1c19` passed full GitHub CI run `52263263210`, including the complete backend workflow, Web build, all HTTP browser jobs, Linux Tauri build and Xvfb startup. PR #119 was clean/mergeable at this Head.
 - This evidence update is documentation-only and will be pushed to the same PR. Its own full current-Head CI must pass before Ready/merge; after merge, record the merge commit/main Head and main CI result in the QA ledger.
+# UI smoke automation follow-up
+
+- The UI automation follow-up is based on main checkpoint `34cdaa742f91ca591e7736f1ac8cf28661b7dad3` on feature branch `feature/ui-smoke-automation`; it does not replace the historical M3/PR #119 evidence above.
+- Added a Playwright Test runner, stable shell/navigation/mode selectors, deterministic API fixtures, per-test browser/HTTP diagnostics, failure screenshots/traces, six-workspace smoke coverage, API failure recovery, narrow viewport checks, and reload restoration.
+- Fixed Research/Strategy/QC primary navigation active-state mapping after a browser reload test exposed the missing active indication.
+- Local evidence and the remaining native CI gate are in `docs/quality/ui-smoke/UI_SMOKE_ACCEPTANCE.md`.

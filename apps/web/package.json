@@ -15,7 +15,8 @@
     "test:market:service": "node tests/market_service_contract_test.mjs",
     "test:qc:workspace": "node tests/data_qc_workspace_browser_test.mjs",
     "test:dashboard:api": "node tests/api_dashboard_browser_test.mjs",
-    "test:experimental:http": "node tests/experimental_http_test.mjs"
+    "test:experimental:http": "node tests/experimental_http_test.mjs",
+    "test:ui-smoke": "playwright test --config playwright.config.ts"
   },
   "dependencies": {
     "@tanstack/react-table": "^8.21.3",
@@ -25,6 +26,7 @@
     "react-dom": "19.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.56.1",
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
     "playwright-core": "^1.56.1",
