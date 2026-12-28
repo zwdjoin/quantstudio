@@ -102,7 +102,7 @@ Native CI diagnostics: runs `52226211031` and `52226932344` installed Rust, WebK
 | Experimental HTTP | PASS | `TMPDIR=/dev/shm` serial run passed. Initial default `/tmp` fixture attempts were rejected by repository-path fence; no fence was changed. |
 | Six-workspace completeness | PARTIAL | 38 capability rows: 20 integrated within stated bounds, 15 partial, 2 missing capability/route, 1 blocked on authorized real-data evidence. See traceability document. |
 | Provider Raw QC | NOT IMPLEMENTED | No broad Provider-specific QC report route/UI was found. Center QC and LocalDay Raw `LOCAL_QUALITY` do not establish Provider QC. |
-| Current Head CI | PENDING | Known prior run `52242050308` passed for `2dff1e1`; it does not validate this checkpoint. Update this row with the run for the final pushed SHA. |
+| Current implementation Head CI | PASS | Run `52246159377` passed for `8012102acb65e5930d26d9ad69ebcb657f8fea47`: backend and independent acceptance, Web build, Linux Tauri native build/Xvfb window, and all HTTP browser checks. The subsequent evidence-only documentation commit does not alter application code. |
 | PR | Open / Draft | Existing PR #119; no branch or PR created. |
 
 Detailed commands and response/error outcome coverage are recorded in `M3_API_CONTRACT_TESTS.md`. No authorized real TDX/Provider dataset was present or accessed. Development-container and CI Tauri results remain separately documented in the preceding checkpoints.

@@ -38,4 +38,6 @@ No tests were deleted or weakened. Generated fixtures are synthetic even where t
 
 ## Final revision evidence
 
-Final commit SHA, branch, PR state and CI run for that exact SHA are appended to `M3_PROGRESS.md` and `M3_QA_ACCEPTANCE.md` after the documentation and fix are committed and pushed.
+- Implementation commit: `8012102acb65e5930d26d9ad69ebcb657f8fea47` on `feature/m3-unified-workstation-integration`, pushed to existing PR #119 (Open/Draft).
+- GitHub Actions run `52246159377` for that exact implementation commit: PASS, including backend acceptance, Web build, Linux Tauri native build and Xvfb startup, and import/QC/Dashboard/security-master/Worker/Experimental/Research HTTP browser checks.
+- The progress and QA files receive this evidence in a documentation-only follow-up commit. It does not alter application code; PR CI is triggered again by that push.
