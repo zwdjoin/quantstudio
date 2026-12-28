@@ -122,3 +122,20 @@ Detailed commands and response/error outcome coverage are recorded in `M3_API_CO
 | PR state | Open / Draft | Existing PR #119 only. |
 
 The seven partial rows are limited by absent broader backend products or synthetic/authorized-data scope, not by a known unhandled UI action: full-market indexes/news, broader fact products, minute bars, expanded indicator language, real-data IC outcomes, durable authorized evidence scope and Dashboard's deeper live-source health. No real source was accessed, and no Provider Raw result is inferred from Center QC.
+
+## Main synchronization and pre-merge acceptance (2026-12-28)
+
+| Check | Result | Evidence / scope |
+|---|---|---|
+| Main synchronization | MERGED LOCALLY, NO CONFLICTS | PR base `main` at `4d252f2ed2fb32b4336da17476fb13d7361102f1`; merge commit has parents PR Head `83bf1574442174553bda64d82ff41e9f5dec8911` and main. The workflow, market API, data-operations route and M21 acceptance test auto-merged. Main Provider Management, TDX Scan, Scan Plans and tests were retained. |
+| Backend M1.2 regression | PASS | `scripts/m12_tests.py`: 32 tests. |
+| Backend acceptance/provider management | PASS | `pytest backend/tests/acceptance backend/tests/center/test_provider_management.py backend/tests/center/test_provider_management_api.py`: 180 passed, 11 subtests passed. |
+| Financial/data regression | PASS | `scripts/financial_test_driver.py`: 396 tests passed when run with the user-authorized `/var/tmp` temp path for the trusted-time/OpenSSL fixture. Report `complete=false` and `external_release_allowed=false` are expected for synthetic evidence and do not indicate a test failure. |
+| Level 2 / Level 2B | PASS | Level 2 unittest discovery: 12 tests; `pytest backend/tests/level2b backend/tests/test_cloud_validation_partitions.py`: 31 passed. |
+| Web build | PASS | `npm run build --prefix apps/web`; TypeScript/Vite pass, existing large-entry warning remains. |
+| Browser UI regression | PASS | Preview, import/Worker/restart, QC, Dashboard, security-master context, Experimental HTTP and Research HTTP tests passed with synthetic fixtures. |
+| Linux Tauri | PENDING POST-SYNC CI | Local container lacks Cargo and GLib/GTK/WebKitGTK development packages. Do not infer native acceptance from Web build. |
+| Post-sync PR Head CI | PENDING | Merge+documentation commit must be pushed and its full CI must pass before PR is made Ready or merged. |
+| PR merge / main CI | NOT RUN | Keep PR #119 Draft until its post-sync Head checks pass; then use merge commit and verify the resulting main SHA and main CI. |
+
+An attempted monolithic `pytest backend/tests -q` invocation was interrupted during collection/execution; it is not recorded as passing. CI-aligned groups listed above passed, and final GitHub CI remains the merge gate.
