@@ -127,6 +127,9 @@ class ProviderManagement:
                 location = str(getattr(adapter, 'path', ''))
                 if kind == 'TUSHARE_DAILY':
                     location = fingerprint([adapter.credential_ref, adapter.instruments, adapter.interval])
+                elif kind in ('AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY'):
+                    location = fingerprint([getattr(adapter,'credential_ref',None),
+                        adapter.instruments, adapter.interval])
                 self._bindings[source] = dict(kind=kind, scopes=sorted(capabilities),
                     binding=fingerprint([kind, location, sorted(capabilities)]), adapter=True)
         if tdx_source is not None:
