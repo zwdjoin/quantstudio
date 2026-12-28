@@ -243,10 +243,13 @@ class XueqiuDailyProvider(_RemoteBase):
             raise ValueError("XUEQIU_MARKET_UNSUPPORTED")
         market = "SH" if instrument.startswith("XSHG:") else "SZ"
         symbol = market + code
-        begin = int(datetime.combine(start, datetime.min.time(), tzinfo=timezone.utc).timestamp() * 1000)
-        finish = int(datetime.combine(end, datetime.max.time(), tzinfo=timezone.utc).timestamp() * 1000)
-        params = urlencode({"symbol": symbol, "begin": finish, "end": begin,
-                            "period": "day", "type": "normal", "count": str(-request.batch_size),
+        market_tz = timezone(timedelta(hours=8))
+        begin = int(datetime.combine(end, datetime.max.time(), tzinfo=market_tz).timestamp() * 1000)
+        lookback = max(request.batch_size, (end - start).days + 20)
+        if lookback > 10000:
+            raise ValueError("XUEQIU_RANGE_LIMIT")
+        params = urlencode({"symbol": symbol, "begin": begin,
+                            "period": "day", "type": "normal", "count": str(-lookback),
                             "indicator": "kline"})
         self._wait()
         token = self.credentials.resolve(self.credential_ref)
