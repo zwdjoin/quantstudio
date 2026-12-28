@@ -47,3 +47,7 @@ round4/ui/node_modules
 .venv311/
 .venv-m27/
 *.egg-info/
+
+# Operator-local market-data provider configuration and credentials
+**/providers.json
+**/provider-credentials/
