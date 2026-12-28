@@ -32,3 +32,5 @@ Latest integration checkpoint: API Research now mounts the existing FactorResear
 The factor panel loads the existing strategy declaration catalog on entry and labels factor definitions as stateless because no persisted factor catalog API exists. The UI no longer implies factor definitions are saved. Build, security-master API browser and experimental HTTP browser passed with synthetic fixtures.
 
 Dashboard now shows existing Data Operations Worker/task/current-version quality state and handles disabled/error responses explicitly. Build, API Dashboard browser, and security-master cross-workspace browser passed using synthetic fixtures.
+
+Strategy now exposes an authenticated independent ledger arithmetic audit for the fixed-quantity/fixed-fee synthetic model; unsupported models are labeled UNSUPPORTED. Unit plus Research API integration tests passed (14 total); Web build and cross-workspace strategy browser passed. Audit limitations explicitly exclude signal regeneration and source evidence.

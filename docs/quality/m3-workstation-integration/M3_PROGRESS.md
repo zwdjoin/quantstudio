@@ -27,7 +27,7 @@
 | Dashboard | Yes (bounded API snapshot/search/watchlist and data-operations status) | API mode is isolated from Demo cards; task/Worker/version quality status comes from the operations API; no index/news/industry API or full-market breadth | Open |
 | Market | Yes (versioned daily synthetic bars; separate local TDX view) | API-mode navigation leak fixed and regression passed; some API features remain explicitly unavailable | Open |
 | Research | Yes (bounded screening/run snapshots/replay, factor evaluation and declaration catalog) | API mode receives selected instrument/version; factor panel is now mounted in Research and Strategy, with synthetic analysis explicitly ineligible; broader scope integration remains partial | Open |
-| Strategy | Yes (bounded synthetic backtest) | API Research hands stable instrument/version to the existing workbench; strategy catalog/version breadth remains incomplete | Open |
+| Strategy | Yes (bounded synthetic backtest plus declaration catalog and independent arithmetic audit) | API Research hands stable instrument/version to the existing engine; ledger audit checks saved fills/marks for one synthetic model only; broader models/strategy breadth remain incomplete | Open |
 | QC | Yes (synthetic Center report lifecycle) | API mode now runs and reads report history/detail; wider Raw/provider QC and independent admission remain incomplete | Open |
 | Data | Yes (Center, imports, versions, worker operations) | real operational view exists alongside simulated import path | Open |
 
@@ -89,3 +89,5 @@ Next: continue Research and Strategy API coverage beyond the bounded screening/b
 - Factor catalog boundary: the strategy declaration list now loads on entry instead of requiring an initial manual refresh. UI copy distinguishes stateless factor definition/evaluation from the persisted versioned strategy declaration catalog; backend currently exposes no separate persisted factor catalog API. Build, security-master API browser, and experimental HTTP browser passed after this change.
 
 - Dashboard operations checkpoint: API Dashboard now reads the existing data-operations status endpoint and displays Worker heartbeat, active/failed task counts, current Raw dataset version/quality, and a Data Center navigation action. Disabled and failed states stay explicit. Build, Dashboard API browser fixture, and cross-workspace security-master browser passed.
+
+- Strategy ledger checkpoint: added authenticated GET /api/v1/backtest-runs/:id/ledger-audit and exposed it from the Strategy workbench. The server independently checks fixed-fee synthetic fills, cash/position transitions and equity marks; it does not regenerate signals or validate market evidence. Unsupported models return UNSUPPORTED. Targeted backend tests: 14 passed (new audit unit cases plus research API integration); Web build and security-master cross-workspace browser passed.

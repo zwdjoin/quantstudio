@@ -37,6 +37,7 @@ await page.route('http://127.0.0.1:8785/api/v1/screens**', async route => route.
 await page.route('http://127.0.0.1:8785/api/v1/research-runs**', async route => route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'http://127.0.0.1:5184','access-control-allow-credentials':'true'},body:JSON.stringify({runs:[],has_more:false})}));
 await page.route('http://127.0.0.1:8785/api/v1/backtest-runs**', async route => {
   const headers={'access-control-allow-origin':'http://127.0.0.1:5184','access-control-allow-credentials':'true'};
+  if(route.request().url().endsWith('/ledger-audit')){await route.fulfill({status:200,contentType:'application/json',headers,body:JSON.stringify({run_id:'fixture-run',model:'SYNTHETIC_DAILY_NEXT_OPEN_FIXED_QUANTITY_FIXED_FEE_V1',version,as_of:'2025-01-01T07:00:00Z',instrument_id:'INS_SYN_00001',status:'PASS',sessions:3,fills:0,issues:[],limitations:['Arithmetic only']})});return;}
   if(route.request().method()==='POST'){
     const {name,definition}=JSON.parse(route.request().postData()||'{}');
     await route.fulfill({status:200,contentType:'application/json',headers,body:JSON.stringify({id:'fixture-run',name,status:'COMPLETED',started_at:'2026-12-27T00:00:00Z',completed_at:'2026-12-27T00:00:01Z',replay_of:null,definition,result:{version:definition.version,as_of:definition.as_of,instrument_id:definition.instrument_id,formula:definition.formula,price_view:'raw',initial_cash:'1000',quantity:10,commission_per_fill:'1',cash:'1000',position:0,equity:'900',status:'COMPLETED',model:'SYNTHETIC_DAILY_NEXT_OPEN_FIXED_QUANTITY_FIXED_FEE_V1',synthetic:true,source:'synthetic-m11',license:'project-test-only',quality_status:'VALIDATED_SYNTHETIC',coverage:'VERSIONED_SYNTHETIC_DATASET_ONLY',fills:[],orders:[],equity_curve:[{trade_date:'2025-01-02',equity:'1000',cash:'1000',position:0},{trade_date:'2025-01-03',equity:'1050',cash:'1050',position:0},{trade_date:'2025-01-04',equity:'900',cash:'900',position:0}],limitations:['synthetic-only']}})});return;
@@ -115,6 +116,7 @@ try {
   assert.equal((await backtest).status(),200);
   await page.getByText('区间收益').waitFor();
   assert.equal(await page.getByLabel('回测区间统计').innerText().then(text=>text.includes('-10.00%')&&text.includes('-14.29%')),true,'API strategy should show total return and peak-to-trough drawdown from the engine equity curve');
+  const auditResponse=page.waitForResponse(response=>response.url().endsWith('/backtest-runs/fixture-run/ledger-audit')); await page.getByRole('button',{name:'独立核对账本'}).click(); assert.equal((await auditResponse).status(),200); await page.locator('details[aria-label="独立账本核对"]').getByText(/PASS/).waitFor();
   await page.getByRole('button',{name:'在 QC 查看此证券版本'}).click();
   await page.getByLabel('质量检查证券标识').waitFor();
   assert.equal(await page.getByLabel('质量检查证券标识').inputValue(),'INS_SYN_00001','Strategy security identity must pass to QC');
