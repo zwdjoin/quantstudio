@@ -116,11 +116,11 @@ def load_local_providers(path, *, credentials=None):
     entries={}
     credentials=credentials or CredentialReferences()
     for entry in config['providers']:
-        if not isinstance(entry,dict) or entry.get('type') not in ('CSV','SQLITE','EXCHANGE_CALENDAR_PLAN','TUSHARE_DAILY'):
+        if not isinstance(entry,dict) or entry.get('type') not in ('CSV','SQLITE','EXCHANGE_CALENDAR_PLAN','TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY'):
             raise ValueError('PROVIDER_CONFIG')
         expected={'type','authorization','capabilities'}
         if entry['type'] in ('CSV','SQLITE'):expected.add('path')
-        if entry['type']=='TUSHARE_DAILY':expected.update(('credential_ref','instruments','requests_per_minute'))
+        if entry['type']=='TUSHARE_DAILY':expected.update(('credential_ref','instruments','requests_per_minute'))\n        if entry['type'] in ('AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY'):expected.update(('instruments','requests_per_minute'))\n        if entry['type']=='XUEQIU_DAILY':expected.update(('credential_ref','instruments','requests_per_minute'))
         if set(entry)!=expected:raise ValueError('PROVIDER_CONFIG')
         auth=dict(entry['authorization'])
         if not isinstance(auth.get('datasets'),list) or auth.get('synthetic',False) is not False:
@@ -135,6 +135,18 @@ def load_local_providers(path, *, credentials=None):
             if (dataset,frequency)!=('daily','1d'):raise ValueError('PROVIDER_SOURCE_SCOPE')
             provider=TushareDailyProvider(authorization,entry['credential_ref'],entry['instruments'],
                 credentials=credentials,requests_per_minute=entry['requests_per_minute'])
+        elif entry['type'] in ('AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY'):
+            from .multi_source_providers import (AKShareDailyProvider, BaoStockDailyProvider,
+                SinaDailyProvider, EastmoneyDailyProvider, XueqiuDailyProvider)
+            if (dataset,frequency)!=('daily','1d'):raise ValueError('PROVIDER_SOURCE_SCOPE')
+            adapter_types={'AKSHARE_DAILY':AKShareDailyProvider,'BAOSTOCK_DAILY':BaoStockDailyProvider,
+                'SINA_DAILY':SinaDailyProvider,'EASTMONEY_DAILY':EastmoneyDailyProvider}
+            if entry['type']=='XUEQIU_DAILY':
+                provider=XueqiuDailyProvider(authorization,entry['instruments'],entry['credential_ref'],
+                    credentials=credentials,requests_per_minute=entry['requests_per_minute'])
+            else:
+                provider=adapter_types[entry['type']](authorization,entry['instruments'],
+                    requests_per_minute=entry['requests_per_minute'])
         elif entry['type']=='EXCHANGE_CALENDAR_PLAN':
             if (dataset,frequency)!=('calendar_plan','1d'):raise ValueError('PROVIDER_SOURCE_SCOPE')
             provider=OfficialCalendarPlanProvider(authorization)
