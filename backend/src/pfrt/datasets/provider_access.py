@@ -120,7 +120,9 @@ def load_local_providers(path, *, credentials=None):
             raise ValueError('PROVIDER_CONFIG')
         expected={'type','authorization','capabilities'}
         if entry['type'] in ('CSV','SQLITE'):expected.add('path')
-        if entry['type']=='TUSHARE_DAILY':expected.update(('credential_ref','instruments','requests_per_minute'))\n        if entry['type'] in ('AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY'):expected.update(('instruments','requests_per_minute'))\n        if entry['type']=='XUEQIU_DAILY':expected.update(('credential_ref','instruments','requests_per_minute'))
+        if entry['type']=='TUSHARE_DAILY':expected.update(('credential_ref','instruments','requests_per_minute'))
+        if entry['type'] in ('AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY'):expected.update(('instruments','requests_per_minute'))
+        if entry['type']=='XUEQIU_DAILY':expected.update(('credential_ref','instruments','requests_per_minute'))
         if set(entry)!=expected:raise ValueError('PROVIDER_CONFIG')
         auth=dict(entry['authorization'])
         if not isinstance(auth.get('datasets'),list) or auth.get('synthetic',False) is not False:
