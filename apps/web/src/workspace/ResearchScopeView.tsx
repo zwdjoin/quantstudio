@@ -11,7 +11,7 @@ function inputOf(d:any) {
 }
 export function ResearchScopeView({request,version,symbol,onEvidence}:{request:Request;version:string;symbol:string;onEvidence:(s:string,v:string)=>void}) {
   const workspace=useWorkspaceContext();
-  const [start,S]=useState('2025-01-01'),[end,E]=useState('2025-12-31');
+  const [start,S]=useState(()=>workspace.value.date_range?.start||'2025-01-01'),[end,E]=useState(()=>workspace.value.date_range?.end||'2025-12-31');
   const [kind,K]=useState('CUSTOM'),[members,M]=useState(''),[basis,B]=useState('RAW'),[pit,P]=useState(false);
   const [fields,F]=useState('open,high,low,close'),[required,D]=useState(''),[optional,O]=useState('');
   const [mode,T]=useState('ANALYSIS'),[markets,X]=useState('XSHG,XSHE,XBSE'),[types,Y]=useState('EQUITY,ETF,FUND,INDEX,OTHER');
@@ -54,13 +54,13 @@ export function ResearchScopeView({request,version,symbol,onEvidence}:{request:R
     try {
       const d=again&&report?{...inputOf(report.definition),data_version:version}:exact||definition();
       const out=await request(base+'/evaluate',{definition:d,persist,previous:persist?(again?snapshot||previous||null:previous||null):null},'POST');
-      R(out.report);N(out.snapshot?.snapshot_id||'');if(persist){J(out.snapshot.snapshot_id);workspace.update({research_run_id:out.snapshot.snapshot_id,data_version:out.report.definition.data_version,instrument_id:symbol||null,as_of:out.report.definition.decision_time||workspace.value.as_of});await refresh();}
+      R(out.report);N(out.snapshot?.snapshot_id||'');workspace.update({data_version:out.report.definition.data_version,instrument_id:symbol||null,as_of:out.report.definition.decision_time||workspace.value.as_of,date_range:{start:d.start,end:d.end}});if(persist){J(out.snapshot.snapshot_id);workspace.update({research_run_id:out.snapshot.snapshot_id});await refresh();}
     }catch(e){Q(String(e));}finally{L(false);}
   }
   async function open(id:string) {
     if(!id)return;
     L(true);Q('');C(null);
-    try {const s=await request(base+'/snapshots/'+id);R(s.report);N(id);J(id);workspace.update({research_run_id:id,data_version:s.report.definition.data_version,instrument_id:s.report.definition.universe.members[0]?.symbol||null,as_of:s.report.definition.decision_time||workspace.value.as_of});
+    try {const s=await request(base+'/snapshots/'+id);R(s.report);N(id);J(id);workspace.update({research_run_id:id,data_version:s.report.definition.data_version,instrument_id:s.report.definition.universe.members[0]?.symbol||null,as_of:s.report.definition.decision_time||workspace.value.as_of,date_range:{start:s.report.definition.start,end:s.report.definition.end}});
       load(s.report.definition);A(inputOf(s.report.definition));}
     catch(e){Q(String(e));}finally{L(false);}
   }

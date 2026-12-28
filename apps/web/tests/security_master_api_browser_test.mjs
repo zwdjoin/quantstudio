@@ -71,6 +71,8 @@ try {
   await page.getByText('沪市 · DEMO', { exact: true }).waitFor();
   await page.getByLabel('业务数据模式').selectOption('api');
   assert.equal(await page.locator('header .test').innerText(), 'API · SYNTHETIC VALIDATION');
+  const shell=page.locator('.workspace-shell');
+  assert.equal(await shell.getAttribute('data-data-mode'),'api');
   await search.fill(''); queryCounts.clear();
   await search.fill('6'); await search.fill('60'); await search.fill('600519');
   const apiResult=page.locator('.dashboard').locator('article').filter({hasText:'600519'});
@@ -88,6 +90,7 @@ try {
   await page.getByRole('heading', { level: 2, name: /600519.*贵州茅台/ }).waitFor();
   await page.getByText('INS_SYN_00001', { exact: true }).waitFor();
   await page.getByText(version, { exact: true }).waitFor();
+  assert.equal(await shell.getAttribute('data-instrument-id'),'INS_SYN_00001');assert.equal(await shell.getAttribute('data-market'),'XSHG');assert.equal(await shell.getAttribute('data-data-version'),version);assert.equal(await shell.getAttribute('data-as-of'),'2025-01-01T07:00:00Z');
   await page.waitForFunction(() => document.querySelectorAll('.prototype-market-chart .market-subchart').length === 4 || Boolean(document.querySelector('.prototype-market-chart .data-status.state-error')), null, { timeout: 10000 });
   assert.equal(await page.locator('.prototype-market-chart .data-status.state-error').count(), 0, await page.locator('.prototype-market-chart').innerText());
   await page.getByText('API 主数据 · synthetic validation dataset').waitFor();
@@ -100,7 +103,7 @@ try {
   await page.getByRole('button',{name:'日K',exact:true}).click();
   await page.getByText(/根 API 日K K 线/).waitFor();
   await page.getByLabel('行情起始日期').fill('2023-01-10'); const rangeResponse=page.waitForResponse(response=>response.url()==='http://127.0.0.1:8785/api/v1/bars'&&response.request().method()==='POST'); await page.getByLabel('行情结束日期').fill('2023-02-10'); await rangeResponse;
-  await page.waitForTimeout(50); const rangedBars=barRequests.at(-1); assert.equal(rangedBars.start,'2023-01-10'); assert.equal(rangedBars.end,'2023-02-10'); assert.equal(rangedBars.version,version); assert.ok(rangedBars.as_of,'selected PIT timestamp must remain on range queries');
+  await page.waitForTimeout(50); const rangedBars=barRequests.at(-1); assert.equal(rangedBars.start,'2023-01-10'); assert.equal(rangedBars.end,'2023-02-10'); assert.equal(rangedBars.version,version); assert.ok(rangedBars.as_of,'selected PIT timestamp must remain on range queries');await page.waitForFunction(()=>document.querySelector('.workspace-shell')?.getAttribute('data-date-start')==='2023-01-10'&&document.querySelector('.workspace-shell')?.getAttribute('data-date-end')==='2023-02-10');
   await page.getByRole('button',{name:'在研究中心使用此证券'}).click();
   await page.getByLabel('研究证券范围').waitFor();
   await page.getByRole('region',{name:'因子研究'}).waitFor();
@@ -114,7 +117,7 @@ try {
   assert.equal(await apiStrategy.getByLabel('数据版本').inputValue(),version,'Research data version must pass to backtest');
   const backtest=page.waitForResponse(response=>response.url().endsWith('/api/v1/backtest-runs')&&response.request().method()==='POST');
   await apiStrategy.getByRole('button',{name:'运行日线回测'}).click();
-  assert.equal((await backtest).status(),200);
+  assert.equal((await backtest).status(),200);await page.waitForFunction(()=>Boolean(document.querySelector('.workspace-shell')?.getAttribute('data-backtest-run-id')));assert.equal(await shell.getAttribute('data-instrument-id'),'INS_SYN_00001');assert.equal(await shell.getAttribute('data-data-version'),version);assert.equal(await shell.getAttribute('data-as-of'),'2025-01-01T07:00:00Z');assert.equal(await shell.getAttribute('data-date-start'),'2023-01-10');assert.equal(await shell.getAttribute('data-date-end'),'2023-02-10');
   await page.getByText('区间收益').waitFor();
   assert.equal(await page.getByLabel('回测区间统计').innerText().then(text=>text.includes('-10.00%')&&text.includes('-14.29%')),true,'API strategy should show total return and peak-to-trough drawdown from the engine equity curve');
   const auditResponse=page.waitForResponse(response=>response.url().endsWith('/backtest-runs/fixture-run/ledger-audit')); await apiStrategy.getByRole('button',{name:'独立核对账本'}).click(); assert.equal((await auditResponse).status(),200); await page.locator('details[aria-label="独立账本核对"]').getByText(/PASS/).waitFor();
@@ -128,6 +131,10 @@ try {
   await page.getByRole('button',{name:'★ 已加入自选'}).waitFor();
   await page.getByRole('button', { name: '★ 已加入自选' }).click();
   await page.getByRole('button', { name: '☆ 加入自选' }).waitFor();
+  await page.reload();await page.getByLabel('业务数据模式').waitFor();await page.getByLabel('API 图表指标').waitFor();assert.equal(await shell.getAttribute('data-data-mode'),'api');assert.equal(await shell.getAttribute('data-instrument-id'),'INS_SYN_00001');assert.equal(await shell.getAttribute('data-market'),'XSHG');assert.equal(await shell.getAttribute('data-data-version'),version);assert.equal(await shell.getAttribute('data-as-of'),'2025-01-01T07:00:00Z');assert.equal(await shell.getAttribute('data-date-start'),'2023-01-10');assert.equal(await shell.getAttribute('data-date-end'),'2023-02-10');assert.ok(await shell.getAttribute('data-backtest-run-id'));
+  await page.getByLabel('业务数据模式').selectOption('local');await page.waitForFunction(()=>document.querySelector('.workspace-shell')?.dataset.dataMode==='local'&&document.querySelector('.workspace-shell')?.dataset.instrumentId==='');assert.equal(await shell.getAttribute('data-data-version'),'');
+  await page.getByLabel('业务数据模式').selectOption('demo');await page.getByLabel('Demo 图表指标').waitFor();assert.equal(await shell.getAttribute('data-data-mode'),'demo');assert.notEqual(await shell.getAttribute('data-instrument-id'),'INS_SYN_00001');assert.equal(await shell.getAttribute('data-data-version'),'');
+  await page.getByLabel('业务数据模式').selectOption('api');await page.getByText('API 主数据 · synthetic validation dataset').waitFor();assert.equal(await shell.getAttribute('data-data-mode'),'api');assert.equal(await shell.getAttribute('data-instrument-id'),'INS_SYN_00001');assert.equal(await shell.getAttribute('data-data-version'),version);
   assert.deepEqual(preferences.workspace.groups['我的自选'], [], 'Market remove must update the same Preferences watchlist');
   assert.equal(await page.locator('.prototype-market-head').getByText('SYNTHETIC / DEMO · 非真实行情').count(), 0, 'API chart must not use the DEMO market label');
   await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: /工作台/ }).click();

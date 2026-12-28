@@ -110,7 +110,7 @@ try{
  if(await manifests.count()){const lineageResponse=page.waitForResponse(r=>r.url().includes('/api/v1/data-operations/versions/')&&r.url().endsWith('/lineage'));await manifests.first().click();assert.equal((await lineageResponse).status(),200,'Raw version lineage endpoint should be available');const lineage=page.getByRole('region',{name:'版本 Manifest 与导入血缘'});await lineage.waitFor();assert.match(await lineage.innerText(),/pit_eligible[\s\S]*false/,'Raw version lineage must preserve its current PIT-ineligible status')}
  const synced=page.waitForResponse(r=>r.url().endsWith('/data-operations/tasks')&&r.request().method()==='POST');
  await operations.getByRole('button',{name:'增量更新'}).click();
- assert.equal((await synced).status(),200);
+ const taskResponse=await synced;assert.equal(taskResponse.status(),200);const createdTask=await taskResponse.json();await page.waitForFunction(taskId=>document.querySelector('.workspace-shell')?.getAttribute('data-task-id')===taskId,createdTask.task_id||createdTask.id||createdTask.task?.task_id);
  await operations.getByText('OPS_SYNC',{exact:false}).waitFor();
  const schedule=page.waitForResponse(r=>r.url().endsWith('/data-operations/schedule'));
  await operations.getByRole('button',{name:'启用每日增量'}).click();
@@ -134,7 +134,7 @@ try{
  assert.equal((await strategyDefined).status(),200);
  const savedStrategy=page.waitForResponse(r=>r.url().endsWith('/factor-research/strategies')&&r.request().method()==='POST');
  await apiFactors.getByRole('button',{name:'保存策略版本'}).click();
- assert.equal((await savedStrategy).status(),200);
+ const strategyResponse=await savedStrategy;assert.equal(strategyResponse.status(),200);const strategyReceipt=await strategyResponse.json();await page.waitForFunction(version=>document.querySelector('.workspace-shell')?.getAttribute('data-strategy-version')===version,strategyReceipt.version);
  await apiFactors.getByRole('button',{name:'查看版本定义'}).click();
  await apiFactors.getByText(/resolved_formula/).waitFor();
  await page.getByLabel('业务数据模式').selectOption('demo');

@@ -49,7 +49,7 @@ export function DataApiWorkspace({ data, qc, mode, onImport, initialInstrumentId
     const calendar=calendars.find(item=>keyOfCalendar(item)===calendarKey);
     if(!current||!calendar)return;
     load(true);fail('');setReport(null);
-    try { const result=await qc.run({version:current.version,calendar_id:calendar.calendar_id,calendar_version:calendar.version,instrument_id:instrumentId,start,end,as_of:asOf});workspace.update({data_version:current.version,instrument_id:instrumentId,as_of:asOf});setReport(result);setHistory(await qc.list(current.version)); }
+    try { const result=await qc.run({version:current.version,calendar_id:calendar.calendar_id,calendar_version:calendar.version,instrument_id:instrumentId,start,end,as_of:asOf});workspace.update({data_version:current.version,instrument_id:instrumentId,as_of:asOf,date_range:{start,end}});setReport(result);setHistory(await qc.list(current.version)); }
     catch(e){fail(String(e));}
     finally{load(false);}
   }

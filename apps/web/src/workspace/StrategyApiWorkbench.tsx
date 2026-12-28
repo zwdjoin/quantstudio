@@ -25,7 +25,7 @@ export function StrategyApiWorkbench({ service, version, asOf, instrumentId, onO
     if (!id) { setRun(null);workspace.update({backtest_run_id:null}); return; }
     await action(async () => {
       const item = await service.get(id); const d = item.definition;
-      setRun(item);workspace.update({backtest_run_id:item.id,data_version:String(d.version),as_of:String(d.as_of),instrument_id:String(d.instrument_id)}); LedgerAuditState(null); setName(item.name);
+      setRun(item);workspace.update({backtest_run_id:item.id,data_version:String(d.version),as_of:String(d.as_of),instrument_id:String(d.instrument_id),date_range:{start:String(d.start),end:String(d.end)}}); LedgerAuditState(null); setName(item.name);
       setDefinition({ version: String(d.version), instrumentId: String(d.instrument_id), start: String(d.start), end: String(d.end), asOf: String(d.as_of), formula: String(d.formula), initialCash: String(d.initial_cash), quantity: Number(d.quantity), commissionPerFill: String(d.commission_per_fill) });
     });
   }
@@ -42,7 +42,7 @@ export function StrategyApiWorkbench({ service, version, asOf, instrumentId, onO
   const points = values.map((v, i) => v === null ? '' : `${i * 100 / Math.max(1, values.length - 1)},${95 - (v - min) * 90 / Math.max(1, max - min)}`).filter(Boolean).join(' ');
   return <section className="prototype-strategy">
     <header><div><h2>策略实验室</h2><small>API · 合成日线研究回测 · 单标的 / 原始价格</small></div><button disabled={!definition.instrumentId||!definition.version||!onOpenQc} onClick={()=>onOpenQc?.(definition.instrumentId,definition.version)}>在 QC 查看此证券版本</button>
-      <button disabled={busy || !definition.version || !definition.instrumentId} onClick={() => void action(async () => { const saved=await service.run(name, definition);setRun(saved);workspace.update({backtest_run_id:saved.id,data_version:String(saved.definition.version),as_of:String(saved.definition.as_of),instrument_id:String(saved.definition.instrument_id)});LedgerAuditState(null); await refresh(); setNotice('同步运行完成'); })}>运行日线回测</button>
+      <button disabled={busy || !definition.version || !definition.instrumentId} onClick={() => void action(async () => { const saved=await service.run(name, definition);setRun(saved);workspace.update({backtest_run_id:saved.id,data_version:String(saved.definition.version),as_of:String(saved.definition.as_of),instrument_id:String(saved.definition.instrument_id),date_range:{start:String(saved.definition.start),end:String(saved.definition.end)}});LedgerAuditState(null); await refresh(); setNotice('同步运行完成'); })}>运行日线回测</button>
       <button disabled={busy || !run} onClick={() => void action(async () => { if (!run) return; const r = await service.replay(run.id); setRun(r.replay);workspace.update({backtest_run_id:r.replay.id}); await refresh(); setNotice(r.matches_original ? '复现完成，账本结果一致' : '复现结果与原运行不同'); })}>复现回测</button><button disabled={busy||!run} onClick={()=>void action(async()=>{if(!run)return;LedgerAuditState(await service.auditLedger(run.id));})}>独立核对账本</button>
     </header>
     <div className="strategy-layout">

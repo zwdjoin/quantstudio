@@ -59,3 +59,16 @@ PR #119 is still Draft. The earlier head `d6a37b58e8d9fc069d874a46e54b6943ee1f86
 | Current PR head CI | PENDING | Changes have not yet been committed/pushed; PR #119 remains Draft. |
 
 Latest CI evidence: run `52216772567` for code commit `996fa374c2d777dcc0df9303fb9ae8e282af695e` — PASS on rerun, including Independent Acceptance and all browser checks. The first attempt observed a transient `queued` state in the existing `test_cancel_cannot_hide_raw_publication_after_queue_crash`; the rerun passed with no test/fixture edits. PR #119 remains Draft.
+
+## UI closure regression and native runner follow-up (2026-12-28)
+
+| Check | Result | Evidence / scope |
+| --- | --- | --- |
+| Import receipt → stable security ID → Market bars | PASS | `test:import:http`; authenticated import response, alias-based security-master lookup followed by exact `instrument_id` match, bars queried with the committed receipt version, prior version remains immutable, restart restores persisted version/preferences. Synthetic fixture only. |
+| Dashboard → Market → Research → Strategy → QC context and mode changes | PASS | `test:security-master:api`; stable security, market, version, PIT and date range assertions; API→Local clears unsupported API context, Local→Demo loads explicit demo security, Demo→API revalidates via API, refresh preserves research run context. Synthetic contract fixture only. |
+| Research snapshot/history refresh | PASS | `node tests/research_service_browser_test.mjs`; saved configuration, immutable run snapshot, history restore, mode/failure handling. Synthetic fixture only. |
+| Worker/Data Center import and quality lifecycle | PASS | `PFRT_TEST_LOCAL_WORKER=1 npm run test:import:http`; synthetic Raw catalog, HTTP Worker task creation/execution, LocalDayUpdateHandler/DayStore publication, version/quality reads, backup and independent restore. No user-authorized data access. |
+| Web typecheck/build | PASS | `npm run build`; Vite output 716.33 kB minified entry (existing bundle-size warning). |
+| Tauri native compile and window startup | PENDING CI | Host has no Cargo/Rust or GLib/GTK/WebKit development packages, with 3.1 GiB free. Existing workflow now includes locked Cargo build and Xvfb visible-window launch. Must wait for CI on the pushed head; Web build does not satisfy native acceptance. |
+| Authorized Local TDX dataset | BLOCKED / not accessed | Required `QS_LOCAL_TDX_*` inputs are absent. Synthetic worker fixture is clearly separate; no user files were read. |
+| PR #119 | Draft | Current iteration changes have not yet been committed/pushed; current-head CI evidence is pending. |

@@ -15,7 +15,7 @@ jobs:
   synthetic-mvp:
     name: Synthetic data import and research checks
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - name: Check out source
         uses: actions/checkout@v6
@@ -35,6 +35,14 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop
 
       - name: Install Web dependencies
         run: npm ci --prefix apps/web
@@ -71,6 +79,41 @@ jobs:
 
       - name: Build Web review bundle
         run: npm run build --prefix apps/web -- --mode review
+
+      - name: Install Linux Tauri runtime dependencies
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libwebkit2gtk-4.1-dev libxdo-dev build-essential curl wget file libssl-dev librsvg2-dev xvfb xdotool dbus-x11
+
+      - name: Build Tauri native shell
+        run: cargo build --locked --manifest-path apps/desktop/Cargo.toml
+
+      - name: Launch Tauri shell under Xvfb
+        shell: bash
+        run: |
+          xvfb-run --auto-servernum dbus-run-session -- bash -euo pipefail -c '
+            setsid cargo run --locked --manifest-path apps/desktop/Cargo.toml >"$RUNNER_TEMP/tauri-linux.log" 2>&1 &
+            app_pid=$!
+            cleanup() {
+              kill -TERM -- -"$app_pid" 2>/dev/null || true
+              wait "$app_pid" 2>/dev/null || true
+            }
+            trap cleanup EXIT
+            for attempt in $(seq 1 60); do
+              if xdotool search --onlyvisible --name "PFRT" >/dev/null 2>&1; then
+                sleep 2
+                kill -0 "$app_pid"
+                echo "Tauri window appeared and remained running under Xvfb"
+                exit 0
+              fi
+              if ! kill -0 "$app_pid" 2>/dev/null; then
+                cat "$RUNNER_TEMP/tauri-linux.log"
+                wait "$app_pid"
+              fi
+              sleep 0.5
+            done
+            cat "$RUNNER_TEMP/tauri-linux.log"
+            echo "Timed out waiting for the Tauri window"
+            exit 1
+          '
 
       - name: Run mock API browser preview check
         run: npm run test:preview:browser --prefix apps/web

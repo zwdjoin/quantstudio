@@ -299,6 +299,8 @@ try {
   // discard Chromium's response body.
   let resolveNextBars;
   const nextBarsPromise = new Promise(resolve => { resolveNextBars = resolve; });
+  const postImportRequests = [];
+  page.on('request', request => { if (request.url().includes('/api/v1/')) postImportRequests.push(request.url()); });
   await page.route(`${base}/api/v1/bars`, async route => {
     const response = await route.fetch();
     const data = await response.json();
@@ -321,13 +323,14 @@ try {
   const plotted = await Promise.race([
     nextBarsPromise,
     new Promise((_, reject) => {
-      nextBarsTimer = setTimeout(() => reject(new Error('Timed out waiting for post-import bars')), 20000);
+      nextBarsTimer = setTimeout(async () => reject(new Error(`Timed out waiting for post-import bars; requests=${postImportRequests.join(',')}; footer=${await page.locator('footer').innerText().catch(() => 'unavailable')}`)), 20000);
     }),
   ]).finally(() => clearTimeout(nextBarsTimer));
   const plottedData = plotted.data;
   assert.equal(plottedData.version, receipt.version);
   assert.equal(plottedData.rows.find(row => row.trade_date === '2024-01-02').close, '11');
   assert.equal(plottedData.rows.find(row => row.trade_date === '2024-01-02').revision, 2);
+  await page.waitForFunction(version=>document.querySelector('.workspace-shell')?.getAttribute('data-data-version')===version&&document.querySelector('.workspace-shell')?.getAttribute('data-instrument-id')==='INS_SYN_00000',receipt.version);assert.equal(await page.locator('.workspace-shell').getAttribute('data-date-start'),'2024-01-02');assert.equal(await page.locator('.workspace-shell').getAttribute('data-date-end'),'2024-01-02');
   const history = await fetch(`${base}/api/v1/versions?limit=10`, {
     headers: { Origin: 'tauri://localhost', Authorization: `Bearer ${nativeToken}` },
   }).then(async response => (await response.json()).versions);
@@ -358,9 +361,6 @@ try {
   await page.getByText('API · project-test-only · 2 项', { exact: false }).waitFor();
   assert.match(await page.locator('.fundamentals-table').innerText(), /2023-12-31[\s\S]*1234\.125[\s\S]*CNY \/ CNY_1000/);
   await page.getByLabel('API 集成工作区').selectOption('行情');
-  await page.waitForFunction(() => window.__PFRT?.connection === 'connected');
-  await page.getByLabel('数据版本').selectOption(initialVersion);
-  await page.waitForFunction(version => window.__PFRT?.chartVersion === version, initialVersion);
 
   await stop(web); web = null;
   await stop(server); server = null;

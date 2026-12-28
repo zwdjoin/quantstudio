@@ -126,3 +126,20 @@ Tauri native acceptance remains open. Host lacks Rust/Cargo and GLib/GTK/WebKit 
 PR #119 remains Draft. The current UI integration changes are not yet pushed and therefore have no CI evidence. Continue with diff review, commit and push on the existing branch; retain Draft until six-workspace acceptance and current-head CI evidence are available.
 
 CI evidence: run `52216772567` on code commit `996fa374c2d777dcc0df9303fb9ae8e282af695e` completed successfully on its rerun. The first attempt failed only at `test_cancel_cannot_hide_raw_publication_after_queue_crash` when the immediate task read was still `queued`; no test or assertion was changed. The rerun passed Independent Acceptance and every Web/API/browser step. PR #119 remains Draft.
+
+## UI business-closure regression and native CI checkpoint (2026-12-28)
+
+Fixed a post-import Market handoff defect. The security-master endpoint searches effective aliases (code/name), not `instrument_id`; the import callback had passed the stable ID as its search term, so the committed dataset was published but Market never issued the versioned bars request. Import now resolves the record from the imported version and then matches the stable ID exactly. Mode revalidation searches the prior code/name and matches the same stable ID; Research-to-Strategy resolution uses the same contract. No backend API or synthetic result was added.
+
+Shared date context now follows the active Market range, Research run/saved snapshot range, Strategy backtest definition and QC date range. Import publishes the receipt version and date range into context, clears the incompatible prior security selection, then resolves the imported security against the server-published version before opening Market.
+
+Verification in this iteration:
+- `npm run build` — PASS (TypeScript and Vite; 716 kB minified entry chunk warning remains).
+- `npm run test:import:http` — PASS; authenticated synthetic import, lost response/idempotent retry, versioned bars, immutable prior version and server restart persistence.
+- `npm run test:security-master:api` — PASS; Dashboard → Market → Research → Strategy → QC identity/version/PIT handoff, API error isolation, API → Local → Demo → API mode switch and refresh restoration (synthetic contract fixture).
+- `node tests/research_service_browser_test.mjs` — PASS; saved Research configuration, run snapshot/history, refresh restoration and Demo mode (synthetic API fixture).
+- `npm run test:experimental:http` — PASS (synthetic worker and research integration fixtures).
+- `PFRT_TEST_LOCAL_WORKER=1 npm run test:import:http` — PASS; synthetic Raw catalog, Worker task creation/execution, LocalDayUpdateHandler/DayStore publication, version/QC reads, backup and restore. No authorized user data.
+- Native host inspection: 3.1 GiB available; Rust/Cargo absent; `pkg-config` cannot resolve `glib-2.0`, GTK3 or WebKitGTK 4.1. No local native build/run is claimed. Docker installation was not retried.
+
+Added a Linux Tauri native build and Xvfb window-start check to the existing PR workflow. It installs WebKitGTK build dependencies on GitHub's Ubuntu runner, runs locked Cargo build, then launches the shell under Xvfb and checks for a visible PFRT window. This is pending a new CI run; Web build is not treated as native acceptance. PR #119 stays Draft.
