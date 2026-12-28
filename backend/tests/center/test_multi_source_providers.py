@@ -115,6 +115,12 @@ class MultiSourceAdapterTests(unittest.TestCase):
         rows, _ = provider.fetch_page(request())
         self.assertEqual(rows[0]["close"], "11")
         self.assertEqual(seen, ["xq_a_token=synthetic-xq-token"])
+        full_cookie = "xq_a_token=synthetic-xq-token; xq_r_token=synthetic-refresh-token"
+        cookie_provider = XueqiuDailyProvider(grant("xq-cookie"), {"XSHG:600000":"600000"},
+            "XQ", credentials=CredentialReferences({"QUANTSTUDIO_CREDENTIAL_XQ":full_cookie}),
+            transport=transport)
+        cookie_provider.fetch_page(request())
+        self.assertEqual(seen[-1], full_cookie)
         self.assertNotIn("synthetic-xq-token", repr(provider))
 
     def test_akshare_wrapper_uses_unadjusted_daily_contract(self):
