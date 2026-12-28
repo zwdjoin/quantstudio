@@ -11,7 +11,10 @@ from pfrt.datasets.multi_source_providers import (
     AKShareDailyProvider, BaoStockDailyProvider, EastmoneyDailyProvider,
     SinaDailyProvider, XueqiuDailyProvider,
 )
-from pfrt.datasets.provider_management import CredentialReferences
+from pfrt.datasets.provider_management import CredentialReferences, ProviderManagement
+from pfrt.datasets.provider_access import UsageEvidence, UsagePolicy
+from pfrt.datasets.registry import ProviderRegistry
+from pfrt.datasets.reference_capture import validate_capture
 from pfrt.datasets.provider_access import load_local_providers
 
 
@@ -158,6 +161,28 @@ class MultiSourceAdapterTests(unittest.TestCase):
         for source in catalog[2]:
             with self.assertRaises(PermissionError):
                 catalog[0].require(source,"daily","1d","read")
+
+
+    def test_authorized_sina_can_be_validated_for_private_reference_capture(self):
+        auth = Authorization("sina-test", "approved-test-license", ("daily",),
+            verified=True, synthetic=False, evidence_sha256="a"*64,
+            approved_by="test-operator", raw_retention_allowed=True)
+        provider = SinaDailyProvider(auth, {"XSHG:600000":"600000"},
+            transport=lambda url, headers: b"[]")
+        registry = ProviderRegistry(synthetic=False)
+        registry.register(provider, capabilities={("daily","1d")}, purposes={"read"})
+        policy = UsagePolicy(UsageEvidence("sina-test","daily",use,"b"*64,
+            "test-operator","APPROVED") for use in ("read_local","retain_local"))
+        catalog = (registry, policy, {"sina-test":("SINA_DAILY",{("daily","1d")})})
+        with tempfile.TemporaryDirectory() as directory:
+            manager = ProviderManagement(Path(directory)/"provider.sqlite", catalog)
+            manager.register("sina-test")
+            manager.set_enabled("sina-test", True)
+            req = {"provider":"sina-test","instrument":"XSHG:600000",
+                "start":"2024-01-01","end":"2024-01-31","batch_size":20,
+                "operation_id":"sina-capture"}
+            parsed = validate_capture(req,catalog,manager)
+            self.assertEqual(parsed.dataset,"daily")
 
 
 if __name__ == "__main__":
