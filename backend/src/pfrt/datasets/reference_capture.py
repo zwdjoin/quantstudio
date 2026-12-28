@@ -17,7 +17,7 @@ from .provider_ingestion import canonical, hashed
 from .registry import DataRequest
 from pfrt.market.execution import ExecutionResult, TaskCancelled
 
-VERSION='remote-capture-v2'
+VERSION='remote-capture-v3'
 
 
 def _private_dir(path):
@@ -125,7 +125,7 @@ def capture(payload,catalog,manager,workspace,context):
               CREATE TABLE IF NOT EXISTS capture_meta(binding TEXT NOT NULL, cursor TEXT, done INTEGER NOT NULL, summary TEXT);
               CREATE TABLE IF NOT EXISTS bars(id INTEGER PRIMARY KEY, instrument_id TEXT NOT NULL,
                 trade_date TEXT NOT NULL, open TEXT, high TEXT, low TEXT, close TEXT, volume TEXT,
-                turnover TEXT, response_sha256 TEXT NOT NULL, source_volume_unit TEXT,
+                turnover TEXT, response_sha256 TEXT NOT NULL, response_hash_kind TEXT, source_volume_unit TEXT,
                 source_turnover_unit TEXT, source_price_unit TEXT, price_basis TEXT,
                 upstream_source TEXT, source_independence TEXT, UNIQUE(instrument_id,trade_date));
               CREATE TABLE IF NOT EXISTS capture_scope(payload TEXT NOT NULL);
@@ -149,8 +149,8 @@ def capture(payload,catalog,manager,workspace,context):
                 if next_cursor is not None and next_cursor==cursor:raise ValueError('CAPTURE_CURSOR')
                 with context.before_checkpoint():
                     for r in rows:
-                        db.execute('INSERT INTO bars(instrument_id,trade_date,open,high,low,close,volume,turnover,response_sha256,source_volume_unit,source_turnover_unit,source_price_unit,price_basis,upstream_source,source_independence) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                            tuple(r.get(k) for k in ('instrument_id','trade_date','open','high','low','close','volume','turnover','response_sha256','source_volume_unit','source_turnover_unit','source_price_unit','price_basis','upstream_source','source_independence')))
+                        db.execute('INSERT INTO bars(instrument_id,trade_date,open,high,low,close,volume,turnover,response_sha256,response_hash_kind,source_volume_unit,source_turnover_unit,source_price_unit,price_basis,upstream_source,source_independence) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                            tuple(r.get(k) for k in ('instrument_id','trade_date','open','high','low','close','volume','turnover','response_sha256','response_hash_kind','source_volume_unit','source_turnover_unit','source_price_unit','price_basis','upstream_source','source_independence')))
                     seq=db.execute('SELECT count(*) FROM capture_pages').fetchone()[0]+1
                     db.execute('INSERT INTO capture_pages VALUES(?,?,?,?,?)',(seq,canonical(sorted({r['response_sha256'] for r in rows})),
                                hashed(rows),len(rows),datetime.now(timezone.utc).isoformat()))
@@ -233,8 +233,8 @@ def export_reference(catalog,manager,workspace,provider,operation_id,symbol,sour
         binding,done,summary=db.execute('SELECT binding,done,summary FROM capture_meta').fetchone()
         if binding!=capture_binding(scope,catalog,manager):raise ValueError('CAPTURE_BINDING_CHANGED')
         if not done or not summary:raise ValueError('CAPTURE_INCOMPLETE')
-        rows=[dict(date=d,open=o,high=h,low=l,close=c,volume=v,turnover=t,source_volume_unit=vu,source_turnover_unit=tu,source_price_unit=pu,source_price_basis=pb,upstream_source=upstream,source_independence=independence)
-              for d,o,h,l,c,v,t,vu,tu,pu,pb,upstream,independence in db.execute('SELECT trade_date,open,high,low,close,volume,turnover,source_volume_unit,source_turnover_unit,source_price_unit,price_basis,upstream_source,source_independence FROM bars ORDER BY trade_date')]
+        rows=[dict(date=d,open=o,high=h,low=l,close=c,volume=v,turnover=t,response_sha256=rh,response_hash_kind=rhk,source_volume_unit=vu,source_turnover_unit=tu,source_price_unit=pu,source_price_basis=pb,upstream_source=upstream,source_independence=independence)
+              for d,o,h,l,c,v,t,rh,rhk,vu,tu,pu,pb,upstream,independence in db.execute('SELECT trade_date,open,high,low,close,volume,turnover,response_sha256,response_hash_kind,source_volume_unit,source_turnover_unit,source_price_unit,price_basis,upstream_source,source_independence FROM bars ORDER BY trade_date')]
     # A symbol label is a candidate until separately verified by signed identity evidence.
     payload=canonical(dict(symbol=symbol,source_id=source_id,price_basis='RAW',rows=rows)).encode()
     if len(payload)>16*1024*1024:raise ValueError('CAPTURE_EXPORT_LIMIT')
