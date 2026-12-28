@@ -143,3 +143,5 @@ Verification in this iteration:
 - Native host inspection: 3.1 GiB available; Rust/Cargo absent; `pkg-config` cannot resolve `glib-2.0`, GTK3 or WebKitGTK 4.1. No local native build/run is claimed. Docker installation was not retried.
 
 Added a Linux Tauri native build and Xvfb window-start check to the existing PR workflow. It installs WebKitGTK build dependencies on GitHub's Ubuntu runner, runs locked Cargo build, then launches the shell under Xvfb and checks for a visible PFRT window. This is pending a new CI run; Web build is not treated as native acceptance. PR #119 stays Draft.
+
+First native CI attempt (`52226211031`) confirmed Rust, WebKitGTK and GTK dependencies installed and compiled; Cargo then failed because Tauri's context macro tried to load the absent default `apps/desktop/icons/icon.png`. As this app has `bundle.active=false` and CI validates the runnable shell rather than a distributable bundle, `tauri.conf.json` now explicitly sets an empty bundle icon list. This configuration fix needs a fresh native CI run before acceptance.

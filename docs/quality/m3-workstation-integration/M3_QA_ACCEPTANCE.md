@@ -72,3 +72,5 @@ Latest CI evidence: run `52216772567` for code commit `996fa374c2d777dcc0df9303f
 | Tauri native compile and window startup | PENDING CI | Host has no Cargo/Rust or GLib/GTK/WebKit development packages, with 3.1 GiB free. Existing workflow now includes locked Cargo build and Xvfb visible-window launch. Must wait for CI on the pushed head; Web build does not satisfy native acceptance. |
 | Authorized Local TDX dataset | BLOCKED / not accessed | Required `QS_LOCAL_TDX_*` inputs are absent. Synthetic worker fixture is clearly separate; no user files were read. |
 | PR #119 | Draft | Current iteration changes have not yet been committed/pushed; current-head CI evidence is pending. |
+
+Native CI diagnostic: run `52226211031` installed Rust, WebKitGTK and GTK dependencies, then failed in `tauri::generate_context!()` because the repository had no default `apps/desktop/icons/icon.png`. With `bundle.active=false`, the current follow-up explicitly sets `bundle.icon=[]` to avoid loading non-existent packaging assets. Retry pending on a new PR head; no native build/run pass is claimed.
