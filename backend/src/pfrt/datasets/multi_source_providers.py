@@ -315,6 +315,7 @@ class BaoStockDailyProvider(_RemoteBase):
     def __init__(self, authorization, instruments, *, client=None, requests_per_minute=10):
         super().__init__(authorization, instruments, requests_per_minute=requests_per_minute)
         self.client = client
+        self._session_lock = threading.Lock()
 
     def check(self):
         self.authorization.require("daily")
@@ -328,27 +329,28 @@ class BaoStockDailyProvider(_RemoteBase):
         market = "sh" if instrument.startswith("XSHG:") else "sz"
         client = self.client or importlib.import_module("baostock")
         self._wait()
-        login = client.login()
-        if getattr(login, "error_code", None) != "0":
-            raise AdapterUnavailable("BAOSTOCK_LOGIN_FAILED")
-        try:
-            result = client.query_history_k_data_plus(
-                market + "." + code,
-                "date,open,high,low,close,volume,amount",
-                start_date=start.isoformat(), end_date=end.isoformat(),
-                frequency="d", adjustflag="3")
-            if getattr(result, "error_code", None) != "0":
-                raise AdapterUnavailable("BAOSTOCK_QUERY_FAILED")
-            rows = []
-            while result.next():
-                fields = result.get_row_data()
-                if len(fields) != 7:
-                    raise ValueError("BAOSTOCK_ROW_INVALID")
-                rows.append(_bar(self.authorization.provider_id, self.authorization.license_id,
-                    instrument, fields[0], fields[1], fields[2], fields[3], fields[4],
-                    fields[5], fields[6], volume_unit="shares", response_hash=None))
-                if len(rows) > request.batch_size:
-                    raise ValueError("PROVIDER_PAGE_SIZE")
-            return self._finish(rows, request)
-        finally:
-            client.logout()
+        with self._session_lock:
+            login = client.login()
+            if getattr(login, "error_code", None) != "0":
+                raise AdapterUnavailable("BAOSTOCK_LOGIN_FAILED")
+            try:
+                result = client.query_history_k_data_plus(
+                    market + "." + code,
+                    "date,open,high,low,close,volume,amount",
+                    start_date=start.isoformat(), end_date=end.isoformat(),
+                    frequency="d", adjustflag="3")
+                if getattr(result, "error_code", None) != "0":
+                    raise AdapterUnavailable("BAOSTOCK_QUERY_FAILED")
+                rows = []
+                while result.next():
+                    fields = result.get_row_data()
+                    if len(fields) != 7:
+                        raise ValueError("BAOSTOCK_ROW_INVALID")
+                    rows.append(_bar(self.authorization.provider_id, self.authorization.license_id,
+                        instrument, fields[0], fields[1], fields[2], fields[3], fields[4],
+                        fields[5], fields[6], volume_unit="shares", response_hash=None))
+                    if len(rows) > request.batch_size:
+                        raise ValueError("PROVIDER_PAGE_SIZE")
+                return self._finish(rows, request)
+            finally:
+                client.logout()
