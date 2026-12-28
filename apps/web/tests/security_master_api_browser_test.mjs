@@ -117,6 +117,7 @@ try {
   await page.getByLabel('质量检查证券标识').waitFor();
   assert.equal(await page.getByLabel('质量检查证券标识').inputValue(),'INS_SYN_00001','Strategy security identity must pass to QC');
   assert.equal(await page.getByLabel('质量检查查询时点').inputValue(),'2025-01-01T07:00:00Z','selected PIT timestamp must pass from Dashboard through Market, Research and Strategy into QC');
+  assert.equal(await page.getByLabel('质量检查结束日期').inputValue(),'2025-01-01','QC default range must end at the selected security context date');
   await page.getByText(version,{exact:true}).first().waitFor();
   await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'▥ 行情'}).click();
   await page.getByRole('button',{name:'★ 已加入自选'}).waitFor();
