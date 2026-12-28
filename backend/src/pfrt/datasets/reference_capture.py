@@ -378,7 +378,7 @@ class ReferenceHealthHandler:
             self.catalog[1].require(source,'daily','read_local')
             context.cancellation_token.raise_if_cancelled()
             context.check_lease()
-            req=DataRequest('daily',(request['instrument'],),request['date'],request['date'],batch_size=1)
+            req=DataRequest('daily',(request['instrument'],),request['date'],request['date'],batch_size=2)
             page=next(ProviderAccess(self.catalog[0],self.catalog[1],enabled=self.manager.allowed,
                 max_pages=1).batches(source,req,cancelled=context.cancellation_token.cancelled),None)
             context.cancellation_token.raise_if_cancelled()
