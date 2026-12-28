@@ -1,9 +1,10 @@
+import { browserExecutable } from './browser_executable.mjs';
 import { chromium } from 'playwright-core';
 import { mkdir } from 'node:fs/promises';
 
 const out = new URL('../../../docs/ui/reviews/2026-12-21/', import.meta.url).pathname;
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+const browser = await chromium.launch({ headless: true, executablePath: browserExecutable() });
 try {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   await page.goto(process.env.WEB_URL || 'http://127.0.0.1:5173', { waitUntil: 'domcontentloaded' });

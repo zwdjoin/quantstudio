@@ -1,24 +1,25 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 
 type Request=(path:string,body?:unknown,method?:string,signal?:AbortSignal)=>Promise<any>;
 const base='/api/v1/data-operations';
 
-export function DataOperationsView({request,onOpenResearch}:{request:Request,onOpenResearch:()=>void}) {
-  const [data,D]=useState<any>(null),[error,E]=useState(''),[busy,B]=useState(false);
+export function DataOperationsView({request,onOpenResearch,onTask}:{request:Request,onOpenResearch:()=>void,onTask?:(taskId:string)=>void}) {
+  const [data,D]=useState<any>(null),[error,E]=useState(''),[busy,B]=useState(false),[loading,Loading]=useState(true),[reload,Reload]=useState(0);
+  const loadGeneration=useRef(0);
   const [time,T]=useState('16:30'),[zone,Z]=useState('Asia/Shanghai'),[backup,I]=useState('');
   const [expanded,X]=useState('');
-  const [detail,Detail]=useState<any>(null),[previous,Previous]=useState('');
+  const [detail,Detail]=useState<any>(null),[previous,Previous]=useState(''),[manifest,Manifest]=useState<any>(null);
   const [schema,Schema]=useState<any>(null),[schemaKind,SchemaKind]=useState('compare-raw');
-  async function refresh(){const value=await request(base);D(value);}
+  async function refresh(){const generation=++loadGeneration.current;Loading(true);E('');try{const value=await request(base);if(generation===loadGeneration.current)D(value);}catch(e){if(generation===loadGeneration.current){D(null);E(String(e));}}finally{if(generation===loadGeneration.current)Loading(false)}}
   useEffect(()=>{
     let live=true;
-    const load=()=>request(base).then(v=>{if(live)D(v)}).catch(e=>{if(live)E(String(e))});
+    const load=()=>{const generation=++loadGeneration.current;Loading(true);void request(base).then(v=>{if(live&&generation===loadGeneration.current){D(v);E('')}}).catch(e=>{if(live&&generation===loadGeneration.current){D(null);E(String(e))}}).finally(()=>{if(live&&generation===loadGeneration.current)Loading(false)})};
     void load();const timer=setInterval(load,15000);
-    return ()=>{live=false;clearInterval(timer)};
-  },[request]);
+    return ()=>{live=false;loadGeneration.current++;clearInterval(timer)};
+  },[request,reload]);
   async function post(path:string,body:unknown){
     B(true);E('');
-    try{await request(base+path,body,'POST');await refresh()}catch(e){E(String(e))}finally{B(false)}
+    try{const result=await request(base+path,body,'POST');const id=result?.task_id||result?.id||result?.task?.task_id;if(typeof id==='string')onTask?.(id);await refresh()}catch(e){E(String(e))}finally{B(false)}
   }
   function submit(kind:string,payload:object={}){
     void post('/tasks',{kind,payload,key:crypto.randomUUID()});
@@ -26,8 +27,15 @@ export function DataOperationsView({request,onOpenResearch}:{request:Request,onO
   async function inspect(path:string){
     try{Detail(await request(base+path));E('')}catch(e){E(String(e))}
   }
+  async function inspectManifest(version:string){
+    B(true);E('');Manifest(null);
+    try{Manifest(await request(base+'/versions/'+encodeURIComponent(version)+'/lineage'))}catch(e){E(String(e))}finally{B(false)}
+  }
   if(!data?.enabled)return <section aria-label="数据运营"><h2>数据运营</h2>
-    <p>{data?'运营服务未配置。请在本机启动已授权的运营程序。':'运营状态加载中'}</p>{error&&<p role="alert">{error}</p>}</section>;
+    {loading&&!data&&<p role="status">正在读取数据运营状态…</p>}
+    {error&&!loading&&<div><p role="alert">数据运营状态读取失败：{error}</p><button onClick={()=>void refresh()}>重试数据运营状态</button></div>}
+    {data&&!data.enabled&&<><p>运营服务未配置。请在本机启动已授权的运营程序。</p><button disabled={loading} onClick={()=>Reload(value=>value+1)}>重新检查配置</button></>}
+  </section>;
   const asset=data.assets.datasets[0], schedule=data.scheduling.schedules[0];
   return <section aria-label="数据运营" className="experimental-market">
     <h2>数据运营</h2><p>本地任务由独立 Worker 执行 · {data.scheduling.workers.some((w:any)=>w.recent)?'Worker 在线':'Worker 未连接'}</p>
@@ -63,9 +71,10 @@ export function DataOperationsView({request,onOpenResearch}:{request:Request,onO
       {expanded===task.task_id&&<pre>{JSON.stringify({result:task.result,events:detail?.events},null,2)}</pre>}
     </article>)}
     <h3>版本与备份</h3>{data.assets.version_page?.items.map((v:any)=><p key={v.version}>
-      {v.version.slice(0,16)} · {v.active?'活动版本':'历史版本'} {!v.active&&<>
+      {v.version.slice(0,16)} · {v.active?'活动版本':'历史版本'} <button disabled={busy} onClick={()=>void inspectManifest(v.version)}>查看 Manifest 与导入血缘</button> {!v.active&&<>
       <button disabled={busy} onClick={()=>void inspect('/versions/compare?'+new URLSearchParams({before:v.version,after:data.assets.version_page.active_version}))}>比较当前版本</button>
       <button disabled={busy} onClick={()=>{if(window.confirm('切换 Raw 活动版本？历史版本将保留。'))submit('LOCAL_ACTIVATE',{version:v.version,expected_active_version:data.assets.version_page.active_version})}}>切换版本</button></>}</p>)}
+    {manifest&&<section aria-label="版本 Manifest 与导入血缘"><h4>版本 Manifest 与导入血缘</h4><pre>{JSON.stringify(manifest,null,2)}</pre></section>}
     {detail?.before&&<pre>{JSON.stringify(detail,null,2)}</pre>}
     <button disabled={busy||!data.backup_enabled} onClick={()=>submit('LOCAL_BACKUP')}>创建独立备份</button>
     <label>备份 <select value={backup} onChange={e=>I(e.target.value)}><option value="">选择备份</option>

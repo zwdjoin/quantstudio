@@ -1,7 +1,8 @@
+import { browserExecutable } from './browser_executable.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
-const browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+const browser = await chromium.launch({ headless: true, executablePath: browserExecutable() });
 const base = process.env.WEB_URL || 'http://127.0.0.1:5173';
 try {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
@@ -74,6 +75,7 @@ try {
     // Data dataset list and preview long-content scrolling; importing is an operation, not an initial request.
     await install('getDatasets', async function () { await new Promise(resolve => setTimeout(resolve, 200)); return Array.from({ length: 100 }, (_, i) => ({ id: `LONG-DS-${i}`, name: `合成数据集 ${i}`, version: `DEMO-${i}`, rows: i + 1, quality: '演示检查', source: 'SYNTHETIC / DEMO', updatedAt: '2026-12-21' })); });
     await nav('数据中心').click();
+    assert.equal(await page.getByRole('region',{name:'数据运营'}).count(),0,'Demo data center must not mount API Worker operations');
     await page.getByText('数据集加载中', { exact: true }).waitFor();
     await page.getByText('数据集（100）', { exact: true }).waitFor();
     const datasetScroll = await page.locator('.data-workarea aside').evaluate(el => ({ overflow: el.scrollHeight > el.clientHeight, buttonVisible: [...el.querySelectorAll('button')].some(b => b.getBoundingClientRect().height > 0) }));
@@ -101,7 +103,7 @@ try {
     await page.getByRole('textbox', { name: 'Dashboard 证券搜索' }).fill('600519');
     await page.getByRole('option').getByText('贵州茅台').click();
     await page.getByRole('heading', { level: 2, name: /600519.*贵州茅台/ }).waitFor();
-    await nav('行情$').click();
+    await nav('^▥ 行情$').click();
     await page.getByRole('heading', { level: 2, name: /600519.*贵州茅台/ }).waitFor();
     await page.close();
   }

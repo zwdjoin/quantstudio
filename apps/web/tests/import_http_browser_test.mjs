@@ -163,9 +163,36 @@ try {
   await page.getByText('数据版本 ' + initialVersion, { exact: false }).waitFor();
   await page.getByText('基准 2024-01-04 复权研究口径', { exact: false }).waitFor();
   assert.match(await page.locator('.indicator-table').innerText(), /2024-01-04[\s\S]*7\.5/);
-  await page.getByLabel('API 集成工作区').selectOption('数据中心API');
+  await page.getByLabel('业务数据模式').selectOption('api');
+  let failProviderVersionsOnce=true;
+  await page.route('**/api/v1/data-center/provider-versions',async route=>{
+    if(failProviderVersionsOnce){failProviderVersionsOnce=false;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'LOCAL_DAY_UNAVAILABLE'})});return;}
+    await route.continue();
+  });
+  let failOverviewOnce=false;
+  await page.route('**/api/v1/data-center/overview',async route=>{
+    if(failOverviewOnce){failOverviewOnce=false;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'CENTER_TEMPORARILY_UNAVAILABLE'})});return;}
+    await route.continue();
+  });
+  await page.getByLabel('API 集成工作区').selectOption('数据中心');
+  await page.getByRole('heading',{name:'JSON 日线预览'}).waitFor();
+  assert.equal(await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'数据中心'}).count(),1,'import remains inside the single Data Center entry');
+  const dataCenter=page.getByRole('region',{name:'数据中心总览'});
+  await dataCenter.getByRole('alert').filter({hasText:'Provider Raw 版本读取失败'}).waitFor();
+  assert.equal(await dataCenter.getByText('暂无 Provider Raw 版本',{exact:true}).count(),0,'provider versions HTTP failure must not masquerade as an empty catalog');
+  await dataCenter.getByRole('button',{name:'重试 Provider Raw 版本'}).click();
+  if(localRoot) await dataCenter.getByText('暂无 Provider Raw 版本',{exact:true}).waitFor();
+  else await dataCenter.getByRole('status').filter({hasText:'本地 Raw 存储未配置'}).waitFor();
+  failOverviewOnce=true;
+  await dataCenter.getByRole('button',{name:'刷新数据中心'}).click();
+  await dataCenter.getByRole('alert').filter({hasText:'数据中心读取失败'}).waitFor();
+  assert.equal(await dataCenter.getByText('Raw 数据集',{exact:true}).count(),0,'failed catalog refresh must clear stale overview and version data');
+  await dataCenter.getByRole('button',{name:'刷新数据中心'}).click();
+  await dataCenter.getByText('Raw 数据集',{exact:true}).waitFor();
+  await page.unroute('**/api/v1/data-center/provider-versions');
+  await page.unroute('**/api/v1/data-center/overview');
   if (!localRoot) {
-    const overview=page.getByRole('region',{name:'数据中心总览'});
+    const overview=dataCenter;
     await overview.getByText('本地 Raw 数据目录尚未启用').waitFor();
     await overview.getByText(/Worker 未启用/).waitFor();
     assert.equal(await overview.getByRole('alert').count(),0);
@@ -209,6 +236,18 @@ try {
       page.once('dialog',dialog=>dialog.accept());
       await provider.getByRole('button',{name:'启用来源'}).click();
       await provider.getByRole('button',{name:'暂停来源'}).waitFor();
+      const sourceSettings=overview.getByRole('button',{name:'设置数据源'});
+      assert.equal(await sourceSettings.count(),1,'configured LocalDay source should expose its real settings operation');
+      await sourceSettings.click();
+      const sourceForm=overview.locator('form').filter({hasText:'接受新的导入任务'});
+      await sourceForm.getByRole('checkbox').uncheck();
+      await sourceForm.getByRole('button',{name:'保存'}).click();
+      await overview.getByText(/暂停新任务/).waitFor();
+      await overview.getByRole('button',{name:'设置数据源'}).click();
+      const enableSourceForm=overview.locator('form').filter({hasText:'接受新的导入任务'});
+      await enableSourceForm.getByRole('checkbox').check();
+      await enableSourceForm.getByRole('button',{name:'保存'}).click();
+      await overview.getByText(/接受新任务/).waitFor();
       await overview.getByRole('button',{name:'查询交易日期'}).click();
       await overview.getByText('交易日期与时段').waitFor();
       const qualityForm=overview.locator('form').filter({hasText:'生成质量报告'});
@@ -227,9 +266,19 @@ try {
       await raw.getByRole('button',{name:'读取原始目录'}).click();
       await raw.locator('code').first().waitFor();
       await raw.getByRole('button',{name:'后台任务'}).click();
+      const advance=spawn(python,[resolve(projectRoot,'backend/tests/market/advance_worker_http_fixture.py'),workerDataRoot],{
+        cwd:projectRoot,env:{...process.env,PYTHONPATH:resolve(projectRoot,'backend/src')},stdio:'inherit'});
+      const advanced=await new Promise((resolve,reject)=>{advance.once('error',reject);advance.once('close',resolve)});
+      assert.equal(advanced,0,'generated Raw source should advance without importing user data');
       await raw.getByLabel('任务类型').selectOption('LOCAL_INCREMENTAL');
       await raw.getByRole('button',{name:'创建任务'}).click();
       await raw.getByText(/LOCAL_INCREMENTAL · succeeded/).waitFor({timeout:10000});
+      await overview.getByRole('button',{name:'刷新数据中心'}).click();
+      const activate=overview.getByRole('button',{name:'切换读取版本'});
+      await activate.first().waitFor();
+      page.once('dialog',dialog=>dialog.accept());
+      await activate.first().click();
+      await raw.getByText(/LOCAL_ACTIVATE · succeeded/).waitFor({timeout:15000});
       const providerTask=raw.locator('article').filter({hasText:/PROVIDER_INGEST · succeeded/});
       await providerTask.getByRole('button',{name:'查看检查点与批次'}).click();
       await providerTask.locator('pre').getByText(/"state": "COMPLETE"/).waitFor();
@@ -296,6 +345,8 @@ try {
   // discard Chromium's response body.
   let resolveNextBars;
   const nextBarsPromise = new Promise(resolve => { resolveNextBars = resolve; });
+  const postImportRequests = [];
+  page.on('request', request => { if (request.url().includes('/api/v1/')) postImportRequests.push(request.url()); });
   await page.route(`${base}/api/v1/bars`, async route => {
     const response = await route.fetch();
     const data = await response.json();
@@ -318,13 +369,14 @@ try {
   const plotted = await Promise.race([
     nextBarsPromise,
     new Promise((_, reject) => {
-      nextBarsTimer = setTimeout(() => reject(new Error('Timed out waiting for post-import bars')), 20000);
+      nextBarsTimer = setTimeout(async () => reject(new Error(`Timed out waiting for post-import bars; requests=${postImportRequests.join(',')}; footer=${await page.locator('footer').innerText().catch(() => 'unavailable')}`)), 20000);
     }),
   ]).finally(() => clearTimeout(nextBarsTimer));
   const plottedData = plotted.data;
   assert.equal(plottedData.version, receipt.version);
   assert.equal(plottedData.rows.find(row => row.trade_date === '2024-01-02').close, '11');
   assert.equal(plottedData.rows.find(row => row.trade_date === '2024-01-02').revision, 2);
+  await page.waitForFunction(version=>document.querySelector('.workspace-shell')?.getAttribute('data-data-version')===version&&document.querySelector('.workspace-shell')?.getAttribute('data-instrument-id')==='INS_SYN_00000',receipt.version);assert.equal(await page.locator('.workspace-shell').getAttribute('data-date-start'),'2024-01-02');assert.equal(await page.locator('.workspace-shell').getAttribute('data-date-end'),'2024-01-02');
   const history = await fetch(`${base}/api/v1/versions?limit=10`, {
     headers: { Origin: 'tauri://localhost', Authorization: `Bearer ${nativeToken}` },
   }).then(async response => (await response.json()).versions);
@@ -348,16 +400,13 @@ try {
   assert.equal(historicalFacts.version, initialVersion);
   assert.equal(historicalFacts.rows.length, 2);
   assert.ok(historicalFacts.rows.every(row => row.value === '1234.125'));
-  await page.getByLabel('证券主数据模式').selectOption('api');
+  await page.getByLabel('业务数据模式').selectOption('api');
   await page.getByLabel('API 集成工作区').selectOption('基本面');
   await page.getByRole('heading', { name: '基本面事实查询' }).waitFor();
   await page.getByRole('button', { name: '查询基本面' }).click();
   await page.getByText('API · project-test-only · 2 项', { exact: false }).waitFor();
   assert.match(await page.locator('.fundamentals-table').innerText(), /2023-12-31[\s\S]*1234\.125[\s\S]*CNY \/ CNY_1000/);
   await page.getByLabel('API 集成工作区').selectOption('行情');
-  await page.waitForFunction(() => window.__PFRT?.connection === 'connected');
-  await page.getByLabel('数据版本').selectOption(initialVersion);
-  await page.waitForFunction(version => window.__PFRT?.chartVersion === version, initialVersion);
 
   await stop(web); web = null;
   await stop(server); server = null;
@@ -387,7 +436,8 @@ try {
   await page.getByRole('button', { name: '自选', exact: true }).click();
   assert.equal(await page.locator('.quote-row[data-instrument="INS_SYN_00000"]').count(), 1, 'saved fixed list must render after API and Web restart');
   assert.match(await page.locator('footer').innerText(), new RegExp(receipt.version.slice(0, 12)));
-  await page.getByLabel('API 集成工作区').selectOption('数据中心API');
+  await page.getByLabel('业务数据模式').selectOption('api');
+  await page.getByLabel('API 集成工作区').selectOption('数据中心');
   await page.getByLabel('资产目录').getByText(receipt.version,{exact:true}).waitFor();
   const day = Buffer.alloc(32);
   [20240102,1000,1100,900,1000].forEach((value,index)=>day.writeUInt32LE(value,4*index));
@@ -416,7 +466,8 @@ try {
   }).then(r=>r.json());
   assert.equal(result.rows[0].close,'10.00');
   console.log('PASS: synthetic .day gap publication and query');
-  await page.getByLabel('API 集成工作区').selectOption('数据中心API');
+  await page.getByLabel('业务数据模式').selectOption('api');
+  await page.getByLabel('API 集成工作区').selectOption('数据中心');
   const csv = 'instrument_id,trade_date,open,high,low,close,volume,turnover,available_at,revision\nINS_SYN_00002,2024-01-03,10,11,9,10.50,100,1050,2024-01-03T08:00:00Z,1';
   await page.getByLabel('选择 JSON 文件').setInputFiles({name:'daily.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
   await page.getByRole('button',{name:'校验并预览'}).click();

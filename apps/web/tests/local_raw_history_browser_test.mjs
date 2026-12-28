@@ -51,7 +51,7 @@ try{
     return response.status;
   },apiUrl);
   assert.equal(pair,200,'web session pairing failed');
-  await page.getByLabel('API 集成工作区').selectOption('数据中心API');
+  await page.getByLabel('API 集成工作区').selectOption('数据中心');
   const raw=page.getByLabel('本机原始日线');
   await raw.waitFor();
   await raw.getByText('读取原始目录').click();

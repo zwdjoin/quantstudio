@@ -14,12 +14,14 @@ export type BacktestResult = {
 };
 export type BacktestRun = { id: string; name: string; status: string; started_at: string; completed_at: string; replay_of: string | null; definition: Record<string, unknown>; result: BacktestResult };
 export type BacktestSummary = Pick<BacktestRun, 'id'|'name'|'status'|'started_at'|'completed_at'|'replay_of'> & { version: string; as_of: string; instrument_id: string; source: string; license: string };
+export type LedgerAudit = { run_id:string; model:string; version:string; as_of:string; instrument_id:string; status:'PASS'|'FAIL'|'UNSUPPORTED'; sessions?:number; fills?:number; issues?:Array<{code:string;date?:string|null}>; reason?:string; limitations:string[] };
 export interface StrategyService {
   readonly mode: 'API' | 'DEMO';
   list(signal?: AbortSignal): Promise<BacktestSummary[]>;
   get(id: string, signal?: AbortSignal): Promise<BacktestRun>;
   run(name: string, definition: BacktestDefinition, signal?: AbortSignal): Promise<BacktestRun>;
   replay(id: string, signal?: AbortSignal): Promise<{ replay: BacktestRun; matches_original: boolean }>;
+  auditLedger(id:string,signal?:AbortSignal):Promise<LedgerAudit>;
 }
 export function createApiStrategyService(options: { baseUrl?: string; getAuthorization?: () => string | undefined; fetchImpl?: typeof fetch; timeoutMs?: number } = {}): StrategyService {
   const base = options.baseUrl || 'http://127.0.0.1:8785';
@@ -61,5 +63,6 @@ export function createApiStrategyService(options: { baseUrl?: string; getAuthori
       return run;
     },
     async replay(id, signal) { const body = await request('/' + encodeURIComponent(id) + '/replay', 'POST', undefined, signal); return { replay: validate(body.replay), matches_original: body.matches_original }; },
+    async auditLedger(id, signal) { return await request('/' + encodeURIComponent(id) + '/ledger-audit', 'GET', undefined, signal) as LedgerAudit; },
   };
 }

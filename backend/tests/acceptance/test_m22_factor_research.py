@@ -7,7 +7,7 @@ import sys
 import pytest
 
 from pfrt.datasets.factor_research import (
-    StrategyCatalog, analyze_factor, compare_factors, define_factor,
+    FactorCatalog, StrategyCatalog, analyze_factor, compare_factors, define_factor,
     define_strategy, dispatch, evaluate_outcomes,
 )
 
@@ -126,3 +126,21 @@ def test_json_dispatch_and_cli():
     assert json.loads(run.stdout) == expected
     with pytest.raises(ValueError):
         dispatch(dict(operation="execute", arguments={}))
+
+
+def test_factor_catalog_is_append_only_versioned_and_validated(tmp_path):
+    first = define_factor("momentum", "close / MA(close,3)")
+    second = define_factor("momentum", "close / MA(close,5)")
+    catalog = FactorCatalog(tmp_path/"prefs.sqlite")
+    assert catalog.save(first) == first
+    with pytest.raises(ValueError, match="FACTOR_HEAD_CONFLICT"):
+        catalog.save(second)
+    assert catalog.save(second, expected_version=first["version"]) == second
+    assert catalog.list() == [second]
+    assert catalog.get(first["version"]) == first
+    forged = copy.deepcopy(second)
+    forged["fields"] = ["volume"]
+    with pytest.raises(ValueError, match="FACTOR_VERSION"):
+        catalog.save(forged, expected_version=second["version"])
+    with pytest.raises(ValueError, match="FACTOR_FIELDS"):
+        define_factor("bad", "close + secret")

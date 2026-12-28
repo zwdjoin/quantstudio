@@ -95,6 +95,21 @@ class ResearchAPI(unittest.IsolatedAsyncioTestCase):
   self.assertEqual((await self.request('/api/v1/research-runs/'+run['id']))[1],run)
   restored=(await self.request('/api/v1/research-runs'))[1]['runs'];self.assertEqual(len(restored),2);self.assertEqual({r['id'] for r in restored},{run['id'],replayed['replay']['id']})
 
+ async def test_factor_definitions_persist_as_versions_and_validate_on_restart(self):
+  first=(await self.request('/api/v1/factor-research/evaluate',{'operation':'define','arguments':{'name':'收盘偏离','expression':'close / MA(close,3)'}}))[1]
+  status,saved,_=await self.request('/api/v1/factor-research/factors',{'definition':first,'expected_version':None})
+  self.assertEqual(status,200);self.assertEqual(saved,first)
+  changed=(await self.request('/api/v1/factor-research/evaluate',{'operation':'define','arguments':{'name':'收盘偏离','expression':'close / MA(close,5)'}}))[1]
+  self.assertEqual((await self.request('/api/v1/factor-research/factors',{'definition':changed,'expected_version':None}))[0],409)
+  status,updated,_=await self.request('/api/v1/factor-research/factors',{'definition':changed,'expected_version':first['version']})
+  self.assertEqual(status,200);self.assertEqual(updated,changed)
+  listing=(await self.request('/api/v1/factor-research/factors'))[1]['factors'];self.assertEqual(listing,[changed])
+  self.assertEqual((await self.request('/api/v1/factor-research/factors/'+first['version']))[1],first)
+  forged=dict(changed,fields=['volume'])
+  self.assertEqual((await self.request('/api/v1/factor-research/factors',{'definition':forged,'expected_version':changed['version']}))[0],422)
+  await self.app.router.shutdown();self.app=create_market_app(self.root/'data',self.version,self.root/'prefs.sqlite',TOKEN,CODE)
+  self.assertEqual((await self.request('/api/v1/factor-research/factors'))[1]['factors'],[changed])
+
  async def test_research_run_storage_fails_closed_on_scope_and_size(self):
   from pfrt.market.configuration import ResearchRuns
   runs=ResearchRuns(self.root/'guard.sqlite');definition={'version':self.version,'as_of':'2025-01-01T00:00:00Z','effective_on':'2024-01-08'}
@@ -111,6 +126,10 @@ class ResearchAPI(unittest.IsolatedAsyncioTestCase):
   self.assertEqual(result['fills'][0]['signal_date'],'2024-01-03');self.assertEqual(result['fills'][0]['fill_date'],'2024-01-04')
   self.assertEqual(result['fills'][0]['price'],'13');self.assertEqual(result['fills'][0]['cash_after'],'869')
   self.assertEqual(result['equity'],'1019');self.assertEqual(result['license'],'project-test-only')
+  status,audit,_=await self.request('/api/v1/backtest-runs/'+run['id']+'/ledger-audit')
+  self.assertEqual(status,200);self.assertEqual(audit['status'],'PASS');self.assertEqual(audit['fills'],len(result['fills']));self.assertIn('Does not independently regenerate strategy signals',audit['limitations'][1])
+  status,missing,_=await self.request('/api/v1/backtest-runs/not-found/ledger-audit')
+  self.assertEqual(status,404);self.assertIn('BACKTEST_RUN_NOT_FOUND',str(missing))
   status,replay,_=await self.request('/api/v1/backtest-runs/'+run['id']+'/replay',method='POST')
   self.assertEqual(status,200);self.assertTrue(replay['matches_original']);self.assertEqual(replay['replay']['replay_of'],run['id'])
   listing=(await self.request('/api/v1/backtest-runs'))[1];self.assertEqual(listing['count'],2)

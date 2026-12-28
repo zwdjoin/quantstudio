@@ -91,7 +91,8 @@ def test_cli_and_queue_control(config):
     out=subprocess.run([sys.executable,"-m","pfrt.data_operations","--config",str(path),
                         "worker","--once"],capture_output=True,text=True,check=True)
     assert json.loads(out.stdout)["task_id"]==task
-    assert Operations(c).queue.get(task)["state"]=="succeeded"
+    completed=Operations(c).queue.get(task)
+    assert completed["state"]=="succeeded", completed
 
 
 def test_quality_and_source_fence(config):

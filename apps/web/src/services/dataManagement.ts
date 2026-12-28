@@ -1,8 +1,10 @@
 export type DataVersion = { version: string; source: string; license: string; quality_status: string; synthetic: boolean };
 export type UploadReceipt = { input_sha256: string; version: string; active_version: string; source: string; license: string; quality_status: string; imported_rows: number; idempotent_replay: boolean; synthetic: boolean };
+export type DataCalendar = { calendar_id: string; version: string; market: string; asset_type: string; start: string; end: string; evidence_status: string };
 export interface DataManagementService {
   readonly mode: 'API';
   versions(signal?: AbortSignal): Promise<DataVersion[]>;
+  calendars(signal?: AbortSignal): Promise<DataCalendar[]>;
   upload(kind: 'preview' | 'imports', bytes: ArrayBuffer, asOf: string, signal?: AbortSignal): Promise<Response>;
 }
 export function createDataManagementService(options: { baseUrl?: string; getAuthorization?: () => string | undefined; fetchImpl?: typeof fetch } = {}): DataManagementService {
@@ -24,6 +26,13 @@ export function createDataManagementService(options: { baseUrl?: string; getAuth
       if (!Array.isArray(body.versions) || body.returned_count !== body.versions.length ||
           body.versions.some((v: DataVersion) => !v.version || v.synthetic !== true || v.source !== 'synthetic-m11' || v.license !== 'project-test-only' || v.quality_status !== 'VALIDATED_SYNTHETIC')) throw Error('版本来源或质量范围不匹配');
       return body.versions;
+    },
+    async calendars(signal) {
+      const response = await request('data-center/calendars', {}, signal);
+      if (!response.ok) throw Error('交易日历查询失败 HTTP ' + response.status);
+      const body = await response.json();
+      if (!Array.isArray(body.items) || body.items.some((item: DataCalendar) => !item.calendar_id || !item.version || !item.market || !item.asset_type || !item.start || !item.end || !item.evidence_status)) throw Error('交易日历响应结构无效');
+      return body.items;
     },
     async upload(kind, bytes, asOf, signal) {
       return request(kind, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-As-Of': asOf }, body: bytes }, signal);

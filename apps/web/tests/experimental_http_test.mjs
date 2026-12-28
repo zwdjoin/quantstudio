@@ -1,6 +1,7 @@
 import {chromium} from 'playwright-core';
 import {browserExecutable} from './browser_executable.mjs';
 import {spawn} from 'node:child_process';
+import {createServer} from 'node:net';
 import {randomBytes} from 'node:crypto';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -11,7 +12,8 @@ import assert from 'node:assert/strict';
 
 const root=resolve(fileURLToPath(new URL('../../..',import.meta.url)));
 const temp=await mkdtemp(join(tmpdir(),'qs-experimental-test-'));
-const apiPort=Number(process.env.EXPERIMENTAL_API_PORT||8795),webPort=Number(process.env.EXPERIMENTAL_WEB_PORT||5195);
+async function unusedPort(){return await new Promise((resolve,reject)=>{const server=createServer();server.once('error',reject);server.listen(0,'127.0.0.1',()=>{const address=server.address();server.close(error=>error?reject(error):resolve(address.port))})})}
+const apiPort=Number(process.env.EXPERIMENTAL_API_PORT||await unusedPort()),webPort=Number(process.env.EXPERIMENTAL_WEB_PORT||await unusedPort());
 const api='http://127.0.0.1:'+apiPort,web='http://127.0.0.1:'+webPort;
 const code=randomBytes(32).toString('hex');
 const env={...process.env,PFRT_NATIVE_TOKEN:randomBytes(32).toString('hex'),PFRT_WEB_ENROLLMENT:code,
@@ -23,18 +25,20 @@ let browser;
 try{
  const server=start(process.env.PFRT_PYTHON||'python3',[join(root,'backend/tests/center/serve_experimental_fixture.py'),
    '--root',temp,'--port',String(apiPort),'--web-port',String(webPort)],root);
- const vite=start('npm',['run','dev','--','--port',String(webPort),'--strictPort'],join(root,'apps/web'));
+ const vite=start(process.execPath,[join(root,'apps/web/node_modules/vite/bin/vite.js'),'--host','127.0.0.1','--port',String(webPort),'--strictPort'],join(root,'apps/web'));
  await wait(api+'/api/v1/experimental/versions',server);await wait(web,vite);
  browser=await chromium.launch({headless:true,executablePath:browserExecutable(),args:['--no-sandbox']});
  const context=await browser.newContext();
  assert.equal((await context.request.get(api+'/api/v1/data-operations',{headers:{Origin:web}})).status(),401);
  assert.equal((await context.request.post(api+'/session',{headers:{Origin:web},data:{enrollment_code:code}})).status(),200);
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
- await page.goto(web);await page.getByRole('button',{name:'真实行情',exact:false}).first().click();
+ await page.goto(web);assert.equal(await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'真实行情'}).count(),0,'Local is a data mode, not a separate workspace');await page.getByLabel('业务数据模式').selectOption('local');await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'行情'}).click();
  await page.getByLabel('真实实验日 K 线').waitFor();
+ await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'研究中心'}).click();await page.getByRole('heading',{name:'研究中心暂不支持此模式'}).waitFor();await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'行情'}).click();await page.getByLabel('真实实验日 K 线').waitFor();
  const versions=page.getByLabel('真实数据版本');
  const opts=await versions.locator('option').evaluateAll(xs=>xs.map(x=>x.value));assert.equal(opts.length,2);
  await versions.selectOption(opts[1]);await page.getByLabel('真实实验日 K 线').waitFor();
+ await page.reload();assert.equal(await page.getByLabel('业务数据模式').inputValue(),'local');await page.getByLabel('真实实验日 K 线').waitFor();assert.equal(await page.locator('.workspace-shell').getAttribute('data-data-mode'),'local');assert.equal(await page.locator('.workspace-shell').getAttribute('data-instrument-id'),'');
  await versions.selectOption(opts[0]);await page.getByLabel('真实实验成交额').waitFor();
  const securities=page.getByLabel('真实证券',{exact:true});
  const symbols=await securities.locator('option').evaluateAll(xs=>xs.map(x=>x.value));assert.equal(symbols.length,5);
@@ -98,12 +102,24 @@ try{
  await page.getByLabel('真实实验成交额').waitFor();
  await page.getByLabel('MA5 / MA10 / MA20').uncheck();await page.getByLabel('MA5 / MA10 / MA20').check();
  await page.getByText('版本质量与来源').click();
+ await page.getByLabel('业务数据模式').selectOption('api');
+ let failOperationsOnce=true;
+ await page.route('**/api/v1/data-operations',async route=>{
+   if(failOperationsOnce&&route.request().method()==='GET'){failOperationsOnce=false;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'OPERATIONS_TEMPORARILY_UNAVAILABLE'})});return;}
+   await route.continue();
+ });
  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:/数据中心/}).click();
  const operations=page.getByRole('region',{name:'数据运营'});
+ await operations.getByRole('alert').filter({hasText:'OPERATIONS_TEMPORARILY_UNAVAILABLE'}).waitFor();
+ assert.equal(await operations.getByText('tdx-local',{exact:false}).count(),0,'failed status fetch must not leave a stale operations snapshot visible');
+ await operations.getByRole('button',{name:'重试数据运营状态'}).click();
  await operations.getByText('tdx-local',{exact:false}).first().waitFor();
+ await page.unroute('**/api/v1/data-operations');
+ const manifests=operations.getByRole('button',{name:'查看 Manifest 与导入血缘'});
+ if(await manifests.count()){const lineageResponse=page.waitForResponse(r=>r.url().includes('/api/v1/data-operations/versions/')&&r.url().endsWith('/lineage'));await manifests.first().click();assert.equal((await lineageResponse).status(),200,'Raw version lineage endpoint should be available');const lineage=page.getByRole('region',{name:'版本 Manifest 与导入血缘'});await lineage.waitFor();assert.match(await lineage.innerText(),/pit_eligible[\s\S]*false/,'Raw version lineage must preserve its current PIT-ineligible status')}
  const synced=page.waitForResponse(r=>r.url().endsWith('/data-operations/tasks')&&r.request().method()==='POST');
  await operations.getByRole('button',{name:'增量更新'}).click();
- assert.equal((await synced).status(),200);
+ const taskResponse=await synced;assert.equal(taskResponse.status(),200);const createdTask=await taskResponse.json();await page.waitForFunction(taskId=>document.querySelector('.workspace-shell')?.getAttribute('data-task-id')===taskId,createdTask.task_id||createdTask.id||createdTask.task?.task_id);
  await operations.getByText('OPS_SYNC',{exact:false}).waitFor();
  const schedule=page.waitForResponse(r=>r.url().endsWith('/data-operations/schedule'));
  await operations.getByRole('button',{name:'启用每日增量'}).click();
@@ -111,7 +127,29 @@ try{
  await operations.getByRole('button',{name:'查看脱敏结构'}).click();
  await operations.getByText('INSPECTED',{exact:false}).waitFor();
  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:/策略实验室/}).click();
+ const apiFactors=page.getByRole('region',{name:'因子研究'});
+ const apiDefined=page.waitForResponse(r=>r.url().endsWith('/factor-research/evaluate'));
+ await apiFactors.getByRole('button',{name:'计算或验证定义'}).click();
+ assert.equal((await apiDefined).status(),200);
+ const savedFactor=page.waitForResponse(r=>r.url().endsWith('/factor-research/factors')&&r.request().method()==='POST');
+ await apiFactors.getByRole('button',{name:'保存因子版本'}).click();
+ assert.equal((await savedFactor).status(),200);
+ await apiFactors.getByRole('button',{name:'加载因子版本'}).click();
+ await apiFactors.locator('pre').waitFor();
+ assert.match(await apiFactors.locator('pre').innerText(),/close \/ MA/);
+ await apiFactors.getByRole('button',{name:'策略定义示例'}).click();
+ const strategyDefined=page.waitForResponse(r=>r.url().endsWith('/factor-research/evaluate'));
+ await apiFactors.getByRole('button',{name:'计算或验证定义'}).click();
+ assert.equal((await strategyDefined).status(),200);
+ const savedStrategy=page.waitForResponse(r=>r.url().endsWith('/factor-research/strategies')&&r.request().method()==='POST');
+ await apiFactors.getByRole('button',{name:'保存策略版本'}).click();
+ const strategyResponse=await savedStrategy;assert.equal(strategyResponse.status(),200);const strategyReceipt=await strategyResponse.json();await page.waitForFunction(version=>document.querySelector('.workspace-shell')?.getAttribute('data-strategy-version')===version,strategyReceipt.version);
+ await apiFactors.getByRole('button',{name:'查看版本定义'}).click();
+ await apiFactors.getByText(/resolved_formula/).waitFor();
+ await page.getByLabel('业务数据模式').selectOption('demo');
+ await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:/策略实验室/}).click();
  const factors=page.getByRole('region',{name:'因子研究'});
+ await factors.getByRole('button',{name:'因子定义示例'}).click();
  const defined=page.waitForResponse(r=>r.url().endsWith('/factor-research/evaluate'));
  await factors.getByRole('button',{name:'计算或验证定义'}).click();
  assert.equal((await defined).status(),200);
@@ -119,10 +157,16 @@ try{
  const analyzed=page.waitForResponse(r=>r.url().endsWith('/factor-research/evaluate'));
  await factors.getByRole('button',{name:'计算或验证定义'}).click();
  assert.equal((await analyzed).status(),200);
+ const ic=page.waitForResponse(r=>r.url().endsWith('/factor-research/evaluate'));
+ await factors.getByRole('button',{name:'生成合成前向收益并计算 IC'}).click();
+ assert.equal((await ic).status(),200);
+ await factors.getByText(/实验性合成 IC · -?\d/).waitFor();
+ await factors.getByText(/research_eligible=false/).waitFor();
  assert.deepEqual(errors,[]);
  console.log('Experimental HTTP browser regression passed');
 }finally{
  if(browser)await browser.close();
  for(const child of children)child.kill('SIGTERM');
- await delay(500);await rm(temp,{recursive:true,force:true});
+ await delay(500);for(const child of children)if(child.exitCode===null)child.kill('SIGKILL');
+ await rm(temp,{recursive:true,force:true});
 }

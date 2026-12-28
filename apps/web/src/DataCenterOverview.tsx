@@ -30,6 +30,8 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   const ingestOperation=useRef('')
   const ingestPending=useRef(false)
   const [rawVersions,setRawVersions]=useState<any[]>([])
+  const [rawVersionsLoading,setRawVersionsLoading]=useState(true)
+  const [rawVersionsError,setRawVersionsError]=useState('')
   const [rawLineage,setRawLineage]=useState<any>()
   const [previewSource,setPreviewSource]=useState<any>()
   const [previewStart,setPreviewStart]=useState('')
@@ -66,7 +68,7 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
         setMonitor(value);setMonitorError('')
         if(value.configured)timer=window.setTimeout(()=>void refresh(),3000)
       } catch {
-        if(active){setMonitorError('Worker 状态读取失败');timer=window.setTimeout(()=>void refresh(),3000)}
+        if(active){setMonitor(undefined);setMonitorError('Worker 状态读取失败');timer=window.setTimeout(()=>void refresh(),3000)}
       }
     }
     void refresh()
@@ -77,10 +79,11 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   useEffect(()=>{
     let active=true
     setLoading(true);setError('')
+    setOverview(undefined);setSources([]);setPage(undefined);setBackups(undefined);setProviders([]);setCalendars([])
     Promise.all([api('/api/v1/data-center/overview'),api('/api/v1/data-center/sources'),
       api(`/api/v1/data-center/versions?offset=${offset}&limit=${pageSize}`),api('/api/v1/data-center/backups'),api('/api/v1/data-center/providers'),api('/api/v1/data-center/calendars')])
       .then(([o,s,p,b,c,k])=>{if(active){setOverview(o);setSources(s.items);setPage(p);setBackups(b);setProviders(c.items);setCalendars(k.items)}})
-      .catch(()=>{if(active)setError('数据中心读取失败，请检查本地服务')})
+      .catch(()=>{if(active){setOverview(undefined);setSources([]);setPage(undefined);setBackups(undefined);setProviders([]);setCalendars([]);setError('数据中心读取失败，请检查本地服务')}})
       .finally(()=>{if(active)setLoading(false)})
     return ()=>{active=false}
   },[api,offset,revision])
@@ -96,6 +99,7 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     catch{if(request===lineageRequest.current)setError('版本血缘读取失败')}
   }
   async function compare(version:string){
+    setDifference(undefined)
     try{setDifference(await api(`/api/v1/data-center/compare?before=${version}&after=${overview.latest.version}`))}
     catch{setError('版本比较失败')}
   }
@@ -107,6 +111,7 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     const c=calendars[calendarIndex]
     if(!c)return
     const request=++calendarRequest.current
+    setCalendarDays(undefined);setCalendarError('')
     try{const result=await api('/api/v1/data-center/calendars/'+encodeURIComponent(c.calendar_id)+'/'+encodeURIComponent(c.version)+
       '?start='+c.start+'&end='+c.end)
       if(request===calendarRequest.current){setCalendarDays(result.items);setCalendarError('')}}
@@ -115,21 +120,33 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   async function runQuality(){
     const c=calendars[calendarIndex]
     if(!c)return
+    setQualityReport(undefined);setQualityReports([]);setQualityError('')
+    let created=false
     try{
       const result=await api('/api/v1/data-center/quality/reports',{version:qualityVersion,instrument_id:qualityInstrument,
         start:qualityStart,end:qualityEnd,as_of:qualityAsOf,calendar_id:c.calendar_id,calendar_version:c.version},'POST')
-      setQualityReport(result.report);setQualityError('')
-      const history=await api('/api/v1/data-center/quality/reports?version='+qualityVersion)
-      setQualityReports(history.items)
-    }catch{setQualityError('质量检查失败，请核对合成数据版本、证券和日期范围')}
+      setQualityReport(result.report);created=true
+    }catch{setQualityError('质量检查失败，请核对合成数据版本、证券和日期范围');return}
+    if(!created)return
+    try{const history=await api('/api/v1/data-center/quality/reports?version='+qualityVersion);setQualityReports(history.items)}
+    catch{setQualityError('质量报告已生成，但历史列表刷新失败')}
   }
   async function openQuality(id:string){
-    try{setQualityReport(await api('/api/v1/data-center/quality/reports/'+id));setQualityError('')}
+    setQualityReport(undefined);setQualityError('')
+    try{setQualityReport(await api('/api/v1/data-center/quality/reports/'+id))}
     catch{setQualityError('质量报告读取失败')}
   }
   useEffect(()=>{
     let active=true
-    api('/api/v1/data-center/provider-versions').then(v=>{if(active)setRawVersions(v.items)}).catch(()=>{})
+    setRawVersionsLoading(true)
+    setRawVersionsError('')
+    setRawVersions([])
+    api('/api/v1/data-center/provider-versions').then(v=>{if(active){setRawVersions(v.items);setRawVersionsError('')}}).catch(error=>{
+      if(!active)return
+      setRawVersions([])
+      const message=error instanceof Error?error.message:String(error)
+      setRawVersionsError(message.includes('LOCAL_DAY_DISABLED')?'LOCAL_DAY_DISABLED':message)
+    }).finally(()=>{if(active)setRawVersionsLoading(false)})
     return ()=>{active=false}
   },[api,revision,ingestNotice])
   useEffect(()=>{
@@ -259,7 +276,10 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     </section>}
     {ingestNotice&&<p role="status">{ingestNotice}</p>}
     <h3>Provider Raw 版本</h3>
-    {!rawVersions.length&&<p>暂无 Provider Raw 版本</p>}
+    {rawVersionsLoading&&<p role="status">正在读取 Provider Raw 版本…</p>}
+    {!rawVersionsLoading&&rawVersionsError&&<div><p role={rawVersionsError==='LOCAL_DAY_DISABLED'?'status':'alert'}>{rawVersionsError==='LOCAL_DAY_DISABLED'?'Provider Raw 版本不可用：本地 Raw 存储未配置':`Provider Raw 版本读取失败：${rawVersionsError}`}</p>
+      <button onClick={()=>{setRawVersionsError('');setRevision(r=>r+1)}}>重试 Provider Raw 版本</button></div>}
+    {!rawVersionsLoading&&!rawVersionsError&&!rawVersions.length&&<p>暂无 Provider Raw 版本</p>}
     {rawVersions.map(v=><p key={v.version}>{v.provider} · {v.dataset} · {v.records} 条 · 水位 {v.watermark} · <code>{v.version}</code>
       <button onClick={()=>void api('/api/v1/data-center/provider-versions/'+v.version+'/lineage').then(setRawLineage).catch(()=>setIngestNotice('血缘读取失败'))}>查看 Raw 血缘</button></p>)}
     {rawLineage&&<section aria-label="Raw 血缘"><pre style={{maxHeight:240,overflow:'auto'}}>{JSON.stringify(rawLineage,null,2)}</pre></section>}

@@ -260,7 +260,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  async def bad(req,exc):
   code=str(exc)
   if code=='DUPLICATE_BUSINESS_REVISION':code='IMPORT_DATA_CONFLICT'
-  return JSONResponse({'code':code},409 if code in ['PREFERENCE_CONFLICT','IDEMPOTENCY_CONFLICT','IMPORT_DATA_CONFLICT','FORMULA_CONFLICT','SCREEN_CONFLICT'] else 422)
+  return JSONResponse({'code':code},409 if code in ['PREFERENCE_CONFLICT','IDEMPOTENCY_CONFLICT','IMPORT_DATA_CONFLICT','FORMULA_CONFLICT','SCREEN_CONFLICT','FACTOR_HEAD_CONFLICT','STRATEGY_HEAD_CONFLICT'] else 422)
  async def local_day_read(*args):
   if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
   def read():
@@ -1014,6 +1014,17 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   result=await work(lambda:backtest_runs.list(limit,offset));return {**result,'count':len(result['runs'])}
  @app.get('/api/v1/backtest-runs/{run_id}')
  async def backtest_run_get(run_id:str):return await work(lambda:backtest_runs.get(run_id))
+ @app.get('/api/v1/backtest-runs/{run_id}/ledger-audit')
+ async def backtest_run_ledger_audit(run_id:str):
+  from pfrt.datasets.backtest_ledger_audit import audit_backtest_run
+  def audit():
+   try:run=backtest_runs.get(run_id)
+   except ValueError as exc:
+    if str(exc)=='BACKTEST_RUN_NOT_FOUND':raise HTTPException(404,'BACKTEST_RUN_NOT_FOUND') from None
+    raise
+   try:return audit_backtest_run(run)
+   except ValueError as exc:raise HTTPException(422,str(exc)) from None
+  return await work(audit)
  @app.post('/api/v1/backtest-runs')
  async def backtest_run_create(body:BacktestRunCreate):
   import datetime

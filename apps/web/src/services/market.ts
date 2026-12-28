@@ -65,6 +65,27 @@ function mapAndValidate(rows: ApiBar[], query: MarketQuery): { bars: MarketBar[]
   return { bars, zeroVolumeCount };
 }
 
+function aggregateDailyBars(bars:MarketBar[],period:'1w'|'1M'):MarketBar[] {
+  const groups=new Map<string,MarketBar[]>();
+  for(const bar of bars){
+    let key:string;
+    if(period==='1M')key=bar.time.slice(0,7);
+    else {const date=new Date(`${bar.time}T00:00:00Z`),offset=(date.getUTCDay()+6)%7;date.setUTCDate(date.getUTCDate()-offset);key=date.toISOString().slice(0,10)}
+    const group=groups.get(key)||[];group.push(bar);groups.set(key,group);
+  }
+  return [...groups.values()].map(group=>{
+    const trading=group.filter(bar=>bar.status==='TRADING'),first=trading[0],last=trading.at(-1);
+    const high=trading.flatMap(bar=>bar.high===null?[]:[bar.high]),low=trading.flatMap(bar=>bar.low===null?[]:[bar.low]);
+    const volume=group.reduce((sum,bar)=>sum+bar.volume,0),turnover=group.reduce((sum,bar)=>sum+bar.turnover,0);
+    if(!Number.isSafeInteger(volume)||!Number.isFinite(turnover))throw new MarketDataError('聚合成交量或成交额超出安全数值范围');
+    return {instrumentId:group[0].instrumentId,time:group[0].time,period,open:first?.open??null,
+      high:high.length?Math.max(...high):null,low:low.length?Math.min(...low):null,close:last?.close??null,
+      volume,turnover,status:trading.length?'TRADING':'SUSPENDED',source:group[0].source,
+      currency:group[0].currency,quality:'VALID',eventTime:group.at(-1)!.eventTime,
+      availableAt:group.at(-1)!.availableAt,revision:Math.max(...group.map(bar=>bar.revision))};
+  });
+}
+
 export function createApiMarketService(options: { baseUrl?: string; fetchImpl?: FetchLike; getAuthorization?: () => string | undefined; timeoutMs?: number } = {}): MarketService {
   const baseUrl = (options.baseUrl || 'http://127.0.0.1:8785').replace(/\/$/, ''); const fetchImpl = options.fetchImpl || fetch;
   async function request(path: string, init: RequestInit, signal?: AbortSignal): Promise<Response> {
@@ -86,19 +107,21 @@ export function createApiMarketService(options: { baseUrl?: string; fetchImpl?: 
   }
   return {
     async getBars(query, signal) {
-      if (query.period !== '1d') throw new MarketDataError(`后端历史行情当前仅支持日线 1d；${query.period} 未实现`, 501, 'PERIOD_UNSUPPORTED');
+      if (query.period === 'intraday') throw new MarketDataError('后端当前没有分钟线 API；未切换到其他数据源', 501, 'PERIOD_UNSUPPORTED');
       if (!/^[a-f0-9]{32}$/.test(query.version)) throw new MarketDataError('行情查询缺少有效数据版本', 422, 'VERSION_ID');
       const body = { instrument_id: query.instrumentId, start: query.start, end: query.end, as_of: query.asOf, price_view: query.priceView, anchor: query.anchor, version: query.version };
       const barsResponse = await responseBody<BarsEnvelope>(await request('/api/v1/bars', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, signal));
       if (barsResponse.version !== query.version || barsResponse.as_of !== query.asOf || barsResponse.price_view !== query.priceView || barsResponse.synthetic !== true || barsResponse.completeness !== 'COMPLETE' || barsResponse.returned_count !== barsResponse.rows.length) throw new MarketDataError('行情响应版本、时点、口径或完整性与请求不一致');
-      const checked = mapAndValidate(barsResponse.rows, query);
+      const checked = mapAndValidate(barsResponse.rows, {...query,period:'1d'});
+      const outputBars=query.period==='1d'?checked.bars:aggregateDailyBars(checked.bars,query.period);
       let missingTradingDates: string[] | null = null; const warnings: string[] = [];
+      if(query.period!=='1d')warnings.push(`${query.period==='1w'?'周K':'月K'}由所选版本的 1d API 日线聚合；不代表独立周期源`);
       try {
         const calendar = await responseBody<CalendarEnvelope>(await request(`/api/v1/calendar?on=${encodeURIComponent(query.end)}`, { method: 'GET' }, signal));
         if (calendar.version !== query.version) warnings.push(`交易日历版本 ${calendar.version} 与行情版本 ${query.version} 不同，缺日校验为未知`);
         else { const sessions = Object.keys(calendar.sessions).filter(date => date >= query.start && date <= query.end).sort(); const found = new Set(checked.bars.map(bar => bar.time)); missingTradingDates = sessions.filter(date => !found.has(date)); if (missingTradingDates.length) warnings.push(`缺少 ${missingTradingDates.length} 个交易日行情记录`); }
       } catch (error) { warnings.push(`交易日历未能核对：${error instanceof Error ? error.message : '未知错误'}`); }
-      return { bars: checked.bars, version: barsResponse.version, source: barsResponse.source, quality: barsResponse.quality, synthetic: true, asOf: barsResponse.as_of, priceView: barsResponse.price_view, receivedAt: new Date().toISOString(), completeness: barsResponse.completeness, missingTradingDates, zeroVolumeCount: checked.zeroVolumeCount, warnings };
+      return { bars: outputBars, version: barsResponse.version, source: barsResponse.source, quality: barsResponse.quality, synthetic: true, asOf: barsResponse.as_of, priceView: barsResponse.price_view, receivedAt: new Date().toISOString(), completeness: barsResponse.completeness, missingTradingDates, zeroVolumeCount: checked.zeroVolumeCount, warnings };
     },
   };
 }

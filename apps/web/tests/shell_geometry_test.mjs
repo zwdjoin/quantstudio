@@ -1,7 +1,8 @@
+import { browserExecutable } from './browser_executable.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
-const browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+const browser = await chromium.launch({ headless: true, executablePath: browserExecutable() });
 try {
   for (const width of [1440, 1672, 1920]) {
     const page = await browser.newPage();
@@ -37,7 +38,7 @@ try {
   for (const width of [1440, 1920]) {
     const page = await browser.newPage({ viewport: { width, height: width === 1440 ? 900 : 1080 } });
     await page.goto('http://127.0.0.1:5173');
-    await page.locator('.primary-nav button').filter({ hasText: '行情' }).click();
+    await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: '▥ 行情' }).click();
     await page.locator('.prototype-market').waitFor();
     let layout = await page.evaluate(() => ({ id: document.querySelector('.app').dataset.layout, nav: document.querySelector('.primary-nav').getBoundingClientRect().width, columns: getComputedStyle(document.querySelector('.prototype-market-layout')).gridTemplateColumns, view: document.querySelector('.workspace-view').getBoundingClientRect().width }));
     assert.equal(layout.id, 'market');
