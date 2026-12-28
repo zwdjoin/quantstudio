@@ -131,7 +131,7 @@ class ProviderManagement:
                     location = fingerprint([getattr(adapter,'credential_ref',None),
                         adapter.instruments, adapter.interval])
                 self._bindings[source] = dict(kind=kind, scopes=sorted(capabilities),
-                    binding=fingerprint([kind, location, sorted(capabilities)]), adapter=True)
+                    binding=fingerprint([kind, location, sorted(capabilities)]), adapter=True,\n                    credential_ref=getattr(adapter,'credential_ref',None))
         if tdx_source is not None:
             if 'tdx-local' in self._bindings:
                 raise ValueError('PROVIDER_ID_DUPLICATE')
@@ -218,7 +218,7 @@ class ProviderManagement:
 
     def register(self, source, settings=None):
         binding = self._binding(source)
-        config = validate_settings(DEFAULTS if settings is None else settings, kind=binding['kind'])
+        defaults = dict(DEFAULTS, credential_ref=binding.get('credential_ref'))\n        config = validate_settings(defaults if settings is None else settings, kind=binding['kind'])
         with self._write() as db:
             if self._latest(db, source):
                 raise FileExistsError('PROVIDER_ALREADY_REGISTERED')
@@ -296,10 +296,12 @@ class ProviderManagement:
         tdx = kind == 'LOCAL_TDX_DAY'
         fields = (['trade_date','open_raw','high_raw','low_raw','close_raw','amount_raw','volume_raw','tail_raw']
                   if tdx else (['ts_code','trade_date','open','high','low','close','vol','amount']
-                  if kind=='TUSHARE_DAILY' else (['instrument_id','trade_date'] if kind in ('CSV','SQLITE') else None)))
+                  if kind=='TUSHARE_DAILY' else (['trade_date','open','high','low','close','volume','turnover']
+                  if kind in ('AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY')
+                  else (['instrument_id','trade_date'] if kind in ('CSV','SQLITE') else None))))
         return dict(id=source, datasets=[dict(dataset=d, frequency=f) for d,f in binding['scopes']],
                     markets=None, coverage='UNKNOWN', acquisition='LOCAL_DIRECTORY' if tdx else
-                    ('REMOTE_API' if kind in ('REMOTE_API','TUSHARE_DAILY') else 'LOCAL_CONFIGURED'),
+                    ('REMOTE_API' if kind in ('REMOTE_API','TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY') else 'LOCAL_CONFIGURED'),
                     incremental=tdx or bool(adapter and callable(getattr(adapter,'verify_complete',None))),
                     revision_detection=tdx,
                     fields=fields, financial_semantics='NOT VERIFIED', adapter_available=binding['adapter'],
