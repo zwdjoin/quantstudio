@@ -204,9 +204,8 @@ class SinaDailyProvider(_RemoteBase):
 
     def fetch_page(self, request):
         instrument, code, start, end = self._request(request)
-        if instrument.startswith("XBSE:"):
-            raise ValueError("SINA_MARKET_UNSUPPORTED")
-        symbol = ("sh" if instrument.startswith("XSHG:") else "sz") + code
+        market = {"XSHG":"sh", "XSHE":"sz", "XBSE":"bj"}[instrument.split(":")[0]]
+        symbol = market + code
         params = urlencode({"symbol": symbol, "scale": "240", "ma": "no",
                             "datalen": "1970"})
         url = "https://quotes.sina.cn/cn/api/json_v2.php/CN_MarketData.getKLineData?" + params
@@ -310,7 +309,8 @@ class AKShareDailyProvider(_RemoteBase):
         instrument, code, start, end = self._request(request)
         self._wait()
         client = self.client or importlib.import_module("akshare")
-        symbol = ("sh" if instrument.startswith("XSHG:") else "sz") + code
+        market = {"XSHG":"sh", "XSHE":"sz", "XBSE":"bj"}[instrument.split(":")[0]]
+        symbol = market + code
         frame = client.stock_zh_a_hist_sina(symbol=symbol, period="daily",
             start_date=start.strftime("%Y%m%d"), end_date=end.strftime("%Y%m%d"), adjust="")
         if frame is None or not hasattr(frame, "to_dict"):
