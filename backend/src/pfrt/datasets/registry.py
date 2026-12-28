@@ -40,6 +40,18 @@ class DataBatch:
     provenance: DataRequest
 
 
+class ProviderAccessDenied(PermissionError):
+    pass
+
+
+class ProviderRateLimited(RuntimeError):
+    pass
+
+
+class ProviderTransportError(RuntimeError):
+    pass
+
+
 class PagedProvider(Protocol):
     authorization: Authorization
 
@@ -152,6 +164,8 @@ class ProviderRegistry:
                         rows = provider.fetch(request.dataset, request.start, request.end)
                         cursor = None
                     break
+                except (ProviderAccessDenied, ProviderRateLimited, ProviderTransportError):
+                    raise
                 except RuntimeError as exc:
                     if cancelled():raise RuntimeError("PROVIDER_CANCELLED") from None
                     raise RuntimeError("PROVIDER_FETCH_FAILED") from None

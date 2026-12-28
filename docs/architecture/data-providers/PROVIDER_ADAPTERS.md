@@ -21,3 +21,7 @@
 请求使用现有 Provider 预览接口，`instruments` 填市场标识 XSHG、XSHE 或 XBSE。单次请求最多 367 个自然日；分页游标只用于该请求的相同范围。读取权限与展示权限独立检查。真实授权由操作员核验，测试使用项目测试授权。
 
 关联 REQ-DATA-0001、REQ-DATA-0004，TASK-DATA-0001、TASK-DATA-0004，TC-DATA-0001、TC-DATA-0004，AC-DATA-0001、AC-DATA-0004。本次覆盖适配器边界，完整需求仍待独立验收。
+
+## Tushare 日线候选参考
+
+可选的 TUSHARE_DAILY 适配器通过固定 HTTPS 地址读取 A 股不复权日线。Provider 配置须提供凭据引用、显式证券映射及限流值。远程数据没有不可变快照保证，须经过私有捕获任务并另行核验独立性及字段证据。详见 [M2.4.6 比较流程](../../quality/financial-evidence-m246/CROSS-VALIDATION-DESIGN.md)。

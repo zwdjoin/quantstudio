@@ -79,3 +79,7 @@
 ### M2.4.5 实施检查点
 
 已接入异常调查、版本比较、独立来源证据检查和复评。真实调查及未解决事项见 [M2.4.5 验收](../../quality/data-governance-m245/ACCEPTANCE.md)。
+
+### M2.4.6 实施检查点
+
+已加入可选 Tushare 日线参考捕获及证据约束比较任务。真实供应商授权与独立性尚待外部证明，准入继续关闭。见 [验收](../../quality/financial-evidence-m246/ACCEPTANCE.md)。

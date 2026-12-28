@@ -125,6 +125,8 @@ class ProviderManagement:
             for source, (kind, capabilities) in catalog[2].items():
                 adapter = catalog[0]._entries[source].provider
                 location = str(getattr(adapter, 'path', ''))
+                if kind == 'TUSHARE_DAILY':
+                    location = fingerprint([adapter.credential_ref, adapter.instruments, adapter.interval])
                 self._bindings[source] = dict(kind=kind, scopes=sorted(capabilities),
                     binding=fingerprint([kind, location, sorted(capabilities)]), adapter=True)
         if tdx_source is not None:
@@ -290,10 +292,11 @@ class ProviderManagement:
         adapter = self.catalog[0]._entries[source].provider if self.catalog and source in self.catalog[2] else None
         tdx = kind == 'LOCAL_TDX_DAY'
         fields = (['trade_date','open_raw','high_raw','low_raw','close_raw','amount_raw','volume_raw','tail_raw']
-                  if tdx else (['instrument_id','trade_date'] if kind in ('CSV','SQLITE') else None))
+                  if tdx else (['ts_code','trade_date','open','high','low','close','vol','amount']
+                  if kind=='TUSHARE_DAILY' else (['instrument_id','trade_date'] if kind in ('CSV','SQLITE') else None)))
         return dict(id=source, datasets=[dict(dataset=d, frequency=f) for d,f in binding['scopes']],
                     markets=None, coverage='UNKNOWN', acquisition='LOCAL_DIRECTORY' if tdx else
-                    ('REMOTE_API' if kind == 'REMOTE_API' else 'LOCAL_CONFIGURED'),
+                    ('REMOTE_API' if kind in ('REMOTE_API','TUSHARE_DAILY') else 'LOCAL_CONFIGURED'),
                     incremental=tdx or bool(adapter and callable(getattr(adapter,'verify_complete',None))),
                     revision_detection=tdx,
                     fields=fields, financial_semantics='NOT VERIFIED', adapter_available=binding['adapter'],
@@ -328,7 +331,8 @@ class ProviderManagement:
                 from .provider_access import provider_diagnostics
                 try:
                     diagnostics = provider_diagnostics(self.catalog, source)
-                    result['readable'] = diagnostics['status'] == 'AVAILABLE'
+                    result['readable'] = None if diagnostics['status']=='CONFIGURED' else diagnostics['status'] == 'AVAILABLE'
+                    if diagnostics['status']=='CONFIGURED':result['status']='CONFIGURED'
                     result['retention_authorized'] = all(x['retain_authorized'] for x in diagnostics['capabilities'])
                 except PermissionError:
                     result['reasons'].append('READ_AUTHORIZATION_REQUIRED')
