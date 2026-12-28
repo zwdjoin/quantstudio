@@ -75,3 +75,7 @@
 ### M2.4.4 实施检查点
 
 已接入分区质量检查、证据和复核记录，复用现有接入及认证接口。真实 Raw 只读检查发现结构异常，Standard 和研究准入继续阻断。详见 [质量验收](../../quality/data-quality-m24/ACCEPTANCE.md) 和 [工作记录](../../quality/data-quality-m24/WORKLOG.md)。
+
+### M2.4.5 实施检查点
+
+已接入异常调查、版本比较、独立来源证据检查和复评。真实调查及未解决事项见 [M2.4.5 验收](../../quality/data-governance-m245/ACCEPTANCE.md)。
