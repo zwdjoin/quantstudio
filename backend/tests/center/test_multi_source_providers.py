@@ -85,6 +85,22 @@ class MultiSourceAdapterTests(unittest.TestCase):
         self.assertIsNone(rows[0]["turnover"])
         self.assertEqual(rows[0]["source_volume_unit"], "shares")
 
+    def test_sina_parses_jsonp_and_preserves_full_date(self):
+        body = b'var _sh600000=( [{"day":"2024-01-02","open":"10","high":"12","low":"9","close":"11","volume":"100"}] );'
+        provider = SinaDailyProvider(grant("sina"), {"XSHG:600000":"600000"},
+            transport=lambda url, headers: body)
+        rows, _ = provider.fetch_page(request())
+        self.assertEqual(rows[0]["trade_date"], "2024-01-02")
+        self.assertEqual(rows[0]["source_turnover_unit"], "UNAVAILABLE")
+
+    def test_eastmoney_rejects_page_at_upstream_limit(self):
+        lines = ["2024-01-%02d,10,11,12,9,100,1100,0,0,0,0" % day for day in range(1, 11)]
+        body = json.dumps({"data":{"klines":lines}}).encode()
+        provider = EastmoneyDailyProvider(grant("em"), {"XSHG:600000":"600000"},
+            transport=lambda url, headers: body)
+        with self.assertRaisesRegex(ValueError, "PROVIDER_PAGE_MAY_BE_TRUNCATED"):
+            provider.fetch_page(request())
+
     def test_xueqiu_requires_private_cookie_and_parses_kline(self):
         body = json.dumps({"data":{"column":["timestamp","volume","open","high","low","close","amount"],
             "item":[[1704153600000,100,10,12,9,11,1100]]}}).encode()
