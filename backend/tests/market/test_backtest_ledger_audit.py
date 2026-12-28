@@ -59,3 +59,13 @@ def test_independent_ledger_audit_binds_identity_version_and_pit():
         report = audit_backtest_run(run)
         assert report["status"] == "FAIL"
         assert code in {issue["code"] for issue in report["issues"]}
+
+
+def test_independent_ledger_audit_rejects_malformed_saved_marks():
+    run = sample_run()
+    run["result"]["equity_curve"][0].pop("cash")
+    try:
+        audit_backtest_run(run)
+        assert False, "malformed saved ledger must not be reported as audited"
+    except ValueError as exc:
+        assert str(exc) == "BACKTEST_LEDGER_INVALID"

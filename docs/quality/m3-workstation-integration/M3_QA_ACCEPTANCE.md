@@ -33,6 +33,8 @@ The factor panel loads the existing strategy declaration catalog on entry and la
 
 Dashboard now shows existing Data Operations Worker/task/current-version quality state and handles disabled/error responses explicitly. Build, API Dashboard browser, and security-master cross-workspace browser passed using synthetic fixtures.
 
-Strategy now exposes an authenticated independent ledger arithmetic audit for the fixed-quantity/fixed-fee synthetic model; unsupported models are labeled UNSUPPORTED. Unit plus Research API integration tests passed (15 total), including identity/version/PIT mismatch cases; Web build and cross-workspace strategy browser passed. Audit limitations explicitly exclude signal regeneration and source evidence.
+Strategy now exposes an authenticated independent ledger arithmetic audit for the fixed-quantity/fixed-fee synthetic model; unsupported models are labeled UNSUPPORTED. Unit plus Research API integration tests passed (16 total), including identity/version/PIT mismatch cases; Web build and cross-workspace strategy browser passed. Audit limitations explicitly exclude signal regeneration and source evidence.
 
 The ledger audit also checks instrument, data-version and normalized PIT bindings; mismatch tests return FAIL. Targeted backend suite passed 15 tests.
+
+Malformed persisted mark shapes are rejected by the ledger audit; the targeted audit plus Research API suite passed 16 tests.

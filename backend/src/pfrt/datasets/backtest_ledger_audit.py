@@ -63,11 +63,14 @@ def audit_backtest_run(run):
 
     marks = result.get("equity_curve")
     fills = result.get("fills")
-    if not isinstance(marks, list) or not marks or not isinstance(fills, list):
+    if (not isinstance(marks, list) or not marks or not isinstance(fills, list) or
+            any(not isinstance(mark, dict) or
+                not {"trade_date", "cash", "position", "close", "equity"} <= set(mark)
+                for mark in marks)):
         raise ValueError("BACKTEST_LEDGER_INVALID")
-    dates = [mark.get("trade_date") for mark in marks if isinstance(mark, dict)]
-    check(len(dates) == len(marks) and all(isinstance(day, str) for day in dates),
-          "MARK_SCHEMA")
+    dates = [mark["trade_date"] for mark in marks]
+    if not all(isinstance(day, str) for day in dates):
+        raise ValueError("BACKTEST_LEDGER_INVALID")
     check(dates == sorted(set(dates)), "MARK_ORDER")
 
     by_date = {}
