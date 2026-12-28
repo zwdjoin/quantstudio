@@ -120,6 +120,12 @@ try{
  const apiDefined=page.waitForResponse(r=>r.url().endsWith('/factor-research/evaluate'));
  await apiFactors.getByRole('button',{name:'计算或验证定义'}).click();
  assert.equal((await apiDefined).status(),200);
+ const savedFactor=page.waitForResponse(r=>r.url().endsWith('/factor-research/factors')&&r.request().method()==='POST');
+ await apiFactors.getByRole('button',{name:'保存因子版本'}).click();
+ assert.equal((await savedFactor).status(),200);
+ await apiFactors.getByRole('button',{name:'加载因子版本'}).click();
+ await apiFactors.locator('pre').waitFor();
+ assert.match(await apiFactors.locator('pre').innerText(),/close \/ MA/);
  await apiFactors.getByRole('button',{name:'策略定义示例'}).click();
  const strategyDefined=page.waitForResponse(r=>r.url().endsWith('/factor-research/evaluate'));
  await apiFactors.getByRole('button',{name:'计算或验证定义'}).click();

@@ -349,6 +349,65 @@ class StrategyCatalog:
         return [self.get(v) for v in versions]
 
 
+class FactorCatalog:
+    """Append-only, content-addressed factor definitions in the local DB."""
+    def __init__(self, path):
+        from pathlib import Path
+        import sqlite3
+        self.path = Path(path)
+        with sqlite3.connect(self.path) as db:
+            db.executescript("""
+                CREATE TABLE IF NOT EXISTS research_factor_versions(
+                    version TEXT PRIMARY KEY, body TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS research_factor_heads(
+                    name TEXT PRIMARY KEY, version TEXT NOT NULL
+                        REFERENCES research_factor_versions(version));
+            """)
+
+    def save(self, definition, expected_version=None):
+        import sqlite3
+        from .trust_registry import canonical
+        if not isinstance(definition, dict):
+            raise ValueError("FACTOR_DEFINITION")
+        try:
+            expected = define_factor(definition["name"], definition["expression"])
+        except (KeyError, TypeError):
+            raise ValueError("FACTOR_DEFINITION") from None
+        if definition != expected:
+            raise ValueError("FACTOR_VERSION")
+        with sqlite3.connect(self.path) as db:
+            db.execute("PRAGMA foreign_keys=ON")
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT version FROM research_factor_heads WHERE name=?",
+                             (expected["name"],)).fetchone()
+            if (row[0] if row else None) != expected_version:
+                raise ValueError("FACTOR_HEAD_CONFLICT")
+            db.execute("INSERT OR IGNORE INTO research_factor_versions VALUES (?,?)",
+                       (expected["version"], canonical(expected).decode()))
+            db.execute("INSERT INTO research_factor_heads VALUES (?,?) ON CONFLICT(name) DO UPDATE SET version=excluded.version",
+                       (expected["name"], expected["version"]))
+        return expected
+
+    def get(self, version):
+        import json
+        import sqlite3
+        _version(version)
+        with sqlite3.connect(self.path) as db:
+            row = db.execute("SELECT body FROM research_factor_versions WHERE version=?", (version,)).fetchone()
+        if not row:
+            raise ValueError("FACTOR_NOT_FOUND")
+        body = json.loads(row[0])
+        if _definition(body)["version"] != version:
+            raise ValueError("FACTOR_INTEGRITY")
+        return body
+
+    def list(self):
+        import sqlite3
+        with sqlite3.connect(self.path) as db:
+            versions = [row[0] for row in db.execute("SELECT version FROM research_factor_heads ORDER BY name")]
+        return [self.get(version) for version in versions]
+
+
 def dispatch(request):
     """JSON-compatible, stateless research interface. Does not publish or execute trades."""
     if not isinstance(request, dict) or set(request) != {"operation", "arguments"}:

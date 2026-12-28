@@ -245,7 +245,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
  async def bad(req,exc):
   code=str(exc)
   if code=='DUPLICATE_BUSINESS_REVISION':code='IMPORT_DATA_CONFLICT'
-  return JSONResponse({'code':code},409 if code in ['PREFERENCE_CONFLICT','IDEMPOTENCY_CONFLICT','IMPORT_DATA_CONFLICT','FORMULA_CONFLICT','SCREEN_CONFLICT'] else 422)
+  return JSONResponse({'code':code},409 if code in ['PREFERENCE_CONFLICT','IDEMPOTENCY_CONFLICT','IMPORT_DATA_CONFLICT','FORMULA_CONFLICT','SCREEN_CONFLICT','FACTOR_HEAD_CONFLICT','STRATEGY_HEAD_CONFLICT'] else 422)
  async def local_day_read(*args):
   if local_day_root is None:raise HTTPException(403,'LOCAL_DAY_DISABLED')
   def read():
