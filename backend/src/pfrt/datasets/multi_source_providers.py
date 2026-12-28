@@ -84,7 +84,7 @@ def _identity(code):
 
 
 def _bar(source, license_id, instrument, day, open_, high, low, close, volume,
-         turnover=None, *, volume_unit, price_basis="UNADJUSTED", response_hash=None):
+         turnover=None, *, volume_unit, turnover_unit="yuan", price_basis="UNADJUSTED", response_hash=None):
     values = {name: _decimal(value) for name, value in (
         ("open", open_), ("high", high), ("low", low), ("close", close))}
     if Decimal(values["high"]) < max(Decimal(values["open"]), Decimal(values["close"]), Decimal(values["low"])):
@@ -95,7 +95,8 @@ def _bar(source, license_id, instrument, day, open_, high, low, close, volume,
         "source": source, "license": license_id, "instrument_id": instrument,
         "trade_date": _date(day), **values, "volume": _decimal(volume),
         "turnover": _decimal(turnover, optional=True),
-        "source_volume_unit": volume_unit, "price_basis": price_basis,
+        "source_volume_unit": volume_unit, "source_turnover_unit": turnover_unit if turnover is not None else "UNAVAILABLE",
+        "source_price_unit": "CNY", "price_basis": price_basis, "source_independence": "NOT_VERIFIED",
         "response_sha256": response_hash or hashlib.sha256(json.dumps([source, instrument, _date(day), values, str(volume), str(turnover)], sort_keys=True).encode()).hexdigest(), "upstream_source": source,
     }
 
@@ -238,7 +239,9 @@ class XueqiuDailyProvider(_RemoteBase):
 
     def fetch_page(self, request):
         instrument, code, start, end = self._request(request)
-        market = "SH" if instrument.startswith("XSHG:") else "SZ" if instrument.startswith("XSHE:") else "BJ"
+        if instrument.startswith("XBSE:"):
+            raise ValueError("XUEQIU_MARKET_UNSUPPORTED")
+        market = "SH" if instrument.startswith("XSHG:") else "SZ"
         symbol = market + code
         begin = int(datetime.combine(start, datetime.min.time(), tzinfo=timezone.utc).timestamp() * 1000)
         finish = int(datetime.combine(end, datetime.max.time(), tzinfo=timezone.utc).timestamp() * 1000)
