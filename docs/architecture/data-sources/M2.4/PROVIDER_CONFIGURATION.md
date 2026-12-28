@@ -6,7 +6,7 @@ This file describes the current operator-side configuration path. It is delibera
 
 - Copy `config/providers.example.json` to a private local file, for example `~/.config/quantstudio/providers.json`.
 - Keep provider metadata and authorization evidence in that JSON file. Never put a token, password, cookie, or API key in it.
-- Store each required secret in a separate file named by its `credential_ref` under a private credential directory. In the current six-provider set, Tushare Pro and Xueqiu use credential aliases; AKShare, BaoStock, Sina and Eastmoney do not require a personal token for the implemented daily-bar interfaces.
+- Store each required secret in a separate file named by its `credential_ref` under a private credential directory. In the current six-provider set, Tushare Pro and Xueqiu use credential aliases; AKShare, BaoStock, Sina and Eastmoney do not require a personal token for the implemented daily-bar interfaces. For Xueqiu, the file may contain either the `xq_a_token` value alone or a complete Cookie string beginning with `xq_a_token=`.
 - The service reads credentials on demand. Rotating a token means replacing the matching secret file; no token is copied into SQLite audit metadata or browser responses.
 
 Example setup (macOS/Linux):
