@@ -31,13 +31,13 @@ export function DataOperationsView({request,onOpenResearch,onTask}:{request:Requ
     B(true);E('');Manifest(null);
     try{Manifest(await request(base+'/versions/'+encodeURIComponent(version)+'/lineage'))}catch(e){E(String(e))}finally{B(false)}
   }
-  if(!data?.enabled)return <section aria-label="数据运营"><h2>数据运营</h2>
+  if(!data?.enabled)return <section aria-label="数据运营" data-testid="data-operations"><h2>数据运营</h2>
     {loading&&!data&&<p role="status">正在读取数据运营状态…</p>}
     {error&&!loading&&<div><p role="alert">数据运营状态读取失败：{error}</p><button onClick={()=>void refresh()}>重试数据运营状态</button></div>}
     {data&&!data.enabled&&<><p>运营服务未配置。请在本机启动已授权的运营程序。</p><button disabled={loading} onClick={()=>Reload(value=>value+1)}>重新检查配置</button></>}
   </section>;
   const asset=data.assets.datasets[0], schedule=data.scheduling.schedules[0];
-  return <section aria-label="数据运营" className="experimental-market">
+  return <section aria-label="数据运营" data-testid="data-operations" className="experimental-market">
     <h2>数据运营</h2><p>本地任务由独立 Worker 执行 · {data.scheduling.workers.some((w:any)=>w.recent)?'Worker 在线':'Worker 未连接'}</p>
     {error&&<p role="alert">{error}</p>}
     {!!data.notifications?.length&&<section aria-label="运营失败通知"><h3>失败通知</h3>
