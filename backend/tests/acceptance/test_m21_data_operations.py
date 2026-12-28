@@ -92,7 +92,7 @@ def test_cli_and_queue_control(config):
                         "worker","--once"],capture_output=True,text=True,check=True)
     assert json.loads(out.stdout)["task_id"]==task
     completed=Operations(c).queue.get(task)
-    assert completed["state"]=="succeeded", completed
+    assert completed["state"]=="succeeded", {k:completed[k] for k in ("state","error_code","attempts")}
 
 
 def test_quality_and_source_fence(config):

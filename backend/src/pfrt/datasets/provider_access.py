@@ -96,10 +96,11 @@ def load_local_providers(path):
     registry=ProviderRegistry(synthetic=False)
     entries={}
     for entry in config['providers']:
-        if not isinstance(entry,dict) or entry.get('type') not in ('CSV','SQLITE','EXCHANGE_CALENDAR_PLAN'):
+        if not isinstance(entry,dict) or entry.get('type') not in ('CSV','SQLITE','EXCHANGE_CALENDAR_PLAN','TUSHARE_DAILY'):
             raise ValueError('PROVIDER_CONFIG')
         expected={'type','authorization','capabilities'}
-        if entry['type']!='EXCHANGE_CALENDAR_PLAN':expected.add('path')
+        if entry['type'] in ('CSV','SQLITE'):expected.add('path')
+        if entry['type']=='TUSHARE_DAILY':expected.update(('credential_ref','instruments','requests_per_minute'))
         if set(entry)!=expected:raise ValueError('PROVIDER_CONFIG')
         auth=dict(entry['authorization'])
         if not isinstance(auth.get('datasets'),list) or auth.get('synthetic',False) is not False:
@@ -109,7 +110,12 @@ def load_local_providers(path):
         capabilities=frozenset(tuple(pair) for pair in entry['capabilities'])
         if len(capabilities)!=1:raise ValueError('PROVIDER_SOURCE_SCOPE')
         dataset,frequency=next(iter(capabilities))
-        if entry['type']=='EXCHANGE_CALENDAR_PLAN':
+        if entry['type']=='TUSHARE_DAILY':
+            from .tushare_daily import TushareDailyProvider
+            if (dataset,frequency)!=('daily','1d'):raise ValueError('PROVIDER_SOURCE_SCOPE')
+            provider=TushareDailyProvider(authorization,entry['credential_ref'],entry['instruments'],
+                requests_per_minute=entry['requests_per_minute'])
+        elif entry['type']=='EXCHANGE_CALENDAR_PLAN':
             if (dataset,frequency)!=('calendar_plan','1d'):raise ValueError('PROVIDER_SOURCE_SCOPE')
             provider=OfficialCalendarPlanProvider(authorization)
         else:
@@ -152,7 +158,9 @@ def check_provider(catalog,source,enabled=lambda source:True):
     provider=registry._entries[source].provider
     try:
         provider.check()
-        if entries[source][0]=='SQLITE':
+        if entries[source][0]=='TUSHARE_DAILY':
+            pass  # check() verifies configuration only; no implicit network access.
+        elif entries[source][0]=='SQLITE':
             from contextlib import closing
             import sqlite3
             from .local_tabular import validate_table
@@ -173,7 +181,7 @@ def check_provider(catalog,source,enabled=lambda source:True):
     for dataset,frequency in capabilities:
         registry.require(source,dataset,frequency,'read')
         policy.require(source,dataset,'read_local')
-    return {'id':source,'status':'AVAILABLE'}
+    return {'id':source,'status':'CONFIGURED' if entries[source][0]=='TUSHARE_DAILY' else 'AVAILABLE'}
 
 
 def preview_page(catalog,source,request,*,enabled=lambda source:True):
