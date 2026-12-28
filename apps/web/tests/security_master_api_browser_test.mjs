@@ -102,6 +102,7 @@ try {
   await page.waitForTimeout(50); const rangedBars=barRequests.at(-1); assert.equal(rangedBars.start,'2023-01-10'); assert.equal(rangedBars.end,'2023-02-10'); assert.equal(rangedBars.version,version); assert.ok(rangedBars.as_of,'selected PIT timestamp must remain on range queries');
   await page.getByRole('button',{name:'在研究中心使用此证券'}).click();
   await page.getByLabel('研究证券范围').waitFor();
+  await page.getByRole('region',{name:'因子研究'}).waitFor();
   assert.equal(await page.getByLabel('研究证券范围').inputValue(),'INS_SYN_00001','market security identity must pass to API research');
   assert.equal(await page.getByLabel('研究数据版本').inputValue(),version,'market data version must pass to API research');
   await page.getByRole('button',{name:'用当前证券打开策略工作台'}).click();

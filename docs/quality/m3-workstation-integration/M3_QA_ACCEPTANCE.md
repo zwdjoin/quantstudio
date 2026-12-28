@@ -24,3 +24,5 @@ QC range context regression: the API handoff browser additionally asserts QC’s
 Broader regression: Dashboard API, Research HTTP, experimental Worker/data HTTP and import HTTP passed. Research HTTP requires `PFRT_PYTHON=/workspace/quantstudio/.venv/bin/python` because system Python does not include the project’s `duckdb` dependency; rerun with the repository venv passed. Fixtures are synthetic.
 Strategy empty-state copy was corrected and asserted in the API cross-workspace browser test; build and `npm run test:security-master:api` passed with synthetic fixtures.
 The preview browser passed with a mock API. The local Raw browser acceptance remains unrun: this session does not provide the three required authorized `QS_LOCAL_TDX_*` inputs. The test’s input guard stopped before reading data.
+
+Research factor panel is now accessible in both API Research and Strategy workspaces. npm run build, npm run test:security-master:api, PFRT_PYTHON=/workspace/quantstudio/.venv/bin/python npm run test:experimental:http, and git diff --check passed; synthetic IC still reports research_eligible=false.
