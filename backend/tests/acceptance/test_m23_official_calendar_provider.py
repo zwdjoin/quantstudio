@@ -60,6 +60,7 @@ def test_config_does_not_grant_real_access(tmp_path):
                           'datasets': ['calendar_plan']},
         'capabilities': [['calendar_plan', '1d']],
     }], 'usage_evidence': []}))
+    path.chmod(0o600)
     cat = load_local_providers(path)
     assert describe_providers(*cat)[0]['health'] == 'BLOCKED'
     assert check_provider_denied(cat)
