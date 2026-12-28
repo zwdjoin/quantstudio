@@ -299,56 +299,49 @@ class AuthorizedBackup:
                                   restore=self.restore).execute(request, context)
 
 
+class QualityCheckedSync:
+    """Check the committed Raw version after the existing sync and source reconciliation."""
+    def __init__(self, config, handler):
+        self.config, self.handler = config, handler
+
+    def execute(self, request, context):
+        result = self.handler.execute(request, context)
+        if result.status != "succeeded":
+            return result
+        version = result.value.get("version") or result.value.get("previous_version")
+        if not version:
+            return result
+        def check():
+            context.cancellation_token.raise_if_cancelled()
+            context.check_lease()
+            authorize(self.config)
+        from .quality_engine import run
+        report = run(self.config, version, check=check)
+        return ExecutionResult("succeeded", dict(result.value, quality_run=report["run_id"],
+            quality_status=report["technical"], standard_allowed=False))
+
+
 class QualityHandler:
     def __init__(self, config):
         self.config = config
 
     def execute(self, request, context):
         authorize(self.config)
-        if not isinstance(request, dict) or set(request) - {"version"}:
+        if not isinstance(request, dict) or set(request) - {"version", "start", "end", "full"}:
             return ExecutionResult("failed", code="QUALITY_REQUEST_INVALID", retryable=False)
         context.cancellation_token.raise_if_cancelled()
         context.check_lease()
-        from .day_store import verified_path
-        import duckdb
-        from .official_calendar import NOTICES
-        planned = {}
-        for prefix, exchange in (("sh","XSHG"),("sz","XSHE"),("bj","XBSE")):
-            days = set()
-            for notice in NOTICES:
-                if notice.exchange != exchange:
-                    continue
-                for row in notice.query(str(notice.year)+"-01-01", str(notice.year)+"-12-31"):
-                    if row["state"] in ("PLANNED_HOLIDAY","PLANNED_WEEKEND"):
-                        days.add(int(row["date"].replace("-","")))
-            planned[prefix] = days
-        condition = " OR ".join("(substr(symbol,1,2)='"+prefix+"' AND trade_date IN ("+
-            ",".join(map(str, sorted(days)))+"))" for prefix,days in planned.items())
-        root, manifest = manifest_at(self.config["raw_root"], request.get("version"))
-        counts = Counter()
-        first = last = None
-        duplicates = closures = 0
-        with duckdb.connect() as db:
-            db.execute("SET threads=2")
-            db.execute("SET memory_limit='256MB'")
-            for part in manifest["parts"].values():
-                context.cancellation_token.raise_if_cancelled()
-                context.check_lease()
-                path = verified_path(root, part)
-                lo, hi, total, distinct, closed = db.execute(
-                    "SELECT min(trade_date),max(trade_date),count(*),count(DISTINCT (symbol,trade_date)),"
-                    "count(*) FILTER (WHERE "+condition+") FROM read_parquet(?)",
-                    [str(path)]).fetchone()
-                duplicates += total-distinct
-                closures += closed
-                counts.update(part["counts"])
-                if lo is not None:
-                    first = lo if first is None else min(first, lo)
-                    last = hi if last is None else max(last, hi)
-        return ExecutionResult("succeeded", dict(summary=manifest["summary"], quality=dict(counts),
-            duplicate_keys=duplicates, raw_date_min=first, raw_date_max=last,
-            planned_closure_observations=closures, venue_identity="NOT VERIFIED",
-            calendar_completeness="NOT VERIFIED", unit_status="UNVERIFIED", pit_eligible=False))
+        from .quality_engine import run
+        def check():
+            context.cancellation_token.raise_if_cancelled()
+            context.check_lease()
+            authorize(self.config)
+        report = run(self.config, request.get("version"), start=request.get("start"), end=request.get("end"),
+                     full=request.get("full", False), check=check)
+        return ExecutionResult("succeeded", dict(run_id=report["run_id"], evidence_id=report["evidence_id"],
+            technical=report["technical"], records=report["records"], counts=report["counts"],
+            duplicate_keys=report["duplicate_excess"], summary={"version":report["version"]},
+            unit_status="UNVERIFIED", pit_eligible=False, standard_allowed=False))
 
 
 class OperationsPermission:
@@ -367,8 +360,8 @@ def make_worker(config, queue, *, max_runtime_seconds=3600):
     if kinds - KINDS:
         raise ValueError("OPERATIONS_QUEUE_MUST_BE_DEDICATED")
     from .scan_plans import ScanHandler, PlannedSyncHandler
-    handlers = {"OPS_SCAN":ScanHandler(config), "OPS_PLAN_EXECUTE":PlannedSyncHandler(config),
-                "OPS_SYNC":SyncHandler(config), "LOCAL_QUALITY":QualityHandler(config),
+    handlers = {"OPS_SCAN":ScanHandler(config), "OPS_PLAN_EXECUTE":QualityCheckedSync(config, PlannedSyncHandler(config)),
+                "OPS_SYNC":QualityCheckedSync(config, SyncHandler(config)), "LOCAL_QUALITY":QualityHandler(config),
                 "LOCAL_ACTIVATE":LocalActivationHandler(config["raw_root"], permission)}
     if config.get("backup_root"):
         handlers["LOCAL_BACKUP"] = AuthorizedBackup(config)
@@ -505,9 +498,15 @@ class Operations:
             ScanPlans(self.queue).execution_spec(payload["plan_id"], payload["allow_historical"])
             if key != "plan-" + payload["plan_id"]:
                 raise ValueError("PLAN_IDEMPOTENCY_KEY")
-        if kind == "LOCAL_QUALITY" and (set(payload) - {"version"} or
-                "version" in payload and not version(payload["version"])):
-            raise ValueError("OPS_PAYLOAD")
+        if kind == "LOCAL_QUALITY":
+            from .day_audit import valid_date
+            if (set(payload) - {"version", "start", "end", "full"} or
+                    "version" in payload and not version(payload["version"]) or
+                    "full" in payload and type(payload["full"]) is not bool or
+                    any(type(payload[k]) is not int or not valid_date(payload[k])
+                        for k in ("start", "end") if k in payload) or
+                    "start" in payload and "end" in payload and payload["start"] > payload["end"]):
+                raise ValueError("OPS_PAYLOAD")
         if kind == "LOCAL_ACTIVATE" and (set(payload) != {"version", "expected_active_version"} or
                 not all(version(v) for v in payload.values())):
             raise ValueError("OPS_PAYLOAD")

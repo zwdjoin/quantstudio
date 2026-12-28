@@ -131,6 +131,48 @@ def install(app, work, config_path=None):
     async def acknowledge(event_id:int):
         return await call(lambda: {"acknowledged": ops.acknowledge(event_id)})
 
+    @app.get("/api/v1/data-operations/quality/rules")
+    async def quality_rules():
+        from pfrt.datasets.quality_engine import rules
+        return await call(rules)
+
+    @app.get("/api/v1/data-operations/quality/runs")
+    async def quality_runs(version:str, limit:int=50):
+        def read():
+            import re
+            from pfrt.datasets.quality_engine import list_runs
+            if not re.fullmatch("[a-f0-9]{64}", version) or not 1 <= limit <= 100:
+                raise HTTPException(422, "QUALITY_QUERY_INVALID")
+            authorize(ops.config)
+            return list_runs(ops.config["queue"], version, limit)
+        return await call(read)
+
+    @app.get("/api/v1/data-operations/quality/runs/{run_id}")
+    async def quality_run(run_id:str):
+        def read():
+            from pfrt.datasets.quality_engine import get_report
+            authorize(ops.config)
+            try:
+                return get_report(ops.config["queue"], run_id)
+            except KeyError:
+                raise HTTPException(404, "QUALITY_RUN_NOT_FOUND") from None
+            except ValueError:
+                raise HTTPException(422, "QUALITY_QUERY_INVALID") from None
+        return await call(read)
+
+    @app.get("/api/v1/data-operations/quality/runs/{run_id}/issues")
+    async def quality_issues(run_id:str, offset:int=0, limit:int=100, rule:str=None):
+        def read():
+            from pfrt.datasets.quality_engine import list_issues
+            authorize(ops.config)
+            try:
+                return list_issues(ops.config["queue"], run_id, offset=offset, limit=limit, rule=rule)
+            except KeyError:
+                raise HTTPException(404, "QUALITY_RUN_NOT_FOUND") from None
+            except ValueError:
+                raise HTTPException(422, "QUALITY_QUERY_INVALID") from None
+        return await call(read)
+
     @app.get("/api/v1/data-operations/versions/compare")
     async def compare(before:str, after:str):
         def run():

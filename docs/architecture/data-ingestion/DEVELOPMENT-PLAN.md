@@ -71,3 +71,7 @@
 ### M2.4.3-B/C 实施检查点
 
 计划持久化、认证操作、现有队列执行及发布前校验已接入。验收与迁移边界见 [M2.4.3 审计与检查点](../../quality/data-ingestion-m24/M243A-AUDIT-DESIGN.md)。
+
+### M2.4.4 实施检查点
+
+已接入分区质量检查、证据和复核记录，复用现有接入及认证接口。真实 Raw 只读检查发现结构异常，Standard 和研究准入继续阻断。详见 [质量验收](../../quality/data-quality-m24/ACCEPTANCE.md) 和 [工作记录](../../quality/data-quality-m24/WORKLOG.md)。
