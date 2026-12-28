@@ -204,7 +204,7 @@ class SinaDailyProvider(_RemoteBase):
             raise ValueError("SINA_MARKET_UNSUPPORTED")
         symbol = ("sh" if instrument.startswith("XSHG:") else "sz") + code
         params = urlencode({"symbol": symbol, "scale": "240", "ma": "no",
-                            "datalen": str(request.batch_size)})
+                            "datalen": "1970"})
         url = "https://quotes.sina.cn/cn/api/json_v2.php/CN_MarketData.getKLineData?" + params
         self._wait()
         raw = self._transport(url, {"Referer": "https://finance.sina.com.cn/"})
