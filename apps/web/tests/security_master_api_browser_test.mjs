@@ -93,6 +93,11 @@ try {
   await page.getByLabel('API 图表指标').waitFor();
   assert.equal(await page.getByLabel('Demo 图表指标').count(),0,'API market controls must not be labeled as Demo');
   assert.equal(await page.locator('.prototype-market-chart .market-subchart').count(), 4, 'API bars should populate the existing four-chart workspace');
+  await page.getByRole('button',{name:'周K',exact:true}).click();
+  await page.getByText(/周K由所选版本的 1d API 日线聚合/).waitFor();
+  assert.ok(await page.locator('.prototype-market-chart .market-subchart').count()===4,'derived weekly bars should continue rendering through the API chart');
+  await page.getByRole('button',{name:'日K',exact:true}).click();
+  await page.getByText(/根 API 日K K 线/).waitFor();
   await page.getByRole('button',{name:'在研究中心使用此证券'}).click();
   await page.getByLabel('研究证券范围').waitFor();
   assert.equal(await page.getByLabel('研究证券范围').inputValue(),'INS_SYN_00001','market security identity must pass to API research');
