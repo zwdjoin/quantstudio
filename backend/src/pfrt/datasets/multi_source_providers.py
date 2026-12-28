@@ -5,7 +5,7 @@ stable snapshot/completeness contract here, so they do not implement
 source_fingerprint/verify_complete and cannot be used for durable raw ingestion.
 No provider terms or data-use rights are inferred from API reachability.
 """
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, timedelta
 from decimal import Decimal, InvalidOperation
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -96,7 +96,7 @@ def _bar(source, license_id, instrument, day, open_, high, low, close, volume,
         "trade_date": _date(day), **values, "volume": _decimal(volume),
         "turnover": _decimal(turnover, optional=True),
         "source_volume_unit": volume_unit, "price_basis": price_basis,
-        "response_sha256": response_hash, "upstream_source": source,
+        "response_sha256": response_hash or hashlib.sha256(json.dumps([source, instrument, _date(day), values, str(volume), str(turnover)], sort_keys=True).encode()).hexdigest(), "upstream_source": source,
     }
 
 
@@ -254,7 +254,7 @@ class XueqiuDailyProvider(_RemoteBase):
             amount_index = columns.index("amount") if "amount" in columns else None
             rows = []
             for item in items:
-                stamp = datetime.fromtimestamp(item[index["timestamp"]] / 1000, timezone.utc).date()
+                stamp = datetime.fromtimestamp(item[index["timestamp"]] / 1000, timezone(timedelta(hours=8))).date()
                 amount = item[amount_index] if amount_index is not None else None
                 rows.append(_bar(self.authorization.provider_id, self.authorization.license_id,
                     instrument, stamp, item[index["open"]], item[index["high"]], item[index["low"]],
