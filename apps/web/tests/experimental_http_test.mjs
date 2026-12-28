@@ -143,7 +143,7 @@ try{
  const ic=page.waitForResponse(r=>r.url().endsWith('/factor-research/evaluate'));
  await factors.getByRole('button',{name:'生成合成前向收益并计算 IC'}).click();
  assert.equal((await ic).status(),200);
- await factors.getByText(/实验性合成 IC/).waitFor();
+ await factors.getByText(/实验性合成 IC · -?\d/).waitFor();
  await factors.getByText(/research_eligible=false/).waitFor();
  assert.deepEqual(errors,[]);
  console.log('Experimental HTTP browser regression passed');
