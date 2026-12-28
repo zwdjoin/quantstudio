@@ -9,7 +9,7 @@ description = "PFRT MVP foundation; no production financial modules enabled"
 requires-python = ">=3.9"
 dependencies = ["fastapi==0.128.8", "uvicorn==0.39.0", "pydantic==2.13.5", "duckdb==1.4.2", "cryptography==51.0.1"]
 
-[project.optional-dependencies]\nakshare = ["akshare>=1.20.88"]\nbaostock = ["baostock>=0.8.9"]\nmarket-providers = ["akshare>=1.20.88", "baostock>=0.8.9"]\n\n[project.scripts]
+[project.optional-dependencies]\nakshare = ["akshare>=1.20.97; python_version >= "3.11""]\nbaostock = ["baostock>=0.9.4"]\nmarket-providers = ["akshare>=1.20.97; python_version >= \"3.11\"", "baostock>=0.9.4"]\n\n[project.scripts]
 pfrt-service = "pfrt.__main__:main"
 quantstudio-data = "pfrt.data_operations:main"
 
