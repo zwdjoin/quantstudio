@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from 'react';
+import {useWorkspaceContext} from './WorkspaceShell';
 
 type Request=(path:string,body?:unknown,method?:string)=>Promise<any>;
 const base='/api/v1/factor-research';
@@ -6,6 +7,7 @@ const sample={operation:'define',arguments:{name:'均线偏离',expression:'clos
 const strategy={operation:'strategy',arguments:{name:'均线策略',formula:'MA(C,N)',parameters:{N:5},status:'DRAFT'}};
 
 export function FactorResearchView({request}:{request:Request}) {
+  const workspace=useWorkspaceContext();
   const [input,I]=useState(JSON.stringify(sample,null,2)),[result,R]=useState<any>(null);
   const [heads,H]=useState<any[]>([]),[factors,F]=useState<any[]>([]),[error,E]=useState(''),[busy,B]=useState(false);
   useEffect(()=>{let active=true;Promise.all([request(base+'/strategies'),request(base+'/factors')]).then(([strategies,definitions])=>{if(active){H(strategies.strategies);F(definitions.factors)}}).catch(error=>{if(active)E(String(error))});return()=>{active=false}},[request]);
@@ -19,13 +21,13 @@ export function FactorResearchView({request}:{request:Request}) {
   }
   async function open(version:string){
     B(true);E('');
-    try{R(await request(base+'/strategies/'+encodeURIComponent(version)))}catch(e){E(String(e))}finally{B(false)}
+    try{R(await request(base+'/strategies/'+encodeURIComponent(version)));workspace.update({strategy_version:version})}catch(e){E(String(e))}finally{B(false)}
   }
   async function save(){
     B(true);E('');
     try{
       const head=heads.find(h=>h.name===result.name);
-      await request(base+'/strategies',{declaration:result,expected_version:head?.version||null},'POST');
+      await request(base+'/strategies',{declaration:result,expected_version:head?.version||null},'POST');workspace.update({strategy_version:result.version});
       H((await request(base+'/strategies')).strategies);
     }catch(e){E(String(e))}finally{B(false)}
   }

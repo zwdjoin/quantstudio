@@ -3,7 +3,7 @@ import React, {useEffect, useState} from 'react';
 type Request=(path:string,body?:unknown,method?:string,signal?:AbortSignal)=>Promise<any>;
 const base='/api/v1/data-operations';
 
-export function DataOperationsView({request,onOpenResearch}:{request:Request,onOpenResearch:()=>void}) {
+export function DataOperationsView({request,onOpenResearch,onTask}:{request:Request,onOpenResearch:()=>void,onTask?:(taskId:string)=>void}) {
   const [data,D]=useState<any>(null),[error,E]=useState(''),[busy,B]=useState(false);
   const [time,T]=useState('16:30'),[zone,Z]=useState('Asia/Shanghai'),[backup,I]=useState('');
   const [expanded,X]=useState('');
@@ -18,7 +18,7 @@ export function DataOperationsView({request,onOpenResearch}:{request:Request,onO
   },[request]);
   async function post(path:string,body:unknown){
     B(true);E('');
-    try{await request(base+path,body,'POST');await refresh()}catch(e){E(String(e))}finally{B(false)}
+    try{const result=await request(base+path,body,'POST');const id=result?.task_id||result?.id||result?.task?.task_id;if(typeof id==='string')onTask?.(id);await refresh()}catch(e){E(String(e))}finally{B(false)}
   }
   function submit(kind:string,payload:object={}){
     void post('/tasks',{kind,payload,key:crypto.randomUUID()});

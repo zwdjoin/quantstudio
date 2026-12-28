@@ -42,3 +42,18 @@ Malformed persisted mark shapes are rejected by the ledger audit; the targeted a
 Current branch backend regression before this iteration: `env TMPDIR=/dev/shm PYTHONPATH=backend/tests/market:backend/tests/center:backend/src .venv/bin/python -m pytest backend/tests/market backend/tests/research/test_research_api.py -q` — 48 passed, 144 FastAPI deprecation warnings. Current factor lifecycle verification: `env TMPDIR=/dev/shm PYTHONPATH=backend/tests/market:backend/tests/center:backend/src .venv/bin/python -m pytest backend/tests/acceptance/test_m22_factor_research.py backend/tests/research/test_research_api.py -q` — 19 passed; Web build, experimental HTTP browser (including save/load factor version), and security-master cross-workspace browser passed. Factor definitions remain content-addressed and schema validated; synthetic factor outcomes remain ineligible.
 
 PR #119 is still Draft. The earlier head `d6a37b58e8d9fc069d874a46e54b6943ee1f8693` was reported by the user as CI green; the new lifecycle changes need CI on their new head. Six-workspace acceptance remains open; no readiness claim is made from bounded synthetic coverage.
+
+## Unified UI entry and context regression (2026-12-28)
+
+| Check | Result | Evidence / scope |
+| --- | --- | --- |
+| Six primary workspace navigation; mode persistence and legacy route normalization | PASS | Browser check in `test:experimental:http`; one Market entry for Local, no separate Local nav, refresh restores mode. Unsupported Local workspaces do not silently render Demo. |
+| Shared Workspace Context fields and workflow propagation | PASS | `test:research:http` + `test:security-master:api`; research run context verified in API service browser fixture; Dashboard → Market → Research → Strategy → QC keeps stable instrument/version/PIT. |
+| Unified Data Center API route with Worker/task, data API/QC and import preview | PASS | `test:import:http`, `test:qc:workspace`, `test:preview:browser`; synthetic backend fixtures only. Preview test selects API data mode before accessing Raw operations. |
+| Research run lifecycle and persistence | PASS | `test:research:http`; HTTP backend plus synthetic fixture, configuration save, run, history/detail, replay and restart persistence. |
+| Strategy/backtest lifecycle in the unified entry | PASS | `test:research:http`, `test:security-master:api`; existing engine panel and API strategy page are both reachable under Strategy; saved run, result, replay and ledger audit covered by synthetic fixtures. |
+| Dashboard and Market service/API integration | PASS | `test:dashboard:api`, `test:market:service`, `test:import:http`; versioned fixtures and explicit API failure handling. No live market data validation. |
+| Web typecheck/build | PASS | `npm run build`; Vite reports existing main bundle >500 kB (about 712 kB minified). |
+| Authorized local Raw data | BLOCKED / not run | `test:local-raw:browser` stopped at required `QS_LOCAL_TDX_*` environment inputs; no local data read. |
+| Tauri native build/runtime | BLOCKED | No host Rust/Cargo or GLib/GTK/WebKit development packages. Rootless Docker setup was stopped after storage exhaustion before package install/build. Web success is not native acceptance. |
+| Current PR head CI | PENDING | Changes have not yet been committed/pushed; PR #119 remains Draft. |

@@ -1,20 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import type { DataCalendar, DataManagementService, DataVersion } from '../services/dataManagement';
 import type { QCService, QualityEvidence, QualityReport } from '../services/qc';
+import {useWorkspaceContext} from './WorkspaceShell';
 
 function shiftDate(value:string,days:number){const date=new Date(`${value}T00:00:00Z`);date.setUTCDate(date.getUTCDate()+days);return date.toISOString().slice(0,10)}
 
 export function DataApiWorkspace({ data, qc, mode, onImport, initialInstrumentId, initialVersion, initialAsOf }: { data: DataManagementService; qc: QCService; mode: 'data'|'qc'; onImport: () => void; initialInstrumentId?: string; initialVersion?: string; initialAsOf?: string }) {
+  const workspace=useWorkspaceContext();
   const [versions, setVersions] = useState<DataVersion[]>([]);
   const [selected, select] = useState('');
   const [evidence, setEvidence] = useState<QualityEvidence|null>(null);
   const [calendars, setCalendars] = useState<DataCalendar[]>([]);
   const [calendarKey, setCalendarKey] = useState('');
-  const [instrumentId, setInstrumentId] = useState(initialInstrumentId||'INS_SYN_00000');
-  const initialDate=(initialAsOf||'2024-01-10T00:00:00Z').slice(0,10);
+  const [instrumentId, setInstrumentId] = useState(initialInstrumentId||workspace.value.instrument_id||'INS_SYN_00000');
+  const initialDate=(initialAsOf||workspace.value.as_of||'2024-01-10T00:00:00Z').slice(0,10);
   const [start, setStart] = useState(()=>shiftDate(initialDate,-2));
   const [end, setEnd] = useState(initialDate);
-  const [asOf, setAsOf] = useState(initialAsOf||'2024-01-10T00:00:00Z');
+  const [asOf, setAsOf] = useState(initialAsOf||workspace.value.as_of||'2024-01-10T00:00:00Z');
   const [report, setReport] = useState<QualityReport|null>(null);
   const [history, setHistory] = useState<Array<{id:string;checked_at:string}>>([]);
   const [error, fail] = useState('');
@@ -23,13 +25,13 @@ export function DataApiWorkspace({ data, qc, mode, onImport, initialInstrumentId
   const keyOfCalendar=(item:DataCalendar)=>`${item.calendar_id}::${item.version}`;
   useEffect(() => {
     const controller = new AbortController(); load(true); fail('');
-    Promise.all([data.versions(controller.signal), data.calendars(controller.signal)]).then(([items, calendarItems]) => { if (!controller.signal.aborted) { setVersions(items); select(items.find(item=>item.version===initialVersion)?.version || items[0]?.version || ''); setEvidence(null); setCalendars(calendarItems); const preferred=calendarItems.find(item=>item.asset_type==='equity')||calendarItems[0]; setCalendarKey(preferred?keyOfCalendar(preferred):''); } })
+    Promise.all([data.versions(controller.signal), data.calendars(controller.signal)]).then(([items, calendarItems]) => { if (!controller.signal.aborted) { setVersions(items); const preferredVersion=initialVersion||workspace.value.data_version;select(items.find(item=>item.version===preferredVersion)?.version || items[0]?.version || ''); setEvidence(null); setCalendars(calendarItems); const preferred=calendarItems.find(item=>item.asset_type==='equity')||calendarItems[0]; setCalendarKey(preferred?keyOfCalendar(preferred):''); } })
       .catch(e => { if (!controller.signal.aborted) fail(String(e)); })
       .finally(() => { if (!controller.signal.aborted) load(false); });
     return () => controller.abort();
-  }, [data, attempt, initialVersion]);
-  useEffect(()=>{if(initialInstrumentId)setInstrumentId(initialInstrumentId);},[initialInstrumentId]);
-  useEffect(()=>{if(initialAsOf){setAsOf(initialAsOf);const date=initialAsOf.slice(0,10);setStart(shiftDate(date,-2));setEnd(date);}},[initialAsOf]);
+  }, [data, attempt, initialVersion, workspace.value.data_version]);
+  useEffect(()=>{const value=initialInstrumentId||workspace.value.instrument_id;if(value)setInstrumentId(value);},[initialInstrumentId,workspace.value.instrument_id]);
+  useEffect(()=>{const value=initialAsOf||workspace.value.as_of;if(value){setAsOf(value);const date=value.slice(0,10);setStart(shiftDate(date,-2));setEnd(date);}},[initialAsOf,workspace.value.as_of]);
   useEffect(() => {
     if (mode !== 'qc' || !selected) { setHistory([]); return; }
     const controller = new AbortController();
@@ -47,7 +49,7 @@ export function DataApiWorkspace({ data, qc, mode, onImport, initialInstrumentId
     const calendar=calendars.find(item=>keyOfCalendar(item)===calendarKey);
     if(!current||!calendar)return;
     load(true);fail('');setReport(null);
-    try { const result=await qc.run({version:current.version,calendar_id:calendar.calendar_id,calendar_version:calendar.version,instrument_id:instrumentId,start,end,as_of:asOf});setReport(result);setHistory(await qc.list(current.version)); }
+    try { const result=await qc.run({version:current.version,calendar_id:calendar.calendar_id,calendar_version:calendar.version,instrument_id:instrumentId,start,end,as_of:asOf});workspace.update({data_version:current.version,instrument_id:instrumentId,as_of:asOf});setReport(result);setHistory(await qc.list(current.version)); }
     catch(e){fail(String(e));}
     finally{load(false);}
   }
@@ -60,7 +62,7 @@ export function DataApiWorkspace({ data, qc, mode, onImport, initialInstrumentId
     {loading && <p role="status">加载中…</p>}
     {error && <p role="alert">{error} <button onClick={() => retry(n => n + 1)}>重试</button></p>}
     {!loading && !error && !versions.length && <p>暂无可用版本</p>}
-    <div className="qc-layout"><aside><h3>数据版本</h3>{versions.map(v => <button key={v.version} className={selected === v.version ? 'selected' : ''} onClick={() => { select(v.version); setEvidence(null); }}>{v.version}<small>{v.quality_status}</small></button>)}</aside>
+    <div className="qc-layout"><aside><h3>数据版本</h3>{versions.map(v => <button key={v.version} className={selected === v.version ? 'selected' : ''} onClick={() => { select(v.version);workspace.update({data_version:v.version}); setEvidence(null); }}>{v.version}<small>{v.quality_status}</small></button>)}</aside>
       <section className="qc-detail"><h3>版本详情</h3>{current && <><p>{current.version}</p><p>来源 {current.source} · 许可 {current.license}</p><p>质量 {current.quality_status} · SYNTHETIC</p>
         {mode === 'qc' && <><button disabled={loading} onClick={() => void inspect()}>读取版本质量元数据</button>{evidence && <details open><summary>版本元数据证据</summary><pre>{JSON.stringify(evidence, null, 2)}</pre></details>}
           <h3>日历质量检查 · 合成验证</h3><p>报告只核查当前合成 Center 版本和已登记日历，未通过或无法判定的状态会原样显示，不构成真实数据准入。</p>

@@ -99,3 +99,28 @@ Research lifecycle checkpoint: factor definitions now persist in the backend SQL
 - Ledger binding follow-up: the audit now fails on saved result instrument, data-version or normalized PIT timestamp mismatch. Targeted audit and Research API tests — 16 passed.
 
 - Ledger malformed-state guard: missing saved mark fields now fail closed instead of producing an audit result. Targeted ledger and Research API tests — 16 passed.
+
+## UI consolidation checkpoint (2026-12-28)
+
+The main Dashboard, Market, Research, Strategy, QC and Data workflows each have one primary navigation entry; `Demo`, `API`, and `Local` are data modes, not parallel navigation destinations. Legacy saved destinations `真实行情` and `数据中心API` normalize to `行情` and `数据中心`. Local mode routes through Market and unsupported workspaces show an explicit mode boundary rather than rendering Demo content. Data Center API mode composes the existing operational task view, Data API/QC workspace, and import preview in one page. Import and QC actions navigate/scroll to the same Data Center entry.
+
+`WorkspaceShell` now provides shared instrument, market, version, PIT/as-of, date range, mode, research run, strategy version, backtest run and task context. Workflow identifiers are persisted in `qs.workspace.context`; active workspace values are JSON persisted and legacy raw values remain readable. Research, Strategy, Factor Research, Data API and Data Operations views update/read the shared context on actual operations. Existing server-side immutable run definitions remain authoritative.
+
+The API Strategy page now also exposes the existing daily backtest panel, preserving the prior saved-run read/replay path inside the single Strategy entry. API workbench and daily panel use the existing backend engine; the browser test explicitly scopes controls to the intended panel.
+
+Current iteration verification:
+- `PFRT_PYTHON=/workspace/quantstudio/.venv/bin/python npm run build` — PASS (TypeScript and Vite); existing 712 kB minified main bundle warning remains.
+- `npm run test:research:http` — PASS; synthetic backend HTTP screening, configuration/run persistence, replay, backtest lifecycle, restart restore and QC path.
+- `npm run test:import:http` — PASS; synthetic `.day`/CSV import, idempotent retry, version/PIT/indicator/fundamental flows and restart.
+- `npm run test:experimental:http` — PASS; Local TDX fixture and blocked research/PIT behavior.
+- `npm run test:security-master:api` — PASS; Dashboard → Market → Research → Strategy → QC identity/version/PIT and error isolation.
+- `npm run test:qc:workspace` — PASS; report execution/history/detail, undetermined evidence and failure isolation.
+- `npm run test:dashboard:api` — PASS; versioned master search, bounded market sample, watchlist persistence and Demo-card isolation.
+- `npm run test:market:service` — PASS; bar aggregation/validation, cancellation and API error isolation.
+- `npm run test:preview:browser` — PASS after explicitly selecting API mode before the unified Data Center route.
+- `node tests/research_service_browser_test.mjs` — PASS; API Research config save/restore, run snapshot/history, failure isolation and Demo-mode route.
+- `npm run test:local-raw:browser` — NOT RUN: required `QS_LOCAL_TDX_RAW_ROOT`, `QS_LOCAL_TDX_SOURCE_ROOT` and `QS_LOCAL_TDX_RAW_VERSION` are unavailable; test stopped at its authorization/input guard before reading data.
+
+Tauri native acceptance remains open. Host lacks Rust/Cargo and GLib/GTK/WebKit development packages. A rootless Docker Rust build environment was attempted once; pulling the full image exhausted available disk, and the slim container setup also reached the host storage limit before apt completed. Temporary images/containers were removed. No native build or runtime result is claimed; do not repeat this route without a higher-storage environment.
+
+PR #119 remains Draft. The current UI integration changes are not yet pushed and therefore have no CI evidence. Continue with diff review, commit and push on the existing branch; retain Draft until six-workspace acceptance and current-head CI evidence are available.

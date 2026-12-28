@@ -198,10 +198,11 @@ try {
   assert.ok(apiRuns.runs.some(x=>x.name==='ResearchService HTTP 合成筛选'&&x.status==='COMPLETED'));
   await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'策略实验室'}).click();
   await page.getByLabel('数据版本').fill(currentVersion);
-  await page.getByLabel('回测标的').fill('INS_SYN_00001');
-  await page.getByRole('button',{name:'运行日线回测'}).click();
+  const dailyBacktest=page.locator('section.indicator-panel').filter({has:page.getByRole('heading',{name:'单标的日线策略研究'})});
+  await dailyBacktest.getByLabel('回测标的').fill('INS_SYN_00001');
+  await dailyBacktest.getByRole('button',{name:'运行日线回测'}).click();
   await page.getByText(/期末权益 .* CNY/).waitFor();
-  await page.getByRole('button',{name:'复现回测'}).click();
+  await dailyBacktest.getByRole('button',{name:'复现回测'}).click();
   await page.getByText('复现完成，账本结果一致').waitFor();
   const strategyRuns=await fetch('http://127.0.0.1:8785/api/v1/backtest-runs',{headers}).then(r=>r.json());
   assert.ok(strategyRuns.runs.length>=4);

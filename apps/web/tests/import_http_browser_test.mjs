@@ -163,7 +163,10 @@ try {
   await page.getByText('数据版本 ' + initialVersion, { exact: false }).waitFor();
   await page.getByText('基准 2024-01-04 复权研究口径', { exact: false }).waitFor();
   assert.match(await page.locator('.indicator-table').innerText(), /2024-01-04[\s\S]*7\.5/);
-  await page.getByLabel('API 集成工作区').selectOption('数据中心API');
+  await page.getByLabel('业务数据模式').selectOption('api');
+  await page.getByLabel('API 集成工作区').selectOption('数据中心');
+  await page.getByRole('heading',{name:'JSON 日线预览'}).waitFor();
+  assert.equal(await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'数据中心'}).count(),1,'import remains inside the single Data Center entry');
   if (!localRoot) {
     const overview=page.getByRole('region',{name:'数据中心总览'});
     await overview.getByText('本地 Raw 数据目录尚未启用').waitFor();
@@ -387,7 +390,8 @@ try {
   await page.getByRole('button', { name: '自选', exact: true }).click();
   assert.equal(await page.locator('.quote-row[data-instrument="INS_SYN_00000"]').count(), 1, 'saved fixed list must render after API and Web restart');
   assert.match(await page.locator('footer').innerText(), new RegExp(receipt.version.slice(0, 12)));
-  await page.getByLabel('API 集成工作区').selectOption('数据中心API');
+  await page.getByLabel('业务数据模式').selectOption('api');
+  await page.getByLabel('API 集成工作区').selectOption('数据中心');
   await page.getByLabel('资产目录').getByText(receipt.version,{exact:true}).waitFor();
   const day = Buffer.alloc(32);
   [20240102,1000,1100,900,1000].forEach((value,index)=>day.writeUInt32LE(value,4*index));
@@ -416,7 +420,8 @@ try {
   }).then(r=>r.json());
   assert.equal(result.rows[0].close,'10.00');
   console.log('PASS: synthetic .day gap publication and query');
-  await page.getByLabel('API 集成工作区').selectOption('数据中心API');
+  await page.getByLabel('业务数据模式').selectOption('api');
+  await page.getByLabel('API 集成工作区').selectOption('数据中心');
   const csv = 'instrument_id,trade_date,open,high,low,close,volume,turnover,available_at,revision\nINS_SYN_00002,2024-01-03,10,11,9,10.50,100,1050,2024-01-03T08:00:00Z,1';
   await page.getByLabel('选择 JSON 文件').setInputFiles({name:'daily.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
   await page.getByRole('button',{name:'校验并预览'}).click();

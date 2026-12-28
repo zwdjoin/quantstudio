@@ -123,7 +123,8 @@ let storageRequests = 0;
   });
 
   await page.goto(url);
-  await page.getByLabel('API 集成工作区').selectOption('数据中心API');
+  await page.getByLabel('业务数据模式').selectOption('api');
+  await page.getByLabel('API 集成工作区').selectOption('数据中心');
   const raw = page.getByLabel('本机原始日线');
   await raw.waitFor();
   assert.equal(directoryRequests,0);

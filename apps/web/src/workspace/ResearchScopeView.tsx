@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {ResearchRunPanel} from './ResearchRunPanel';
+import {useWorkspaceContext} from './WorkspaceShell';
 type Request=(path:string,body?:unknown,method?:string,signal?:AbortSignal)=>Promise<any>;
 const base='/api/v1/experimental/research-scopes';
 function nextDay(d:string) {const x=new Date(d+'T00:00:00Z');return Number.isNaN(x.valueOf())?'':new Date(x.valueOf()+86400000).toISOString().slice(0,10);}
@@ -9,6 +10,7 @@ function inputOf(d:any) {
     price_basis:d.price_basis,pit:d.pit,decision_time:d.decision_time||null,data_version:d.data_version,dependencies:d.dependencies};
 }
 export function ResearchScopeView({request,version,symbol,onEvidence}:{request:Request;version:string;symbol:string;onEvidence:(s:string,v:string)=>void}) {
+  const workspace=useWorkspaceContext();
   const [start,S]=useState('2025-01-01'),[end,E]=useState('2025-12-31');
   const [kind,K]=useState('CUSTOM'),[members,M]=useState(''),[basis,B]=useState('RAW'),[pit,P]=useState(false);
   const [fields,F]=useState('open,high,low,close'),[required,D]=useState(''),[optional,O]=useState('');
@@ -52,13 +54,13 @@ export function ResearchScopeView({request,version,symbol,onEvidence}:{request:R
     try {
       const d=again&&report?{...inputOf(report.definition),data_version:version}:exact||definition();
       const out=await request(base+'/evaluate',{definition:d,persist,previous:persist?(again?snapshot||previous||null:previous||null):null},'POST');
-      R(out.report);N(out.snapshot?.snapshot_id||'');if(persist){J(out.snapshot.snapshot_id);await refresh();}
+      R(out.report);N(out.snapshot?.snapshot_id||'');if(persist){J(out.snapshot.snapshot_id);workspace.update({research_run_id:out.snapshot.snapshot_id,data_version:out.report.definition.data_version,instrument_id:symbol||null,as_of:out.report.definition.decision_time||workspace.value.as_of});await refresh();}
     }catch(e){Q(String(e));}finally{L(false);}
   }
   async function open(id:string) {
     if(!id)return;
     L(true);Q('');C(null);
-    try {const s=await request(base+'/snapshots/'+id);R(s.report);N(id);J(id);
+    try {const s=await request(base+'/snapshots/'+id);R(s.report);N(id);J(id);workspace.update({research_run_id:id,data_version:s.report.definition.data_version,instrument_id:s.report.definition.universe.members[0]?.symbol||null,as_of:s.report.definition.decision_time||workspace.value.as_of});
       load(s.report.definition);A(inputOf(s.report.definition));}
     catch(e){Q(String(e));}finally{L(false);}
   }

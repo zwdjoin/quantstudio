@@ -32,11 +32,13 @@ try{
  assert.equal((await context.request.get(api+'/api/v1/data-operations',{headers:{Origin:web}})).status(),401);
  assert.equal((await context.request.post(api+'/session',{headers:{Origin:web},data:{enrollment_code:code}})).status(),200);
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
- await page.goto(web);await page.getByRole('button',{name:'真实行情',exact:false}).first().click();
+ await page.goto(web);assert.equal(await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'真实行情'}).count(),0,'Local is a data mode, not a separate workspace');await page.getByLabel('业务数据模式').selectOption('local');await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'行情'}).click();
  await page.getByLabel('真实实验日 K 线').waitFor();
+ await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'研究中心'}).click();await page.getByRole('heading',{name:'研究中心暂不支持此模式'}).waitFor();await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'行情'}).click();await page.getByLabel('真实实验日 K 线').waitFor();
  const versions=page.getByLabel('真实数据版本');
  const opts=await versions.locator('option').evaluateAll(xs=>xs.map(x=>x.value));assert.equal(opts.length,2);
  await versions.selectOption(opts[1]);await page.getByLabel('真实实验日 K 线').waitFor();
+ await page.reload();assert.equal(await page.getByLabel('业务数据模式').inputValue(),'local');await page.getByLabel('真实实验日 K 线').waitFor();assert.equal(await page.locator('.workspace-shell').getAttribute('data-data-mode'),'local');assert.equal(await page.locator('.workspace-shell').getAttribute('data-instrument-id'),'');
  await versions.selectOption(opts[0]);await page.getByLabel('真实实验成交额').waitFor();
  const securities=page.getByLabel('真实证券',{exact:true});
  const symbols=await securities.locator('option').evaluateAll(xs=>xs.map(x=>x.value));assert.equal(symbols.length,5);
