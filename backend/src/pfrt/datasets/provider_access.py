@@ -270,7 +270,7 @@ def set_provider_enabled(path,source,enabled):
         db.execute('CREATE TABLE IF NOT EXISTS provider_settings(provider TEXT PRIMARY KEY,enabled INTEGER NOT NULL)')
         db.execute('INSERT OR REPLACE INTO provider_settings VALUES(?,?)',(source,int(enabled)))
         db.execute('INSERT INTO provider_access_events VALUES(?,?,?,?,?,?)',
-                   (datetime.now(timezone.utc).isoformat(),source,'SET_ENABLED',
+                   (datetime.now(timezone.utc).isoformat(),source,'SETTINGS','SET_ENABLED',
                     'ENABLED' if enabled else 'DISABLED',0))
 
 
