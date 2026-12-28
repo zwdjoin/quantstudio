@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import re
 import math
+import os
+import stat
 import threading
 import time
 
@@ -81,20 +83,38 @@ class ProviderAccess:
         raise RuntimeError('PROVIDER_PAGE_LIMIT')
 
 
-def load_local_providers(path):
-    """Load trusted operator configuration; never accept this document over HTTP."""
+def _read_private_provider_config(path):
+    """Read a private operator config without following links or accepting group access."""
     import json
-    from pathlib import Path
+    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    try:
+        info=os.fstat(fd)
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid!=os.getuid()
+                or stat.S_IMODE(info.st_mode)&0o077 or info.st_size>1024*1024):
+            raise PermissionError('PRIVATE_PROVIDER_CONFIG_REQUIRED')
+        with os.fdopen(fd,'r',encoding='utf-8') as stream:
+            fd=None
+            return json.load(stream)
+    finally:
+        if fd is not None:os.close(fd)
+
+
+def load_local_providers(path, *, credentials=None):
+    """Load trusted operator config; secrets are resolved separately by alias at runtime."""
     from .local_tabular import CsvProvider, SqliteProvider
     from .official_calendar_provider import OfficialCalendarPlanProvider
     from .provider import Authorization
+    from .provider_management import CredentialReferences
     from .registry import ProviderRegistry
-    config=json.loads(Path(path).read_text(encoding='utf-8'))
+    config=_read_private_provider_config(path)
     if not isinstance(config,dict) or set(config)!={'providers','usage_evidence'}:
+        raise ValueError('PROVIDER_CONFIG')
+    if not isinstance(config['providers'],list) or not isinstance(config['usage_evidence'],list):
         raise ValueError('PROVIDER_CONFIG')
     policy=UsagePolicy(UsageEvidence(**entry) for entry in config['usage_evidence'])
     registry=ProviderRegistry(synthetic=False)
     entries={}
+    credentials=credentials or CredentialReferences()
     for entry in config['providers']:
         if not isinstance(entry,dict) or entry.get('type') not in ('CSV','SQLITE','EXCHANGE_CALENDAR_PLAN','TUSHARE_DAILY'):
             raise ValueError('PROVIDER_CONFIG')
@@ -114,7 +134,7 @@ def load_local_providers(path):
             from .tushare_daily import TushareDailyProvider
             if (dataset,frequency)!=('daily','1d'):raise ValueError('PROVIDER_SOURCE_SCOPE')
             provider=TushareDailyProvider(authorization,entry['credential_ref'],entry['instruments'],
-                requests_per_minute=entry['requests_per_minute'])
+                credentials=credentials,requests_per_minute=entry['requests_per_minute'])
         elif entry['type']=='EXCHANGE_CALENDAR_PLAN':
             if (dataset,frequency)!=('calendar_plan','1d'):raise ValueError('PROVIDER_SOURCE_SCOPE')
             provider=OfficialCalendarPlanProvider(authorization)
@@ -170,7 +190,6 @@ def check_provider(catalog,source,enabled=lambda source:True):
                 validate_table(db)
         elif entries[source][0]!='EXCHANGE_CALENDAR_PLAN':
             import csv
-            import os
             with os.fdopen(os.open(provider.path,os.O_RDONLY|os.O_NOFOLLOW),encoding='utf-8-sig',newline='') as f:
                 fields=next(csv.reader(f),[])
             if not {'trade_date','instrument_id'}<=set(fields):raise ValueError('SOURCE_SCHEMA')
@@ -251,7 +270,7 @@ def set_provider_enabled(path,source,enabled):
         db.execute('CREATE TABLE IF NOT EXISTS provider_settings(provider TEXT PRIMARY KEY,enabled INTEGER NOT NULL)')
         db.execute('INSERT OR REPLACE INTO provider_settings VALUES(?,?)',(source,int(enabled)))
         db.execute('INSERT INTO provider_access_events VALUES(?,?,?,?,?,?)',
-                   (datetime.now(timezone.utc).isoformat(),source,'SETTINGS','SET_ENABLED',
+                   (datetime.now(timezone.utc).isoformat(),source,'SET_ENABLED',
                     'ENABLED' if enabled else 'DISABLED',0))
 
 
