@@ -191,3 +191,4 @@ Native acceptance is verified by CI run `52231569586` on commit `6af3d3a05dbf584
 - Added a Playwright Test runner, stable shell/navigation/mode selectors, deterministic API fixtures, per-test browser/HTTP diagnostics, failure screenshots/traces, six-workspace smoke coverage, API failure recovery, narrow viewport checks, and reload restoration.
 - Fixed Research/Strategy/QC primary navigation active-state mapping after a browser reload test exposed the missing active indication.
 - Local evidence and the remaining native CI gate are in `docs/quality/ui-smoke/UI_SMOKE_ACCEPTANCE.md`.
+- First PR CI (`52271951761`, Head `410cd16549df89d56787690e3d09b351dd1fb8d1`) failed before test bodies because the core-only browser install omitted Playwright Test's headless shell. The workflow now installs Chromium via the Test runner CLI; rerun and native Tauri result remain pending.
