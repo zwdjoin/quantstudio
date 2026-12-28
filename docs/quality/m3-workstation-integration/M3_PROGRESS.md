@@ -15,6 +15,7 @@
 - Backtest result checkpoint: the existing engine supplies a daily equity curve and fills but no summary metrics. API Strategy UI now derives interval return and peak-to-trough drawdown from that engine curve only when every mark is known; incomplete valuations render as unavailable. No engine or gate behavior changed.
 - QC calendar checkpoint: calendar selection now keys on both calendar ID and immutable calendar version. The executed report displays the selected calendar version; a same-ID/two-version browser fixture verifies request and report preserve the selected version.
 - Dashboard failure checkpoint: individual API daily-bar sample failures now remain visible per security while other successfully loaded samples and master search remain available; the sample is counted as unknown for breadth and never replaced with Demo data.
+- Dashboard provenance checkpoint: API overview displays both security-master receipt time and market-sample receipt time, plus source and per-security failure count.
 - Data lineage checkpoint: Data Operations now exposes a read-only, path-free Raw version lineage endpoint over its already authorized Raw Catalog. The UI shows Manifest/import provenance and preserves `pit_eligible=false`; the general Data Center route can remain disabled independently.
 
 ## Workspace status
@@ -47,6 +48,7 @@ Cloud runs will use only fixed synthetic fixtures. No local TDX records, derived
 - `npm run test:security-master:api` — passed with synthetic API backtest fixture; validates Research → Strategy ID/version handoff, equity-curve interval return/drawdown display, then Strategy → QC context.
 - `npm run test:qc:workspace` and `node tests/data_qc_contract_test.mjs` — passed with two versions of one calendar ID; selected calendar version is retained by the QC request/report.
 - `npm run test:dashboard:api` — passed with an injected 503 for one security's daily bars; the other sample still renders, the failure is visible, and Demo market cards remain absent.
+- `npm run build` and `npm run test:dashboard:api` — passed after adding separate master and market receipt timestamps.
 - `npm run test:experimental:http` — passed against the real synthetic API/Worker fixture; opened Raw Manifest lineage and asserted PIT remains ineligible.
 - `env TMPDIR=/dev/shm PYTHONPATH=backend/tests/market:backend/tests/center .venv/bin/python -m pytest backend/tests/acceptance/test_m21_data_operations.py -q` — 10 passed (existing worker/Raw operations regression module).
 - `npm run test:qc:workspace` and `node tests/data_qc_contract_test.mjs` — passed; report lifecycle/history/detail, explicit UNDETERMINED evidence and API error isolation.

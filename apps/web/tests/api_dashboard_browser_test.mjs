@@ -21,6 +21,7 @@ try{
  await page.getByLabel('业务数据模式').selectOption('api');
  await page.getByRole('heading',{name:'版本化市场快照'}).waitFor();
  await page.getByText(/按最多 20 条当前版本证券样本/).waitFor();
+ await page.getByText(/行情数据接收/).waitFor();
  assert.ok(barCalls>=2,'Dashboard should load bars from API for bounded master sample');
  await page.getByText('行情失败样本 1').waitFor();
  await page.getByText('行情读取失败').waitFor();
