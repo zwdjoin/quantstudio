@@ -16,6 +16,7 @@ market-providers = ["akshare>=1.20.97; python_full_version >= '3.11.5'", "baosto
 
 [project.scripts]
 pfrt-service = "pfrt.__main__:main"
+quantstudio-market-service = "pfrt.market.serve:main"
 quantstudio-data = "pfrt.data_operations:main"
 
 [tool.setuptools.packages.find]
