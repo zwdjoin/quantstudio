@@ -67,3 +67,7 @@
 ### M2.4.3-A 实施检查点
 
 [审计、设计与只读扫描验收](../../quality/data-ingestion-m24/M243A-AUDIT-DESIGN.md)覆盖 TDX 变化发现和计划预览。后续 B/C 继续复用现有 Worker 和发布栅栏，加入持久计划、执行时复核及恢复验收。
+
+### M2.4.3-B/C 实施检查点
+
+计划持久化、认证操作、现有队列执行及发布前校验已接入。验收与迁移边界见 [M2.4.3 审计与检查点](../../quality/data-ingestion-m24/M243A-AUDIT-DESIGN.md)。

@@ -19,6 +19,17 @@ def main():
     scan = commands.add_parser("scan", help="Read-only TDX change discovery")
     scan.add_argument("--details", action="store_true", help="Include private file identifiers and fingerprints")
     commands.add_parser("gaps")
+    p = commands.add_parser("scan-task")
+    p.add_argument("--key", required=True)
+    p = commands.add_parser("plan-show")
+    p.add_argument("plan_id")
+    p.add_argument("--offset", type=int, default=0)
+    p.add_argument("--limit", type=int, default=100)
+    p = commands.add_parser("plan-execute")
+    p.add_argument("plan_id")
+    p.add_argument("--allow-historical", action="store_true")
+    p = commands.add_parser("plan-cancel")
+    p.add_argument("plan_id")
     for name in ("sync", "quality", "backup", "restore", "activate"):
         p = commands.add_parser(name)
         p.add_argument("--key", required=True, help="Stable idempotency key for this request")
@@ -49,6 +60,18 @@ def main():
             from pfrt.datasets.tdx_scan import scan_tdx, public_scan
             plan = scan_tdx(config["source"], config["raw_root"], authorize=lambda: authorize(config))
             result = public_scan(plan, details=args.details)
+        elif args.command in ("plan-show", "plan-cancel"):
+            from pfrt.datasets.scan_plans import ScanPlans
+            plans = ScanPlans(ops.queue)
+            result = (plans.get(args.plan_id, offset=args.offset, limit=args.limit)
+                      if args.command == "plan-show" else {"cancelled":plans.cancel(args.plan_id)})
+        elif args.command == "scan-task":
+            task, created = ops.enqueue("OPS_SCAN", {}, args.key)
+            result = {"task":task, "created":created}
+        elif args.command == "plan-execute":
+            task, created = ops.enqueue("OPS_PLAN_EXECUTE",
+                {"plan_id":args.plan_id, "allow_historical":args.allow_historical}, "plan-"+args.plan_id)
+            result = {"task":task, "created":created}
         elif args.command == "plan":
             authorize(config)
             result = public_plan(plan_incremental(config["source"], config["raw_root"]))

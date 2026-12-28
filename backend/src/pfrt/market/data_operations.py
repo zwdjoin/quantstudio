@@ -15,6 +15,10 @@ class TaskBody(StrictBody):
     key: str = Field(min_length=1, max_length=96, pattern=r"^[A-Za-z0-9_-]+$")
 
 
+class PlanExecuteBody(StrictBody):
+    allow_historical: bool = Field(default=False, strict=True)
+
+
 class ScheduleBody(StrictBody):
     time: str
     zone: str
@@ -52,6 +56,44 @@ def install(app, work, config_path=None):
         def run():
             task, created = ops.enqueue(body.kind, body.payload, body.key)
             return {"task_id": task["task_id"], "state": task["state"], "created": created}
+        return await call(run)
+
+    @app.get("/api/v1/data-operations/plans/{plan_id}")
+    async def plan_detail(plan_id:str, offset:int=0, limit:int=100):
+        def read():
+            from pfrt.datasets.scan_plans import ScanPlans
+            authorize(ops.config)
+            try:
+                return ScanPlans(ops.queue).get(plan_id, offset=offset, limit=limit)
+            except KeyError:
+                raise HTTPException(404, "PLAN_NOT_FOUND") from None
+            except ValueError:
+                raise HTTPException(422, "PLAN_QUERY_INVALID") from None
+        return await call(read)
+
+    @app.post("/api/v1/data-operations/plans/{plan_id}/execute")
+    async def plan_execute(plan_id:str, body:PlanExecuteBody):
+        def run():
+            try:
+                task, created = ops.enqueue("OPS_PLAN_EXECUTE",
+                    {"plan_id":plan_id, "allow_historical":body.allow_historical}, "plan-"+plan_id)
+            except KeyError:
+                raise HTTPException(404, "PLAN_NOT_FOUND") from None
+            except ValueError:
+                raise HTTPException(422, "PLAN_INVALID") from None
+            return {"task_id":task["task_id"], "state":task["state"], "created":created}
+        return await call(run)
+
+    @app.post("/api/v1/data-operations/plans/{plan_id}/cancel")
+    async def plan_cancel(plan_id:str):
+        def run():
+            from pfrt.datasets.scan_plans import ScanPlans
+            try:
+                return {"cancelled":ScanPlans(ops.queue).cancel(plan_id)}
+            except KeyError:
+                raise HTTPException(404, "PLAN_NOT_FOUND") from None
+            except ValueError:
+                raise HTTPException(422, "PLAN_INVALID") from None
         return await call(run)
 
     @app.post("/api/v1/data-operations/tasks/{task_id}/{action}")

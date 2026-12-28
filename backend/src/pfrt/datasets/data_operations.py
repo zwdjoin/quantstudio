@@ -25,7 +25,7 @@ from .tdx_real import read_raw_symbol, verify_original
 from .update_handler import LocalDayUpdateHandler, LocalActivationHandler
 
 UTC = timezone.utc
-KINDS = frozenset({"OPS_SYNC", "LOCAL_QUALITY", "LOCAL_ACTIVATE", "LOCAL_BACKUP", "LOCAL_RESTORE"})
+KINDS = frozenset({"OPS_SCAN", "OPS_PLAN_EXECUTE", "OPS_SYNC", "LOCAL_QUALITY", "LOCAL_ACTIVATE", "LOCAL_BACKUP", "LOCAL_RESTORE"})
 GAP_REQUIREMENTS = {
     "IDENTITY": "Historical identity and effective-date evidence",
     "CALENDAR": "Exchange calendar with date coverage and revisions",
@@ -73,6 +73,17 @@ def authorize(config):
         if not manager.allowed("tdx-local"):
             raise PermissionError("PROVIDER_DISABLED")
     return require_raw(load_scoped_registry(config["raw_grant"], config["source"]))
+
+
+def require_source_enabled(config):
+    """Read the queue's source switch without opening a write transaction."""
+    path = config["queue"]
+    if not path.exists():
+        return
+    with closing(sqlite3.connect(path.as_uri()+"?mode=ro", uri=True)) as db:
+        row = db.execute("SELECT accept_new_tasks FROM source_settings WHERE source_id='tdx-local'").fetchone()
+    if row and not row[0]:
+        raise PermissionError("SOURCE_DISABLED")
 
 
 def active_manifest(root):
@@ -173,8 +184,10 @@ def public_plan(plan):
 
 
 class SyncHandler:
-    def __init__(self, config):
+    def __init__(self, config, *, expected_plan=None, plan_permission=None):
         self.config = config
+        self.expected_plan = expected_plan
+        self.plan_permission = plan_permission
 
     def execute(self, request, context):
         if request != {}:
@@ -184,7 +197,10 @@ class SyncHandler:
         if not TaskQueue(c["queue"]).source_settings()["accept_new_tasks"]:
             return ExecutionResult("failed", code="SOURCE_DISABLED", retryable=False)
         def permission():
+            require_source_enabled(c)
             authorize(c)
+            if self.plan_permission:
+                self.plan_permission()
         try:
             permission()
         except PermissionError:
@@ -212,12 +228,16 @@ class SyncHandler:
             return ExecutionResult("succeeded", dict(operation="REPLAY_VERIFIED", version=prior,
                 independently_checked_files=len(published["hashes"]), verification="PASS", standard_allowed=False))
         plan = plan_incremental(c["source"], c["raw_root"], check=check)
+        if self.expected_plan and (plan["previous_version"] != self.expected_plan["baseline"]
+                or plan["source_fingerprint"] != self.expected_plan["source_fingerprint"]):
+            raise ValueError("PLAN_SOURCE_CHANGED")
         if plan["removed"] or plan["errors"] != plan["previous_rejected"]:
             return ExecutionResult("failed", code="SOURCE_REQUIRES_REVIEW", retryable=False)
         if not plan["added"] and not plan["changed"] and plan["previous_version"]:
             return ExecutionResult("succeeded", dict(operation="NO_CHANGE", **public_plan(plan)))
         result = LocalDayUpdateHandler(c["source"], c["raw_root"], authorize=permission,
-            expected_source_fingerprint=plan["source_fingerprint"]).execute(
+            expected_source_fingerprint=plan["source_fingerprint"],
+            expected_active_version=self.expected_plan["baseline"] if self.expected_plan else "UNSET").execute(
             {"mode":"incremental"}, context)
         if result.status != "succeeded":
             return result
@@ -346,7 +366,9 @@ def make_worker(config, queue, *, max_runtime_seconds=3600):
         kinds = {r[0] for r in db.execute("SELECT DISTINCT kind FROM tasks WHERE state IN ('queued','running','paused')")}
     if kinds - KINDS:
         raise ValueError("OPERATIONS_QUEUE_MUST_BE_DEDICATED")
-    handlers = {"OPS_SYNC":SyncHandler(config), "LOCAL_QUALITY":QualityHandler(config),
+    from .scan_plans import ScanHandler, PlannedSyncHandler
+    handlers = {"OPS_SCAN":ScanHandler(config), "OPS_PLAN_EXECUTE":PlannedSyncHandler(config),
+                "OPS_SYNC":SyncHandler(config), "LOCAL_QUALITY":QualityHandler(config),
                 "LOCAL_ACTIVATE":LocalActivationHandler(config["raw_root"], permission)}
     if config.get("backup_root"):
         handlers["LOCAL_BACKUP"] = AuthorizedBackup(config)
@@ -454,8 +476,15 @@ class Operations:
         if not isinstance(payload, dict):
             raise ValueError("OPS_PAYLOAD")
         version = lambda v: isinstance(v, str) and re.fullmatch(r"[a-f0-9]{64}", v)
-        if kind in ("OPS_SYNC", "LOCAL_BACKUP") and payload:
+        if kind in ("OPS_SYNC", "OPS_SCAN", "LOCAL_BACKUP") and payload:
             raise ValueError("OPS_PAYLOAD")
+        if kind == "OPS_PLAN_EXECUTE":
+            from .scan_plans import ScanPlans
+            if set(payload) != {"plan_id", "allow_historical"}:
+                raise ValueError("OPS_PAYLOAD")
+            ScanPlans(self.queue).execution_spec(payload["plan_id"], payload["allow_historical"])
+            if key != "plan-" + payload["plan_id"]:
+                raise ValueError("PLAN_IDEMPOTENCY_KEY")
         if kind == "LOCAL_QUALITY" and (set(payload) - {"version"} or
                 "version" in payload and not version(payload["version"])):
             raise ValueError("OPS_PAYLOAD")
@@ -465,7 +494,7 @@ class Operations:
         if kind == "LOCAL_RESTORE" and (set(payload) != {"backup_id"} or
                 not isinstance(payload["backup_id"], str) or not re.fullmatch(r"[a-f0-9]{32}", payload["backup_id"])):
             raise ValueError("OPS_PAYLOAD")
-        if kind == "OPS_SYNC":
+        if kind in ("OPS_SYNC", "OPS_SCAN", "OPS_PLAN_EXECUTE"):
             if not self.queue.source_settings()["accept_new_tasks"]:
                 raise PermissionError("SOURCE_DISABLED")
             authorize(self.config)
@@ -536,6 +565,9 @@ class Operations:
                    "cancel":self.queue.cancel, "retry":self.queue.retry}
         if action not in methods:
             raise ValueError("OPS_ACTION")
-        if action in ("resume", "retry") and task["kind"] in ("OPS_SYNC", "LOCAL_ACTIVATE"):
+        if action in ("resume", "retry") and task["kind"] in ("OPS_SYNC", "OPS_SCAN", "OPS_PLAN_EXECUTE", "LOCAL_ACTIVATE"):
             authorize(self.config)
+            if task["kind"] == "OPS_PLAN_EXECUTE":
+                from .scan_plans import ScanPlans
+                ScanPlans(self.queue).execution_spec(task["payload"]["plan_id"], task["payload"]["allow_historical"])
         return methods[action](task_id)
