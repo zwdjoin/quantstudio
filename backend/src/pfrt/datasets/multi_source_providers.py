@@ -302,7 +302,7 @@ class XueqiuDailyProvider(_RemoteBase):
 
 
 class AKShareDailyProvider(_RemoteBase):
-    """AKShare stock_zh_a_hist wrapper; AKShare and upstream terms remain separate."""
+    """AKShare stock_zh_a_hist_sina wrapper; AKShare and Sina remain one upstream."""
     source_name = "AKSHARE"
 
     def __init__(self, authorization, instruments, *, client=None, requests_per_minute=10):
