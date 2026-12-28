@@ -20,7 +20,7 @@ import time
 from .registry import ProviderAccessDenied, ProviderRateLimited, ProviderTransportError
 
 MAX_RESPONSE = 8 * 1024 * 1024
-IDENTITY = re.compile(r"(?:XSHG|XSHE|XBSE):[0-9]{6}\\Z")
+IDENTITY = re.compile(r"(?:XSHG|XSHE|XBSE):[0-9]{6}\Z")
 
 
 class AdapterUnavailable(ProviderTransportError):
@@ -111,7 +111,7 @@ class _RemoteBase:
             raise ValueError("PROVIDER_INSTRUMENT_MAP")
         for key, value in instruments.items():
             _identity(key)
-            if not isinstance(value, str) or not value or len(value) > 32:
+            if not isinstance(value, str) or not re.fullmatch(r"[0-9]{6}", value):
                 raise ValueError("PROVIDER_INSTRUMENT_MAP")
         self.authorization = authorization
         self.instruments = dict(instruments)
@@ -161,7 +161,9 @@ class EastmoneyDailyProvider(_RemoteBase):
 
     def fetch_page(self, request):
         instrument, code, start, end = self._request(request)
-        if instrument.startswith("XBSE:"):\n            raise ValueError("EASTMONEY_MARKET_UNSUPPORTED")\n        market = "1" if instrument.startswith("XSHG:") else "0"
+        if instrument.startswith("XBSE:"):
+            raise ValueError("EASTMONEY_MARKET_UNSUPPORTED")
+        market = "1" if instrument.startswith("XSHG:") else "0"
         params = urlencode({
             "secid": market + "." + code, "fields1": "f1,f2,f3,f4,f5,f6",
             "fields2": "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61",
@@ -197,7 +199,9 @@ class SinaDailyProvider(_RemoteBase):
 
     def fetch_page(self, request):
         instrument, code, start, end = self._request(request)
-        if instrument.startswith("XBSE:"):\n            raise ValueError("SINA_MARKET_UNSUPPORTED")\n        symbol = ("sh" if instrument.startswith("XSHG:") else "sz") + code
+        if instrument.startswith("XBSE:"):
+            raise ValueError("SINA_MARKET_UNSUPPORTED")
+        symbol = ("sh" if instrument.startswith("XSHG:") else "sz") + code
         params = urlencode({"symbol": symbol, "scale": "240", "ma": "no",
                             "datalen": str(request.batch_size)})
         url = "https://quotes.sina.cn/cn/api/json_v2.php/CN_MarketData.getKLineData?" + params
@@ -291,7 +295,9 @@ class AKShareDailyProvider(_RemoteBase):
             rows.append(_bar(self.authorization.provider_id, self.authorization.license_id,
                 instrument, row.get("日期"), row.get("开盘"), row.get("最高"), row.get("最低"),
                 row.get("收盘"), row.get("成交量"), row.get("成交额"),
-                volume_unit="hands", response_hash=None))\n            rows[-1]["upstream_source"] = "eastmoney"\n            rows[-1]["source_independence"] = "NOT_INDEPENDENT_AKSHARE_WRAPPER"
+                volume_unit="hands", response_hash=None))
+            rows[-1]["upstream_source"] = "eastmoney"
+            rows[-1]["source_independence"] = "NOT_INDEPENDENT_AKSHARE_WRAPPER"
         return self._finish(rows, request)
 
 
@@ -310,7 +316,9 @@ class BaoStockDailyProvider(_RemoteBase):
 
     def fetch_page(self, request):
         instrument, code, start, end = self._request(request)
-        if instrument.startswith("XBSE:"):\n            raise ValueError("BAOSTOCK_MARKET_UNSUPPORTED")\n        market = "sh" if instrument.startswith("XSHG:") else "sz"
+        if instrument.startswith("XBSE:"):
+            raise ValueError("BAOSTOCK_MARKET_UNSUPPORTED")
+        market = "sh" if instrument.startswith("XSHG:") else "sz"
         client = self.client or importlib.import_module("baostock")
         self._wait()
         login = client.login()
