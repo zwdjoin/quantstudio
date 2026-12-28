@@ -58,7 +58,11 @@ def main():
             result = ops.status()
         elif args.command == "scan":
             from pfrt.datasets.tdx_scan import scan_tdx, public_scan
-            plan = scan_tdx(config["source"], config["raw_root"], authorize=lambda: authorize(config))
+            from pfrt.datasets.data_operations import require_source_enabled
+            def permission():
+                require_source_enabled(config)
+                authorize(config)
+            plan = scan_tdx(config["source"], config["raw_root"], authorize=permission)
             result = public_scan(plan, details=args.details)
         elif args.command in ("plan-show", "plan-cancel"):
             from pfrt.datasets.scan_plans import ScanPlans
