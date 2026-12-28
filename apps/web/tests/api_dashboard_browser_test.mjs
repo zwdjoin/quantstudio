@@ -12,6 +12,7 @@ await page.route('http://127.0.0.1:8785/api/v1/**',async route=>{
  if(path.endsWith('/preferences')){if(request.method()==='PUT'){const body=JSON.parse(request.postData());prefs={revision:prefs.revision+1,workspace:body.workspace};return route.fulfill({json:prefs,headers})}return route.fulfill({json:prefs,headers})}
  if(path.endsWith('/master')){search=url.searchParams.get('search')||'';const rows=search?records.filter(row=>row.aliases[0].code.includes(search)||row.aliases[0].name.includes(search)):records;return route.fulfill({json:{version,rows,total_count:rows.length,has_more:false,completeness:'COMPLETE'},headers})}
  if(path.endsWith('/bars')){barCalls++;const body=JSON.parse(request.postData());if(body.instrument_id===ids[1])return route.fulfill({status:503,json:{code:'SAMPLE_UNAVAILABLE'},headers});const dates=[body.start,body.end].filter((date,index,array)=>index===0||date!==array[0]);const rows=dates.map((trade_date,index)=>({instrument_id:body.instrument_id,period:'1d',trade_date,open:index?'11':'10',high:'12',low:'9',close:index?'11':'10',volume:'100',turnover:'1000',status:'TRADING',source:'synthetic-m11',currency:'CNY',quality:'VALID',event_time:trade_date+'T07:00:00Z',available_at:'2024-01-10T00:00:00Z',revision:1}));return route.fulfill({json:{version,source:'synthetic-m11',quality:'VALIDATED_SYNTHETIC',synthetic:true,as_of:body.as_of,price_view:body.price_view,rows,returned_count:rows.length,completeness:'COMPLETE'},headers})}
+ if(path.endsWith('/data-operations'))return route.fulfill({json:{enabled:true,tasks:[{task_id:'task-fixture',state:'queued'}],assets:{datasets:[{version:'b'.repeat(64),quality:{status:'VALIDATED_SYNTHETIC'}}]},scheduling:{workers:[{recent:true}]}},headers});
  if(path.endsWith('/calendar'))return route.fulfill({json:{version,sessions:{}},headers});
  return route.fulfill({status:404,json:{detail:'NOT_FOUND'},headers});
 });
@@ -22,6 +23,7 @@ try{
  await page.getByRole('heading',{name:'版本化市场快照'}).waitFor();
  await page.getByText(/按最多 20 条当前版本证券样本/).waitFor();
  await page.getByText(/行情数据接收/).waitFor();
+ await page.getByText('Worker 在线',{exact:true}).waitFor(); await page.getByText(/任务 1 · 活动 1 · 失败 0/).waitFor();
  assert.ok(barCalls>=2,'Dashboard should load bars from API for bounded master sample');
  await page.getByText('行情失败样本 1').waitFor();
  await page.getByText('行情读取失败').waitFor();

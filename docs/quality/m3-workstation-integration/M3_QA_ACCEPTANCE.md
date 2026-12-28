@@ -30,3 +30,5 @@ Research factor panel is now accessible in both API Research and Strategy worksp
 Latest integration checkpoint: API Research now mounts the existing FactorResearchView alongside screening/history. npm run build, npm run test:security-master:api, and PFRT_PYTHON=/workspace/quantstudio/.venv/bin/python npm run test:experimental:http passed; factor outcomes remain explicitly synthetic and ineligible.
 
 The factor panel loads the existing strategy declaration catalog on entry and labels factor definitions as stateless because no persisted factor catalog API exists. The UI no longer implies factor definitions are saved. Build, security-master API browser and experimental HTTP browser passed with synthetic fixtures.
+
+Dashboard now shows existing Data Operations Worker/task/current-version quality state and handles disabled/error responses explicitly. Build, API Dashboard browser, and security-master cross-workspace browser passed using synthetic fixtures.
