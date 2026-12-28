@@ -1,21 +1,22 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 
 type Request=(path:string,body?:unknown,method?:string,signal?:AbortSignal)=>Promise<any>;
 const base='/api/v1/data-operations';
 
 export function DataOperationsView({request,onOpenResearch,onTask}:{request:Request,onOpenResearch:()=>void,onTask?:(taskId:string)=>void}) {
-  const [data,D]=useState<any>(null),[error,E]=useState(''),[busy,B]=useState(false);
+  const [data,D]=useState<any>(null),[error,E]=useState(''),[busy,B]=useState(false),[loading,Loading]=useState(true),[reload,Reload]=useState(0);
+  const loadGeneration=useRef(0);
   const [time,T]=useState('16:30'),[zone,Z]=useState('Asia/Shanghai'),[backup,I]=useState('');
   const [expanded,X]=useState('');
   const [detail,Detail]=useState<any>(null),[previous,Previous]=useState(''),[manifest,Manifest]=useState<any>(null);
   const [schema,Schema]=useState<any>(null),[schemaKind,SchemaKind]=useState('compare-raw');
-  async function refresh(){const value=await request(base);D(value);}
+  async function refresh(){const generation=++loadGeneration.current;Loading(true);E('');try{const value=await request(base);if(generation===loadGeneration.current)D(value);}catch(e){if(generation===loadGeneration.current){D(null);E(String(e));}}finally{if(generation===loadGeneration.current)Loading(false)}}
   useEffect(()=>{
     let live=true;
-    const load=()=>request(base).then(v=>{if(live)D(v)}).catch(e=>{if(live)E(String(e))});
+    const load=()=>{const generation=++loadGeneration.current;Loading(true);void request(base).then(v=>{if(live&&generation===loadGeneration.current){D(v);E('')}}).catch(e=>{if(live&&generation===loadGeneration.current){D(null);E(String(e))}}).finally(()=>{if(live&&generation===loadGeneration.current)Loading(false)})};
     void load();const timer=setInterval(load,15000);
-    return ()=>{live=false;clearInterval(timer)};
-  },[request]);
+    return ()=>{live=false;loadGeneration.current++;clearInterval(timer)};
+  },[request,reload]);
   async function post(path:string,body:unknown){
     B(true);E('');
     try{const result=await request(base+path,body,'POST');const id=result?.task_id||result?.id||result?.task?.task_id;if(typeof id==='string')onTask?.(id);await refresh()}catch(e){E(String(e))}finally{B(false)}
@@ -31,7 +32,10 @@ export function DataOperationsView({request,onOpenResearch,onTask}:{request:Requ
     try{Manifest(await request(base+'/versions/'+encodeURIComponent(version)+'/lineage'))}catch(e){E(String(e))}finally{B(false)}
   }
   if(!data?.enabled)return <section aria-label="数据运营"><h2>数据运营</h2>
-    <p>{data?'运营服务未配置。请在本机启动已授权的运营程序。':'运营状态加载中'}</p>{error&&<p role="alert">{error}</p>}</section>;
+    {loading&&!data&&<p role="status">正在读取数据运营状态…</p>}
+    {error&&!loading&&<div><p role="alert">数据运营状态读取失败：{error}</p><button onClick={()=>void refresh()}>重试数据运营状态</button></div>}
+    {data&&!data.enabled&&<><p>运营服务未配置。请在本机启动已授权的运营程序。</p><button disabled={loading} onClick={()=>Reload(value=>value+1)}>重新检查配置</button></>}
+  </section>;
   const asset=data.assets.datasets[0], schedule=data.scheduling.schedules[0];
   return <section aria-label="数据运营" className="experimental-market">
     <h2>数据运营</h2><p>本地任务由独立 Worker 执行 · {data.scheduling.workers.some((w:any)=>w.recent)?'Worker 在线':'Worker 未连接'}</p>

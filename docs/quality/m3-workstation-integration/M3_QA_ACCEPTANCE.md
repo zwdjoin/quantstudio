@@ -106,3 +106,18 @@ Native CI diagnostics: runs `52226211031` and `52226932344` installed Rust, WebK
 | PR | Open / Draft | Existing PR #119; no branch or PR created. |
 
 Detailed commands and response/error outcome coverage are recorded in `M3_API_CONTRACT_TESTS.md`. No authorized real TDX/Provider dataset was present or accessed. Development-container and CI Tauri results remain separately documented in the preceding checkpoints.
+
+## 38-capability close-out regression (2026-12-28)
+
+| Check | Result | Evidence / scope |
+|---|---|---|
+| Capability state | 28 integrated / 7 partial / 2 not implemented / 1 external blocked | All 38 rows remain in traceability. Seven partial rows document existing UI behavior and backend/data root cause; the two absent routes are full-market index/news and Provider-specific broad Raw QC. One external gate is authorized real-data research eligibility. |
+| Data Operations error and retry | PASS | `test:experimental:http` injects a 503; stale task/Worker snapshot is cleared, error is visible, and retry reloads the existing API response. |
+| Data Center catalog failure recovery | PASS | Worker import HTTP browser check injects overview 503; stale catalog/source/version data is removed and explicit refresh recovers. Provider Raw version 503 remains distinctly tested. |
+| Data Center full supported UI operations | PASS, synthetic fixture | `TMPDIR=/dev/shm PFRT_TEST_LOCAL_WORKER=1 ... npm run test:import:http`: provider preview/import, Worker, LocalDay source pause/resume, quality, incremental version publication, version activation, lineage, backup/restore and storage health. Generated fixtures only. |
+| Strategy results and ledger | PASS, synthetic | Cross-workspace security-master browser and Research HTTP cover engine submission, persisted result, replay, return/drawdown/fills, ledger audit and strategy→QC binding. |
+| Web build/typecheck | PASS | `npm run build` after UI changes; TypeScript/Vite pass, existing large-entry chunk warning remains. |
+| Current close-out Head CI | PENDING | Base Head `3a1ac07a6a17cd7500d382ecfc013c320d50015b` CI `52247105582` passed. New close-out code must be pushed and its own full CI completed before final delivery/Ready status. |
+| PR state | Open / Draft | Existing PR #119 only. |
+
+The seven partial rows are limited by absent broader backend products or synthetic/authorized-data scope, not by a known unhandled UI action: full-market indexes/news, broader fact products, minute bars, expanded indicator language, real-data IC outcomes, durable authorized evidence scope and Dashboard's deeper live-source health. No real source was accessed, and no Provider Raw result is inferred from Center QC.

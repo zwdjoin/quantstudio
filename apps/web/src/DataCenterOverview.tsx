@@ -68,7 +68,7 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
         setMonitor(value);setMonitorError('')
         if(value.configured)timer=window.setTimeout(()=>void refresh(),3000)
       } catch {
-        if(active){setMonitorError('Worker 状态读取失败');timer=window.setTimeout(()=>void refresh(),3000)}
+        if(active){setMonitor(undefined);setMonitorError('Worker 状态读取失败');timer=window.setTimeout(()=>void refresh(),3000)}
       }
     }
     void refresh()
@@ -79,10 +79,11 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   useEffect(()=>{
     let active=true
     setLoading(true);setError('')
+    setOverview(undefined);setSources([]);setPage(undefined);setBackups(undefined);setProviders([]);setCalendars([])
     Promise.all([api('/api/v1/data-center/overview'),api('/api/v1/data-center/sources'),
       api(`/api/v1/data-center/versions?offset=${offset}&limit=${pageSize}`),api('/api/v1/data-center/backups'),api('/api/v1/data-center/providers'),api('/api/v1/data-center/calendars')])
       .then(([o,s,p,b,c,k])=>{if(active){setOverview(o);setSources(s.items);setPage(p);setBackups(b);setProviders(c.items);setCalendars(k.items)}})
-      .catch(()=>{if(active)setError('数据中心读取失败，请检查本地服务')})
+      .catch(()=>{if(active){setOverview(undefined);setSources([]);setPage(undefined);setBackups(undefined);setProviders([]);setCalendars([]);setError('数据中心读取失败，请检查本地服务')}})
       .finally(()=>{if(active)setLoading(false)})
     return ()=>{active=false}
   },[api,offset,revision])
@@ -98,6 +99,7 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     catch{if(request===lineageRequest.current)setError('版本血缘读取失败')}
   }
   async function compare(version:string){
+    setDifference(undefined)
     try{setDifference(await api(`/api/v1/data-center/compare?before=${version}&after=${overview.latest.version}`))}
     catch{setError('版本比较失败')}
   }
@@ -109,6 +111,7 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     const c=calendars[calendarIndex]
     if(!c)return
     const request=++calendarRequest.current
+    setCalendarDays(undefined);setCalendarError('')
     try{const result=await api('/api/v1/data-center/calendars/'+encodeURIComponent(c.calendar_id)+'/'+encodeURIComponent(c.version)+
       '?start='+c.start+'&end='+c.end)
       if(request===calendarRequest.current){setCalendarDays(result.items);setCalendarError('')}}
@@ -117,16 +120,20 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   async function runQuality(){
     const c=calendars[calendarIndex]
     if(!c)return
+    setQualityReport(undefined);setQualityReports([]);setQualityError('')
+    let created=false
     try{
       const result=await api('/api/v1/data-center/quality/reports',{version:qualityVersion,instrument_id:qualityInstrument,
         start:qualityStart,end:qualityEnd,as_of:qualityAsOf,calendar_id:c.calendar_id,calendar_version:c.version},'POST')
-      setQualityReport(result.report);setQualityError('')
-      const history=await api('/api/v1/data-center/quality/reports?version='+qualityVersion)
-      setQualityReports(history.items)
-    }catch{setQualityError('质量检查失败，请核对合成数据版本、证券和日期范围')}
+      setQualityReport(result.report);created=true
+    }catch{setQualityError('质量检查失败，请核对合成数据版本、证券和日期范围');return}
+    if(!created)return
+    try{const history=await api('/api/v1/data-center/quality/reports?version='+qualityVersion);setQualityReports(history.items)}
+    catch{setQualityError('质量报告已生成，但历史列表刷新失败')}
   }
   async function openQuality(id:string){
-    try{setQualityReport(await api('/api/v1/data-center/quality/reports/'+id));setQualityError('')}
+    setQualityReport(undefined);setQualityError('')
+    try{setQualityReport(await api('/api/v1/data-center/quality/reports/'+id))}
     catch{setQualityError('质量报告读取失败')}
   }
   useEffect(()=>{

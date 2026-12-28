@@ -169,6 +169,11 @@ try {
     if(failProviderVersionsOnce){failProviderVersionsOnce=false;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'LOCAL_DAY_UNAVAILABLE'})});return;}
     await route.continue();
   });
+  let failOverviewOnce=false;
+  await page.route('**/api/v1/data-center/overview',async route=>{
+    if(failOverviewOnce){failOverviewOnce=false;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'CENTER_TEMPORARILY_UNAVAILABLE'})});return;}
+    await route.continue();
+  });
   await page.getByLabel('API 集成工作区').selectOption('数据中心');
   await page.getByRole('heading',{name:'JSON 日线预览'}).waitFor();
   assert.equal(await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'数据中心'}).count(),1,'import remains inside the single Data Center entry');
@@ -178,7 +183,14 @@ try {
   await dataCenter.getByRole('button',{name:'重试 Provider Raw 版本'}).click();
   if(localRoot) await dataCenter.getByText('暂无 Provider Raw 版本',{exact:true}).waitFor();
   else await dataCenter.getByRole('status').filter({hasText:'本地 Raw 存储未配置'}).waitFor();
+  failOverviewOnce=true;
+  await dataCenter.getByRole('button',{name:'刷新数据中心'}).click();
+  await dataCenter.getByRole('alert').filter({hasText:'数据中心读取失败'}).waitFor();
+  assert.equal(await dataCenter.getByText('Raw 数据集',{exact:true}).count(),0,'failed catalog refresh must clear stale overview and version data');
+  await dataCenter.getByRole('button',{name:'刷新数据中心'}).click();
+  await dataCenter.getByText('Raw 数据集',{exact:true}).waitFor();
   await page.unroute('**/api/v1/data-center/provider-versions');
+  await page.unroute('**/api/v1/data-center/overview');
   if (!localRoot) {
     const overview=dataCenter;
     await overview.getByText('本地 Raw 数据目录尚未启用').waitFor();
@@ -224,6 +236,18 @@ try {
       page.once('dialog',dialog=>dialog.accept());
       await provider.getByRole('button',{name:'启用来源'}).click();
       await provider.getByRole('button',{name:'暂停来源'}).waitFor();
+      const sourceSettings=overview.getByRole('button',{name:'设置数据源'});
+      assert.equal(await sourceSettings.count(),1,'configured LocalDay source should expose its real settings operation');
+      await sourceSettings.click();
+      const sourceForm=overview.locator('form').filter({hasText:'接受新的导入任务'});
+      await sourceForm.getByRole('checkbox').uncheck();
+      await sourceForm.getByRole('button',{name:'保存'}).click();
+      await overview.getByText(/暂停新任务/).waitFor();
+      await overview.getByRole('button',{name:'设置数据源'}).click();
+      const enableSourceForm=overview.locator('form').filter({hasText:'接受新的导入任务'});
+      await enableSourceForm.getByRole('checkbox').check();
+      await enableSourceForm.getByRole('button',{name:'保存'}).click();
+      await overview.getByText(/接受新任务/).waitFor();
       await overview.getByRole('button',{name:'查询交易日期'}).click();
       await overview.getByText('交易日期与时段').waitFor();
       const qualityForm=overview.locator('form').filter({hasText:'生成质量报告'});
@@ -242,9 +266,19 @@ try {
       await raw.getByRole('button',{name:'读取原始目录'}).click();
       await raw.locator('code').first().waitFor();
       await raw.getByRole('button',{name:'后台任务'}).click();
+      const advance=spawn(python,[resolve(projectRoot,'backend/tests/market/advance_worker_http_fixture.py'),workerDataRoot],{
+        cwd:projectRoot,env:{...process.env,PYTHONPATH:resolve(projectRoot,'backend/src')},stdio:'inherit'});
+      const advanced=await new Promise((resolve,reject)=>{advance.once('error',reject);advance.once('close',resolve)});
+      assert.equal(advanced,0,'generated Raw source should advance without importing user data');
       await raw.getByLabel('任务类型').selectOption('LOCAL_INCREMENTAL');
       await raw.getByRole('button',{name:'创建任务'}).click();
       await raw.getByText(/LOCAL_INCREMENTAL · succeeded/).waitFor({timeout:10000});
+      await overview.getByRole('button',{name:'刷新数据中心'}).click();
+      const activate=overview.getByRole('button',{name:'切换读取版本'});
+      await activate.first().waitFor();
+      page.once('dialog',dialog=>dialog.accept());
+      await activate.first().click();
+      await raw.getByText(/LOCAL_ACTIVATE · succeeded/).waitFor({timeout:15000});
       const providerTask=raw.locator('article').filter({hasText:/PROVIDER_INGEST · succeeded/});
       await providerTask.getByRole('button',{name:'查看检查点与批次'}).click();
       await providerTask.locator('pre').getByText(/"state": "COMPLETE"/).waitFor();

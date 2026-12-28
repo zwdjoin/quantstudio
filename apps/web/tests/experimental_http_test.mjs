@@ -103,9 +103,18 @@ try{
  await page.getByLabel('MA5 / MA10 / MA20').uncheck();await page.getByLabel('MA5 / MA10 / MA20').check();
  await page.getByText('版本质量与来源').click();
  await page.getByLabel('业务数据模式').selectOption('api');
+ let failOperationsOnce=true;
+ await page.route('**/api/v1/data-operations',async route=>{
+   if(failOperationsOnce&&route.request().method()==='GET'){failOperationsOnce=false;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'OPERATIONS_TEMPORARILY_UNAVAILABLE'})});return;}
+   await route.continue();
+ });
  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:/数据中心/}).click();
  const operations=page.getByRole('region',{name:'数据运营'});
+ await operations.getByRole('alert').filter({hasText:'OPERATIONS_TEMPORARILY_UNAVAILABLE'}).waitFor();
+ assert.equal(await operations.getByText('tdx-local',{exact:false}).count(),0,'failed status fetch must not leave a stale operations snapshot visible');
+ await operations.getByRole('button',{name:'重试数据运营状态'}).click();
  await operations.getByText('tdx-local',{exact:false}).first().waitFor();
+ await page.unroute('**/api/v1/data-operations');
  const manifests=operations.getByRole('button',{name:'查看 Manifest 与导入血缘'});
  if(await manifests.count()){const lineageResponse=page.waitForResponse(r=>r.url().includes('/api/v1/data-operations/versions/')&&r.url().endsWith('/lineage'));await manifests.first().click();assert.equal((await lineageResponse).status(),200,'Raw version lineage endpoint should be available');const lineage=page.getByRole('region',{name:'版本 Manifest 与导入血缘'});await lineage.waitFor();assert.match(await lineage.innerText(),/pit_eligible[\s\S]*false/,'Raw version lineage must preserve its current PIT-ineligible status')}
  const synced=page.waitForResponse(r=>r.url().endsWith('/data-operations/tasks')&&r.request().method()==='POST');
