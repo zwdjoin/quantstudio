@@ -90,3 +90,19 @@ No new UI defect was reproduced in the final pass. The checks above do not claim
 | PR #119 | Draft | Latest head `6af3d3a05dbf584bfcd31a4510b2932836da8740` is pushed. CI run `52231569586` passed on rerun with independent acceptance, Web, Tauri native build/window startup, import/restart, QC, Dashboard, security-master/PIT, Worker/Data Center, Experimental HTTP and Research workbench checks. |
 
 Native CI diagnostics: runs `52226211031` and `52226932344` installed Rust, WebKitGTK and GTK dependencies, then failed in `tauri::generate_context!()` because `apps/desktop/icons/icon.png` was absent; an empty `bundle.icon` did not suppress the lookup. Added a valid icon resource and explicitly set `bundle.icon=["icons/icon.png"]`. Runs `52227615652` and `52229523102` confirmed Cargo build and Xvfb startup pass. After correcting Strategy→QC PIT handoff, run `52231569586` on `6af3d3a05dbf584bfcd31a4510b2932836da8740` passed every workflow step, including Tauri, Research, mode/context, Worker, Data Center and independent acceptance. Its first attempt had the existing CLI worker queue race; an unmodified full rerun passed. PR #119 remains Draft.
+
+## UI/API contract review (2026-12-28)
+
+| Check | Result | Evidence / scope |
+|---|---|---|
+| Core API contract regression | PASS | 52 backend tests across `test_api.py`, `test_research_api.py`, `test_local_day_api.py`, factor acceptance and backtest ledger audit. Existing FastAPI deprecation warnings remain. |
+| Data Center provider-version failure isolation | PASS | `test:import:http` injects a 503 for `/api/v1/data-center/provider-versions`; UI shows an error, not empty success, and retry is exercised. |
+| Data Center Worker/import closure | PASS | `TMPDIR=/dev/shm PFRT_TEST_LOCAL_WORKER=1 PFRT_PYTHON=... npm run test:import:http`; generated/synthetic Worker, version, quality, backup and restore fixture. |
+| Research/QC/cross-workspace UI | PASS | Research HTTP (serial), QC workspace, security-master Dashboard→Market→Research→Strategy→QC synthetic browser checks. |
+| Experimental HTTP | PASS | `TMPDIR=/dev/shm` serial run passed. Initial default `/tmp` fixture attempts were rejected by repository-path fence; no fence was changed. |
+| Six-workspace completeness | PARTIAL | 38 capability rows: 20 integrated within stated bounds, 15 partial, 2 missing capability/route, 1 blocked on authorized real-data evidence. See traceability document. |
+| Provider Raw QC | NOT IMPLEMENTED | No broad Provider-specific QC report route/UI was found. Center QC and LocalDay Raw `LOCAL_QUALITY` do not establish Provider QC. |
+| Current Head CI | PENDING | Known prior run `52242050308` passed for `2dff1e1`; it does not validate this checkpoint. Update this row with the run for the final pushed SHA. |
+| PR | Open / Draft | Existing PR #119; no branch or PR created. |
+
+Detailed commands and response/error outcome coverage are recorded in `M3_API_CONTRACT_TESTS.md`. No authorized real TDX/Provider dataset was present or accessed. Development-container and CI Tauri results remain separately documented in the preceding checkpoints.

@@ -164,11 +164,23 @@ try {
   await page.getByText('基准 2024-01-04 复权研究口径', { exact: false }).waitFor();
   assert.match(await page.locator('.indicator-table').innerText(), /2024-01-04[\s\S]*7\.5/);
   await page.getByLabel('业务数据模式').selectOption('api');
+  let failProviderVersionsOnce=true;
+  await page.route('**/api/v1/data-center/provider-versions',async route=>{
+    if(failProviderVersionsOnce){failProviderVersionsOnce=false;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'LOCAL_DAY_UNAVAILABLE'})});return;}
+    await route.continue();
+  });
   await page.getByLabel('API 集成工作区').selectOption('数据中心');
   await page.getByRole('heading',{name:'JSON 日线预览'}).waitFor();
   assert.equal(await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'数据中心'}).count(),1,'import remains inside the single Data Center entry');
+  const dataCenter=page.getByRole('region',{name:'数据中心总览'});
+  await dataCenter.getByRole('alert').filter({hasText:'Provider Raw 版本读取失败'}).waitFor();
+  assert.equal(await dataCenter.getByText('暂无 Provider Raw 版本',{exact:true}).count(),0,'provider versions HTTP failure must not masquerade as an empty catalog');
+  await dataCenter.getByRole('button',{name:'重试 Provider Raw 版本'}).click();
+  if(localRoot) await dataCenter.getByText('暂无 Provider Raw 版本',{exact:true}).waitFor();
+  else await dataCenter.getByRole('status').filter({hasText:'本地 Raw 存储未配置'}).waitFor();
+  await page.unroute('**/api/v1/data-center/provider-versions');
   if (!localRoot) {
-    const overview=page.getByRole('region',{name:'数据中心总览'});
+    const overview=dataCenter;
     await overview.getByText('本地 Raw 数据目录尚未启用').waitFor();
     await overview.getByText(/Worker 未启用/).waitFor();
     assert.equal(await overview.getByRole('alert').count(),0);

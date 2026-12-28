@@ -15,3 +15,11 @@ Baseline `45b6930c93e1cdd6d4acae25a3e3c85f0c7abe8e`; synthetic cloud validation 
 | Tasks / workers | `DataOperationsView` and task API clients | `/data-operations`, `/data-operations/tasks*`, `/data-operations/versions/{version}/lineage`, `/data-center/worker` | durable task queue, Raw Catalog and managed worker processes | Worker UI covers queue operations and schedules; Raw lineage is path-free and remains explicitly PIT-ineligible |
 
 Errors are surfaced by API services and views; API failures must stay failures and must not select Demo data silently. Identifiers and timestamps must remain bound to version and as-of context. API mode is synthetic validation and does not imply production authorization.
+
+## Final UI/API contract review (2026-12-28)
+
+The detailed route schemas, authentication boundary, status/error envelopes, persistence, pagination, async task states, version domains and PIT semantics are recorded in [M3_API_CONTRACTS.md](M3_API_CONTRACTS.md). UI operation-to-service-to-route-to-backend traceability, mode boundaries and capability classifications are in [M3_UI_API_TRACEABILITY.md](M3_UI_API_TRACEABILITY.md). Executed contract and browser evidence is in [M3_API_CONTRACT_TESTS.md](M3_API_CONTRACT_TESTS.md).
+
+This review reproduced and fixed one UI/API integration defect: a failed `GET /api/v1/data-center/provider-versions` request was previously caught as an empty catalog. The UI now distinguishes loading, successful empty, configured-store-disabled and other API failure states, and exposes an explicit retry. A browser test injects a 503 response and verifies both error visibility and retry behavior. This fix does not add or imply Provider-specific QC reporting; Center QC, LocalDay Raw quality and Provider connection checks remain distinct contracts.
+
+The 38 traceability rows classify 20 capabilities as integrated within their documented scope, 15 as partial, 2 as lacking the required endpoint/UI capability, and 1 as blocked on authorized real-data evidence. These counts are capability rows, not a count of individual HTTP routes. Thirty-five rows have a route-backed capability; they are not all production-data or real-evidence validated. The exact final Head and CI status are recorded in the progress and QA checkpoint after push.

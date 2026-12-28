@@ -30,6 +30,8 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   const ingestOperation=useRef('')
   const ingestPending=useRef(false)
   const [rawVersions,setRawVersions]=useState<any[]>([])
+  const [rawVersionsLoading,setRawVersionsLoading]=useState(true)
+  const [rawVersionsError,setRawVersionsError]=useState('')
   const [rawLineage,setRawLineage]=useState<any>()
   const [previewSource,setPreviewSource]=useState<any>()
   const [previewStart,setPreviewStart]=useState('')
@@ -129,7 +131,15 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
   }
   useEffect(()=>{
     let active=true
-    api('/api/v1/data-center/provider-versions').then(v=>{if(active)setRawVersions(v.items)}).catch(()=>{})
+    setRawVersionsLoading(true)
+    setRawVersionsError('')
+    setRawVersions([])
+    api('/api/v1/data-center/provider-versions').then(v=>{if(active){setRawVersions(v.items);setRawVersionsError('')}}).catch(error=>{
+      if(!active)return
+      setRawVersions([])
+      const message=error instanceof Error?error.message:String(error)
+      setRawVersionsError(message.includes('LOCAL_DAY_DISABLED')?'LOCAL_DAY_DISABLED':message)
+    }).finally(()=>{if(active)setRawVersionsLoading(false)})
     return ()=>{active=false}
   },[api,revision,ingestNotice])
   useEffect(()=>{
@@ -259,7 +269,10 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     </section>}
     {ingestNotice&&<p role="status">{ingestNotice}</p>}
     <h3>Provider Raw 版本</h3>
-    {!rawVersions.length&&<p>暂无 Provider Raw 版本</p>}
+    {rawVersionsLoading&&<p role="status">正在读取 Provider Raw 版本…</p>}
+    {!rawVersionsLoading&&rawVersionsError&&<div><p role={rawVersionsError==='LOCAL_DAY_DISABLED'?'status':'alert'}>{rawVersionsError==='LOCAL_DAY_DISABLED'?'Provider Raw 版本不可用：本地 Raw 存储未配置':`Provider Raw 版本读取失败：${rawVersionsError}`}</p>
+      <button onClick={()=>{setRawVersionsError('');setRevision(r=>r+1)}}>重试 Provider Raw 版本</button></div>}
+    {!rawVersionsLoading&&!rawVersionsError&&!rawVersions.length&&<p>暂无 Provider Raw 版本</p>}
     {rawVersions.map(v=><p key={v.version}>{v.provider} · {v.dataset} · {v.records} 条 · 水位 {v.watermark} · <code>{v.version}</code>
       <button onClick={()=>void api('/api/v1/data-center/provider-versions/'+v.version+'/lineage').then(setRawLineage).catch(()=>setIngestNotice('血缘读取失败'))}>查看 Raw 血缘</button></p>)}
     {rawLineage&&<section aria-label="Raw 血缘"><pre style={{maxHeight:240,overflow:'auto'}}>{JSON.stringify(rawLineage,null,2)}</pre></section>}
