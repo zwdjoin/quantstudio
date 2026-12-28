@@ -289,16 +289,17 @@ class AKShareDailyProvider(_RemoteBase):
         instrument, code, start, end = self._request(request)
         self._wait()
         client = self.client or importlib.import_module("akshare")
-        frame = client.stock_zh_a_hist(symbol=code, period="daily",
+        symbol = ("sh" if instrument.startswith("XSHG:") else "sz") + code
+        frame = client.stock_zh_a_hist_sina(symbol=symbol, period="daily",
             start_date=start.strftime("%Y%m%d"), end_date=end.strftime("%Y%m%d"), adjust="")
         if frame is None or not hasattr(frame, "to_dict"):
             raise ValueError("AKSHARE_RESPONSE_INVALID")
         rows = []
         for row in frame.to_dict("records"):
             rows.append(_bar(self.authorization.provider_id, self.authorization.license_id,
-                instrument, row.get("日期"), row.get("开盘"), row.get("最高"), row.get("最低"),
-                row.get("收盘"), row.get("成交量"), row.get("成交额"),
-                volume_unit="hands", response_hash=None))
+                instrument, row.get("date"), row.get("open"), row.get("high"), row.get("low"),
+                row.get("close"), row.get("volume"), row.get("amount"),
+                volume_unit="shares", response_hash=None))
             rows[-1]["upstream_source"] = "sina"
             rows[-1]["source_independence"] = "NOT_INDEPENDENT_AKSHARE_WRAPPER"
         return self._finish(rows, request)
