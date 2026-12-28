@@ -14,11 +14,12 @@ class LocalDayUpdateHandler:
 
     KINDS = frozenset({'LOCAL_FULL', 'LOCAL_INCREMENTAL'})
 
-    def __init__(self, source, destination, *, authorize=None, expected_source_fingerprint=None):
+    def __init__(self, source, destination, *, authorize=None, expected_source_fingerprint=None, expected_active_version="UNSET"):
         self.source = Path(source)
         self.destination = Path(destination)
         self.authorize = authorize
         self.expected_source_fingerprint = expected_source_fingerprint
+        self.expected_active_version = expected_active_version
 
     def execute(self, request, context):
         if self.authorize is not None:
@@ -54,6 +55,7 @@ class LocalDayUpdateHandler:
                 progress=context.progress_reporter,
                 commit_guard=context.before_commit,
                 expected_source_fingerprint=self.expected_source_fingerprint,
+                expected_active_version=self.expected_active_version,
             )
         except TaskCancelled:
             return ExecutionResult('cancelled', code='TASK_CANCELLED')

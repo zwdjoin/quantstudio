@@ -233,7 +233,7 @@ def _error_code(exc):
 
 def ingest(directory, destination, *, task_id=None, execution_id=None, generation=1,
            worker_id=None, cancelled=lambda: False, progress=lambda value: None,
-           commit_guard=None, expected_source_fingerprint=None):
+           commit_guard=None, expected_source_fingerprint=None, expected_active_version="UNSET"):
     source, root = external_root(directory), external_root(destination)
     if source == root or source in root.parents or root in source.parents:
         raise ValueError('OVERLAPPING_ROOTS')
@@ -259,12 +259,13 @@ def ingest(directory, destination, *, task_id=None, execution_id=None, generatio
                               execution_id=execution_id, generation=generation,
                               worker_id=worker_id, cancelled=cancelled,
                               progress=progress, commit_guard=commit_guard,
-                              expected_source_fingerprint=expected_source_fingerprint)
+                              expected_source_fingerprint=expected_source_fingerprint,
+                              expected_active_version=expected_active_version)
 
 
 def _ingest_locked(source, store, root, *, run_id, task_id, execution_id,
                    generation, worker_id, cancelled, progress, commit_guard,
-                   expected_source_fingerprint=None):
+                   expected_source_fingerprint=None, expected_active_version="UNSET"):
     with closing(store.db()) as db, duckdb.connect() as reader:
         reader.execute("set threads=2")
         reader.execute("set memory_limit='512MB'")
@@ -280,6 +281,13 @@ def _ingest_locked(source, store, root, *, run_id, task_id, execution_id,
                 if row:
                     db.rollback()
                     return json.loads(row[0])['summary']
+        if expected_active_version != "UNSET":
+            active = db.execute('SELECT version FROM day_active_version WHERE id=1').fetchone()
+            if active is None:
+                active = db.execute('SELECT version FROM day_versions ORDER BY rowid DESC LIMIT 1').fetchone()
+            if (active[0] if active else None) != expected_active_version:
+                db.rollback()
+                raise ValueError('PLAN_BASE_CHANGED')
         db.rollback()
         errors = Counter(); groups = defaultdict(list); hashes = {}; parts = {}; counts = Counter()
         try:
