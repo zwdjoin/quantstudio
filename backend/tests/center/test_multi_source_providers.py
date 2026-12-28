@@ -104,7 +104,7 @@ class MultiSourceAdapterTests(unittest.TestCase):
     def test_akshare_wrapper_uses_unadjusted_daily_contract(self):
         calls = []
         class FakeAK:
-            def stock_zh_a_hist(self, **kwargs):
+            def stock_zh_a_hist_sina(self, **kwargs):
                 calls.append(kwargs)
                 return Frame()
         provider = AKShareDailyProvider(grant("ak"), {"XSHG:600000":"600000"}, client=FakeAK())
