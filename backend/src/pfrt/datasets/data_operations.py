@@ -450,16 +450,27 @@ class Scheduler:
             if not self.queue.source_settings()["accept_new_tasks"]:
                 continue
             key = "ops-daily-" + hashlib.sha256(row["due"].encode()).hexdigest()
-            if row["scan_only"]:
-                self.queue.enqueue("OPS_SCAN", {}, "scan-" + key)
-            else:
-                sync, _ = self.queue.enqueue("OPS_SYNC", {}, key)
-                self.queue.enqueue("LOCAL_QUALITY", {}, "ops-quality-" + hashlib.sha256(row["due"].encode()).hexdigest(),
-                                   depends_on=sync["task_id"])
+            def guard(db):
+                current = db.execute("""SELECT s.*,coalesce(m.scan_only,0) AS scan_only
+                    FROM ops_schedules s LEFT JOIN ops_schedule_scan_modes m ON s.id=m.id
+                    WHERE s.id='daily'""").fetchone()
+                if not current or any(current[k] != row[k] for k in ("due", "time", "zone", "enabled", "scan_only")):
+                    raise ValueError("SCHEDULE_CHANGED")
+            try:
+                if row["scan_only"]:
+                    self.queue.enqueue("OPS_SCAN", {}, "scan-" + key, guard=guard)
+                else:
+                    sync, _ = self.queue.enqueue("OPS_SYNC", {}, key, guard=guard)
+                    self.queue.enqueue("LOCAL_QUALITY", {}, "ops-quality-" + hashlib.sha256(row["due"].encode()).hexdigest(),
+                                       depends_on=sync["task_id"], guard=guard)
+            except ValueError as exc:
+                if str(exc) == "SCHEDULE_CHANGED":
+                    continue
+                raise
             due = stamp(next_daily(now, row["time"], row["zone"]))
             with closing(self.queue._db()) as db, db:
-                db.execute("UPDATE ops_schedules SET due=? WHERE id='daily' AND due=? AND enabled=1 AND time=? AND zone=?",
-                           (due, row["due"], row["time"], row["zone"]))
+                db.execute("UPDATE ops_schedules SET due=? WHERE id='daily' AND due=? AND enabled=1 AND time=? AND zone=? AND coalesce((SELECT scan_only FROM ops_schedule_scan_modes WHERE id='daily'),0)=?",
+                           (due, row["due"], row["time"], row["zone"], row["scan_only"]))
 
 
 class Operations:
