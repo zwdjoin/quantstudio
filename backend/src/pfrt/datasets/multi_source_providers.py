@@ -59,6 +59,8 @@ def _decimal(value, *, optional=False):
         number = Decimal(str(value).replace(",", ""))
     except (InvalidOperation, ValueError):
         raise ValueError("PROVIDER_NUMBER_INVALID") from None
+    if number.is_nan() and optional:
+        return None
     if not number.is_finite() or number < 0 or len(str(number)) > 64:
         raise ValueError("PROVIDER_NUMBER_INVALID")
     return str(number)
@@ -71,7 +73,7 @@ def _date(value):
         return value.isoformat()
     raw = str(value).strip()
     if re.fullmatch(r"[0-9]{8}", raw):
-        return date.fromisoformat(raw[:4] + "-" + raw[4:6] + "-" + raw[6:])
+        return date.fromisoformat(raw[:4] + "-" + raw[4:6] + "-" + raw[6:]).isoformat()
     return date.fromisoformat(raw[:10]).isoformat()
 
 
@@ -210,7 +212,12 @@ class SinaDailyProvider(_RemoteBase):
         raw = self._transport(url, {"Referer": "https://finance.sina.com.cn/"})
         digest = hashlib.sha256(raw).hexdigest()
         try:
-            payload = json.loads(raw)
+            text = raw.decode("utf-8-sig").strip()
+            if "=(" in text and ");" in text:
+                text = text.split("=(", 1)[1].split(");", 1)[0]
+            elif text.startswith("var ") and "=" in text:
+                text = text.split("=", 1)[1].rstrip(" ;")
+            payload = json.loads(text)
             if not isinstance(payload, list):
                 raise ValueError("SINA_RESPONSE_INVALID")
             rows = [_bar(self.authorization.provider_id, self.authorization.license_id,
