@@ -1,4 +1,4 @@
-"""Operate authorized Tushare captures through the durable local worker."""
+"""Operate authorized remote daily-bar reference captures through the durable local worker."""
 import argparse
 import json
 import os
