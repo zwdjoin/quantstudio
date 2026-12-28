@@ -46,7 +46,7 @@ The shared credential directory is passed into all adapters that require a secre
 | Tushare Pro | Existing Pro daily endpoint adapter | `TUSHARE` token |
 | AKShare | `stock_zh_a_hist_sina` wrapper | None; current wrapper uses Sina upstream |
 | BaoStock | `query_history_k_data_plus` SDK wrapper with login/logout | No personal token in the documented SDK flow |
-| Sina Finance | Historical K-line JSON endpoint | None |
+| Sina Finance | Direct historical K-line JSON endpoint (bounded to the latest 1,970 bars by this interface) | None |
 | Eastmoney | Historical K-line HTTP endpoint, unadjusted prices | None |
 | Xueqiu | Historical K-line endpoint | `XUEQIU` cookie token |
 
@@ -54,6 +54,6 @@ All six providers are configured in the example file. The example intentionally 
 
 These adapters currently provide bounded daily-bar retrieval and metadata-only health checks. They deliberately do not claim stable upstream snapshots or complete historical coverage. They do not implement `source_fingerprint` / `verify_complete`, so they are not eligible for durable raw ingestion or standard-dataset publication. Captured reference snapshots remain explicitly non-standard and completeness/independence unverified. Sina does not supply turnover amount in the selected endpoint; that field remains null rather than being inferred. Volume units are preserved in `source_volume_unit`; do not combine sources until unit conversion has been independently verified.
 
-AKShare's selected `stock_zh_a_hist_sina` wrapper currently uses Sina as its upstream. It must be treated as a library/interface path to Sina, not as an independent sixth-party observation. AKShare's current interface names have changed over time; the adapter targets the documented `stock_zh_a_hist_sina` API and its returned English column names. The adapter records this lineage.
+AKShare's selected `stock_zh_a_hist_sina` wrapper currently uses Sina as its upstream and supports an explicit historical date range. It must be treated as a library/interface path to Sina, not as an independent sixth-party observation. The direct Sina adapter uses the bounded K-line JSON endpoint (latest 1,970 bars); use the AKShare/Sina wrapper when an older date range is required. AKShare's current interface names have changed over time; the adapter targets the documented `stock_zh_a_hist_sina` API and its returned English column names. The adapter records this lineage.
 
 The adapters need provider-specific authorization evidence for each dataset and use (read, retention, derivation, display, backup and any external/cloud use) before the operator can enable them. Public endpoint availability, an SDK license, or possession of a token does not prove those rights. No live data request is made during configuration loading or health checks.
