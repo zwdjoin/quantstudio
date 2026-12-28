@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { DataCalendar, DataManagementService, DataVersion } from '../services/dataManagement';
 import type { QCService, QualityEvidence, QualityReport } from '../services/qc';
 
-export function DataApiWorkspace({ data, qc, mode, onImport, initialInstrumentId, initialVersion }: { data: DataManagementService; qc: QCService; mode: 'data'|'qc'; onImport: () => void; initialInstrumentId?: string; initialVersion?: string }) {
+export function DataApiWorkspace({ data, qc, mode, onImport, initialInstrumentId, initialVersion, initialAsOf }: { data: DataManagementService; qc: QCService; mode: 'data'|'qc'; onImport: () => void; initialInstrumentId?: string; initialVersion?: string; initialAsOf?: string }) {
   const [versions, setVersions] = useState<DataVersion[]>([]);
   const [selected, select] = useState('');
   const [evidence, setEvidence] = useState<QualityEvidence|null>(null);
@@ -11,7 +11,7 @@ export function DataApiWorkspace({ data, qc, mode, onImport, initialInstrumentId
   const [instrumentId, setInstrumentId] = useState(initialInstrumentId||'INS_SYN_00000');
   const [start, setStart] = useState('2024-01-02');
   const [end, setEnd] = useState('2024-01-04');
-  const [asOf, setAsOf] = useState('2024-01-10T00:00:00Z');
+  const [asOf, setAsOf] = useState(initialAsOf||'2024-01-10T00:00:00Z');
   const [report, setReport] = useState<QualityReport|null>(null);
   const [history, setHistory] = useState<Array<{id:string;checked_at:string}>>([]);
   const [error, fail] = useState('');
@@ -26,6 +26,7 @@ export function DataApiWorkspace({ data, qc, mode, onImport, initialInstrumentId
     return () => controller.abort();
   }, [data, attempt, initialVersion]);
   useEffect(()=>{if(initialInstrumentId)setInstrumentId(initialInstrumentId);},[initialInstrumentId]);
+  useEffect(()=>{if(initialAsOf)setAsOf(initialAsOf);},[initialAsOf]);
   useEffect(() => {
     if (mode !== 'qc' || !selected) { setHistory([]); return; }
     const controller = new AbortController();

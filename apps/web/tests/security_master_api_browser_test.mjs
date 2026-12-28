@@ -11,17 +11,17 @@ const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const version = 'a'.repeat(32);
 const record = (instrumentId, code, name) => ({ instrument_id: instrumentId, issuer_id: 'ISS_SYN_00001', exchange: 'XSHG', market: 'CN', asset_type: 'equity', timezone: 'Asia/Shanghai', listed_on: '2016-01-01', delisted_on: null, status: 'LISTED', aliases: [{ code, name, valid_from: '2016-01-01', valid_to: null }] });
-const barDates = Array.from({ length: 90 }, (_, index) => new Date(Date.UTC(2025, 0, 2 + index)).toISOString().slice(0, 10));
+const barDates = Array.from({ length: 90 }, (_, index) => new Date(Date.UTC(2023, 0, 2 + index)).toISOString().slice(0, 10));
 const barRows = barDates.map((trade_date, index) => ({ instrument_id: 'INS_SYN_00001', period: '1d', trade_date, open: String(50 + index / 10), high: String(51 + index / 10), low: String(49 + index / 10), close: String(50.5 + index / 10), volume: '0', turnover: '0', status: 'TRADING', source: 'fixture-source', currency: 'CNY', quality: 'VALID', event_time: `${trade_date}T07:00:00Z`, available_at: '2024-12-31T00:00:00Z', revision: 1 }));
 let failOnce = true;
 let sessionAuthorized = false;
 let preferences = { revision: 0, workspace: null };
-const queryCounts = new Map();
+const queryCounts = new Map(); const barRequests = [];
 await page.route('http://127.0.0.1:8785/session', async route => { sessionAuthorized = true; await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://127.0.0.1:5184', 'access-control-allow-credentials': 'true' }, body: JSON.stringify({ authenticated: true, expires_seconds: 3600 }) }); });
 await page.route('http://127.0.0.1:8785/api/v1/bars', async route => {
   const headers = { 'access-control-allow-origin': 'http://127.0.0.1:5184', 'access-control-allow-credentials': 'true', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'Content-Type,Authorization' };
   if (route.request().method() === 'OPTIONS') { await route.fulfill({ status: 200, headers }); return; }
-  const request = JSON.parse(route.request().postData() || '{}');
+  const request = JSON.parse(route.request().postData() || '{}'); barRequests.push(request);
   await route.fulfill({ status: 200, contentType: 'application/json', headers, body: JSON.stringify({ version: request.version, source: 'synthetic-m11', quality: 'VALIDATED_SYNTHETIC', synthetic: true, as_of: request.as_of, price_view: request.price_view, rows: barRows, returned_count: barRows.length, completeness: 'COMPLETE' }) });
 });
 await page.route('http://127.0.0.1:8785/api/v1/calendar?**', async route => {
@@ -98,6 +98,8 @@ try {
   assert.ok(await page.locator('.prototype-market-chart .market-subchart').count()===4,'derived weekly bars should continue rendering through the API chart');
   await page.getByRole('button',{name:'日K',exact:true}).click();
   await page.getByText(/根 API 日K K 线/).waitFor();
+  await page.getByLabel('行情起始日期').fill('2023-01-10'); const rangeResponse=page.waitForResponse(response=>response.url()==='http://127.0.0.1:8785/api/v1/bars'&&response.request().method()==='POST'); await page.getByLabel('行情结束日期').fill('2023-02-10'); await rangeResponse;
+  await page.waitForTimeout(50); const rangedBars=barRequests.at(-1); assert.equal(rangedBars.start,'2023-01-10'); assert.equal(rangedBars.end,'2023-02-10'); assert.equal(rangedBars.version,version); assert.ok(rangedBars.as_of,'selected PIT timestamp must remain on range queries');
   await page.getByRole('button',{name:'在研究中心使用此证券'}).click();
   await page.getByLabel('研究证券范围').waitFor();
   assert.equal(await page.getByLabel('研究证券范围').inputValue(),'INS_SYN_00001','market security identity must pass to API research');
@@ -114,6 +116,7 @@ try {
   await page.getByRole('button',{name:'在 QC 查看此证券版本'}).click();
   await page.getByLabel('质量检查证券标识').waitFor();
   assert.equal(await page.getByLabel('质量检查证券标识').inputValue(),'INS_SYN_00001','Strategy security identity must pass to QC');
+  assert.equal(await page.getByLabel('质量检查查询时点').inputValue(),'2025-01-01T07:00:00Z','selected PIT timestamp must pass from Dashboard through Market, Research and Strategy into QC');
   await page.getByText(version,{exact:true}).first().waitFor();
   await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'▥ 行情'}).click();
   await page.getByRole('button',{name:'★ 已加入自选'}).waitFor();
