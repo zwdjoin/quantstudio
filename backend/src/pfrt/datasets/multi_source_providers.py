@@ -181,6 +181,8 @@ class EastmoneyDailyProvider(_RemoteBase):
             payload = json.loads(raw)
             lines = payload["data"]["klines"]
             rows = []
+            if len(lines) >= request.batch_size:
+                raise ValueError("PROVIDER_PAGE_MAY_BE_TRUNCATED")
             for line in lines:
                 fields = line.split(",")
                 if len(fields) < 7:
@@ -220,6 +222,8 @@ class SinaDailyProvider(_RemoteBase):
             payload = json.loads(text)
             if not isinstance(payload, list):
                 raise ValueError("SINA_RESPONSE_INVALID")
+            if len(payload) >= 1970:
+                raise ValueError("PROVIDER_PAGE_MAY_BE_TRUNCATED")
             rows = [_bar(self.authorization.provider_id, self.authorization.license_id,
                 instrument, row["day"], row["open"], row["high"], row["low"], row["close"],
                 row["volume"], None, volume_unit="shares", response_hash=digest) for row in payload]
@@ -271,6 +275,8 @@ class XueqiuDailyProvider(_RemoteBase):
         try:
             data = json.loads(raw)["data"]
             columns, items = data["column"], data["item"]
+            if len(items) >= lookback:
+                raise ValueError("PROVIDER_PAGE_MAY_BE_TRUNCATED")
             index = {name: columns.index(name) for name in
                      ("timestamp", "open", "high", "low", "close", "volume")}
             amount_index = columns.index("amount") if "amount" in columns else None
