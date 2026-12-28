@@ -124,3 +124,5 @@ Current iteration verification:
 Tauri native acceptance remains open. Host lacks Rust/Cargo and GLib/GTK/WebKit development packages. A rootless Docker Rust build environment was attempted once; pulling the full image exhausted available disk, and the slim container setup also reached the host storage limit before apt completed. Temporary images/containers were removed. No native build or runtime result is claimed; do not repeat this route without a higher-storage environment.
 
 PR #119 remains Draft. The current UI integration changes are not yet pushed and therefore have no CI evidence. Continue with diff review, commit and push on the existing branch; retain Draft until six-workspace acceptance and current-head CI evidence are available.
+
+CI evidence: run `52216772567` on code commit `996fa374c2d777dcc0df9303fb9ae8e282af695e` completed successfully on its rerun. The first attempt failed only at `test_cancel_cannot_hide_raw_publication_after_queue_crash` when the immediate task read was still `queued`; no test or assertion was changed. The rerun passed Independent Acceptance and every Web/API/browser step. PR #119 remains Draft.

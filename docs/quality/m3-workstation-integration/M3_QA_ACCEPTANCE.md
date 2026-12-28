@@ -57,3 +57,5 @@ PR #119 is still Draft. The earlier head `d6a37b58e8d9fc069d874a46e54b6943ee1f86
 | Authorized local Raw data | BLOCKED / not run | `test:local-raw:browser` stopped at required `QS_LOCAL_TDX_*` environment inputs; no local data read. |
 | Tauri native build/runtime | BLOCKED | No host Rust/Cargo or GLib/GTK/WebKit development packages. Rootless Docker setup was stopped after storage exhaustion before package install/build. Web success is not native acceptance. |
 | Current PR head CI | PENDING | Changes have not yet been committed/pushed; PR #119 remains Draft. |
+
+Latest CI evidence: run `52216772567` for code commit `996fa374c2d777dcc0df9303fb9ae8e282af695e` — PASS on rerun, including Independent Acceptance and all browser checks. The first attempt observed a transient `queued` state in the existing `test_cancel_cannot_hide_raw_publication_after_queue_crash`; the rerun passed with no test/fixture edits. PR #119 remains Draft.
