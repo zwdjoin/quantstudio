@@ -1,0 +1,242 @@
+import { test as base, expect } from '@playwright/test';
+import { writeFile } from 'node:fs/promises';
+
+const version = 'a'.repeat(32);
+const instrumentId = 'INS_SYN_00001';
+const asOf = '2025-01-01T07:00:00Z';
+const record = { instrument_id: instrumentId, issuer_id: 'ISS_SYN_00001', exchange: 'XSHG', market: 'CN', asset_type: 'equity', timezone: 'Asia/Shanghai', listed_on: '2016-01-01', delisted_on: null, status: 'LISTED', aliases: [{ code: '600519', name: '合成证券一号', valid_from: '2016-01-01', valid_to: null }] };
+const bars = ['2024-01-02', '2024-01-03', '2024-01-04'].map((trade_date, index) => ({ instrument_id: instrumentId, period: '1d', trade_date, open: `${10 + index}`, high: `${11 + index}`, low: `${9 + index}`, close: `${10.5 + index}`, volume: '100', turnover: '1000', status: 'TRADING', source: 'synthetic-m11', currency: 'CNY', quality: 'VALID', event_time: `${trade_date}T07:00:00Z`, available_at: asOf, revision: 1 }));
+
+type State = { calls: Array<{ method: string; path: string; body: any }>; preferences: any; screens: any[]; runs: any[]; factors: any[]; backtests: any[]; reports: any[]; failNextBars: boolean };
+type BrowserDiagnostics = { console: Array<{ type: string; text: string }>; pageErrors: string[]; failedRequests: Array<{ url: string; error: string | undefined }>; requests: Array<{ method: string; url: string; body: string | null }>; responses: Array<{ status: number; url: string; body: string }>; pendingBodies: Promise<void>[] };
+const test = base.extend<{ browserDiagnostics: BrowserDiagnostics }>({
+  browserDiagnostics: [async ({ page }, use, testInfo) => {
+    const diagnostics: BrowserDiagnostics = { console: [], pageErrors: [], failedRequests: [], requests: [], responses: [], pendingBodies: [] };
+    page.on('console', message => diagnostics.console.push({ type: message.type(), text: message.text() }));
+    page.on('pageerror', error => diagnostics.pageErrors.push(String(error)));
+    page.on('requestfailed', request => diagnostics.failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));
+    page.on('request', request => {
+      if (new URL(request.url()).pathname.startsWith('/api/v1/')) diagnostics.requests.push({ method: request.method(), url: request.url(), body: request.postData()?.slice(0, 16_384) ?? null });
+    });
+    page.on('response', response => {
+      if (!new URL(response.url()).pathname.startsWith('/api/v1/')) return;
+      const entry = { status: response.status(), url: response.url(), body: '' };
+      diagnostics.responses.push(entry);
+      diagnostics.pendingBodies.push(response.text().then(body => { entry.body = body.slice(0, 16_384); }).catch(error => { entry.body = `unavailable: ${String(error)}`; }));
+    });
+    await use(diagnostics);
+    await Promise.allSettled(diagnostics.pendingBodies);
+    const { pendingBodies: _pendingBodies, ...report } = diagnostics;
+    const diagnosticsPath = testInfo.outputPath('browser-console-and-api-diagnostics.json');
+    await writeFile(diagnosticsPath, JSON.stringify(report, null, 2));
+    await testInfo.attach('browser-console-and-api-diagnostics', { path: diagnosticsPath, contentType: 'application/json' });
+  }, { auto: true }],
+});
+
+async function installBusinessApi(page: import('@playwright/test').Page): Promise<State> {
+  const state: State = { calls: [], preferences: { revision: 0, workspace: null }, screens: [], runs: [], factors: [], backtests: [], reports: [], failNextBars: false };
+  await page.route('http://127.0.0.1:8785/**', async route => {
+    const request = route.request(); const url = new URL(request.url()); const method = request.method();
+    let body: any = undefined; try { body = request.postDataJSON(); } catch { /* requests without JSON have no body */ }
+    state.calls.push({ method, path: url.pathname, body });
+    const json = (value: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(value) });
+    if (url.pathname === '/api/v1/preferences' && method === 'GET') return json(state.preferences);
+    if (url.pathname === '/api/v1/preferences' && method === 'PUT') { state.preferences = { revision: state.preferences.revision + 1, workspace: body.workspace }; return json(state.preferences); }
+    if (url.pathname.startsWith('/api/v1/bootstrap')) return json({ version, source: 'synthetic-m11', instruments: [record], history_rows: bars.length });
+    if (url.pathname === '/api/v1/versions') return json({ versions: [{ version, source: 'synthetic-m11', license: 'project-test-only', quality_status: 'VALIDATED_SYNTHETIC', synthetic: true }], returned_count: 1 });
+    if (url.pathname === '/api/v1/master') return json({ version, rows: [record], offset: 0, limit: 50, total_count: 1, returned_count: 1, has_more: false, completeness: 'COMPLETE' });
+    if (url.pathname === '/api/v1/bars' && method === 'POST') {
+      if (state.failNextBars) { state.failNextBars = false; return json({ detail: 'synthetic bars outage' }, 503); }
+      return json({ version: body.version, source: 'synthetic-m11', quality: 'VALIDATED_SYNTHETIC', synthetic: true, as_of: body.as_of, price_view: body.price_view, rows: bars.filter(row => row.trade_date >= body.start && row.trade_date <= body.end), returned_count: bars.filter(row => row.trade_date >= body.start && row.trade_date <= body.end).length, completeness: 'COMPLETE' });
+    }
+    if (url.pathname === '/api/v1/calendar') return json({ version, sessions: Object.fromEntries(bars.map(row => [row.trade_date, [['09:30', '15:00']]])), previous: null, next: null });
+    if (url.pathname === '/api/v1/indicators/evaluate') return json({ version: body.version, instrument_id: body.instrument_id, as_of: body.as_of, formula: body.formula, dates: bars.map(row => row.trade_date), values: [null, 11, 12], returned_count: 3 });
+    if (url.pathname === '/api/v1/data-operations') return json({ enabled: true, scheduling: { workers: [{ recent: true }], schedules: [] }, tasks: [{ task_id: 'task-fixture-1', kind: 'LOCAL_QUALITY', state: 'completed', attempts: 1 }], assets: { datasets: [{ version, quality: { status: 'VALIDATED_SYNTHETIC' } }], version_page: { items: [], active_version: null } }, source: { display_name: 'Playwright synthetic source', accept_new_tasks: false }, backups: { items: [] }, evidence_gaps: [], notifications: [] });
+    if (url.pathname === '/api/v1/data-center/overview') return json({ source_count: 0, dataset_count: 1, raw_dataset_count: 0, version_count: 1, recent_failed_runs: 0, latest: { version } });
+    if (url.pathname === '/api/v1/data-center/sources' || url.pathname === '/api/v1/data-center/providers' || url.pathname === '/api/v1/data-center/provider-versions') return json({ items: [] });
+    if (url.pathname === '/api/v1/data-center/backups') return json({ items: [], backup_enabled: false, restore_enabled: false, worker_enabled: false });
+    if (url.pathname === '/api/v1/data-center/worker') return json({ enabled: false, running: false, configured: false, queue: { total: 0, states: {}, expired_leases: 0 } });
+    if (url.pathname === '/api/v1/data-center/versions') return json({ items: [], total: 0, active_version: null });
+    if (url.pathname === '/api/v1/data-center/calendars') return json({ items: [{ calendar_id: 'calendar-fixture', version: 'calendar-v1', market: 'XSHG', asset_type: 'equity', start: '2024-01-02', end: '2024-01-04', evidence_status: 'SYNTHETIC' }] });
+    if (url.pathname === '/api/v1/data-center/quality/reports' && method === 'GET') return json({ items: state.reports.map(report => ({ id: report.id, checked_at: report.checked_at })) });
+    if (url.pathname === '/api/v1/data-center/quality/reports' && method === 'POST') { const report = { dataset_version: body.version, source: 'synthetic-m11', calendar_version: body.calendar_version, calendar_status: 'SYNTHETIC', coverage: 1, expected: 3, present: 3, undetermined_days: 0, suspended_days: 0, not_updated_days: 0, issue_counts: {}, checked_at: '2026-12-28T00:00:00Z', rule_version: 'fixture-rule-v1', classification: 'SYNTHETIC_CENTER', request_context: body }; const result = { id: 'qc-fixture-1', ...report }; state.reports.unshift(result); return json({ id: result.id, report }); }
+    if (url.pathname.startsWith('/api/v1/data-center/quality/reports/')) return json(state.reports.find(item => item.id === decodeURIComponent(url.pathname.split('/').at(-1) || '')) || {}, state.reports.length ? 200 : 404);
+    if (url.pathname === '/api/v1/screens' && method === 'GET') return json({ screens: state.screens, count: state.screens.length });
+    if (url.pathname === '/api/v1/screen' && method === 'POST') return json({ version: body.version, source: 'synthetic-m11', license: 'project-test-only', quality_status: 'VALIDATED_SYNTHETIC', synthetic: true, coverage: 'VERSIONED_SYNTHETIC_DATASET_ONLY', as_of: body.as_of, effective_on: body.effective_on, price_view: body.price_view, anchor: body.price_view === 'adjusted' ? body.anchor : null, combine: body.combine, conditions: body.conditions, returned_count: 1, completeness: 'COMPLETE', missing_policy: 'No imputation', rows: [{ instrument_id: instrumentId, issuer_id: 'ISS_SYN_00001', exchange: 'XSHG', asset_type: 'equity', code: '600519', name: '合成证券一号', close: '12', sma3: '11', revenue: null, revenue_unit: 'CNY', history_date: body.effective_on, revenue_period: null }] });
+    if (url.pathname === '/api/v1/screens' && method === 'POST') { const item = { id: 'screen-fixture-1', name: body.name, definition: body.definition, revision: 1, created_at: '2026-12-28T00:00:00Z', updated_at: '2026-12-28T00:00:00Z' }; state.screens.unshift(item); return json(item); }
+    if (url.pathname === '/api/v1/research-runs' && method === 'GET') return json({ runs: state.runs.map(item => ({ id: item.id, name: item.name, status: 'COMPLETED', started_at: item.started_at, completed_at: item.completed_at, replay_of: null, version: item.definition.version, as_of: item.definition.as_of, effective_on: item.definition.effective_on, price_view: item.definition.price_view, source: 'synthetic-m11', license: 'project-test-only', coverage: 'VERSIONED_SYNTHETIC_DATASET_ONLY', synthetic: true })), has_more: false });
+    if (url.pathname === '/api/v1/research-runs' && method === 'POST') { const item = { id: 'research-fixture-1', name: body.name, status: 'COMPLETED', started_at: '2026-12-28T00:00:00Z', completed_at: '2026-12-28T00:00:01Z', replay_of: null, definition: body.definition, result: { version: body.definition.version, source: 'synthetic-m11', license: 'project-test-only', quality_status: 'VALIDATED_SYNTHETIC', coverage: 'VERSIONED_SYNTHETIC_DATASET_ONLY', as_of: body.definition.as_of, effective_on: body.definition.effective_on, price_view: body.definition.price_view, anchor: null, combine: body.definition.combine, conditions: body.definition.conditions, returned_count: 1, completeness: 'COMPLETE', missing_policy: 'No imputation', rows: [{ instrument_id: instrumentId, issuer_id: 'ISS_SYN_00001', exchange: 'XSHG', asset_type: 'equity', code: '600519', name: '合成证券一号', close: '12', sma3: '11', revenue: null, revenue_unit: 'CNY', history_date: body.definition.effective_on, revenue_period: null }], synthetic: true } }; state.runs.unshift(item); return json(item); }
+    if (url.pathname.startsWith('/api/v1/research-runs/')) return json(state.runs.find(item => item.id === url.pathname.split('/').at(-1)) || {}, state.runs.length ? 200 : 404);
+    if (url.pathname === '/api/v1/factor-research/strategies') return json({ strategies: [] });
+    if (url.pathname === '/api/v1/factor-research/factors' && method === 'GET') return json({ factors: state.factors });
+    if (url.pathname === '/api/v1/factor-research/evaluate' && method === 'POST') { const args = body.arguments; return json({ name: args.name, expression: args.expression, fields: ['close'], engine: 'indicator-v1', research_version: 'factor-research-v1', version: 'b'.repeat(64) }); }
+    if (url.pathname === '/api/v1/factor-research/factors' && method === 'POST') { const item = { ...body.definition, created_at: '2026-12-28T00:00:00Z' }; state.factors.unshift(item); return json(item); }
+    if (url.pathname === '/api/v1/factor-research/factors/' + state.factors[0]?.version) return json(state.factors[0]);
+    if (url.pathname === '/api/v1/backtest-runs' && method === 'GET') return json({ runs: state.backtests });
+    if (url.pathname === '/api/v1/backtest-runs' && method === 'POST') { const definition = body.definition; const item = { id: 'backtest-fixture-1', name: body.name, status: 'COMPLETED', started_at: '2026-12-28T00:00:00Z', completed_at: '2026-12-28T00:00:01Z', replay_of: null, definition, result: { version: definition.version, as_of: definition.as_of, instrument_id: definition.instrument_id, formula: definition.formula, formula_engine: 'fixture', price_view: 'raw', initial_cash: definition.initial_cash, quantity: definition.quantity, commission_per_fill: definition.commission_per_fill, cash: '950', position: 10, equity: '1050', status: 'COMPLETED', model: 'SYNTHETIC_DAILY_NEXT_OPEN_FIXED_QUANTITY_FIXED_FEE_V1', synthetic: true, source: 'synthetic-m11', license: 'project-test-only', quality_status: 'VALIDATED_SYNTHETIC', coverage: 'VERSIONED_SYNTHETIC_DATASET_ONLY', fills: [], orders: [], equity_curve: [{ trade_date: definition.end, equity: '1050', cash: '950', position: 10 }], limitations: ['Synthetic fixture'] } }; state.backtests.unshift(item); return json(item); }
+    if (url.pathname.endsWith('/ledger-audit')) return json({ run_id: 'backtest-fixture-1', model: 'SYNTHETIC_DAILY_NEXT_OPEN_FIXED_QUANTITY_FIXED_FEE_V1', version, as_of: asOf, instrument_id: instrumentId, status: 'PASS', sessions: 3, fills: 0, issues: [], limitations: ['Synthetic fixture'] });
+    return json({ error: `No business fixture for ${method} ${url.pathname}` }, 404);
+  });
+  return state;
+}
+
+async function useApiMode(page: import('@playwright/test').Page) {
+  await page.goto('/');
+  await page.getByTestId('data-mode-select').selectOption('api');
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-data-mode', 'api');
+}
+
+async function selectFixtureSecurity(page: import('@playwright/test').Page) {
+  await page.getByTestId('nav-dashboard').click();
+  await page.getByLabel('Dashboard 证券搜索').fill('600519');
+  await page.getByRole('option').filter({ hasText: '600519 · 合成证券一号' }).getByRole('button', { name: '查看行情' }).click();
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-instrument-id', instrumentId);
+}
+
+test('Dashboard search, watchlist persistence request, and Market PIT bars use selected version', async ({ page }) => {
+  const state = await installBusinessApi(page);
+  await useApiMode(page);
+  await page.getByLabel('Dashboard 证券搜索').fill('600519');
+  const result = page.getByRole('option').filter({ hasText: '600519 · 合成证券一号' });
+  await expect(result).toBeVisible();
+  await result.getByRole('button', { name: '加入自选' }).click();
+  await expect.poll(() => state.preferences.workspace?.groups?.['我的自选']).toEqual([instrumentId]);
+  await result.getByRole('button', { name: '查看行情' }).click();
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-instrument-id', instrumentId);
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-market', 'XSHG');
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-data-version', version);
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-as-of', asOf);
+  await expect.poll(() => state.calls.some(call => call.path === '/api/v1/bars' && call.body.version === version && call.body.instrument_id === instrumentId)).toBeTruthy();
+});
+
+test('Market date-range update sends selected instrument, version and PIT to API', async ({ page }) => {
+  const state = await installBusinessApi(page);
+  await useApiMode(page);
+  await page.getByLabel('Dashboard 证券搜索').fill('600519');
+  await page.getByRole('option').filter({ hasText: '600519 · 合成证券一号' }).getByRole('button', { name: '查看行情' }).click();
+  const start = page.getByLabel('行情起始日期');
+  await start.fill('2024-01-03');
+  await expect.poll(() => state.calls.some(call => call.path === '/api/v1/bars' && call.body.start === '2024-01-03' && call.body.instrument_id === instrumentId && call.body.version === version && call.body.as_of === asOf)).toBeTruthy();
+});
+
+test('Research screen configuration and run history round-trip through API responses', async ({ page }) => {
+  const state = await installBusinessApi(page);
+  await useApiMode(page);
+  await selectFixtureSecurity(page);
+  await page.getByTestId('nav-research').click();
+  await expect(page.getByRole('heading', { name: '研究中心 · 版本化条件筛选' })).toBeVisible();
+  await page.getByLabel('研究证券范围').fill(instrumentId);
+  await page.getByLabel('配置/快照名称').fill('Playwright synthetic screen');
+  await page.getByRole('button', { name: '执行筛选' }).first().click();
+  await expect(page.getByRole('heading', { name: /筛选结果\s*（1）/ })).toBeVisible();
+  await page.getByRole('button', { name: '保存筛选配置' }).click();
+  await expect.poll(() => state.screens.length).toBe(1);
+  await page.getByRole('button', { name: '创建研究运行快照' }).click();
+  await expect(page.getByText(/运行 research-fixture-1 · COMPLETED/)).toBeVisible();
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-research-run-id', 'research-fixture-1');
+  expect(state.runs[0].definition.version).toBe(version);
+  expect(state.runs[0].definition.as_of).toBe(asOf);
+});
+
+test('Factor definition is validated, saved, and loaded from the API catalog', async ({ page }) => {
+  const state = await installBusinessApi(page);
+  await useApiMode(page);
+  await selectFixtureSecurity(page);
+  await page.getByTestId('nav-research').click();
+  const editor = page.getByLabel('研究请求 JSON');
+  await editor.fill(JSON.stringify({ operation: 'define', arguments: { name: 'pw-factor', expression: 'close / MA(close,3)' } }));
+  await page.getByRole('button', { name: '计算或验证定义' }).click();
+  await expect(page.getByRole('button', { name: '保存因子版本' })).toBeVisible();
+  await page.getByRole('button', { name: '保存因子版本' }).click();
+  await expect.poll(() => state.factors.length).toBe(1);
+  await expect(page.getByText(/pw-factor ·/)).toBeVisible();
+  await page.getByRole('button', { name: '加载因子版本' }).click();
+  await expect(page.locator('pre').filter({ hasText: 'pw-factor' })).toBeVisible();
+});
+
+test('Strategy backtest result and ledger audit preserve data and instrument context', async ({ page }) => {
+  const state = await installBusinessApi(page);
+  await useApiMode(page);
+  await selectFixtureSecurity(page);
+  await page.getByTestId('nav-strategy').click();
+  await page.getByLabel('数据版本').first().fill(version);
+  await page.getByLabel('回测标的').first().fill(instrumentId);
+  await page.getByLabel('运行名称').fill('Playwright synthetic backtest');
+  await page.getByRole('button', { name: '运行日线回测' }).first().click();
+  await expect(page.getByText('期末权益 1050 CNY')).toBeVisible();
+  await page.getByRole('button', { name: '独立核对账本' }).click();
+  await expect(page.locator('details[aria-label="独立账本核对"]')).toContainText('PASS');
+  expect(state.backtests).toHaveLength(1);
+  expect(state.backtests[0].definition.version).toBe(version);
+  expect(state.backtests[0].definition.instrument_id).toBe(instrumentId);
+});
+
+test('QC report run appears in history and opens the persisted detail response', async ({ page }) => {
+  const state = await installBusinessApi(page);
+  await useApiMode(page);
+  await selectFixtureSecurity(page);
+  await page.getByTestId('nav-qc').click();
+  await expect(page.getByRole('heading', { name: 'QC 验证中心' })).toBeVisible();
+  await page.getByRole('button', { name: '生成质量报告' }).click();
+  await expect(page.getByRole('region', { name: '日历质量报告' })).toContainText('SYNTHETIC_CENTER');
+  await expect.poll(() => state.reports.length).toBe(1);
+  await page.getByRole('region', { name: '质量报告历史' }).getByRole('button').click();
+  await expect(page.getByRole('region', { name: '日历质量报告' })).toContainText(version);
+  expect(state.reports[0].request_context.instrument_id).toBe(instrumentId);
+  expect(state.reports[0].request_context.as_of).toBe(await page.getByTestId('workspace-shell').getAttribute('data-as-of'));
+});
+
+test('Data Center loads version and calendar directory through its API service', async ({ page }) => {
+  const state = await installBusinessApi(page);
+  await useApiMode(page);
+  await page.getByTestId('nav-data').click();
+  await expect(page.getByRole('heading', { name: '数据中心', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: new RegExp(`${version} VALIDATED_SYNTHETIC`) })).toBeVisible();
+  expect(state.calls.some(call => call.path === '/api/v1/versions')).toBeTruthy();
+  expect(state.calls.some(call => call.path === '/api/v1/data-center/calendars')).toBeTruthy();
+});
+
+test('Dashboard operational summary exposes Worker and task state from API', async ({ page }) => {
+  const state = await installBusinessApi(page);
+  await useApiMode(page);
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-data-mode', 'api');
+  await expect(page.getByRole('heading', { name: '数据健康与任务' })).toBeVisible();
+  await expect(page.getByText('Worker 在线')).toBeVisible();
+  await expect(page.getByText('任务 1 · 活动 0 · 失败 0')).toBeVisible();
+  expect(state.calls.some(call => call.path === '/api/v1/data-operations')).toBeTruthy();
+});
+
+test('Dashboard → Market → Research → Strategy → QC keeps the selected PIT context', async ({ page }) => {
+  const state = await installBusinessApi(page);
+  await useApiMode(page);
+  await selectFixtureSecurity(page);
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-data-mode', 'api');
+  await page.getByTestId('nav-market').click();
+  await expect.poll(() => state.calls.some(call => call.path === '/api/v1/bars' && call.body.instrument_id === instrumentId && call.body.version === version && call.body.as_of === asOf)).toBeTruthy();
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-market', 'XSHG');
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-as-of', asOf);
+  await page.getByTestId('nav-research').click();
+  await page.getByLabel('研究证券范围').fill(instrumentId);
+  await page.getByLabel('配置/快照名称').fill('Cross-workspace synthetic run');
+  await page.getByRole('button', { name: '执行筛选' }).first().click();
+  await expect(page.getByRole('heading', { name: /筛选结果\s*（1）/ })).toBeVisible();
+  await page.getByRole('button', { name: '创建研究运行快照' }).click();
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-research-run-id', 'research-fixture-1');
+
+  await page.getByTestId('nav-strategy').click();
+  await page.getByLabel('数据版本').first().fill(version);
+  await page.getByLabel('回测标的').first().fill(instrumentId);
+  await page.getByRole('button', { name: '运行日线回测' }).first().click();
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-backtest-run-id', 'backtest-fixture-1');
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-instrument-id', instrumentId);
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-data-version', version);
+
+  await page.getByTestId('nav-qc').click();
+  await page.getByRole('button', { name: '生成质量报告' }).click();
+  await expect(page.getByRole('region', { name: '日历质量报告' })).toContainText(version);
+  expect(state.reports[0].request_context.instrument_id).toBe(instrumentId);
+  expect(state.reports[0].request_context.version).toBe(version);
+  expect(state.reports[0].request_context.as_of).toBe(await page.getByTestId('workspace-shell').getAttribute('data-as-of'));
+  expect(state.runs[0].definition.instrument_ids).toEqual([instrumentId]);
+  expect(state.runs[0].definition.version).toBe(state.backtests[0].definition.version);
+});

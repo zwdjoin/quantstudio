@@ -7,6 +7,7 @@
 | Playwright Test | Six primary workspace entries; API mode 503 isolation; Local unsupported mode; recovery; narrow viewport; reload restoration; uncaught page exceptions | `apps/web/tests/ui-smoke/workspaces.spec.ts` |
 | Existing synthetic HTTP/browser checks | Dashboard/security-master, market contracts, Research runs/history, QC report lifecycle, Data import/Worker, experimental data | Existing `apps/web/tests/*.mjs` scripts invoked by `quantstudio-mvp.yml` |
 | Linux Tauri | Locked Rust build, Xvfb launch, visible PFRT window, minimum geometry, Alt+F4 close | `quantstudio-mvp.yml` Tauri steps |
+| Level 2 business UI | 9 focused Playwright cases for Dashboard, Market, Research configuration/run and factor UI, Strategy backtest/ledger, QC report lifecycle, Data Center version/calendar directory and Dashboard→Market→Research→Strategy→QC context | `apps/web/tests/ui-business/workspaces.spec.ts`; endpoint/test-data limits are recorded in `UI_E2E_COVERAGE.md` |
 
 All UI fixtures are synthetic and deterministic. No real Provider or TDX dataset is required. A green browser suite does not establish real financial-data correctness or Tauri runtime compatibility on a developer's machine.
 
@@ -39,3 +40,19 @@ The workflow runs for pull requests, `main` pushes, daily at 06:17 UTC, and manu
 The initial runs of import/Research/Experimental failed to start because `duckdb` was absent; installing the repository's editable backend package in `/tmp/quantstudio-ui-smoke-venv` resolved that prerequisite. The Worker/Experimental temporary-root check first hit the repository-path fence under `/tmp`; `/var/tmp` is read-only here, so reruns used authorized writable `/dev/shm` and passed. These environment failures are preserved in this record rather than counted as test assertion failures.
 
 CI status and the corresponding commit are recorded after GitHub Actions completes.
+
+The Level 2 cases use synthetic route fixtures. They prove UI interactions and the requests/responses the UI consumes; they do not claim those fixture writes reached the backend. Existing CI HTTP tests separately verify backend persistence and restart behavior. Factor UI storage across a real API restart remains an identified coverage gap.
+
+## Incremental Level 2 verification on `feature/ui-business-e2e`
+
+| Command | Result | Evidence and boundary |
+|---|---|---|
+| `npm run build --prefix apps/web` | PASS | TypeScript and production Vite build; the existing 717 kB minified main chunk warning remains. |
+| `CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:ui-smoke --prefix apps/web -- --workers=1` | PASS, 12/12 | All existing Level 1 cases executed; no skipped cases. |
+| `CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:ui-business --prefix apps/web -- --workers=2 --retries=0` | PASS, 9/9 | Deterministic synthetic API route fixture; results and scope are itemized in `UI_E2E_COVERAGE.md`. It is not proof of backend persistence. |
+| `PFRT_PYTHON=/tmp/quantstudio-ui-smoke-venv/bin/python npm run test:import:http --prefix apps/web` | PASS | Actual isolated synthetic backend and Chromium UI; import and persistence across API/Web restart. |
+| `TMPDIR=/dev/shm PFRT_PYTHON=/tmp/quantstudio-ui-smoke-venv/bin/python PFRT_TEST_LOCAL_WORKER=1 npm run test:import:http --prefix apps/web` | PASS | Actual isolated Worker/LocalDay handler, data publication, backup/restore and raw archive; generated fixtures only. |
+
+The first local import HTTP attempt failed because a leftover Vite child occupied port 5184 and served a non-review app instance: API bars and indicator requests returned successfully, but the review-only chart probe was absent. The harness now launches the Vite executable directly and rejects an already occupied Web port before attaching. Both regular import and Worker paths passed after this correction. This failure remains recorded here as a test-harness issue, not a product API failure.
+
+The feature branch was fast-forwarded to current `origin/main` `e47bc788918b85e6edc0c7de87ae910a7a52e264` before commit; its main CI Run `52292932727` passed. These are local results for the incremental feature changes before their commit. Pull request CI and native Level 3 results must be recorded against the resulting exact Git Head after GitHub Actions completes.

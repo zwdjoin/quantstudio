@@ -19,6 +19,8 @@ If Chromium is installed outside Playwright's cache, set `CHROMIUM_EXECUTABLE=/a
 
 The repository's existing browser/API scripts cover synthetic backend operations such as imports and Worker restarts, Research history/replay, QC reports, Dashboard API, and security-master context handoff. They remain separate because they launch dedicated backend test fixtures and are not replaced by browser-only mocks.
 
+Level 2 business UI cases run with `npm run test:ui-business --prefix apps/web`. Coverage boundaries and per-test endpoint mapping are in [UI_E2E_COVERAGE.md](./UI_E2E_COVERAGE.md). These cases use deterministic API fixtures to assert actual UI actions and requests. Existing synthetic HTTP integration scripts continue to provide the real-backend persistence/restart evidence; the two kinds of evidence are reported separately.
+
 ## Reports
 
 Playwright HTML report: `apps/web/playwright-report/`
@@ -32,3 +34,5 @@ CI uploads the report, traces, screenshots, and per-test diagnostic JSON for 21 
 ## CI
 
 `.github/workflows/quantstudio-mvp.yml` runs on pull requests, pushes to `main`, a daily UTC schedule, and manual dispatch. The workflow's Linux Tauri step is a separate native build/window test; it is not counted as Playwright web coverage.
+
+Level 1 always runs for PRs. Level 2 runs on a PR when the Web UI, its business E2E/config/dependency files, or the workflow changes; it runs fully on main, daily, and manual dispatch. Both HTML reports, JUnit, screenshots, traces and per-test browser console/API request-response JSON attachments are included in the workflow artifact.
