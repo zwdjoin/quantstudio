@@ -360,6 +360,11 @@ def _ingest_locked(source, store, root, *, run_id, task_id, execution_id,
                             ingested_at=datetime.now(timezone.utc).isoformat(),
                             source_fingerprint=source_fingerprint,
                             implementation_version='raw-day-store-v2',
+                            quality_gate=dict(policy='raw-candidate-v1', technical=(
+                                'FAIL' if any(counts[k] for k in ('DATE','OHLC','AMOUNT'))
+                                else 'WARNING' if counts['ZERO_ACTIVITY'] else 'PASS'),
+                                raw_candidate_allowed=True, standard_allowed=False,
+                                research_allowed=False, semantic_status='UNKNOWN'),
                             standard_dataset_published=False)
             db.execute('BEGIN IMMEDIATE')
             with commit_guard():

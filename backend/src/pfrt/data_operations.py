@@ -35,11 +35,27 @@ def main():
         p.add_argument("--key", required=True, help="Stable idempotency key for this request")
         if name == "quality":
             p.add_argument("--version")
+            p.add_argument("--start", type=int)
+            p.add_argument("--end", type=int)
+            p.add_argument("--full", action="store_true")
         if name == "restore":
             p.add_argument("--backup-id", required=True)
         if name == "activate":
             p.add_argument("--version", required=True)
             p.add_argument("--expected-active", required=True)
+    p = commands.add_parser("quality-report")
+    p.add_argument("run_id")
+    p = commands.add_parser("quality-list")
+    p.add_argument("--version", required=True)
+    p = commands.add_parser("quality-rules")
+    p = commands.add_parser("quality-review")
+    p.add_argument("run_id")
+    p.add_argument("issue_id")
+    p.add_argument("--state", choices=("REVIEW","CONFIRMED","FIXED","WAIVED","CLOSED"), required=True)
+    p.add_argument("--actor", required=True)
+    p.add_argument("--reason", required=True)
+    p.add_argument("--expires-at")
+    p.add_argument("--recheck-run")
     p = commands.add_parser("task")
     p.add_argument("action", choices=("pause", "resume", "cancel", "retry"))
     p.add_argument("task_id")
@@ -86,6 +102,19 @@ def main():
             if not args.disable:
                 authorize(config)
             result = ops.scheduler.set_daily(args.time, args.zone, not args.disable, scan_only=args.scan_only)
+        elif args.command in ("quality-report", "quality-list", "quality-rules", "quality-review"):
+            from pfrt.datasets import quality_engine
+            authorize(config)
+            if args.command == "quality-report":
+                result = quality_engine.get_report(config["queue"], args.run_id)
+            elif args.command == "quality-list":
+                result = quality_engine.list_runs(config["queue"], args.version)
+            elif args.command == "quality-rules":
+                result = quality_engine.rules()
+            else:
+                result = quality_engine.issue_event(config["queue"], args.run_id, args.issue_id,
+                    state=args.state, actor=args.actor, reason=args.reason, expires_at=args.expires_at,
+                    recheck_run_id=args.recheck_run, raw_root=config["raw_root"])
         elif args.command == "task":
             result = ops.control(args.task_id, args.action)
         elif args.command == "worker":
@@ -129,8 +158,10 @@ def main():
             kind = {"sync":"OPS_SYNC", "quality":"LOCAL_QUALITY", "backup":"LOCAL_BACKUP",
                     "restore":"LOCAL_RESTORE", "activate":"LOCAL_ACTIVATE"}[args.command]
             payload = {}
-            if args.command == "quality" and args.version:
-                payload = {"version":args.version}
+            if args.command == "quality":
+                payload = {k:getattr(args,k) for k in ("version","start","end") if getattr(args,k) is not None}
+                if args.full:
+                    payload["full"] = True
             if args.command == "restore":
                 payload = {"backup_id":args.backup_id}
             if args.command == "activate":

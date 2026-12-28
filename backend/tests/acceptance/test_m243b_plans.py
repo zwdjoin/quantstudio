@@ -211,6 +211,20 @@ def test_authenticated_plan_api(setup):
         status, cancelled = await request(base+'/plans/'+ident+'/cancel', {})
         assert status == 200 and cancelled['cancelled']
         assert ops.queue.get(submitted['task_id'])['state'] == 'cancelled'
+        status, sync = await request(base+'/tasks', dict(kind='OPS_SYNC', payload={}, key='api-sync'))
+        assert status == 200
+        make_worker(c, ops.queue).run_once()
+        result = ops.queue.get(sync['task_id'])['result']
+        run_id = result['quality_run']
+        assert (await request(base+'/quality/runs/'+run_id, authenticated=False))[0] == 401
+        status, report = await request(base+'/quality/runs/'+run_id)
+        assert status == 200 and report['standard_gate'] == 'BLOCKED'
+        status, issues = await request(base+'/quality/runs/'+run_id+'/issues?limit=1')
+        assert status == 200 and issues['total'] >= 0
+        status, rules = await request(base+'/quality/rules')
+        assert status == 200 and any(r['id'] == 'DAY_OHLC' for r in rules)
+        status, runs = await request(base+'/quality/runs?version='+result['version'])
+        assert status == 200 and runs
         await app.router.shutdown()
     asyncio.run(exercise())
 
