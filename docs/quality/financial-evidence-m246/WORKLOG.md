@@ -14,3 +14,7 @@
 - Level 2B `python -m pytest -q backend/tests/level2b backend/tests/test_cloud_validation_partitions.py` 31 项通过。
 - Web 构建通过，存在既有打包体积提示。
 - Web 的 research:http、experimental:http、import:http 浏览器回归通过。测试使用隔离合成数据。
+
+## PR 检查修复
+
+首次 PR CI 的既有 Worker 命令测试出现任务仍在重试的失败。本地未复现。检查发现子进程结果与退出检测间存在竞态，已在退出前补读结果，并增加确定性回归测试。原始 CI 未提供足够信息确认该竞态就是唯一原因，需以重新运行的 CI 为准。

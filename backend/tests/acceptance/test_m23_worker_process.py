@@ -128,3 +128,36 @@ if __name__ == "__main__":
         if parent.poll() is None:
             parent.kill()
             parent.wait(timeout=5)
+
+
+def test_result_arriving_between_poll_and_child_exit(monkeypatch):
+    """A completed child can write after the timed poll has returned false."""
+    from types import SimpleNamespace
+    import threading
+    from pfrt.market import worker_process
+    from pfrt.market.execution import ExecutionResult
+
+    result=ExecutionResult('succeeded',{'ok':True})
+    class Receiver:
+        def __init__(self):self.polls=0
+        def poll(self,*args):
+            self.polls+=1
+            return self.polls>1
+        def recv(self):return result
+        def close(self):pass
+    class Sender:
+        def close(self):pass
+    class Process:
+        pid=123
+        def __init__(self,**kwargs):pass
+        def start(self):pass
+        def is_alive(self):return False
+        def join(self,**kwargs):pass
+        def close(self):pass
+    context=SimpleNamespace(Event=threading.Event,Pipe=lambda **kw:(Receiver(),Sender()),Process=Process)
+    monkeypatch.setattr(worker_process.multiprocessing,'get_context',lambda method:context)
+    queue=SimpleNamespace(path='test',max_pending=1,max_payload_bytes=100,lease_seconds=60,
+                          get=lambda ident:{'cancel_requested':False})
+    value,error=worker_process.run_isolated(object(),{'task_id':'test','attempts':1,'payload':{}},
+        queue,'worker',deadline=None,stopping=lambda:False,lease_lost=threading.Event())
+    assert value==result and error is None

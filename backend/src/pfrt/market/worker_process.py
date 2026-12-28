@@ -115,6 +115,15 @@ def run_isolated(handler, task, queue, worker_id, *, deadline, stopping, lease_l
                     return None, reason
                 return result, None if result is not None else "TASK_PROCESS_EXIT"
             if not process.is_alive():
+                # The child may send and exit after the timed poll above but
+                # before is_alive(). Drain the pipe before declaring a crash.
+                if receiver.poll():
+                    try:
+                        result = receiver.recv()
+                    except EOFError:
+                        result = None
+                    if result is not None and not reason:
+                        return result, None
                 return None, reason or "TASK_PROCESS_EXIT"
             if grace_until is not None and time.monotonic() >= grace_until:
                 return None, reason
