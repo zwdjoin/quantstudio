@@ -295,3 +295,34 @@ def test_source_switch_blocks_queued_and_direct_scan(setup):
         str(c['queue'].parent/'config.json'), 'scan'], capture_output=True, text=True,
         env=os.environ.copy())
     assert result.returncode != 0 and 'SOURCE_DISABLED' in result.stderr
+
+
+def test_daily_scan_only_schedule_deduplicates_and_never_publishes(setup):
+    from datetime import datetime, timezone
+    c, ops, plans = setup
+    (c['source']/'sh600000.day').write_bytes(row(20240102))
+    now = datetime(2025, 1, 1, 0, 0, tzinfo=timezone.utc)
+    due = datetime(2025, 1, 1, 8, 30, tzinfo=timezone.utc)
+    ops.scheduler.set_daily('16:30', 'Asia/Shanghai', now=now, scan_only=True)
+    ops.scheduler.tick(due)
+    Operations(c).scheduler.tick(due)
+    tasks = ops.queue.list()
+    assert len(tasks) == 1 and tasks[0]['kind'] == 'OPS_SCAN'
+    make_worker(c, ops.queue).run_once()
+    assert ops.queue.get(tasks[0]['task_id'])['state'] == 'succeeded'
+    assert not (c['raw_root']/'tdx-raw').exists()
+
+
+def test_schedule_change_before_enqueue_drops_stale_tick(setup, monkeypatch):
+    from datetime import datetime, timezone
+    c, ops, plans = setup
+    now = datetime(2025, 1, 1, 0, 0, tzinfo=timezone.utc)
+    due = datetime(2025, 1, 1, 8, 30, tzinfo=timezone.utc)
+    ops.scheduler.set_daily('16:30', 'Asia/Shanghai', now=now)
+    enqueue = ops.queue.enqueue
+    def switch_before_enqueue(*args, **kwargs):
+        ops.scheduler.set_daily('16:30', 'Asia/Shanghai', now=now, scan_only=True)
+        return enqueue(*args, **kwargs)
+    monkeypatch.setattr(ops.queue, 'enqueue', switch_before_enqueue)
+    ops.scheduler.tick(due)
+    assert not ops.queue.list()

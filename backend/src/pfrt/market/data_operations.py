@@ -23,6 +23,7 @@ class ScheduleBody(StrictBody):
     time: str
     zone: str
     enabled: bool
+    scan_only: bool = Field(default=False, strict=True)
 
 
 class SourceBody(StrictBody):
@@ -111,7 +112,7 @@ def install(app, work, config_path=None):
         def run():
             if body.enabled:
                 authorize(ops.config)
-            return ops.scheduler.set_daily(body.time, body.zone, body.enabled)
+            return ops.scheduler.set_daily(body.time, body.zone, body.enabled, scan_only=body.scan_only)
         return await call(run)
 
     @app.post("/api/v1/data-operations/source")

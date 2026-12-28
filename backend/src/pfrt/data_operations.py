@@ -47,6 +47,7 @@ def main():
     p.add_argument("--time", required=True, help="Local HH:MM")
     p.add_argument("--zone", required=True, help="IANA time zone")
     p.add_argument("--disable", action="store_true")
+    p.add_argument("--scan-only", action="store_true", help="Schedule plan discovery without publishing Raw")
     p = commands.add_parser("worker")
     p.add_argument("--once", action="store_true")
     p.add_argument("--timeout-seconds", type=float, default=3600, help="Cooperative task deadline")
@@ -84,7 +85,7 @@ def main():
         elif args.command == "schedule":
             if not args.disable:
                 authorize(config)
-            result = ops.scheduler.set_daily(args.time, args.zone, not args.disable)
+            result = ops.scheduler.set_daily(args.time, args.zone, not args.disable, scan_only=args.scan_only)
         elif args.command == "task":
             result = ops.control(args.task_id, args.action)
         elif args.command == "worker":

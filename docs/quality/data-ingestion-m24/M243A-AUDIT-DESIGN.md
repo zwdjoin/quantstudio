@@ -60,3 +60,5 @@ A 验证新增、未变、追加、历史修订、删除、截断、扫描中变
 认证接口使用现有运营任务入口提交 `OPS_SCAN`，通过 `GET /api/v1/data-operations/plans/{id}` 分页查看，使用同路径下的 `execute` 和 `cancel` 操作。CLI 提供 `scan-task`、`plan-show`、`plan-execute`、`plan-cancel`。执行历史修订需指定 `--allow-historical`。
 
 队列库首次保存计划时新增两张表和索引，旧任务结构不变。部署前备份队列库及 Raw 目录；回退时停止新版本 Worker，保留队列及计划记录，使用兼容版本恢复运行。不要删除已经发布的 Raw 版本。远程 Provider 变化发现及复杂调度仍待后续阶段。
+
+现有每日调度支持 `schedule --scan-only` 或 API 的 `scan_only=true`，到时仅生成计划。默认模式保留原有同步和质量检查行为。入队事务核对当前日程，避免修改日程时使用过期设置。新增 `ops_schedule_scan_modes` 保存该选项。回退到不支持此选项的版本前须关闭扫描专用日程，旧版本不会识别该选项。

@@ -406,27 +406,31 @@ class Scheduler:
         self.queue = queue
         with closing(queue._db()) as db, db:
             db.execute("CREATE TABLE IF NOT EXISTS ops_schedules (id TEXT PRIMARY KEY, time TEXT NOT NULL, zone TEXT NOT NULL, enabled INTEGER NOT NULL, due TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS ops_schedule_scan_modes (id TEXT PRIMARY KEY, scan_only INTEGER NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS ops_runtime (id TEXT PRIMARY KEY, heartbeat TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS ops_evidence_gaps (version TEXT NOT NULL, dependency TEXT NOT NULL, status TEXT NOT NULL, requirement TEXT NOT NULL, checked_at TEXT NOT NULL, PRIMARY KEY(version,dependency))")
             db.execute("CREATE TABLE IF NOT EXISTS ops_notification_ack (event_id INTEGER PRIMARY KEY, acknowledged_at TEXT NOT NULL)")
 
-    def set_daily(self, hhmm, zone, enabled=True, now=None):
+    def set_daily(self, hhmm, zone, enabled=True, now=None, *, scan_only=False):
         import re
         if not isinstance(hhmm, str) or not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", hhmm):
             raise ValueError("SCHEDULE_TIME")
-        if type(enabled) is not bool:
+        if type(enabled) is not bool or type(scan_only) is not bool:
             raise ValueError("SCHEDULE_ENABLED")
         now = now or datetime.now(UTC)
         due = stamp(next_daily(now, hhmm, zone))
         with closing(self.queue._db()) as db, db:
             db.execute("INSERT INTO ops_schedules VALUES ('daily',?,?,?,?) ON CONFLICT(id) DO UPDATE SET time=excluded.time,zone=excluded.zone,enabled=excluded.enabled,due=excluded.due",
                        (hhmm, zone, int(enabled), due))
+            db.execute("INSERT INTO ops_schedule_scan_modes VALUES ('daily',?) ON CONFLICT(id) DO UPDATE SET scan_only=excluded.scan_only",
+                       (int(scan_only),))
         return self.status(now)
 
     def status(self, now=None):
         now = now or datetime.now(UTC)
         with closing(self.queue._db()) as db:
-            rows = [dict(r) for r in db.execute("SELECT * FROM ops_schedules")]
+            rows = [dict(r) for r in db.execute("""SELECT s.*,coalesce(m.scan_only,0) AS scan_only
+                FROM ops_schedules s LEFT JOIN ops_schedule_scan_modes m ON s.id=m.id""")]
             beats = [dict(r) for r in db.execute("SELECT * FROM ops_runtime")]
         return dict(schedules=rows, workers=[dict(heartbeat=r["heartbeat"],
             recent=(now-datetime.fromisoformat(r["heartbeat"])).total_seconds() < 90) for r in beats])
@@ -439,14 +443,19 @@ class Scheduler:
     def tick(self, now=None):
         now = now or datetime.now(UTC)
         with closing(self.queue._db()) as db:
-            rows = [dict(r) for r in db.execute("SELECT * FROM ops_schedules WHERE enabled=1 AND due<=?", (stamp(now),))]
+            rows = [dict(r) for r in db.execute("""SELECT s.*,coalesce(m.scan_only,0) AS scan_only
+                FROM ops_schedules s LEFT JOIN ops_schedule_scan_modes m ON s.id=m.id
+                WHERE s.enabled=1 AND s.due<=?""", (stamp(now),))]
         for row in rows:
             if not self.queue.source_settings()["accept_new_tasks"]:
                 continue
             key = "ops-daily-" + hashlib.sha256(row["due"].encode()).hexdigest()
-            sync, _ = self.queue.enqueue("OPS_SYNC", {}, key)
-            self.queue.enqueue("LOCAL_QUALITY", {}, "ops-quality-" + hashlib.sha256(row["due"].encode()).hexdigest(),
-                               depends_on=sync["task_id"])
+            if row["scan_only"]:
+                self.queue.enqueue("OPS_SCAN", {}, "scan-" + key)
+            else:
+                sync, _ = self.queue.enqueue("OPS_SYNC", {}, key)
+                self.queue.enqueue("LOCAL_QUALITY", {}, "ops-quality-" + hashlib.sha256(row["due"].encode()).hexdigest(),
+                                   depends_on=sync["task_id"])
             due = stamp(next_daily(now, row["time"], row["zone"]))
             with closing(self.queue._db()) as db, db:
                 db.execute("UPDATE ops_schedules SET due=? WHERE id='daily' AND due=? AND enabled=1 AND time=? AND zone=?",
