@@ -6,7 +6,7 @@ This file describes the current operator-side configuration path. It is delibera
 
 - Copy `config/providers.example.json` to a private local file, for example `~/.config/quantstudio/providers.json`.
 - Keep provider metadata and authorization evidence in that JSON file. Never put a token, password, cookie, or API key in it.
-- Store each secret in a separate file named by its `credential_ref` under a private credential directory.
+- Store each required secret in a separate file named by its `credential_ref` under a private credential directory. In the current six-provider set, Tushare Pro and Xueqiu use credential aliases; AKShare, BaoStock, Sina and Eastmoney do not require a personal token for the implemented daily-bar interfaces.
 - The service reads credentials on demand. Rotating a token means replacing the matching secret file; no token is copied into SQLite audit metadata or browser responses.
 
 Example setup (macOS/Linux):
@@ -29,7 +29,7 @@ pfrt-service \
   --provider-credential-dir ~/.config/quantstudio/provider-credentials
 ```
 
-The token is not needed to load the application. A missing token leaves the provider blocked and is reported as a configuration problem. The current Tushare adapter's explicit connection check validates configuration/credential availability only; it does not make an implicit network request.
+The token is not needed to load the application. A missing token leaves the credentialed provider blocked and is reported as a configuration problem. AKShare and BaoStock require their optional Python packages (`pip install akshare baostock`) in the backend environment; the adapters import them lazily. Their `check()` methods verify local package/configuration availability only and do not make an implicit network request.
 
 ## Authorization remains fail-closed
 
@@ -39,6 +39,21 @@ Configuration JSON must be a regular file owned by the current user with permiss
 
 ## Current implementation boundary
 
-The shared credential-directory is now passed into the existing Tushare adapter, and the local provider config loader accepts an injected credential resolver. The existing configuration shape is intentionally retained for compatibility.
+The shared credential directory is passed into all adapters that require a secret. The six daily-bar adapters now have a common registration contract and deterministic, synthetic-response tests:
 
-This commit does not claim that AKShare, BaoStock, Sina, Eastmoney or Xueqiu adapters are implemented or authorized. They will use the same `credential_ref` mechanism where required, but each adapter still needs its own verified API contract, upstream lineage, field/unit semantics, rate-limit handling, deterministic tests and provider-specific authorization evidence before it is registered for live access.
+| Provider | Current daily-bar implementation | Credential |
+| --- | --- | --- |
+| Tushare Pro | Existing Pro daily endpoint adapter | `TUSHARE` token |
+| AKShare | `stock_zh_a_hist` wrapper | None; current wrapper uses Eastmoney upstream |
+| BaoStock | `query_history_k_data_plus` SDK wrapper with login/logout | No personal token in the documented SDK flow |
+| Sina Finance | Historical K-line JSON endpoint | None |
+| Eastmoney | Historical K-line HTTP endpoint, unadjusted prices | None |
+| Xueqiu | Historical K-line endpoint | `XUEQIU` cookie token |
+
+All six providers are configured in the example file. The example intentionally marks every authorization `UNVERIFIED`, disables raw retention and contains no usage evidence. It therefore loads provider metadata but cannot authorize live reads or retention. The credential file is only an authentication secret; it does not grant data-use rights.
+
+These adapters currently provide bounded daily-bar retrieval and metadata-only health checks. They deliberately do not claim stable upstream snapshots or complete historical coverage. They do not implement `source_fingerprint` / `verify_complete`, so they are not eligible for durable raw ingestion or standard-dataset publication. Captured reference snapshots remain explicitly non-standard and completeness/independence unverified. Sina does not supply turnover amount in the selected endpoint; that field remains null rather than being inferred. Volume units are preserved in `source_volume_unit`; do not combine sources until unit conversion has been independently verified.
+
+AKShare's selected `stock_zh_a_hist` wrapper currently uses Eastmoney as its upstream. It must be treated as a library/interface path to Eastmoney, not as an independent sixth-party observation. The adapter records this lineage.
+
+The adapters need provider-specific authorization evidence for each dataset and use (read, retention, derivation, display, backup and any external/cloud use) before the operator can enable them. Public endpoint availability, an SDK license, or possession of a token does not prove those rights. No live data request is made during configuration loading or health checks.
