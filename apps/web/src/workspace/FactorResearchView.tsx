@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 
 type Request=(path:string,body?:unknown,method?:string)=>Promise<any>;
 const base='/api/v1/factor-research';
@@ -8,6 +8,7 @@ const strategy={operation:'strategy',arguments:{name:'均线策略',formula:'MA(
 export function FactorResearchView({request}:{request:Request}) {
   const [input,I]=useState(JSON.stringify(sample,null,2)),[result,R]=useState<any>(null);
   const [heads,H]=useState<any[]>([]),[error,E]=useState(''),[busy,B]=useState(false);
+  useEffect(()=>{let active=true;request(base+'/strategies').then(data=>{if(active)H(data.strategies)}).catch(error=>{if(active)E(String(error))});return()=>{active=false}},[request]);
   async function evaluate(){
     B(true);E('');
     try{R(await request(base+'/evaluate',JSON.parse(input),'POST'))}catch(e){E(String(e))}finally{B(false)}
@@ -47,7 +48,7 @@ export function FactorResearchView({request}:{request:Request}) {
     try{R(await request(base+'/evaluate',payload,'POST'))}catch(e){E(String(e))}finally{B(false)}
   }
   return <section aria-label="因子研究" className="experimental-market">
-    <h2>因子与策略研究</h2><p>实验性 API 计算 · 合成分析输入会明确标记 SYNTHETIC；结果不授予研究准入或交易执行权限。</p>
+    <h2>因子与策略研究</h2><p>实验性 API 计算 · 合成分析输入会明确标记 SYNTHETIC；结果不授予研究准入或交易执行权限。因子定义校验为即时操作；持久化目录仅包含版本化策略声明，暂无独立因子目录 API。</p>
     <button onClick={()=>{I(JSON.stringify(sample,null,2));R(null)}}>因子定义示例</button>
     <button onClick={()=>{I(JSON.stringify(strategy,null,2));R(null)}}>策略定义示例</button>
     <label>研究请求 JSON<textarea rows={12} value={input} onChange={e=>I(e.target.value)}/></label>

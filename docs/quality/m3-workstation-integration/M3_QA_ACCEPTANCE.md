@@ -28,3 +28,5 @@ The preview browser passed with a mock API. The local Raw browser acceptance rem
 Research factor panel is now accessible in both API Research and Strategy workspaces. npm run build, npm run test:security-master:api, PFRT_PYTHON=/workspace/quantstudio/.venv/bin/python npm run test:experimental:http, and git diff --check passed; synthetic IC still reports research_eligible=false.
 
 Latest integration checkpoint: API Research now mounts the existing FactorResearchView alongside screening/history. npm run build, npm run test:security-master:api, and PFRT_PYTHON=/workspace/quantstudio/.venv/bin/python npm run test:experimental:http passed; factor outcomes remain explicitly synthetic and ineligible.
+
+The factor panel loads the existing strategy declaration catalog on entry and labels factor definitions as stateless because no persisted factor catalog API exists. The UI no longer implies factor definitions are saved. Build, security-master API browser and experimental HTTP browser passed with synthetic fixtures.
