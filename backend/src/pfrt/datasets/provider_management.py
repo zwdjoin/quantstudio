@@ -43,7 +43,7 @@ class CredentialReferences:
                 with os.fdopen(fd, 'rb') as stream:
                     info = os.fstat(stream.fileno())
                     if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
-                            or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) & 0o077
+                            or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) & 0o177
                             or info.st_size > 8192):
                         raise PermissionError('CREDENTIAL_STORE_UNSAFE')
                     value = stream.read(8193).decode('utf-8').rstrip('\r\n')
