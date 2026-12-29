@@ -1,7 +1,13 @@
 """Offline checks for the opt-in public connectivity probe."""
 import unittest
+import importlib.util
+from pathlib import Path
 
-from scripts.probe_public_market_providers import normalize, pairwise
+_SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "probe_public_market_providers.py"
+_SPEC = importlib.util.spec_from_file_location("probe_public_market_providers", _SCRIPT)
+_MODULE = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_MODULE)
+normalize, pairwise = _MODULE.normalize, _MODULE.pairwise
 
 
 class PublicProbeTests(unittest.TestCase):
