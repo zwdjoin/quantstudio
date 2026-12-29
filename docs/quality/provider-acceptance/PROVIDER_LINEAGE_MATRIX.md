@@ -17,14 +17,14 @@
 
 | Provider | 原生 OHLC/日期 | 成交量 | 成交额 | canonical 处理 |
 |---|---|---|---|---|
-| Tushare Pro | `trade_date/open/high/low/close` | `vol`，手 | `amount`，千元 | 依据仓库 `M24.TUSHARE.DAILY.DOC` 转股 ×100、人民币元 ×1000 |
+| Tushare Pro | `trade_date/open/high/low/close` | `vol`，provider-native 标签“手” | `amount`，provider-native 标签“千元” | `M24.TUSHARE.DAILY.DOC` 只支持原生字段标签；缺少转股以及金额币种/精度换算证据，canonical 数值为空 |
 | AKShare | `date/open/high/low/close` | `volume` | `amount` | 单位 UNKNOWN，保留原值，不换算、不比较 |
 | BaoStock | `date/open/high/low/close` | `volume` | `amount` | 单位 UNKNOWN，保留原值，不换算、不比较 |
 | 新浪财经 | `day/open/high/low/close` | `volume` | 不提供 | 成交量单位 UNKNOWN；成交额为空并标记 UNAVAILABLE |
 | 东方财富 | K 线日期、开高低收；成交量 `f56`、成交额 `f57` | `f56` | `f57` | 单位 UNKNOWN，保留原值，不换算、不比较 |
 | 雪球 | K 线日期/OHLC/volume/amount | `volume` | `amount` | 单位 UNKNOWN，保留原值，不换算、不比较 |
 
-上述未知并非断言供应商没有单位规格，而是当前代码库缺少可审查且适用于该具体接口/版本的单位依据。字段名或既有代码注释不作为规格证据。所有来源的价格按 A 股市场约定记作 CNY/股，若未来发现接口返回非该价格单位，必须以具体规格另行修订。复权必须按行携带明确口径；跨口径不比较。
+上述未知并非断言供应商没有单位规格，而是当前代码库缺少可审查且适用于该具体接口/版本的单位依据。Tushare 的 provider-specific 原生标签有文档来源，但这不证明 canonical 换算；目前六个来源都没有成交量/成交额的 evidence-backed canonical 转换。字段名或既有代码注释不作为规格证据。所有来源的价格按 A 股市场约定记作 CNY/股，若未来发现接口返回非该价格单位，必须以具体规格另行修订。复权必须按行携带明确口径；跨口径不比较。
 
 ## 独立性和质量计分
 

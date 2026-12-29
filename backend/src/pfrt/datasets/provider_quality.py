@@ -20,14 +20,15 @@ class FieldUnitMapping:
     canonical_unit: Optional[str]
     factor: Optional[Decimal]
     evidence_id: Optional[str]
+    conversion_evidence_id: Optional[str] = None
 
     def __post_init__(self):
         if not self.source_field or not self.native_unit:
             raise ValueError("PROVIDER_FIELD_MAPPING")
         if self.canonical_unit is None:
-            if self.factor is not None or self.evidence_id is not None:
+            if self.factor is not None or self.conversion_evidence_id is not None:
                 raise ValueError("UNVERIFIED_UNIT_CANNOT_CONVERT")
-        elif (self.factor is None or self.factor <= 0 or not self.evidence_id):
+        elif (self.factor is None or self.factor <= 0 or not self.conversion_evidence_id):
             raise ValueError("VERIFIED_UNIT_EVIDENCE_REQUIRED")
 
 
@@ -45,9 +46,11 @@ class ProviderContract:
             raise ValueError("PROVIDER_INDEPENDENCE")
 
 
-def _field(source_field, native_unit="UNKNOWN", canonical_unit=None, factor=None, evidence_id=None):
+def _field(source_field, native_unit="UNKNOWN", canonical_unit=None, factor=None,
+           evidence_id=None, conversion_evidence_id=None):
     return FieldUnitMapping(source_field, native_unit, canonical_unit,
-                            Decimal(factor) if factor is not None else None, evidence_id)
+                            Decimal(factor) if factor is not None else None, evidence_id,
+                            conversion_evidence_id)
 
 
 # Only Tushare's source-specific daily documentation is recorded as unit evidence
@@ -55,8 +58,8 @@ def _field(source_field, native_unit="UNKNOWN", canonical_unit=None, factor=None
 # treated as specifications.
 PROVIDER_CONTRACTS = {
     "TUSHARE_DAILY": ProviderContract("TUSHARE_DAILY", None, "UNVERIFIED", "UNADJUSTED",
-        _field("vol", "hands", "shares", "100", "M24.TUSHARE.DAILY.DOC"),
-        _field("amount", "thousand_yuan", "CNY", "1000", "M24.TUSHARE.DAILY.DOC")),
+        _field("vol", "hands", evidence_id="M24.TUSHARE.DAILY.DOC"),
+        _field("amount", "thousand_yuan", evidence_id="M24.TUSHARE.DAILY.DOC")),
     "AKSHARE_DAILY": ProviderContract("AKSHARE_DAILY", "sina", "NOT_INDEPENDENT", "UNADJUSTED",
         _field("volume"), _field("amount")),
     "BAOSTOCK_DAILY": ProviderContract("BAOSTOCK_DAILY", None, "UNVERIFIED", "UNADJUSTED",

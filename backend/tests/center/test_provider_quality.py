@@ -3,7 +3,7 @@ from decimal import Decimal
 import unittest
 
 from pfrt.datasets.provider_quality import (
-    PROVIDER_CONTRACTS, assess_records, compare_sources, lineage_summary, normalize_record,
+    FieldUnitMapping, PROVIDER_CONTRACTS, assess_records, compare_sources, lineage_summary, normalize_record,
     provider_unit_metadata,
 )
 
@@ -19,16 +19,27 @@ def row(**overrides):
 
 
 class ProviderQualityTests(unittest.TestCase):
-    def test_tushare_documented_native_units_convert_to_shares_and_yuan(self):
+    def test_tushare_native_unit_labels_do_not_imply_canonical_conversion(self):
         result = normalize_record("TUSHARE_DAILY", row(volume="3", turnover="5",
             source_volume_unit="hands", source_turnover_unit="thousand_yuan"))
-        self.assertEqual(result.volume, Decimal("300"))
-        self.assertEqual(result.amount, Decimal("5000"))
-        self.assertEqual(result.volume_unit, "shares")
-        self.assertEqual(result.amount_unit, "CNY")
-        self.assertEqual(result.volume_unit_status, "VERIFIED")
-        self.assertEqual(result.amount_unit_status, "VERIFIED")
-        self.assertEqual(result.issues, ())
+        self.assertIsNone(result.volume)
+        self.assertIsNone(result.amount)
+        self.assertEqual(result.native_volume, Decimal("3"))
+        self.assertEqual(result.native_amount, Decimal("5"))
+        self.assertEqual(result.native_volume_unit, "hands")
+        self.assertEqual(result.native_amount_unit, "thousand_yuan")
+        self.assertEqual(result.volume_unit_status, "UNKNOWN")
+        self.assertEqual(result.amount_unit_status, "UNKNOWN")
+        self.assertIn("VOLUME_UNIT_UNVERIFIED", result.issues)
+        self.assertIn("AMOUNT_UNIT_UNVERIFIED", result.issues)
+
+    def test_canonical_conversion_requires_separate_conversion_evidence(self):
+        with self.assertRaisesRegex(ValueError, "VERIFIED_UNIT_EVIDENCE_REQUIRED"):
+            FieldUnitMapping("vol", "hands", "shares", Decimal("100"),
+                             "M24.TUSHARE.DAILY.DOC")
+        with self.assertRaisesRegex(ValueError, "UNVERIFIED_UNIT_CANNOT_CONVERT"):
+            FieldUnitMapping("vol", "hands", None, None,
+                             "M24.TUSHARE.DAILY.DOC", "M24.TUSHARE.DAILY.DOC")
 
     def test_unknown_provider_units_are_preserved_but_not_normalized(self):
         result = normalize_record("BAOSTOCK_DAILY", row(volume="100", turnover="1100"))
@@ -54,8 +65,13 @@ class ProviderQualityTests(unittest.TestCase):
             "EASTMONEY_DAILY", "XUEQIU_DAILY"})
 
     def test_unit_metadata_only_promotes_documented_tushare_units(self):
-        self.assertEqual(provider_unit_metadata("TUSHARE_DAILY")["volume"], "hands")
-        self.assertEqual(provider_unit_metadata("TUSHARE_DAILY")["turnover"], "thousand_yuan")
+        tushare = provider_unit_metadata("TUSHARE_DAILY")
+        self.assertEqual(tushare["volume"], "hands")
+        self.assertEqual(tushare["turnover"], "thousand_yuan")
+        self.assertEqual(tushare["volume_evidence"], "M24.TUSHARE.DAILY.DOC")
+        self.assertEqual(tushare["turnover_evidence"], "M24.TUSHARE.DAILY.DOC")
+        self.assertIsNone(tushare["canonical_volume"])
+        self.assertIsNone(tushare["canonical_turnover"])
         for name in ("AKSHARE_DAILY", "BAOSTOCK_DAILY", "SINA_DAILY", "EASTMONEY_DAILY", "XUEQIU_DAILY"):
             metadata = provider_unit_metadata(name)
             self.assertEqual(metadata["volume"], "UNKNOWN")
@@ -122,6 +138,16 @@ class ProviderQualityTests(unittest.TestCase):
         self.assertEqual(report["metrics"]["close"]["compared_dates"], 1)
         self.assertEqual(report["metrics"]["close"]["max_abs_difference"], "0")
         self.assertEqual(report["metrics"]["close"]["max_abs_percent_difference"], "0.0000")
+        self.assertEqual(report["metrics"]["volume"]["compared_dates"], 0)
+        self.assertEqual(report["metrics"]["amount"]["compared_dates"], 0)
+        self.assertIn("VOLUME_UNIT_NOT_COMPARABLE", report["skipped_reasons"])
+        self.assertIn("AMOUNT_UNIT_NOT_COMPARABLE", report["skipped_reasons"])
+
+    def test_tushare_native_labels_are_not_compared_as_canonical_values(self):
+        tushare = normalize_record("TUSHARE_DAILY", row(source="tushare", volume="3", turnover="5"))
+        baostock = normalize_record("BAOSTOCK_DAILY", row(source="baostock", volume="300", turnover="5000"))
+        report = compare_sources((tushare,), (baostock,))
+        self.assertEqual(report["metrics"]["close"]["compared_dates"], 1)
         self.assertEqual(report["metrics"]["volume"]["compared_dates"], 0)
         self.assertEqual(report["metrics"]["amount"]["compared_dates"], 0)
         self.assertIn("VOLUME_UNIT_NOT_COMPARABLE", report["skipped_reasons"])
