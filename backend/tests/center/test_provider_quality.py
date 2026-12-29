@@ -1,0 +1,151 @@
+"""Offline tests for unit normalization, quality checks and source lineage."""
+from decimal import Decimal
+import unittest
+
+from pfrt.datasets.provider_quality import (
+    PROVIDER_CONTRACTS, assess_records, compare_sources, lineage_summary, normalize_record,
+    provider_unit_metadata,
+)
+
+
+def row(**overrides):
+    value = {"source": "demo-provider", "instrument_id": "XSHG:600000",
+        "trade_date": "2026-01-05", "open": "10", "high": "12", "low": "9",
+        "close": "11", "volume": "100", "turnover": "1100",
+        "source_volume_unit": "shares", "source_turnover_unit": "yuan",
+        "price_basis": "UNADJUSTED"}
+    value.update(overrides)
+    return value
+
+
+class ProviderQualityTests(unittest.TestCase):
+    def test_tushare_documented_native_units_convert_to_shares_and_yuan(self):
+        result = normalize_record("TUSHARE_DAILY", row(volume="3", turnover="5",
+            source_volume_unit="hands", source_turnover_unit="thousand_yuan"))
+        self.assertEqual(result.volume, Decimal("300"))
+        self.assertEqual(result.amount, Decimal("5000"))
+        self.assertEqual(result.volume_unit, "shares")
+        self.assertEqual(result.amount_unit, "CNY")
+        self.assertEqual(result.volume_unit_status, "VERIFIED")
+        self.assertEqual(result.amount_unit_status, "VERIFIED")
+        self.assertEqual(result.issues, ())
+
+    def test_unknown_provider_units_are_preserved_but_not_normalized(self):
+        result = normalize_record("BAOSTOCK_DAILY", row(volume="100", turnover="1100"))
+        self.assertIsNone(result.volume)
+        self.assertIsNone(result.amount)
+        self.assertEqual(result.native_volume, Decimal("100"))
+        self.assertEqual(result.native_amount, Decimal("1100"))
+        self.assertEqual(result.reported_volume_unit, "shares")
+        self.assertEqual(result.reported_amount_unit, "yuan")
+        self.assertIn("VOLUME_UNIT_UNVERIFIED", result.issues)
+        self.assertIn("AMOUNT_UNIT_UNVERIFIED", result.issues)
+
+    def test_missing_turnover_remains_none_for_sina(self):
+        result = normalize_record("SINA_DAILY", row(turnover=None, amount=None))
+        self.assertIsNone(result.amount)
+        self.assertIsNone(result.native_amount)
+        self.assertEqual(result.native_amount_unit, "UNAVAILABLE")
+        self.assertEqual(result.amount_unit_status, "UNAVAILABLE")
+
+    def test_six_provider_contracts_are_registered(self):
+        self.assertEqual(set(PROVIDER_CONTRACTS), {
+            "TUSHARE_DAILY", "AKSHARE_DAILY", "BAOSTOCK_DAILY", "SINA_DAILY",
+            "EASTMONEY_DAILY", "XUEQIU_DAILY"})
+
+    def test_unit_metadata_only_promotes_documented_tushare_units(self):
+        self.assertEqual(provider_unit_metadata("TUSHARE_DAILY")["volume"], "hands")
+        self.assertEqual(provider_unit_metadata("TUSHARE_DAILY")["turnover"], "thousand_yuan")
+        for name in ("AKSHARE_DAILY", "BAOSTOCK_DAILY", "SINA_DAILY", "EASTMONEY_DAILY", "XUEQIU_DAILY"):
+            metadata = provider_unit_metadata(name)
+            self.assertEqual(metadata["volume"], "UNKNOWN")
+            self.assertEqual(metadata["canonical_volume"], None)
+            self.assertIsNone(metadata["canonical_turnover"])
+
+    def test_akshare_and_sina_share_upstream_and_are_not_independent(self):
+        ak = normalize_record("AKSHARE_DAILY", row(source="ak"))
+        sina = normalize_record("SINA_DAILY", row(source="sina"))
+        self.assertEqual(ak.upstream_source, sina.upstream_source)
+        self.assertEqual(ak.independence, "NOT_INDEPENDENT")
+        self.assertEqual(sina.independence, "BASELINE")
+        summary = lineage_summary(("AKSHARE_DAILY", "SINA_DAILY", "BAOSTOCK_DAILY"))
+        self.assertEqual(summary["verified_independent_source_count"], 0)
+        self.assertEqual(summary["unique_upstream_groups"]["sina"], ["AKSHARE_DAILY", "SINA_DAILY"])
+
+    def test_row_claim_cannot_promote_upstream_independence(self):
+        result = normalize_record("BAOSTOCK_DAILY", row(source_independence="VERIFIED_INDEPENDENT"))
+        self.assertEqual(result.independence, "UNVERIFIED")
+        self.assertIn("ROW_CANNOT_VERIFY_INDEPENDENCE", result.issues)
+
+    def test_invalid_ohlc_is_retained_and_quarantined(self):
+        result = normalize_record("SINA_DAILY", row(high="8"))
+        self.assertEqual(result.high, Decimal("8"))
+        self.assertEqual(result.quality_status, "QUARANTINED")
+        self.assertIn("OHLC_RELATION_INVALID", result.issues)
+
+    def test_invalid_date_is_retained_as_quality_issue(self):
+        result = normalize_record("SINA_DAILY", row(trade_date="2026-02-30"))
+        self.assertEqual(result.trade_date, "UNKNOWN")
+        self.assertIn("TRADE_DATE_INVALID", result.issues)
+
+    def test_invalid_volume_and_amount_are_not_coerced_to_zero(self):
+        result = normalize_record("TUSHARE_DAILY", row(volume="bad", turnover="NaN"))
+        self.assertIsNone(result.volume)
+        self.assertIsNone(result.amount)
+        self.assertIn("VOLUME_INVALID", result.issues)
+        self.assertIn("AMOUNT_INVALID", result.issues)
+
+    def test_negative_volume_and_amount_are_quarantined(self):
+        result = normalize_record("TUSHARE_DAILY", row(volume="-1", turnover="-1"))
+        self.assertIn("VOLUME_NEGATIVE", result.issues)
+        self.assertIn("AMOUNT_NEGATIVE", result.issues)
+
+    def test_date_coverage_check_reports_duplicates_and_missing_days(self):
+        first = normalize_record("TUSHARE_DAILY", row(trade_date="2026-01-05", turnover="1", volume="1"))
+        second = normalize_record("TUSHARE_DAILY", row(trade_date="2026-01-07", turnover="1", volume="1"))
+        report = assess_records((first, second, second), expected_dates=("2026-01-05", "2026-01-06", "2026-01-07"))
+        self.assertEqual(report["record_count"], 3)
+        self.assertIn("DUPLICATE_TRADE_DATE", report["issues"])
+        self.assertIn("MISSING_TRADING_DATES:2026-01-06", report["issues"])
+
+    def test_price_comparison_requires_same_adjustment_basis(self):
+        raw = normalize_record("SINA_DAILY", row(turnover=None, amount=None, price_basis="UNADJUSTED"))
+        adjusted = normalize_record("SINA_DAILY", row(turnover=None, amount=None, price_basis="QFQ"))
+        report = compare_sources((raw,), (adjusted,))
+        self.assertEqual(report["metrics"]["close"]["compared_dates"], 0)
+        self.assertIn("PRICE_BASIS_MISMATCH", report["skipped_reasons"])
+
+    def test_unknown_volume_and_amount_units_are_not_compared(self):
+        left = normalize_record("AKSHARE_DAILY", row(source="ak"))
+        right = normalize_record("SINA_DAILY", row(source="sina"))
+        report = compare_sources((left,), (right,))
+        self.assertEqual(report["metrics"]["close"]["compared_dates"], 1)
+        self.assertEqual(report["metrics"]["close"]["max_abs_difference"], "0")
+        self.assertEqual(report["metrics"]["close"]["max_abs_percent_difference"], "0.0000")
+        self.assertEqual(report["metrics"]["volume"]["compared_dates"], 0)
+        self.assertEqual(report["metrics"]["amount"]["compared_dates"], 0)
+        self.assertIn("VOLUME_UNIT_NOT_COMPARABLE", report["skipped_reasons"])
+        self.assertIn("AMOUNT_UNIT_NOT_COMPARABLE", report["skipped_reasons"])
+
+    def test_duplicate_dates_block_comparison_instead_of_overwriting(self):
+        first = normalize_record("TUSHARE_DAILY", row(source="a", volume="1", turnover="1"))
+        other = normalize_record("TUSHARE_DAILY", row(source="b", volume="2", turnover="2"))
+        report = compare_sources((first, other), (first,))
+        self.assertEqual(report["overlap_dates"], 0)
+        self.assertIn("LEFT_DUPLICATE_DATES", report["skipped_reasons"])
+
+    def test_price_quality_failure_blocks_price_difference(self):
+        invalid = normalize_record("SINA_DAILY", row(source="bad", high="8", turnover=None, amount=None))
+        valid = normalize_record("SINA_DAILY", row(source="good", turnover=None, amount=None))
+        report = compare_sources((invalid,), (valid,))
+        self.assertEqual(report["metrics"]["close"]["compared_dates"], 0)
+        self.assertIn("PRICE_QUALITY_INVALID", report["skipped_reasons"])
+
+    def test_same_source_packaging_does_not_increase_independent_count(self):
+        report = lineage_summary(("AKSHARE_DAILY", "SINA_DAILY"))
+        self.assertEqual(report["provider_count"], 2)
+        self.assertEqual(report["verified_independent_source_count"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

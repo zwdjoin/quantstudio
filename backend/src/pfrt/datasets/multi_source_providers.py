@@ -7,6 +7,8 @@ No provider terms or data-use rights are inferred from API reachability.
 """
 from datetime import date, datetime, timezone, timedelta
 from decimal import Decimal, InvalidOperation
+from multiprocessing import get_context
+from multiprocessing.connection import Connection
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -24,7 +26,11 @@ IDENTITY = re.compile(r"(?:XSHG|XSHE|XBSE):[0-9]{6}\Z")
 
 
 class AdapterUnavailable(ProviderTransportError):
-    pass
+    def __init__(self, code, *, provider_error_code=None, http_status_code=None):
+        super().__init__(code)
+        self.provider_error_code = (provider_error_code
+            if isinstance(provider_error_code, str) and provider_error_code.isdigit() else None)
+        self.http_status_code = http_status_code if type(http_status_code) is int else None
 
 
 class _NoRedirect(HTTPRedirectHandler):
@@ -39,10 +45,14 @@ def _http_get(url, headers=None):
             payload = response.read(MAX_RESPONSE + 1)
     except HTTPError as exc:
         if exc.code in (401, 403):
-            raise ProviderAccessDenied("PROVIDER_AUTHORIZATION") from None
+            error = ProviderAccessDenied("PROVIDER_AUTHORIZATION")
+            error.http_status_code = exc.code
+            raise error from None
         if exc.code == 429:
-            raise ProviderRateLimited("PROVIDER_RATE_LIMITED") from None
-        raise AdapterUnavailable("PROVIDER_HTTP_ERROR") from None
+            error = ProviderRateLimited("PROVIDER_RATE_LIMITED")
+            error.http_status_code = exc.code
+            raise error from None
+        raise AdapterUnavailable("PROVIDER_HTTP_ERROR", http_status_code=exc.code) from None
     except (URLError, TimeoutError, OSError):
         raise AdapterUnavailable("PROVIDER_UNAVAILABLE") from None
     if len(payload) > MAX_RESPONSE:
@@ -86,8 +96,8 @@ def _identity(code):
 
 
 def _bar(source, license_id, instrument, day, open_, high, low, close, volume,
-         turnover=None, *, volume_unit, turnover_unit="yuan", price_basis="UNADJUSTED", response_hash=None,
-         upstream_source=None, source_independence="NOT_VERIFIED"):
+         turnover=None, *, volume_unit, turnover_unit="UNKNOWN", price_basis="UNADJUSTED", response_hash=None,
+         upstream_source=None, source_independence="UNVERIFIED"):
     values = {name: _decimal(value) for name, value in (
         ("open", open_), ("high", high), ("low", low), ("close", close))}
     if Decimal(values["high"]) < max(Decimal(values["open"]), Decimal(values["close"]), Decimal(values["low"])):
@@ -101,7 +111,7 @@ def _bar(source, license_id, instrument, day, open_, high, low, close, volume,
         "turnover": turnover_value,
         "source_volume_unit": volume_unit, "source_turnover_unit": turnover_unit if turnover_value is not None else "UNAVAILABLE",
         "source_price_unit": "CNY", "price_basis": price_basis, "source_independence": source_independence,
-        "upstream_source": upstream_source or source,
+        "upstream_source": upstream_source,
         "response_sha256": response_hash,
         "response_hash_kind": "RAW_HTTP_RESPONSE" if response_hash else "NORMALIZED_ADAPTER_ROW",
     }
@@ -199,7 +209,9 @@ class EastmoneyDailyProvider(_RemoteBase):
                     raise ValueError("PROVIDER_ROW")
                 rows.append(_bar(self.authorization.provider_id, self.authorization.license_id,
                     instrument, fields[0], fields[1], fields[3], fields[4], fields[2],
-                    fields[5], fields[6], volume_unit="hands", response_hash=digest))
+                    fields[5], fields[6], volume_unit="UNKNOWN", turnover_unit="UNKNOWN",
+                    response_hash=digest, upstream_source="eastmoney-public-api",
+                    source_independence="UNVERIFIED"))
         except (KeyError, TypeError, json.JSONDecodeError):
             raise ValueError("EASTMONEY_RESPONSE_INVALID") from None
         return self._finish(rows, request)
@@ -235,7 +247,8 @@ class SinaDailyProvider(_RemoteBase):
                 raise ValueError("PROVIDER_PAGE_MAY_BE_TRUNCATED")
             rows = [_bar(self.authorization.provider_id, self.authorization.license_id,
                 instrument, row["day"], row["open"], row["high"], row["low"], row["close"],
-                row["volume"], None, volume_unit="shares", response_hash=digest) for row in payload]
+                row["volume"], None, volume_unit="UNKNOWN", response_hash=digest,
+                upstream_source="sina", source_independence="BASELINE") for row in payload]
         except (KeyError, TypeError, json.JSONDecodeError):
             raise ValueError("SINA_RESPONSE_INVALID") from None
         return self._finish(rows, request)
@@ -296,7 +309,7 @@ class XueqiuDailyProvider(_RemoteBase):
                 rows.append(_bar(self.authorization.provider_id, self.authorization.license_id,
                     instrument, stamp, item[index["open"]], item[index["high"]], item[index["low"]],
                     item[index["close"]], item[index["volume"]], amount,
-                    volume_unit="shares", response_hash=digest))
+                    volume_unit="UNKNOWN", turnover_unit="UNKNOWN", response_hash=digest))
         except (KeyError, ValueError, TypeError, IndexError, json.JSONDecodeError):
             raise ValueError("XUEQIU_RESPONSE_INVALID") from None
         return self._finish(rows, request)
@@ -330,7 +343,7 @@ class AKShareDailyProvider(_RemoteBase):
             rows.append(_bar(self.authorization.provider_id, self.authorization.license_id,
                 instrument, row.get("date"), row.get("open"), row.get("high"), row.get("low"),
                 row.get("close"), row.get("volume"), row.get("amount"),
-                volume_unit="shares", response_hash=None, upstream_source="sina",
+                volume_unit="UNKNOWN", turnover_unit="UNKNOWN", response_hash=None, upstream_source="sina",
                 source_independence="NOT_INDEPENDENT_AKSHARE_WRAPPER"))
         return self._finish(rows, request)
 
@@ -338,6 +351,9 @@ class AKShareDailyProvider(_RemoteBase):
 class BaoStockDailyProvider(_RemoteBase):
     """BaoStock SDK adapter. Uses documented anonymous login/logout lifecycle."""
     source_name = "BAOSTOCK"
+    # BaoStock keeps its socket and session in module-global state. Serialize
+    # sessions across adapter instances, not only within one instance.
+    _sdk_session_lock = threading.RLock()
 
     def __init__(self, authorization, instruments, *, client=None, requests_per_minute=10):
         super().__init__(authorization, instruments, requests_per_minute=requests_per_minute)
@@ -349,6 +365,97 @@ class BaoStockDailyProvider(_RemoteBase):
         if self.client is None:
             importlib.import_module("baostock")
 
+    @staticmethod
+    def _session(client, symbol, start, end):
+        login_attempted = False
+        primary_error = None
+        try:
+            login_attempted = True
+            login = client.login()
+            login_code = getattr(login, "error_code", None)
+            if login_code != "0":
+                raise AdapterUnavailable("BAOSTOCK_LOGIN_FAILED", provider_error_code=login_code)
+            result = client.query_history_k_data_plus(
+                symbol, "date,open,high,low,close,volume,amount",
+                start_date=start.isoformat(), end_date=end.isoformat(),
+                frequency="d", adjustflag="3")
+            query_code = getattr(result, "error_code", None)
+            if query_code != "0":
+                raise AdapterUnavailable("BAOSTOCK_QUERY_FAILED", provider_error_code=query_code)
+            rows = []
+            while result.next():
+                fields = result.get_row_data()
+                if len(fields) != 7:
+                    raise ValueError("BAOSTOCK_ROW_INVALID")
+                rows.append(fields)
+            return rows
+        except BaseException as exc:
+            primary_error = exc
+            raise
+        finally:
+            # BaoStock's SDK stores connection state globally. Call only its
+            # public logout API; an isolated worker exit closes any socket the
+            # SDK itself failed to release after a broken login connection.
+            if login_attempted:
+                try:
+                    logout = client.logout()
+                    logout_code = getattr(logout, "error_code", None)
+                    if logout_code != "0" and primary_error is None:
+                        raise AdapterUnavailable("BAOSTOCK_LOGOUT_FAILED",
+                            provider_error_code=logout_code)
+                except Exception:
+                    if primary_error is None:
+                        raise AdapterUnavailable("BAOSTOCK_LOGOUT_FAILED") from None
+
+    @staticmethod
+    def _worker(connection: Connection, symbol, start, end, timeout_seconds):
+        # The SDK does not set a connect/read timeout or honor HTTP proxy
+        # variables. Keep the standard-library timeout scoped to this child.
+        import socket
+        import io
+        from contextlib import redirect_stdout, redirect_stderr
+        socket.setdefaulttimeout(timeout_seconds)
+        try:
+            import baostock
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                rows = BaoStockDailyProvider._session(baostock, symbol, start, end)
+            connection.send(("OK", rows, None))
+        except AdapterUnavailable as exc:
+            connection.send((str(exc), None, exc.provider_error_code))
+        except Exception:
+            connection.send(("BAOSTOCK_WORKER_FAILURE", None, None))
+        finally:
+            connection.close()
+
+    @classmethod
+    def _isolated_session(cls, symbol, start, end, timeout_seconds=15):
+        context = get_context("spawn")
+        parent, child = context.Pipe(duplex=False)
+        process = context.Process(target=cls._worker,
+            args=(child, symbol, start, end, timeout_seconds), daemon=True)
+        process.start()
+        child.close()
+        try:
+            deadline = time.monotonic() + timeout_seconds + 5
+            while not parent.poll(0.1):
+                if not process.is_alive():
+                    raise AdapterUnavailable("BAOSTOCK_WORKER_EXITED")
+                if time.monotonic() >= deadline:
+                    raise AdapterUnavailable("BAOSTOCK_TIMEOUT")
+            status, rows, error_code = parent.recv()
+            process.join(timeout=1)
+            if process.is_alive():
+                process.terminate()
+                process.join(timeout=2)
+            if status != "OK":
+                raise AdapterUnavailable(status, provider_error_code=error_code)
+            return rows
+        finally:
+            parent.close()
+            if process.is_alive():
+                process.terminate()
+                process.join(timeout=2)
+
     def fetch_page(self, request):
         instrument, code, start, end = self._request(request)
         if instrument.startswith("XBSE:"):
@@ -356,28 +463,15 @@ class BaoStockDailyProvider(_RemoteBase):
         market = "sh" if instrument.startswith("XSHG:") else "sz"
         client = self.client or importlib.import_module("baostock")
         self._wait()
-        with self._session_lock:
-            login = client.login()
-            if getattr(login, "error_code", None) != "0":
-                raise AdapterUnavailable("BAOSTOCK_LOGIN_FAILED")
-            try:
-                result = client.query_history_k_data_plus(
-                    market + "." + code,
-                    "date,open,high,low,close,volume,amount",
-                    start_date=start.isoformat(), end_date=end.isoformat(),
-                    frequency="d", adjustflag="3")
-                if getattr(result, "error_code", None) != "0":
-                    raise AdapterUnavailable("BAOSTOCK_QUERY_FAILED")
-                rows = []
-                while result.next():
-                    fields = result.get_row_data()
-                    if len(fields) != 7:
-                        raise ValueError("BAOSTOCK_ROW_INVALID")
-                    rows.append(_bar(self.authorization.provider_id, self.authorization.license_id,
-                        instrument, fields[0], fields[1], fields[2], fields[3], fields[4],
-                        fields[5], fields[6], volume_unit="shares", response_hash=None))
-                    if len(rows) > request.batch_size:
-                        raise ValueError("PROVIDER_PAGE_SIZE")
-                return self._finish(rows, request)
-            finally:
-                client.logout()
+        with self._session_lock, self._sdk_session_lock:
+            if self.client is None:
+                native_rows = self._isolated_session(market + "." + code, start, end)
+            else:
+                native_rows = self._session(client, market + "." + code, start, end)
+            if len(native_rows) > request.batch_size:
+                raise ValueError("PROVIDER_PAGE_SIZE")
+            rows = [_bar(self.authorization.provider_id, self.authorization.license_id,
+                instrument, fields[0], fields[1], fields[2], fields[3], fields[4],
+                fields[5], fields[6], volume_unit="UNKNOWN", turnover_unit="UNKNOWN", response_hash=None)
+                for fields in native_rows]
+            return self._finish(rows, request)

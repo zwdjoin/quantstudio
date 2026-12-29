@@ -37,7 +37,7 @@ def dec(value):
     return result if result.is_finite() else None
 
 
-def normalize(rows, *, volume_scale=Decimal(1), amount_scale=Decimal(1)):
+def normalize(rows, *, volume_scale=None, amount_scale=None, volume_unit=None, amount_unit=None):
     output = []
     for row in rows:
         day = str(row.get("date", row.get("day", "")))[:10]
@@ -49,10 +49,13 @@ def normalize(rows, *, volume_scale=Decimal(1), amount_scale=Decimal(1)):
                   ("open", "high", "low", "close", "volume", "amount")}
         if any(values[k] is None for k in ("open", "high", "low", "close", "volume")):
             continue
-        values["volume"] *= volume_scale
-        if values["amount"] is not None:
-            values["amount"] *= amount_scale
-        output.append({"date": parsed_day, **values})
+        source_volume, source_amount = values["volume"], values["amount"]
+        canonical_volume = source_volume * volume_scale if volume_scale is not None and volume_unit else None
+        canonical_amount = source_amount * amount_scale if source_amount is not None and amount_scale is not None and amount_unit else None
+        output.append({"date": parsed_day, "open": values["open"], "high": values["high"],
+            "low": values["low"], "close": values["close"], "volume": canonical_volume,
+            "amount": canonical_amount, "source_volume": source_volume,
+            "source_amount": source_amount, "volume_unit": volume_unit, "amount_unit": amount_unit})
     output.sort(key=lambda r: r["date"])
     return output[-10:]
 
@@ -133,7 +136,7 @@ def probe_eastmoney(ticker, start, end):
         result.append({"date": fields[0], "open": fields[1], "close": fields[2],
                        "high": fields[3], "low": fields[4], "volume": fields[5],
                        "amount": fields[6]})
-    return normalize(result, volume_scale=Decimal(100))  # endpoint volume is lots
+    return normalize(result)  # units remain unknown until source documentation is admitted
 
 
 def probe_akshare(ticker, start, end):
@@ -181,8 +184,10 @@ def quality(rows):
             "negative_volume_rows": sum(row["volume"] < 0 for row in rows),
             "negative_amount_rows": sum(row["amount"] is not None and row["amount"] < 0 for row in rows),
             "date_span": [dates[0].isoformat(), dates[-1].isoformat()] if dates else None,
-            "volume_present_rows": sum(row["volume"] is not None for row in rows),
-            "amount_present_rows": sum(row["amount"] is not None for row in rows)}
+            "volume_present_rows": sum(row["source_volume"] is not None for row in rows),
+            "amount_present_rows": sum(row["source_amount"] is not None for row in rows),
+            "volume_unit_verified_rows": sum(row["volume"] is not None for row in rows),
+            "amount_unit_verified_rows": sum(row["amount"] is not None for row in rows)}
 
 
 def pairwise(sources):
@@ -201,6 +206,10 @@ def pairwise(sources):
                 diffs = []
                 for day in dates:
                     a, b = lm[day][field], rm[day][field]
+                    if field in ("volume", "amount"):
+                        unit_key = field + "_unit"
+                        if not lm[day].get(unit_key) or lm[day].get(unit_key) != rm[day].get(unit_key):
+                            continue
                     if a is not None and b is not None and max(abs(a), abs(b)) != 0:
                         diffs.append(abs(a - b) / max(abs(a), abs(b)) * 100)
                 stats[field + "_abs_pct_max"] = str(max(diffs).quantize(Decimal("0.0001"))) if diffs else None
@@ -247,10 +256,10 @@ def main():
                 record["quality"] = quality(rows)
                 record["adjustment"] = {"AKShare": "unadjusted adjust=''", "BaoStock": "unadjusted adjustflag=3",
                                          "Sina": "unadjusted endpoint", "Eastmoney": "unadjusted fqt=0"}[provider]
-                record["units"] = {"AKShare": {"volume": "shares", "amount": "CNY (API field)"},
-                                   "BaoStock": {"volume": "shares (adapter mapping)", "amount": "CNY (adapter mapping; external unit evidence pending)"},
-                                   "Sina": {"volume": "shares", "amount": "unavailable"},
-                                   "Eastmoney": {"volume": "lots (normalized x100 to shares)", "amount": "CNY"}}[provider]
+                record["units"] = {"AKShare": {"volume": "UNKNOWN", "amount": "UNKNOWN"},
+                                   "BaoStock": {"volume": "UNKNOWN", "amount": "UNKNOWN"},
+                                   "Sina": {"volume": "UNKNOWN", "amount": "UNAVAILABLE"},
+                                   "Eastmoney": {"volume": "UNKNOWN", "amount": "UNKNOWN"}}[provider]
                 record["completed_at_utc"] = stamp()
             except Exception as exc:  # Report category/status only; never persist response bodies.
                 set_error(record, exc)

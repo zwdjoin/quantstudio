@@ -303,14 +303,10 @@ class ProviderManagement:
                   if kind=='TUSHARE_DAILY' else (['trade_date','open','high','low','close','volume','turnover']
                   if kind in ('AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY')
                   else (['instrument_id','trade_date'] if kind in ('CSV','SQLITE') else None))))
-        native_units = {
-            'TUSHARE_DAILY': {'volume':'hands','turnover':'thousand_yuan','price':'CNY'},
-            'AKSHARE_DAILY': {'volume':'shares','turnover':'yuan','price':'CNY'},
-            'BAOSTOCK_DAILY': {'volume':'shares','turnover':'yuan','price':'CNY'},
-            'SINA_DAILY': {'volume':'shares','turnover':'UNAVAILABLE','price':'CNY'},
-            'EASTMONEY_DAILY': {'volume':'hands','turnover':'yuan','price':'CNY'},
-            'XUEQIU_DAILY': {'volume':'shares','turnover':'yuan','price':'CNY'},
-        }.get(kind)
+        native_units = None
+        if kind in ('TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY'):
+            from .provider_quality import provider_unit_metadata
+            native_units = provider_unit_metadata(kind)
         return dict(id=source, datasets=[dict(dataset=d, frequency=f) for d,f in binding['scopes']],
                     markets=None, coverage='UNKNOWN', acquisition='LOCAL_DIRECTORY' if tdx else
                     ('REMOTE_API' if kind in ('REMOTE_API','TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY') else 'LOCAL_CONFIGURED'),

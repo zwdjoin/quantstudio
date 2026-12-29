@@ -1,0 +1,34 @@
+# QuantStudio Provider 下一阶段交付报告
+
+## 状态总览
+
+| Provider | 配置 | 连接 | 行情读取 | 数据质量 | 独立性 | 授权 |
+|---|---|---|---|---|---|---|
+| Tushare Pro | 已注册 | 未测试（无凭据） | 未读取 | 无样本；单位规格映射有仓库证据 | UNVERIFIED | 未验证，不启用 |
+| AKShare | 已注册 | 上轮公开调用成功 | 上轮 2 标的各 10 行 | OHLC/日期初检通过；数量单位 UNKNOWN | 与 Sina 同源，不独立 | 未验证，不启用正式采集 |
+| BaoStock | 已注册 | 本轮登录失败，10002007 / BROKEN_PIPE | 未读取 | 无样本 | UNVERIFIED | 未验证，不启用 |
+| 新浪财经 | 已注册 | 上轮公开 HTTP 200 | 上轮 2 标的各 10 行 | OHLC/日期初检通过；量单位 UNKNOWN；额不可用 | 基准 Sina，上游与 AKShare 相同 | 未验证，不启用正式采集 |
+| 东方财富 | 已注册 | 本轮一次 HTTP 503 | 未读取 | 无样本；单位 UNKNOWN | UNVERIFIED | 未验证，不启用 |
+| 雪球 | 已注册 | 未连接（无凭据） | 未读取 | 无样本 | UNVERIFIED | 未验证，不启用 |
+
+“已注册”仅指本地适配器配置/实现存在，不表示连接、授权或正式采集通过。历史真实样本、失败请求和离线行为分开记录；未发生的成功没有被模拟或补写。
+
+## 修复与测试
+
+- BaoStock 增加 SDK 登录/查询/迭代错误码保留、公共注销尝试、进程隔离和有限超时，减少 SDK 全局 socket 残留影响。
+- 东方财富保留 HTTP 状态码；503 不重试；解析结构错误单独拒绝。
+- 新增统一 QA 记录、单位证据表、AKShare/Sina lineage 和 fail-closed 交叉比较；单位未知时不转换、不比较。
+- 新增离线 Mock：BaoStock 登录成功/失败、查询和迭代失败注销、东方财富 200/503/异常结构，以及模型单位/血缘/复权/缺失/异常/重复检查。
+
+## 授权及数据处置
+
+所有 Provider 的授权状态未改；未写入 Token/Cookie；没有启用正式采集、未授权持久化或保存本轮原始响应。公开连通性不等于数据留存、派生或商业使用许可。Tushare 和雪球本轮仅离线/无凭据门禁测试。
+
+## 文档索引
+
+- [BaoStock 诊断](BAOSTOCK_DIAGNOSTIC.md)
+- [东方财富诊断](EASTMONEY_DIAGNOSTIC.md)
+- [来源血缘和单位映射](PROVIDER_LINEAGE_MATRIX.md)
+- [多源数据质量初报](MULTI_PROVIDER_DATA_QUALITY.md)
+
+测试、提交与 GitHub Actions 结论应以实际执行记录为准；本表未声明正式 Provider 验收通过。
