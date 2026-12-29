@@ -26,6 +26,11 @@
 
 ## 文档索引
 
+- [开源行情模块与自研 Provider 研究](OPEN_SOURCE_PROVIDER_RESEARCH.md)
+- [Provider 实现对照](PROVIDER_IMPLEMENTATION_COMPARISON.md)
+- [Provider 技术选型评分卡](PROVIDER_TECHNICAL_SCORECARD.md)
+- [Provider 迁移计划](PROVIDER_MIGRATION_PLAN.md)
+- [混合数据集成架构建议](HYBRID_DATA_INTEGRATION_ARCHITECTURE.md)
 - [BaoStock 诊断](BAOSTOCK_DIAGNOSTIC.md)
 - [东方财富诊断](EASTMONEY_DIAGNOSTIC.md)
 - [来源血缘和单位映射](PROVIDER_LINEAGE_MATRIX.md)
