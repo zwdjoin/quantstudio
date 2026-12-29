@@ -234,6 +234,8 @@ class ProviderManagement:
     def update(self, source, settings, expected_revision):
         binding = self._binding(source)
         config = validate_settings(settings, kind=binding['kind'])
+        if binding['adapter'] and config['credential_ref'] != binding.get('credential_ref'):
+            raise ValueError('CREDENTIAL_REFERENCE_BOUND_TO_ADAPTER')
         if type(expected_revision) is not int or expected_revision < 1:
             raise ValueError('PROVIDER_REVISION_INVALID')
         with self._write() as db:
