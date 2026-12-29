@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from pfrt.datasets.provider_access import load_local_providers
-from pfrt.datasets.provider_management import CredentialReferences
+from pfrt.datasets.provider_management import CredentialReferences, ProviderManagement
 
 
 def config():
