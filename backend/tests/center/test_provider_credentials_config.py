@@ -79,5 +79,25 @@ class ProviderCredentialsConfigTests(unittest.TestCase):
             load_local_providers(link)
 
 
+    def test_provider_management_rejects_credential_alias_override(self):
+        credentials = CredentialReferences(directory=self.credential_dir)
+        catalog = load_local_providers(self.config_path, credentials=credentials)
+        manager = ProviderManagement(self.root / "providers.sqlite", catalog, credentials=credentials)
+        manager.register("test-ts")
+        with self.assertRaisesRegex(ValueError, "CREDENTIAL_REFERENCE_BOUND_TO_ADAPTER"):
+            manager.update("test-ts", {
+                "max_batch_size": 10000,
+                "update_policy": "manual",
+                "credential_ref": "OTHER",
+            }, expected_revision=1)
+
+    def test_provider_credentials_reject_executable_secret_files(self):
+        token_path = self.credential_dir / "TUSHARE"
+        token_path.write_text("synthetic-token-for-test", encoding="utf-8")
+        token_path.chmod(0o700)
+        credentials = CredentialReferences(directory=self.credential_dir)
+        self.assertEqual(credentials.status("TUSHARE"), "MISSING")
+
+
 if __name__ == "__main__":
     unittest.main()
