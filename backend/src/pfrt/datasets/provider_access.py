@@ -90,7 +90,7 @@ def _read_private_provider_config(path):
     try:
         info=os.fstat(fd)
         if (not stat.S_ISREG(info.st_mode) or info.st_uid!=os.getuid()
-                or stat.S_IMODE(info.st_mode)&0o077 or info.st_size>1024*1024):
+                or stat.S_IMODE(info.st_mode)&0o177 or info.st_size>1024*1024):
             raise PermissionError('PRIVATE_PROVIDER_CONFIG_REQUIRED')
         with os.fdopen(fd,'r',encoding='utf-8') as stream:
             fd=None
