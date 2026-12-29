@@ -191,7 +191,9 @@ try {
   assert.match(await page.locator('.indicator-table').innerText(), /2024-01-04[\s\S]*7\.5/);
   await page.getByLabel('业务数据模式').selectOption('api');
   let failProviderVersionsOnce=true;
+  let providerVersionRequests=0;
   await page.route('**/api/v1/data-center/provider-versions',async route=>{
+    providerVersionRequests++;
     if(failProviderVersionsOnce){failProviderVersionsOnce=false;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'LOCAL_DAY_UNAVAILABLE'})});return;}
     await route.continue();
   });
@@ -204,11 +206,16 @@ try {
   await page.getByRole('heading',{name:'JSON 日线预览'}).waitFor();
   assert.equal(await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'数据中心'}).count(),1,'import remains inside the single Data Center entry');
   const dataCenter=page.getByRole('region',{name:'数据中心总览'});
-  await dataCenter.getByRole('alert').filter({hasText:'Provider Raw 版本读取失败'}).waitFor();
-  assert.equal(await dataCenter.getByText('暂无 Provider Raw 版本',{exact:true}).count(),0,'provider versions HTTP failure must not masquerade as an empty catalog');
-  await dataCenter.getByRole('button',{name:'重试 Provider Raw 版本'}).click();
-  if(localRoot) await dataCenter.getByText('暂无 Provider Raw 版本',{exact:true}).waitFor();
-  else await dataCenter.getByRole('status').filter({hasText:'本地 Raw 存储未配置'}).waitFor();
+  if(localRoot) {
+    await dataCenter.getByRole('alert').filter({hasText:'Provider Raw 版本读取失败'}).waitFor();
+    assert.equal(await dataCenter.getByText('暂无 Provider Raw 版本',{exact:true}).count(),0,'provider versions HTTP failure must not masquerade as an empty catalog');
+    await dataCenter.getByRole('button',{name:'重试 Provider Raw 版本'}).click();
+    await dataCenter.getByText('暂无 Provider Raw 版本',{exact:true}).waitFor();
+    assert.ok(providerVersionRequests>=2,'configured catalog retries the failed request');
+  } else {
+    await dataCenter.getByRole('status').filter({hasText:'本地 Raw 存储未配置'}).waitFor();
+    assert.equal(providerVersionRequests,0,'unconfigured catalog must not request provider versions');
+  }
   failOverviewOnce=true;
   await dataCenter.getByRole('button',{name:'刷新数据中心'}).click();
   await dataCenter.getByRole('alert').filter({hasText:'数据中心读取失败'}).waitFor();
