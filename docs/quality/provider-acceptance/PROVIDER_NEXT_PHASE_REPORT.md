@@ -24,6 +24,14 @@
 
 将 native unit evidence 与 canonical conversion evidence 分开建模。Tushare `vol`/`amount` 只保留文档支持的原生标签，不再据此乘 100 或 1000；canonical 字段保持为空，交叉比较跳过量额。新增离线回归测试覆盖该 fail-closed 行为。此修正没有进行真实请求，也未修改授权状态。
 
+### 验证记录
+
+- 实现提交：`49632beac1bd78c2fea8e743526c492f11903575`。
+- Provider 定向离线测试：`env PYTHONPATH=backend/src /tmp/quantstudio-provider-dev-venv/bin/python -m pytest -q backend/tests/center/test_provider_quality.py backend/tests/center/test_multi_source_providers.py backend/tests/center/test_public_provider_offline_auth.py backend/tests/center/test_provider_public_probe.py`，39 passed。
+- Market Regression：`env TMPDIR=/dev/shm PYTHONPATH=backend/tests/market:backend/tests/center:backend/src /tmp/quantstudio-provider-dev-venv/bin/python -m pytest backend/tests/market backend/tests/research/test_research_api.py -q`，49 passed；152 条既有 FastAPI lifecycle deprecation warnings。
+- `git diff --check`：通过。
+- GitHub Actions PR Run [425](https://github.com/zwdjoin/quantstudio/actions/runs/52479587333)：实现提交对应的全工作流成功，包含 M1.2 market、financial/data、Level 2/2B、独立验收、Web/Tauri 与 HTTP 检查。PR #129 保持打开，未合并。
+
 ## 授权及数据处置
 
 所有 Provider 的授权状态未改；未写入 Token/Cookie；没有启用正式采集、未授权持久化或保存本轮原始响应。公开连通性不等于数据留存、派生或商业使用许可。Tushare 和雪球本轮仅离线/无凭据门禁测试。
