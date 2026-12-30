@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import styles from './gallery.module.css';
 import {
   Badge, Button, Checkbox, Dialog, Drawer, IconButton, NumberInput, Popover,
-  RadioGroup, SearchInput, Select, Switch, Tabs, Tag, TextInput, Tooltip,
+  RadioGroup, SearchInput, Select, Switch, Tabs, TabPanel, Tag, TextInput, Tooltip,
 } from './primitives';
 
 export function DesignSystemGallery() {
@@ -90,8 +90,10 @@ export function DesignSystemGallery() {
 
     <section className={styles.section} aria-labelledby="tabs-title">
       <div className={styles.sectionHeading}><div><h2 id="tabs-title">标签页 Tabs</h2><p>单选激活态、方向键切换、Home / End 快捷导航。</p></div></div>
-      <Tabs ariaLabel="组件示例标签" value={tab} onValueChange={setTab} items={[{ value: 'overview', label: '概览' }, { value: 'indicators', label: '技术指标' }, { value: 'trades', label: '成交记录' }, { value: 'disabled', label: '暂不可用', disabled: true }]} />
-      <div className={styles.tabPanel} data-testid="tab-content">当前标签：{tab}</div>
+      <Tabs id="component-tabs" ariaLabel="组件示例标签" value={tab} onValueChange={setTab} items={[{ value: 'overview', label: '概览' }, { value: 'indicators', label: '技术指标' }, { value: 'trades', label: '成交记录' }, { value: 'disabled', label: '暂不可用', disabled: true }]} />
+      <TabPanel id="component-tabs-panel-0" labelledBy="component-tabs-tab-0" active={tab === "overview"} data-testid="tab-content">当前标签：{tab}</TabPanel>
+      <TabPanel id="component-tabs-panel-1" labelledBy="component-tabs-tab-1" active={tab === "indicators"}>技术指标配置</TabPanel>
+      <TabPanel id="component-tabs-panel-2" labelledBy="component-tabs-tab-2" active={tab === "trades"}>成交记录明细</TabPanel>
     </section>
 
     <section className={styles.section} aria-labelledby="floating-title">
