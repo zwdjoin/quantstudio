@@ -187,7 +187,7 @@
   --qs-accent: var(--qs-accent-primary);
   --qs-up: var(--qs-market-up);
   --qs-down: var(--qs-market-down);
-  --qs-radius: var(--qs-radius-xs);
+  --qs-radius: 3px;
 }
 
 [data-theme="light"] {
@@ -223,7 +223,7 @@
   --qs-accent-active: #174f88;
   --qs-status-success: #167a55;
   --qs-status-warning: #946200;
-  --qs-status-danger: #c43c48;
+  --qs-status-danger: #b23845;
   --qs-status-info: #2768aa;
   --qs-status-neutral: #647b90;
   --qs-status-success-bg: rgba(22, 122, 85, 0.10);
