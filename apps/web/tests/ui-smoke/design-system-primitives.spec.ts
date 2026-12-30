@@ -75,7 +75,9 @@ test('tooltip and popover work with pointer and keyboard dismissal', async ({ pa
   await tooltipTrigger.hover();
   await expect(page.getByRole('tooltip')).toBeVisible();
   await tooltipTrigger.focus();
-  await expect(tooltipTrigger).toHaveAttribute('aria-describedby');
+  const describedBy = (await tooltipTrigger.getAttribute('aria-describedby'))?.split(' ') || [];
+  expect(describedBy).toContain('existing-tooltip-description');
+  expect(describedBy.length).toBe(2);
 
   await page.getByRole('button', { name: '快速筛选' }).click();
   const popover = page.getByRole('dialog', { name: '快速筛选' });
