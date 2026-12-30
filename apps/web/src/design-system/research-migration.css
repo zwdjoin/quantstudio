@@ -5,10 +5,10 @@
   padding: var(--qs-space-3) var(--qs-space-4); background: var(--qs-bg-panel);
   border-color: var(--qs-border-subtle); border-radius: var(--qs-radius-md);
 }
-.research-page-header .headingRow { align-items: center; }
-.research-page-header .headingCopy h1 { font-size: var(--qs-font-size-xl); }
-.research-page-header .headingCopy p { max-width: 100ch; }
-.research-page-header .actions { flex: 0 1 auto; align-items: center; justify-content: flex-end; gap: var(--qs-space-2); }
+.research-page-header [class*="headingRow"] { align-items: center; }
+.research-page-header [class*="headingCopy"] h1 { font-size: var(--qs-font-size-xl); }
+.research-page-header [class*="headingCopy"] p { max-width: 100ch; }
+.research-page-header [class*="actions"] { flex: 0 1 auto; align-items: center; justify-content: flex-end; gap: var(--qs-space-2); }
 .research-page-header .research-mode-tag[data-research-mode="api"] { color: var(--qs-status-info); background: var(--qs-status-info-bg); border-color: var(--qs-status-info); }
 .research-page-header .research-mode-tag[data-research-mode="demo"] { color: var(--qs-status-warning); background: var(--qs-status-warning-bg); border-color: var(--qs-status-warning); }
 .research-page-header .research-mode-tag[data-research-mode="local"] { color: var(--qs-status-neutral); background: var(--qs-bg-elevated); border-color: var(--qs-border-default); }
@@ -65,8 +65,8 @@
   border-radius: var(--qs-radius-sm); font-family: var(--qs-font-mono); font-size: var(--qs-font-size-xs);
 }
 @media (max-width: 900px) {
-  .research-page-header .headingRow { align-items: flex-start; }
-  .research-page-header .actions { justify-content: flex-start; }
+  .research-page-header [class*="headingRow"] { align-items: flex-start; }
+  .research-page-header [class*="actions"] { justify-content: flex-start; }
   .prototype-research .research-content { grid-template-columns: minmax(0, 1fr); }
   .research-api-workbench.indicator-panel, .factor-research-workbench {
     width: calc(100% - var(--qs-space-4)); margin: var(--qs-space-2); padding: var(--qs-space-3);
