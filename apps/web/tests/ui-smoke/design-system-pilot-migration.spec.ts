@@ -1,0 +1,64 @@
+import { test, expect, installApiFixture, expectNoHorizontalOverflow } from './fixtures';
+
+test('DEMO dashboard uses the shared page header and keeps its market summary usable', async ({ page }, testInfo) => {
+  await page.goto('/');
+  await page.getByTestId('nav-dashboard').click();
+  await expect(page.getByTestId('page-header')).toContainText('市场总览');
+  await expect(page.getByRole('navigation', { name: '工作台页面' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Dashboard 证券搜索' })).toBeVisible();
+
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    await expectNoHorizontalOverflow(page);
+    await testInfo.attach(`ds06-dashboard-${viewport.width}x${viewport.height}`, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+  }
+});
+
+test('DEMO market reuses QuoteHeader and ChartToolbar without changing chart interactions', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('textbox', { name: 'Dashboard 证券搜索' }).fill('600519');
+  await page.getByRole('option').getByText('贵州茅台').click();
+
+  await expect(page.getByTestId('page-header')).toContainText('行情分析');
+  const quote = page.getByTestId('quote-header');
+  await expect(quote).toContainText('600519');
+  await expect(quote).toContainText('贵州茅台');
+  await expect(quote).toContainText('SYNTHETIC / DEMO');
+
+  const periods = page.getByRole('group', { name: '图表周期' });
+  await expect(periods.getByRole('button', { name: '日K' })).toHaveAttribute('aria-pressed', 'true');
+  await periods.getByRole('button', { name: '周K' }).click();
+  await expect(page.locator('.price-subchart')).toContainText('周K K 线');
+  await page.getByLabel('Demo 图表指标').selectOption('EMA');
+  await expect(page.locator('.indicator-subchart')).toContainText('EMA 技术指标');
+  await expect(page.locator('.market-subchart')).toHaveCount(4);
+});
+
+test('DEMO strategy uses the shared page header and BacktestSummary', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('nav-strategy').click();
+  await expect(page.getByTestId('page-header')).toContainText('策略实验室');
+  await expect(page.getByTestId('page-header')).toContainText('SYNTHETIC / DEMO');
+
+  await page.getByRole('button', { name: '▶ 运行模拟回测' }).click();
+  const summary = page.getByTestId('backtest-summary');
+  await expect(summary).toBeVisible({ timeout: 10000 });
+  await expect(summary).toContainText('累计收益');
+  await expect(summary).toContainText('最大回撤');
+  await expect(summary).toContainText('SYNTHETIC / DEMO');
+});
+
+test('API dashboard and strategy keep the same page-level header structure', async ({ page }) => {
+  await installApiFixture(page);
+  await page.goto('/');
+  await page.getByTestId('data-mode-select').selectOption('api');
+
+  await page.getByTestId('nav-dashboard').click();
+  await expect(page.getByTestId('page-header')).toContainText('市场总览');
+  await expect(page.getByTestId('page-header')).toContainText('API · SYNTHETIC VALIDATION');
+
+  await page.getByTestId('nav-strategy').click();
+  await expect(page.getByTestId('page-header')).toContainText('策略实验室');
+  await expect(page.getByTestId('page-header')).toContainText('API · 合成日线研究回测');
+  await expect(page.getByText('回测配置')).toBeVisible();
+});
