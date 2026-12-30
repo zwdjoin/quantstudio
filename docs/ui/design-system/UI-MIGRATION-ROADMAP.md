@@ -1,0 +1,225 @@
+# QuantStudio Design System 迁移路线图
+
+> 状态：Proposed
+> 起点：Foundation Planning 文档完成后
+> 代码基线：main `e43ae8a37b4619f2434bdf9f7a2c617555edfbbb`
+> 目标：渐进式建立设计系统，保留已验证业务能力，避免一次性重写全站。
+
+## 1. 执行原则
+
+1. 每个阶段使用独立分支/PR，保持主线可构建。
+2. 先 Token，再基础组件，再数据/量化组件，再页面迁移。
+3. 不修改量化引擎、Provider、金融计算或既有 API 契约。
+4. DEMO/API/Local 模式使用相同视觉组件；数据能力差异由 Service 和状态 Props 表达。
+5. 优先复用 WorkspaceShell、DataStatus、Lightweight Charts、TanStack Table/Virtual。
+6. 先迁移试点页面，不以一次性目录搬迁为目标。
+7. 每阶段保留截图、测试和差异记录；已完成页面不得因后续组件升级退化。
+
+## 2. 阶段总览
+
+| 阶段 | 建议 PR | 范围 | 主要交付 | 退出条件 |
+|---|---|---|---|---|
+| DS-00 | 当前规划 PR | 资产盘点、Token/组件规范、路线图 | 本目录四份规划文档 | 设计方向和迁移边界明确 |
+| DS-01 | Token Foundation | 语义 Token、主题映射、基础样式边界 | Token CSS、主题验证 Harness、旧值迁移清单 | 深浅主题一致；无新增全局污染；核心页面构建/Smoke 通过 |
+| DS-02 | Primitive Components | Button、Input、Select、Badge、Tabs、Dialog 等 | 基础组件及 Props/状态规范 | 组件状态/键盘/焦点测试通过 |
+| DS-03 | Data & Feedback | DataStatus、RuntimeStatus、Metric、FinancialValue、DataTable、Empty/Error/Loading | 数据展示组件 | 七态和表格行为通过独立测试 |
+| DS-04 | Chart Foundation & Domain Components | ChartContainer、ChartToolbar、QuoteHeader、FactorTable、BacktestSummary 等 | 量化业务组件 | Resize/卸载/主题/数据状态测试通过 |
+| DS-05 | Layout Templates | Overview、Data、Research、Strategy 四种模板 | 页面布局模板 | 试点页面接入模板，五种视口无阻塞布局问题 |
+| DS-06 | Pilot Migration | 工作台、行情、策略实验室 | 三个核心页面迁移 | 原型对照、真实/合成模式状态、E2E 和视觉验收通过 |
+| DS-07 | Remaining Migration | 研究、QC、数据中心、运行状态等 | 其他页面逐步迁移 | 全站一致性和回归通过 |
+
+## 3. DS-01：Token Foundation
+
+### 范围
+
+- 建立 Primitive / Semantic / Component 三层 Token 命名。
+- 完成 Dark / Light 主题映射。
+- 拆分背景、文字、边框、品牌、系统状态、市场涨跌、图表序列颜色。
+- 建立字体、数字、间距、圆角、边框、阴影、Z-index、动效 Token。
+- 为全局样式建立边界：Reset 和根节点样式保留；新业务布局不得使用宽泛标签选择器。
+- 盘点旧 `style.css` 中硬编码颜色和尺寸，逐类迁移，不进行一次性重写。
+
+### 不包含
+
+- 不迁移业务页面。
+- 不更换 CSS 技术或引入 Tailwind。
+- 不更换图表/表格库。
+- 不改变服务/数据层。
+- 不把市场涨跌色和系统状态色合并。
+
+### 验收
+
+- 1920×1080、1440×900、1024×768 至少覆盖深浅主题。
+- 三张正式参考图的主要背景、边框、文字和强调色完成并列评审。
+- A 股默认红涨绿跌；系统成功/错误颜色语义独立。
+- 当前主题偏好持久化兼容。
+- `npm run build --prefix apps/web`、`npm run test:ui-smoke --prefix apps/web` 通过。
+- 新增 Token 变更有截图证据，不以“变量已创建”作为验收。
+
+## 4. DS-02：Primitive Components
+
+首批范围：
+
+- Button / IconButton
+- Input / NumberInput / SearchInput
+- Select
+- Checkbox / Radio / Switch
+- Badge / Tag
+- Tabs
+- Tooltip / Popover
+- Dialog / Drawer
+
+每个组件需说明：
+- Props 和默认值。
+- 尺寸/密度变体。
+- hover、focus-visible、active、disabled、loading 等适用状态。
+- 键盘交互和 aria 语义。
+- Token 使用。
+- 独立 Harness 和测试入口。
+
+不建议直接引入大型组件库。先基于现有 HTML 控件和 React 代码封装，只有发现明确能力缺口时再评估第三方依赖。
+
+## 5. DS-03：Data & Feedback Components
+
+先统一已有 DataStatus 和 RuntimeStatus，不重新造一个万能 Status 组件。
+
+重点建设：
+- DataStatus：available / empty / unavailable / loading / error / stale / unknown。
+- RuntimeStatus：服务连接、认证、后台能力和服务运行状态。
+- MetricCard / MetricGroup。
+- FinancialValue / PriceChange。
+- DataTable / TableToolbar / ColumnMenu。
+- EmptyState / ErrorState / LoadingState / Skeleton。
+- PageHeader / PageToolbar。
+
+验收要覆盖数据来源、更新时间、版本、质量、单位、精度、缺失值和重试语义。
+
+## 6. DS-04：Chart Foundation 与量化业务组件
+
+### Chart Foundation
+
+基于现有 `lightweight-charts`，封装：
+- ChartContainer：容器尺寸、主题、加载/空/错误状态。
+- ChartToolbar：周期、指标和图表操作入口。
+- ChartLegend：序列名称、单位和颜色。
+- 生命周期：初始化、ResizeObserver、数据更新、卸载清理。
+
+不将 Service 请求强行放入 ChartContainer；数据由业务页面/Service 提供。
+
+### Domain Components
+
+优先顺序：
+1. QuoteHeader / SecurityPicker / WatchlistTable。
+2. KLineWorkspace / VolumePanel / IndicatorPanel。
+3. FactorTable / FactorSummary / FactorFilter。
+4. BacktestSummary / EquityCurve / DrawdownPanel / TradeTable。
+5. DataSourceCard / DatasetTable / QualitySummary / JobStatus。
+
+只有出现稳定复用场景后才抽取，避免过度抽象。
+
+## 7. DS-05：页面布局模板
+
+### OverviewLayout
+- 面向工作台和组合概览。
+- 核心指标首屏可见。
+- 辅助任务、提醒和研究动态使用次级区域。
+
+### DataWorkspaceLayout
+- 面向行情和证券详情。
+- 证券列表、主图/主数据、属性详情、底部扩展信息。
+- 侧栏可收起，图表响应容器尺寸变化。
+
+### ResearchWorkspaceLayout
+- 面向筛选、因子和研究运行。
+- 配置区、结果区、研究上下文/诊断。
+- 表单响应式网格，结果表局部滚动。
+
+### StrategyWorkspaceLayout
+- 面向策略编辑和回测。
+- 策略目录、编辑/规则、参数、结果和运行反馈。
+- 小视口折叠次级区，不能裁切执行状态和关键参数。
+
+WorkspaceShell 继续负责全局工作站框架；页面模板只负责主内容区域布局。
+
+## 8. DS-06：三个核心页面试点
+
+### 8.1 工作台
+- 对照 `docs/ui/references/dashboard.png`。
+- 使用 OverviewLayout。
+- 统一指标卡、行情分布、趋势图、自选表、任务/告警面板。
+- DEMO 与 API 数据模式只替换数据源和状态，不替换整体布局。
+
+### 8.2 行情
+- 对照 `docs/ui/references/market-analysis.png`。
+- 使用 DataWorkspaceLayout。
+- 统一 QuoteHeader、WatchlistTable、ChartContainer、MarketToolbar、FinancialValue。
+- Local TDX 的能力状态与 API/DEMO 数据来源必须明确。
+
+### 8.3 策略实验室
+- 对照 `docs/ui/references/strategy-lab.png`。
+- 使用 StrategyWorkspaceLayout。
+- 统一 StrategyHeader、ParameterPanel、BacktestSummary、EquityCurve、DrawdownPanel 和结果表。
+- DEMO 模拟与 API 回测结果保持相同信息结构，但明确标注来源和能力限制。
+
+## 9. 测试与验收策略
+
+### 现有命令必须保留
+
+- `npm run build --prefix apps/web`
+- `npm run test:ui-smoke --prefix apps/web`
+- `npm run test:ui-business --prefix apps/web`
+
+PR 需要运行与改动相关的组件 Harness、浏览器和业务回归。Smoke/Business 当前通过不意味着新组件自动合格。
+
+### 新增测试类型
+
+| 类型 | 验证内容 |
+|---|---|
+| Token Harness | 两种主题、颜色语义、焦点/边框对比 |
+| Component Harness | 组件所有状态、键盘和焦点行为 |
+| Visual Regression | 固定视口、主题、合成 fixture 和原型对照 |
+| Chart Lifecycle | Resize、主题更新、卸载、重复挂载、无数据和错误 |
+| Table Behavior | 排序、筛选、列宽、局部滚动、虚拟列表 |
+| Cross-workspace E2E | 工作台→行情→研究→策略的证券/版本上下文连续 |
+
+### 视觉回归原则
+
+- 固定浏览器版本、字体环境、视口、主题和 fixture。
+- 仅使用明确标记的 DEMO/合成数据。
+- 关键页面截图与正式原型并列评审。
+- 像素差异作为定位线索，不能替代设计判断。
+- 不因截图存在少量动态/字体差异而放宽业务断言。
+
+## 10. PR 交付模板
+
+每个 DS PR 必须说明：
+
+1. 本次新增/变更 Token 或组件。
+2. 组件消费者和页面范围。
+3. 明确不在本 PR 中改动的业务边界。
+4. 变更前后截图（固定视口/主题/数据状态）。
+5. 组件/浏览器/业务测试结果。
+6. 可访问性和响应式验证。
+7. 遗留差异及后续 Backlog。
+8. 与 main 的兼容性和回滚方式。
+
+## 11. 风险与控制
+
+| 风险 | 控制措施 |
+|---|---|
+| 全局 Token 替换导致整站颜色回归 | 先引入语义 Token，再按组件迁移，逐 PR 截图 |
+| 组件抽象过度 | 以复用场景为抽取依据，不以目录数量为目标 |
+| DEMO/API 页面分叉继续扩大 | 数据源通过 Service，页面结构/视觉组件共享 |
+| 图表 Resize 或生命周期回归 | 独立 Chart Harness + Playwright 生命周期测试 |
+| 表格抽象破坏虚拟滚动 | 保留 TanStack 引擎，先抽外观/配置层 |
+| 视觉验收只看截图生成成功 | 必须与三张原始参考图逐区并列评审 |
+| 引入 Storybook 增加维护负担 | 前两阶段先复用 Vite + Playwright Harness，再根据团队需要评估 |
+
+## 12. 进入 DS-01 的前置检查
+
+- [ ] 本规划文档已评审，设计方向无重大分歧。
+- [ ] PR #127、#130 已合入 main（已满足）。
+- [ ] 工作区干净、main 基线已更新。
+- [ ] 记录当前主题/布局截图作为 DS-01 前基线。
+- [ ] 核对三张正式参考图可访问。
+- [ ] 确认 DS-01 仅改 Tokens 和样式边界，不夹带页面重构。
