@@ -1,8 +1,8 @@
 # QuantStudio Design System 迁移路线图
 
-> 状态：DS-00 至 DS-02 已合并 main；DS-03 实施中
+> 状态：DS-00 至 DS-03 已合并 main；DS-04 实施中
 > 起点：Foundation Planning 文档完成后
-> 代码基线：main `298e4f4b8f3c4ef5359cd7a4ff77b6c66d67e3df`（PR #133 合并）
+> 代码基线：main `10bed21ba84c6bc2c014bc8ecec848cf8d3b05f3`（PR #134 合并）
 > 目标：渐进式建立设计系统，保留已验证业务能力，避免一次性重写全站。
 
 ## 1. 执行原则
@@ -22,8 +22,8 @@
 | DS-00 | 当前规划 PR | 资产盘点、Token/组件规范、路线图 | 本目录四份规划文档 | 设计方向和迁移边界明确 |
 | DS-01 | Token Foundation | 语义 Token、主题映射、基础样式边界 | Token CSS、主题验证 Harness、旧值迁移清单 | 已合并 PR #132；合并前及 main post-merge CI 均通过 |
 | DS-02 | Primitive Components | Button、Input、Select、Badge、Tabs、Dialog 等 | 基础组件库、Gallery、Props/状态规范、Playwright | 已合并 PR #133，main `298e4f4`；CI 与浏览器验收通过 |
-| DS-03 | Data & Feedback | DataStatus、RuntimeStatus、Metric、FinancialValue、DataTable、Empty/Error/Loading | 数据展示组件、RuntimeStatus 展示层、Gallery、Playwright | 七态、来源/质量/新鲜度、金融数值语义、排序/空态、响应式和主题测试通过 |
-| DS-04 | Chart Foundation & Domain Components | ChartContainer、ChartToolbar、QuoteHeader、FactorTable、BacktestSummary 等 | 量化业务组件 | Resize/卸载/主题/数据状态测试通过 |
+| DS-03 | Data & Feedback | DataStatus、RuntimeStatus、Metric、FinancialValue、DataTable、Empty/Error/Loading | 数据展示组件、RuntimeStatus 展示层、Gallery、Playwright | 已合并 PR #134，main `10bed21`；合并前完整 CI 通过，合并后独立后端验收有 1 项 M21 Worker 偶发失败（与 UI 无关） |
+| DS-04 | Chart Foundation & Domain Components | ChartContainer、ChartToolbar、ChartLegend、QuoteHeader、FactorTable、BacktestSummary | 图表生命周期/主题基础设施、量化领域展示组件、独立 Gallery、Playwright | Resize/卸载/重复挂载/主题/数据状态、周期操作、金融语义和响应式测试通过 |
 | DS-05 | Global Shell & Layout Templates | 一级/二级导航、模块工作标签、Overview/Data/Research/Strategy 模板 | 统一导航注册表、模块级标签状态、页面布局模板 | 导航层级/状态模型符合已确认基线，试点页面接入模板，五种视口无阻塞布局问题 |
 | DS-06 | Pilot Migration | 工作台、行情、策略实验室 | 三个核心页面迁移 | 原型对照、真实/合成模式状态、E2E 和视觉验收通过 |
 | DS-07 | Remaining Migration | 研究、QC、数据中心、运行状态等 | 其他页面逐步迁移 | 全站一致性和回归通过 |
@@ -125,6 +125,37 @@
 验收要覆盖数据来源、更新时间、版本、质量、单位、精度、缺失值和重试语义。
 
 ## 6. DS-04：Chart Foundation 与量化业务组件
+
+### 当前实现（feature/design-system-chart-domain）
+
+- 新增 `apps/web/src/design-system/charts/`：ChartContainer、ChartToolbar、ChartLegend。
+- ChartContainer 统一 Lightweight Charts 5 实例创建/销毁、ResizeObserver 尺寸更新、根节点主题变化监听和语义 Token → chart options 映射；数据状态复用 DS-03 DataStatus。
+- ChartContainer 通过 `onReady(chart)` 将图表 API 交给调用方；不持有 Service、不请求行情、不计算指标。调用方通过 `onDispose` 清理额外订阅。
+- ChartToolbar 使用 DS-02 Button / Select；周期、指标选项均由调用方传入，不内置数据周期能力。
+- ChartLegend 支持显式颜色、单位、数值和可选序列开关。
+- 新增 `apps/web/src/design-system/domain/`：QuoteHeader、FactorTable、BacktestSummary。FactorTable 复用 DS-03 DataTable，BacktestSummary 复用 MetricGroup / MetricCard。
+- 新增内部 Gallery：`/?chart-domain-gallery=1`，仅使用固定合成 K 线、因子和回测样本，不请求 API / Provider。
+- 新增专项测试：`apps/web/tests/ui-smoke/design-system-chart-domain.spec.ts`。
+- 本阶段不把现有 MarketChart / PrototypeMarketView / ExperimentalMarketView 一次性迁移到新容器；保留既有数据与指标逻辑，先验证基础设施，再在 DS-06 试点迁移时逐步接入。
+
+### Chart Foundation
+
+基于现有 `lightweight-charts`，封装：
+- ChartContainer：容器尺寸、主题、加载/空/错误状态。
+- ChartToolbar：周期、指标和图表操作入口。
+- ChartLegend：序列名称、单位和颜色。
+- 生命周期：初始化、ResizeObserver、数据更新、卸载清理。
+
+不将 Service 请求强行放入 ChartContainer；数据由业务页面/Service 提供。
+
+### Domain Components
+
+首批展示组件：
+1. QuoteHeader：证券身份、市场、价格、涨跌、来源和新鲜度。
+2. FactorTable：因子值、权重、描述和排序，缺失值保持缺失。
+3. BacktestSummary：回测指标摘要，数值单位/精度由调用方显式提供。
+
+SecurityPicker、WatchlistTable、KLineWorkspace、VolumePanel、IndicatorPanel、EquityCurve、DrawdownPanel 和 TradeTable 留待真实页面复用场景明确后再抽取，避免提前复制业务逻辑。
 
 ### Chart Foundation
 
