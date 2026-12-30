@@ -79,7 +79,15 @@
 
 建议代码目标结构见 [COMPONENT-INVENTORY.md](./COMPONENT-INVENTORY.md) 和 [UI-MIGRATION-ROADMAP.md](./UI-MIGRATION-ROADMAP.md)。这是目标组织方式，不要求一次性搬迁现有文件。
 
-## 5. 四种页面模板
+全局导航与工作区布局已经形成产品确认基线，详见 [NAVIGATION-LAYOUT-BASELINE.md](./NAVIGATION-LAYOUT-BASELINE.md)。该基线明确左侧一级导航、模块动态二级横向导航、模块独立工作标签和页面内部标签的职责边界；DS-05 必须按此实现。
+
+## 5. 全局导航与工作区布局基线
+
+已确认采用统一的四层导航/工作区模型：左侧一级业务模块导航、顶部工具栏下方的动态二级横向导航、按一级模块独立管理的工作标签，以及页面内部自有标签/面板。二级导航超出可用宽度时只在自身容器内横向滚动，不换行，不造成页面主体横向溢出。
+
+页面入口、标签实例和页面内部视图必须分离建模。未实现页面不得作为虚假的可点击导航入口；不同模块的工作标签和上下文在模块切换时必须保留。完整交互、状态模型、响应式规则和验收清单以 [NAVIGATION-LAYOUT-BASELINE.md](./NAVIGATION-LAYOUT-BASELINE.md) 为准。
+
+## 6. 四种页面模板
 
 | 模板 | 典型页面 | 核心结构 |
 |---|---|---|
@@ -90,7 +98,7 @@
 
 模板只定义区域职责、响应式和交互约定，不强迫每个页面显示相同卡片或相同列数。
 
-## 6. 样式工程规则
+## 7. 样式工程规则
 
 - 全局样式只保留 Reset、字体基线、主题变量和必要的应用根节点规则。
 - 禁止对 `header`、`main`、`nav`、`footer`、`.active` 等宽泛选择器定义页面布局/状态外观。
@@ -101,7 +109,7 @@
 - Z-index 采用命名层级，避免弹窗、下拉、Tooltip 各自随意设置数值。
 - 响应式优先采用 CSS Grid/Flex 和局部滚动；关键视口保留现有审计矩阵 1920、1672、1440、1280、1024。
 
-## 7. 数据和组件边界
+## 8. 数据和组件边界
 
 统一的数据展示组件接收显式 Props，例如状态、来源、更新时间、版本、质量和数据本身。组件不得直接创建 API Service、调用 Provider 或自行决定 DEMO/API 回退。
 
@@ -115,7 +123,7 @@
 
 设计系统只处理展示、交互和状态反馈，不改变量化计算、数据 Provider、API 契约或策略执行逻辑。
 
-## 8. 质量门槛
+## 9. 质量门槛
 
 - Tokens：深浅主题覆盖一致，无新增散落硬编码色值。
 - 基础组件：默认、hover、focus、active、disabled、loading、error 等适用状态可验证。
@@ -126,14 +134,15 @@
 - 工程：现有 Build、Smoke、Business E2E 不退化；新组件有独立验证入口。
 - 数据：不把合成测试或 DEMO 数据描述成生产行情。
 
-## 9. 阶段范围
+## 10. 阶段范围
 
 本阶段交付设计规范和路线图，不修改业务代码。下一阶段 DS-01 才开始 Token 基础设施与样式边界治理。后续 PR 按 [UI-MIGRATION-ROADMAP.md](./UI-MIGRATION-ROADMAP.md) 独立交付。
 
-## 10. 相关现有资料
+## 11. 相关现有资料
 
 - [UI/UX 研发规范](../../engineering/UI_UX_DESIGN_GUIDELINES.md)
 - [高保真视觉参考索引](../references/README.md)
+- [已确认的全局导航与布局基线](./NAVIGATION-LAYOUT-BASELINE.md)
 - [UI 第一轮修复报告](../../quality/UI-ROUND1-REPAIR.md)
 - [WorkspaceShell](../../../apps/web/src/workspace/WorkspaceShell.tsx)
 - [页面布局配置](../../../apps/web/src/workspace/layouts.ts)
