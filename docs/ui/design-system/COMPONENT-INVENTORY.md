@@ -9,7 +9,7 @@
 
 | 资产 | 位置 | 当前职责 | 处理建议 |
 |---|---|---|---|
-| WorkspaceShell | `apps/web/src/workspace/WorkspaceShell.tsx` | 多标签、属性栏、底部 Dock、工作区上下文和布局容器 | **保留并演进**；作为 App Shell 基础，不另建第二套 Shell |
+| WorkspaceShell | `apps/web/src/workspace/WorkspaceShell.tsx` | 多标签、属性栏、底部 Dock、工作区上下文和布局容器 | **保留并演进**；作为 App Shell 基础，不另建第二套 Shell；按已确认导航基线加入左侧一级导航、模块动态二级横向导航及模块级工作标签状态 |
 | WorkspaceContext | 同上 | 证券、市场、数据版本、PIT、研究/策略运行上下文 | **保留**；逐步明确 Provider 与状态边界 |
 | workspaceLayouts / layoutForSection | `apps/web/src/workspace/layouts.ts` | Dashboard/Market/Strategy/Standard 页面几何配置 | **保留并规范化**；扩展为明确模板配置，不把 CSS 选择器作为布局 API |
 | 应用主装配 | `apps/web/src/main.tsx` | 服务初始化、模式选择、页面分发和部分业务 UI | **渐进拆分**；不在 DS-01 一次性重写 |
@@ -44,7 +44,14 @@
 | 虚拟滚动 | `@tanstack/react-virtual` | 保留；封装为可选能力，不让简单小表承担虚拟化复杂度 |
 | 金融数字 | 多处局部格式/颜色样式 | 建立 FinancialValue/PriceChange 等显示组件和格式化约定，数值语义不能只靠颜色表达 |
 
-## 2. 目标组件分层
+## 2. 全局导航布局决策（已确认）
+
+- 左侧纵向一级导航负责业务模块切换。
+- 全局工具栏下方、工作标签栏上方新增模块动态二级横向导航，溢出时横向滚动。
+- 工作标签按一级模块独立管理；页面内部标签/面板属于当前页面实例。
+- 完整状态模型和交互要求见 [NAVIGATION-LAYOUT-BASELINE.md](./NAVIGATION-LAYOUT-BASELINE.md)。
+
+## 3. 目标组件分层
 
 ### Layer A — Foundation
 
@@ -95,7 +102,7 @@
 - ResearchWorkspaceLayout
 - StrategyWorkspaceLayout
 
-## 3. 推荐代码组织
+## 4. 推荐代码组织
 
 目标目录提案：
 
@@ -139,7 +146,7 @@ apps/web/src/
 
 不要求在 DS-01 一次性创建所有目录。组件只在有至少两个真实使用场景，或确实需要独立状态测试时才抽取；避免为“看起来像组件库”而制造过度抽象。
 
-## 4. 组件 API 约定
+## 5. 组件 API 约定
 
 1. **数据由外部注入**：组件不直接请求 API、不读取 Provider、不自行判断 Demo/API 模式。
 2. **状态显式**：加载、空、错误、过期、禁用和权限不足等状态通过 Props 明确传入。
@@ -150,7 +157,7 @@ apps/web/src/
 7. **金融格式**：数值格式化规则由共享 formatter 或上层传入，组件不自行猜单位、精度或币种。
 8. **可测试性**：组件可在独立 Harness 中展示所有状态，避免依赖完整业务服务才能验收。
 
-## 5. 当前不应重复建设的东西
+## 6. 当前不应重复建设的东西
 
 - 不重写 WorkspaceShell；先标准化它的 token 和内部区域样式。
 - 不替换 Lightweight Charts。
@@ -161,7 +168,7 @@ apps/web/src/
 - 不为了目录整齐而整体搬迁现有业务 View。
 - 不在尚无实际需求时引入大型 UI 框架或完整设计工具链。
 
-## 6. 工具与文档策略
+## 7. 工具与文档策略
 
 - 当前没有发现 Storybook 依赖；DS-01 至 DS-02 优先用现有 Vite + Playwright 建立内部组件展示 Harness。
 - DataStatusHarness 可作为首个模式参考。
@@ -169,7 +176,7 @@ apps/web/src/
 - 视觉基准继续使用 `docs/ui/references/` 三张原图，运行截图放入 `docs/ui/reviews/`，不混放。
 - 组件清单随每个 Design System PR 更新，新增组件需注明消费者和测试入口。
 
-## 7. 首批组件优先级
+## 8. 首批组件优先级
 
 | 顺序 | 组件 | 原因 |
 |---:|---|---|
@@ -182,9 +189,10 @@ apps/web/src/
 | 7 | ChartContainer / ChartToolbar | 统一图表容器、Resize 和主题 |
 | 8 | QuoteHeader / FactorTable / BacktestSummary 等业务组件 | 形成 QuantStudio 专业体验 |
 
-## 8. 相关资料
+## 9. 相关资料
 
 - [Foundation Plan](./README.md)
+- [已确认的导航布局基线](./NAVIGATION-LAYOUT-BASELINE.md)
 - [Design Tokens Spec](./DESIGN_TOKENS_SPEC.md)
 - [UI/UX 研发规范](../../engineering/UI_UX_DESIGN_GUIDELINES.md)
 - [UI/API 页面追踪](../../quality/m3-workstation-integration/M3_UI_API_TRACEABILITY.md)
