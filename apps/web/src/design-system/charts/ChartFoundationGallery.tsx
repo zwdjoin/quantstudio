@@ -6,7 +6,7 @@ import { ChartContainer, ChartLegend, ChartToolbar } from './index';
 import styles from './gallery.module.css';
 
 const bars: CandlestickData<Time>[] = Array.from({ length: 48 }, (_, index) => {
-  const day = String(index + 1).padStart(2, '0');
+  const day = new Date(Date.UTC(2026, 10, 1 + index)).toISOString().slice(0, 10);
   const base = 12 + Math.sin(index / 4) * 1.4 + index * 0.035;
   const open = Number(base.toFixed(2));
   const close = Number((base + Math.sin(index * 1.7) * 0.42).toFixed(2));
@@ -121,10 +121,10 @@ export function ChartFoundationGallery() {
           market="A 股"
           exchange="SSE"
           price={12.86}
+          decimals={2}
           change={0.24}
           changePercent={1.9}
           currency="CNY"
-          unit="元"
           source="SYNTHETIC_FIXTURE"
           updatedAt="2026-11-30T07:00:00.000Z"
           freshness="fresh"
