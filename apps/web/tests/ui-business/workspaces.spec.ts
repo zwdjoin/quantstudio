@@ -51,6 +51,7 @@ async function installBusinessApi(page: import('@playwright/test').Page): Promis
     }
     if (url.pathname === '/api/v1/calendar') return json({ version, sessions: Object.fromEntries(bars.map(row => [row.trade_date, [['09:30', '15:00']]])), previous: null, next: null });
     if (url.pathname === '/api/v1/indicators/evaluate') return json({ version: body.version, instrument_id: body.instrument_id, as_of: body.as_of, formula: body.formula, dates: bars.map(row => row.trade_date), values: [null, 11, 12], returned_count: 3 });
+    if (url.pathname === '/api/v1/query' && method === 'POST') return json({ version: body.version, rows: [], returned_count: 0, completeness: 'COMPLETE' });
     if (url.pathname === '/api/v1/data-operations') return json({ enabled: true, scheduling: { workers: [{ recent: true }], schedules: [] }, tasks: [{ task_id: 'task-fixture-1', kind: 'LOCAL_QUALITY', state: 'completed', attempts: 1 }], assets: { datasets: [{ version, quality: { status: 'VALIDATED_SYNTHETIC' } }], version_page: { items: [], active_version: null } }, source: { display_name: 'Playwright synthetic source', accept_new_tasks: false }, backups: { items: [] }, evidence_gaps: [], notifications: [] });
     if (url.pathname === '/api/v1/data-center/overview') return json({ source_count: 0, dataset_count: 1, raw_dataset_count: 0, version_count: 1, recent_failed_runs: 0, latest: { version } });
     if (url.pathname === '/api/v1/data-center/sources' || url.pathname === '/api/v1/data-center/providers' || url.pathname === '/api/v1/data-center/provider-versions') return json({ items: [] });
@@ -109,7 +110,7 @@ test('Dashboard search, watchlist persistence request, and Market PIT bars use s
   await expect.poll(() => state.calls.some(call => call.path === '/api/v1/bars' && call.body.version === version && call.body.instrument_id === instrumentId)).toBeTruthy();
 });
 
-test('Market date-range update sends selected instrument, version and PIT to API', async ({ page }) => {
+test('Market date-range update sends selected instrument, version and PIT to API', async ({ page, browserDiagnostics }) => {
   const state = await installBusinessApi(page);
   await useApiMode(page);
   await page.getByLabel('Dashboard 证券搜索').fill('600519');
@@ -120,9 +121,17 @@ test('Market date-range update sends selected instrument, version and PIT to API
   await expect(quote).toContainText('合成证券一号');
   await expect(page.getByRole('toolbar', { name: '行情图表工具栏' })).toBeVisible();
   await expect(page.getByLabel('API 图表指标')).toBeVisible();
+  await expect.poll(() => state.calls.some(call => call.path === '/api/v1/query'
+    && call.body.dataset === 'facts'
+    && call.body.version === version
+    && call.body.as_of === asOf
+    && call.body.instruments?.includes(instrumentId))).toBeTruthy();
   const start = page.getByLabel('行情起始日期');
   await start.fill('2024-01-03');
   await expect.poll(() => state.calls.some(call => call.path === '/api/v1/bars' && call.body.start === '2024-01-03' && call.body.instrument_id === instrumentId && call.body.version === version && call.body.as_of === asOf)).toBeTruthy();
+  expect(browserDiagnostics.pageErrors).toEqual([]);
+  expect(browserDiagnostics.console.filter(item => item.type === 'error')).toEqual([]);
+  expect(browserDiagnostics.failedRequests).toEqual([]);
 });
 
 test('Research screen configuration and run history round-trip through API responses', async ({ page }) => {
