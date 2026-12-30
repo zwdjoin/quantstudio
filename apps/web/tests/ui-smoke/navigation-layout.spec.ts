@@ -118,3 +118,65 @@ test('all navigation layers remain usable without document overflow at supported
     }
   }
 });
+
+
+test('legacy flat workspace tabs migrate into module-specific stores', async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.removeItem('qs.workspace.tabsByModule');
+    localStorage.removeItem('qs.workspace.activeTabsByModule');
+    localStorage.removeItem('qs.workspace.closedTabsByModule');
+    localStorage.setItem('qs.workspace.tabs', JSON.stringify([
+      { id: '工作台', section: '工作台', title: '工作台', fixed: true },
+      { id: '研究中心', section: '研究中心', title: '研究中心', fixed: false },
+      { id: '策略实验室', section: '策略实验室', title: '策略实验室', fixed: false },
+    ]));
+    localStorage.setItem('qs.workspace.activeTab', JSON.stringify('研究中心'));
+    localStorage.setItem('qs.workspace.active', JSON.stringify('研究中心'));
+    localStorage.setItem('qs.workspace.closed', JSON.stringify([
+      { id: '指标', section: '指标', title: '指标管理', fixed: false },
+    ]));
+  });
+  await page.reload();
+  await expect(page.getByTestId('nav-research')).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('tablist', { name: '工作区标签' }).getByRole('tab', { name: '研究中心' })).toBeVisible();
+  await page.getByTestId('nav-strategy').click();
+  await expect(page.getByRole('tablist', { name: '工作区标签' }).getByRole('tab', { name: '策略实验室' })).toBeVisible();
+  const migrated = await page.evaluate(() => JSON.parse(localStorage.getItem('qs.workspace.tabsByModule') || '{}'));
+  expect(migrated.research.map((tab: { section: string }) => tab.section)).toContain('研究中心');
+  expect(migrated.strategy.map((tab: { section: string }) => tab.section)).toContain('策略实验室');
+});
+
+test('market tabs restore their own security and workspace context', async ({ page }) => {
+  const securityA = { id: 'DEMO_A', code: 'AAA', name: 'Alpha Security', market: 'SSE', price: '10.00', change: '0.10', percent: '1.00%', sector: 'Synthetic' };
+  const securityB = { id: 'DEMO_B', code: 'BBB', name: 'Beta Security', market: 'SZSE', price: '20.00', change: '-0.20', percent: '-1.00%', sector: 'Synthetic' };
+  await page.evaluate(({ securityA, securityB }) => {
+    const snapshot = (security: typeof securityA) => ({
+      securityMode: 'demo',
+      demoSecurity: security,
+      apiSecurity: null,
+      workspaceOverrides: { instrument_id: security.id, market: security.market, data_version: null },
+      instrumentId: security.id,
+      asOf: '2025-01-01T00:00:00Z',
+    });
+    const tabs = [
+      { id: '行情::DEMO_A', section: '行情', title: 'Alpha', fixed: false, contextKey: 'DEMO_A', pageId: 'market-analysis', contextSnapshot: snapshot(securityA) },
+      { id: '行情::DEMO_B', section: '行情', title: 'Beta', fixed: false, contextKey: 'DEMO_B', pageId: 'market-analysis', contextSnapshot: snapshot(securityB) },
+    ];
+    localStorage.setItem('qs.workspace.tabsByModule', JSON.stringify({ market: tabs }));
+    localStorage.setItem('qs.workspace.activeTabsByModule', JSON.stringify({ market: '行情::DEMO_A' }));
+    localStorage.setItem('qs.workspace.active', JSON.stringify('行情'));
+    localStorage.setItem('qs.workspace.activeTab', JSON.stringify('行情::DEMO_A'));
+    localStorage.setItem('qs.workspace.context', JSON.stringify({ instrument_id: securityA.id, market: securityA.market, data_version: null }));
+    localStorage.setItem('qs.workspace.security', JSON.stringify(securityA));
+    localStorage.setItem('qs.integration.security-mode', 'demo');
+  }, { securityA, securityB });
+  await page.reload();
+  const shell = page.getByTestId('workspace-shell');
+  await expect(shell).toHaveAttribute('data-instrument-id', 'DEMO_A');
+  await page.getByRole('tab', { name: 'Beta' }).click();
+  await expect(shell).toHaveAttribute('data-instrument-id', 'DEMO_B');
+  await expect(page.getByRole('heading', { name: /Beta Security/ })).toBeVisible();
+  await page.getByRole('tab', { name: 'Alpha' }).click();
+  await expect(shell).toHaveAttribute('data-instrument-id', 'DEMO_A');
+  await expect(page.getByRole('heading', { name: /Alpha Security/ })).toBeVisible();
+});
