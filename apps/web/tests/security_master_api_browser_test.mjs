@@ -120,7 +120,7 @@ try {
   await apiStrategy.getByRole('button',{name:'运行日线回测'}).click();
   assert.equal((await backtest).status(),200);await page.waitForFunction(()=>Boolean(document.querySelector('.workspace-shell')?.getAttribute('data-backtest-run-id')));assert.equal(await shell.getAttribute('data-instrument-id'),'INS_SYN_00001');assert.equal(await shell.getAttribute('data-data-version'),version);assert.equal(await shell.getAttribute('data-as-of'),'2025-01-01T07:00:00Z');assert.equal(await shell.getAttribute('data-date-start'),'2023-01-10');assert.equal(await shell.getAttribute('data-date-end'),'2023-02-10');
   await page.getByText('区间收益').waitFor();
-  const metricValues=await page.getByTestId('backtest-summary').locator('[data-value]').evaluateAll(nodes=>nodes.map(node=>Number((node as HTMLElement).dataset.value)));
+  const metricValues=await page.getByTestId('backtest-summary').locator('[data-value]').evaluateAll(nodes=>nodes.map(node=>Number(node.dataset.value)));
   assert.ok(metricValues.some(value=>Math.abs(value+10)<0.001)&&metricValues.some(value=>Math.abs(value+14.285714)<0.001),'API strategy should show total return and peak-to-trough drawdown from the engine equity curve');
   const auditResponse=page.waitForResponse(response=>response.url().endsWith('/backtest-runs/fixture-run/ledger-audit')); await apiStrategy.getByRole('button',{name:'独立核对账本'}).click(); assert.equal((await auditResponse).status(),200); await page.locator('details[aria-label="独立账本核对"]').getByText(/PASS/).waitFor();
   await apiStrategy.getByRole('button',{name:'在 QC 查看此证券版本'}).click();
