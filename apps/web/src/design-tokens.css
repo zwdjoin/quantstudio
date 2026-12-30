@@ -38,6 +38,8 @@
   --qs-bg-hover: var(--qs-color-neutral-800);
   --qs-bg-selected: #1c3550;
   --qs-bg-inverse: var(--qs-color-neutral-100);
+  --qs-overlay-backdrop: rgba(4, 10, 18, 0.62);
+  --qs-overlay-backdrop-soft: rgba(4, 10, 18, 0.48);
 
   /* Semantic: text */
   --qs-text-primary: var(--qs-color-neutral-200);
@@ -201,6 +203,8 @@
   --qs-bg-hover: #eaf0f5;
   --qs-bg-selected: #c8dceb;
   --qs-bg-inverse: #182b3e;
+  --qs-overlay-backdrop: rgba(16, 32, 48, 0.34);
+  --qs-overlay-backdrop-soft: rgba(16, 32, 48, 0.24);
 
   /* Semantic: text */
   --qs-text-primary: #263a4d;
