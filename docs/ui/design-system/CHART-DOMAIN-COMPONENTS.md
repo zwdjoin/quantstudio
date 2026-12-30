@@ -46,11 +46,11 @@
 
 ### QuoteHeader
 
-显示 symbol、name、market、exchange、price、change、changePercent、currency、unit、source、updatedAt 和 freshness。币种、单位、涨跌幅倍率均由调用方显式传入；组件不推断。
+显示 symbol、name、market、exchange、price、change、changePercent、currency、unit、decimals、source、updatedAt 和 freshness。币种、单位、精度和涨跌幅倍率均由调用方显式传入；组件不推断。
 
 ### FactorTable
 
-行结构 `FactorRow`：id、factor、value、unit、weight、weightUnit、description。复用 DS-03 DataTable 和 FinancialValue；缺失因子值显示缺失标记，不自动补 0。
+行结构 `FactorRow`：id、factor、value、unit、valueDecimals、weight、weightUnit、weightDecimals、description。复用 DS-03 DataTable 和 FinancialValue；缺失因子值显示缺失标记，不自动补 0。
 
 ### BacktestSummary
 
