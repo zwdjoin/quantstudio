@@ -99,3 +99,5 @@
 @media (prefers-reduced-motion: reduce) {
   .statusIcon[data-state="loading"], .spinner, .skeleton { animation: none; }
 }
+
+.runtimePopover { position: absolute; z-index: var(--qs-z-popover); top: 48px; right: 12px; }
