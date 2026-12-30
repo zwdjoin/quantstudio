@@ -1,7 +1,7 @@
 # QuantStudio Design System 建设方案
 
-> 状态：DS-00 规划、DS-01 Tokens 已合并 main；DS-02 Primitive Components 实施中
-> 基线：`main` / `e43ae8a37b4619f2434bdf9f7a2c617555edfbbb`
+> 状态：DS-00 至 DS-02 已合并 main；DS-03 Data & Feedback 实施中
+> 基线：`main` / `298e4f4b8f3c4ef5359cd7a4ff77b6c66d67e3df`
 > 前置交付：PR #127、PR #130 已合入 main
 > 当前迁移原则：按 DS-01 至 DS-07 分阶段交付；保留现有前端框架和业务契约，不一次性重写业务页面。
 
@@ -136,7 +136,7 @@
 
 ## 10. 阶段范围
 
-DS-00 设计规划和 DS-01 Token Foundation 已分别通过 PR #131 / #132 合并 main。DS-02 正在建设首批基础交互组件、内部 Gallery 和 Playwright 专项测试；本阶段不迁移业务页面、不重写 WorkspaceShell、不改变业务 API/Provider 或量化逻辑。组件 API 见 [PRIMITIVE-COMPONENTS.md](./PRIMITIVE-COMPONENTS.md)，后续按 [UI-MIGRATION-ROADMAP.md](./UI-MIGRATION-ROADMAP.md) 独立交付。
+DS-00 设计规划、DS-01 Token Foundation 和 DS-02 Primitive Components 已通过 PR #131 / #132 / #133 合并 main。DS-03 正在统一数据状态、运行状态展示、金融数值、指标卡片、数据表格和反馈状态，并提供独立 Gallery 与 Playwright 专项测试。本阶段不迁移业务页面、不改变 API/Provider 契约或量化逻辑。组件 API 见 [PRIMITIVE-COMPONENTS.md](./PRIMITIVE-COMPONENTS.md) 和 [DATA-FEEDBACK-COMPONENTS.md](./DATA-FEEDBACK-COMPONENTS.md)，后续按 [UI-MIGRATION-ROADMAP.md](./UI-MIGRATION-ROADMAP.md) 独立交付。
 
 ## 11. 相关现有资料
 
