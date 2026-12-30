@@ -15,6 +15,7 @@ export interface ChartToolbarProps {
   onPeriodChange?: (value: string) => void;
   indicators?: ChartToolbarOption[];
   indicator?: string;
+  indicatorLabel?: string;
   onIndicatorChange?: (value: string) => void;
   actions?: ReactNode;
   ariaLabel?: string;
@@ -27,6 +28,7 @@ export function ChartToolbar({
   onPeriodChange,
   indicators = [],
   indicator,
+  indicatorLabel = '技术指标',
   onIndicatorChange,
   actions,
   ariaLabel = '图表工具栏',
@@ -60,7 +62,7 @@ export function ChartToolbar({
       {indicators.length > 0 && (
         <Select
           size="sm"
-          aria-label="技术指标"
+          aria-label={indicatorLabel}
           value={indicator ?? ''}
           options={indicatorOptions}
           onChange={event => onIndicatorChange?.(event.currentTarget.value)}
