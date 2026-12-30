@@ -209,7 +209,17 @@ try {
   const dailyBacktest=page.locator('section.indicator-panel').filter({has:page.getByRole('heading',{name:'单标的日线策略研究'})});
   await dailyBacktest.getByLabel('回测标的').fill('INS_SYN_00001');
   await dailyBacktest.getByRole('button',{name:'运行日线回测'}).click();
-  await page.getByText(/期末权益 .* CNY/).waitFor();
+  try { await page.getByText(/期末权益 .* CNY/).waitFor({ timeout: 10000 }); }
+  catch (error) {
+    console.error('Daily backtest panel after HTTP run:', await dailyBacktest.innerText());
+    console.error('Workspace context:', await page.getByTestId('workspace-shell').evaluate(el => ({
+      instrument: el.getAttribute('data-instrument-id'),
+      version: el.getAttribute('data-data-version'),
+      asOf: el.getAttribute('data-as-of'),
+    })));
+    console.error('Backtest runs API:', await fetch('http://127.0.0.1:8785/api/v1/backtest-runs', { headers }).then(response => response.text()));
+    throw error;
+  }
   await dailyBacktest.getByRole('button',{name:'复现回测'}).click();
   await page.getByText('复现完成，账本结果一致').waitFor();
   const strategyRuns=await fetch('http://127.0.0.1:8785/api/v1/backtest-runs',{headers}).then(r=>r.json());
