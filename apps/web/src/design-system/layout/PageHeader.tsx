@@ -19,7 +19,7 @@ export function PageHeader({
   ...props
 }: PageHeaderProps) {
   return (
-    <header {...props} className={[styles.pageHeader, className].filter(Boolean).join(' ')} data-testid={props['data-testid'] || 'page-header'}>
+    <header {...props} className={[styles.pageHeader, className].filter(Boolean).join(' ')} data-testid="page-header">
       <div className={styles.headingRow}>
         <div className={styles.headingCopy}>
           {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
