@@ -299,6 +299,7 @@ export interface TabItem {
   disabled?: boolean;
 }
 export interface TabsProps {
+  id?: string;
   items: TabItem[];
   value?: string;
   defaultValue?: string;
@@ -307,11 +308,12 @@ export interface TabsProps {
   orientation?: 'horizontal' | 'vertical';
   size?: ControlSize;
 }
-export function Tabs({ items, value, defaultValue, onValueChange, ariaLabel, orientation = 'horizontal', size = 'md' }: TabsProps) {
+export function Tabs({ id, items, value, defaultValue, onValueChange, ariaLabel, orientation = 'horizontal', size = 'md' }: TabsProps) {
   const [internal, setInternal] = useState(defaultValue ?? value ?? items.find(item => !item.disabled)?.value ?? '');
   const selected = value ?? internal;
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
-  const baseId = generatedId(useId());
+  const autoId = generatedId(useId());
+  const baseId = id || autoId;
   const activate = (next: string) => {
     if (value === undefined) setInternal(next);
     onValueChange?.(next);
@@ -337,6 +339,7 @@ export function Tabs({ items, value, defaultValue, onValueChange, ariaLabel, ori
       role="tab"
       id={`${baseId}-tab-${index}`}
       aria-selected={selected === item.value}
+      aria-controls={`${baseId}-panel-${index}`}
       tabIndex={selected === item.value ? 0 : -1}
       disabled={item.disabled}
       className={cx(styles.tab, styles[`tab_${size}`], selected === item.value && styles.tabActive)}
@@ -344,6 +347,14 @@ export function Tabs({ items, value, defaultValue, onValueChange, ariaLabel, ori
       onKeyDown={event => onKeyDown(event, index)}
     >{item.label}</button>)}
   </div>;
+}
+
+export interface TabPanelProps extends HTMLAttributes<HTMLDivElement> {
+  labelledBy: string;
+  active: boolean;
+}
+export function TabPanel({ labelledBy, active, className, ...props }: TabPanelProps) {
+  return <div {...props} role="tabpanel" aria-labelledby={labelledBy} tabIndex={0} hidden={!active} className={cx(styles.tabPanel, className)} />;
 }
 
 export interface TooltipProps {
