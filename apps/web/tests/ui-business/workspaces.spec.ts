@@ -94,6 +94,15 @@ async function selectFixtureSecurity(page: import('@playwright/test').Page) {
   await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-instrument-id', instrumentId);
 }
 
+test('DEMO research page uses the shared research header and keeps synthetic scope', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('nav-research').click();
+  const header = page.getByTestId('research-page-header');
+  await expect(header).toHaveAttribute('data-research-mode', 'demo');
+  await expect(header).toHaveAttribute('data-version', 'DEMO-2026.12');
+  await expect(page.getByRole('heading', { name: '研究中心 · 条件选股' })).toBeVisible();
+});
+
 test('Dashboard search, watchlist persistence request, and Market PIT bars use selected version', async ({ page }) => {
   const state = await installBusinessApi(page);
   await useApiMode(page);
@@ -140,6 +149,10 @@ test('Research screen configuration and run history round-trip through API respo
   await selectFixtureSecurity(page);
   await page.getByTestId('nav-research').click();
   await expect(page.getByRole('heading', { name: '研究中心 · 版本化条件筛选' })).toBeVisible();
+  const researchHeader = page.getByTestId('research-page-header').first();
+  await expect(researchHeader).toHaveAttribute('data-research-mode', 'api');
+  await expect(researchHeader).toHaveAttribute('data-version', version);
+  await expect(researchHeader).toHaveAttribute('data-as-of', asOf);
   await page.getByLabel('研究证券范围').fill(instrumentId);
   await page.getByLabel('配置/快照名称').fill('Playwright synthetic screen');
   await page.getByRole('button', { name: '执行筛选' }).first().click();
@@ -158,6 +171,9 @@ test('Factor definition is validated, saved, and loaded from the API catalog', a
   await useApiMode(page);
   await selectFixtureSecurity(page);
   await page.getByTestId('nav-research').click();
+  const factorHeader = page.getByTestId('research-page-header').nth(1);
+  await expect(factorHeader).toHaveAttribute('data-research-mode', 'api');
+  await expect(factorHeader).toHaveAttribute('data-version', version);
   const editor = page.getByLabel('研究请求 JSON');
   await editor.fill(JSON.stringify({ operation: 'define', arguments: { name: 'pw-factor', expression: 'close / MA(close,3)' } }));
   await page.getByRole('button', { name: '计算或验证定义' }).click();
