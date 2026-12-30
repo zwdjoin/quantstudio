@@ -74,11 +74,9 @@ export function DataStatus({
         <strong>{title || stateText[state]}</strong>
         {description && <p className={styles.statusDescription}>{description}</p>}
         {metadata.length > 0 && (
-          <dl className={styles.statusMetadata}>
-            {metadata.map(([label, value]) => (
-              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-            ))}
-          </dl>
+          <small className={[styles.statusMetadata, 'data-status-metadata'].join(' ')}>
+            来源：{source || '未知'}　更新时间：{updatedAt || '未知'}　版本：{version || '未知'}　质量：{quality || '未知'}
+          </small>
         )}
       </div>
       {actionLabel && onAction && (
