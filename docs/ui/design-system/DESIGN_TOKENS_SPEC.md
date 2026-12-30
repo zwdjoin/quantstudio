@@ -68,12 +68,12 @@ CSS 变量统一以 `--qs-` 开头：
 | `--qs-bg-selected` | `#C8DCEB` | 选中项背景 |
 | `--qs-text-primary` | `#263A4D` | 正文/主要数据 |
 | `--qs-text-secondary` | `#486178` | 次级说明 |
-| `--qs-text-muted` | `#647B90` | 辅助/弱化信息 |
+| `--qs-text-muted` | `#526B82` | 辅助/弱化信息 |
 | `--qs-border-default` | `#BAC9D7` | 面板和控件边框 |
 | `--qs-accent-primary` | `#2768AA` | 品牌强调、焦点和链接 |
 | `--qs-market-up` | `#C43C48` | A 股上涨 |
-| `--qs-market-down` | `#168363` | A 股下跌 |
-| `--qs-market-flat` | `#647B90` | 平盘/无方向 |
+| `--qs-market-down` | `#14785D` | A 股下跌 |
+| `--qs-market-flat` | `#526B82` | 平盘/无方向 |
 | `--qs-status-success` | `#167A55` | 系统成功 |
 | `--qs-status-warning` | `#946200` | 系统警告 |
 | `--qs-status-danger` | `#B23845` | 系统错误/危险操作 |
