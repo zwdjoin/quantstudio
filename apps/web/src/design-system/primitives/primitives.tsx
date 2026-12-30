@@ -256,16 +256,17 @@ export interface SwitchProps {
 export function Switch({ label, description, checked, defaultChecked = false, onCheckedChange, disabled, size = 'md' }: SwitchProps) {
   const [internal, setInternal] = useState(defaultChecked);
   const active = checked ?? internal;
+  const id = generatedId(useId());
   const toggle = () => {
     if (disabled) return;
     if (checked === undefined) setInternal(!active);
     onCheckedChange?.(!active);
   };
   return <div className={cx(styles.switchRow, disabled && styles.disabled)}>
-    <button type="button" role="switch" aria-checked={active} disabled={disabled} className={cx(styles.switch, styles[`switch_${size}`], active && styles.switchOn)} onClick={toggle}>
+    <button type="button" role="switch" aria-checked={active} aria-labelledby={`${id}-label`} aria-describedby={description ? `${id}-description` : undefined} disabled={disabled} className={cx(styles.switch, styles[`switch_${size}`], active && styles.switchOn)} onClick={toggle}>
       <span className={styles.switchThumb} />
     </button>
-    <span className={styles.choiceCopy}><span>{label}</span>{description && <small>{description}</small>}</span>
+    <span className={styles.choiceCopy}><span id={`${id}-label`}>{label}</span>{description && <small id={`${id}-description`}>{description}</small>}</span>
   </div>;
 }
 
@@ -352,8 +353,11 @@ export interface TooltipProps {
 }
 export function Tooltip({ content, children, placement = 'top' }: TooltipProps) {
   const tooltipId = generatedId(useId());
-  return <span className={cx(styles.tooltip, styles[`tooltip_${placement}`])} aria-describedby={tooltipId}>
-    <span className={styles.tooltipTarget}>{children}</span>
+  const target = React.isValidElement(children)
+    ? React.cloneElement(children as React.ReactElement<{ 'aria-describedby'?: string }>, { 'aria-describedby': tooltipId })
+    : <span tabIndex={0} aria-describedby={tooltipId}>{children}</span>;
+  return <span className={cx(styles.tooltip, styles[`tooltip_${placement}`])}>
+    <span className={styles.tooltipTarget}>{target}</span>
     <span className={styles.tooltipContent} role="tooltip" id={tooltipId}>{content}</span>
   </span>;
 }
