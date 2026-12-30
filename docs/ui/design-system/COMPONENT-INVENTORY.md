@@ -51,7 +51,7 @@
 - `Button` / `IconButton`
 - `TextInput` / `NumberInput` / `SearchInput` / `Select`
 - `Checkbox` / `RadioGroup` / `Switch`
-- `Badge` / `Tag` / `Tabs`
+- `Badge` / `Tag` / `Tabs` / `TabPanel`
 - `Tooltip` / `Popover` / `Dialog` / `Drawer`
 
 样式采用 CSS Modules，颜色/尺寸/层级使用 DS-01 `--qs-*` Tokens。组件不请求 API、不接触 Provider、不判断数据模式。组件 API、无障碍规则、状态矩阵和测试入口见 [PRIMITIVE-COMPONENTS.md](./PRIMITIVE-COMPONENTS.md)。
