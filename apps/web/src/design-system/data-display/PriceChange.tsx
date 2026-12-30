@@ -24,7 +24,7 @@ export function PriceChange({
     : 'unknown';
   const directionLabel = direction === 'up' ? '上涨' : direction === 'down' ? '下跌' : direction === 'flat' ? '平盘' : '涨跌未知';
   return (
-    <span {...props} className={[styles.priceChange, className].filter(Boolean).join(' ')} data-direction={direction} aria-label={direction === 'unknown' ? directionLabel : `${directionLabel} ${value}${percent == null ? '' : `，涨跌幅 ${percent}%`}`}>
+    <span {...props} className={[styles.priceChange, className].filter(Boolean).join(' ')} data-direction={direction} aria-label={`${directionLabel}${value == null ? '' : ` ${value}`}${percent == null ? '' : `，涨跌幅 ${percent}%`}`}>
       <FinancialValue value={value} decimals={decimals} signDisplay="always" emptyLabel={emptyLabel} />
       {percent !== undefined && percent !== null && (
         <small><FinancialValue value={percent} decimals={percentDecimals} unit="%" signDisplay="always" /></small>
