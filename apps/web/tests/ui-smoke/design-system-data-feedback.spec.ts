@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, installApiFixture } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/?data-feedback-gallery=1');
