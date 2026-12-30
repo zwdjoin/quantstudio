@@ -24,7 +24,7 @@
 | DS-02 | Primitive Components | Button、Input、Select、Badge、Tabs、Dialog 等 | 基础组件及 Props/状态规范 | 组件状态/键盘/焦点测试通过 |
 | DS-03 | Data & Feedback | DataStatus、RuntimeStatus、Metric、FinancialValue、DataTable、Empty/Error/Loading | 数据展示组件 | 七态和表格行为通过独立测试 |
 | DS-04 | Chart Foundation & Domain Components | ChartContainer、ChartToolbar、QuoteHeader、FactorTable、BacktestSummary 等 | 量化业务组件 | Resize/卸载/主题/数据状态测试通过 |
-| DS-05 | Layout Templates | Overview、Data、Research、Strategy 四种模板 | 页面布局模板 | 试点页面接入模板，五种视口无阻塞布局问题 |
+| DS-05 | Global Shell & Layout Templates | 一级/二级导航、模块工作标签、Overview/Data/Research/Strategy 模板 | 统一导航注册表、模块级标签状态、页面布局模板 | 导航层级/状态模型符合已确认基线，试点页面接入模板，五种视口无阻塞布局问题 |
 | DS-06 | Pilot Migration | 工作台、行情、策略实验室 | 三个核心页面迁移 | 原型对照、真实/合成模式状态、E2E 和视觉验收通过 |
 | DS-07 | Remaining Migration | 研究、QC、数据中心、运行状态等 | 其他页面逐步迁移 | 全站一致性和回归通过 |
 
@@ -117,7 +117,21 @@
 
 只有出现稳定复用场景后才抽取，避免过度抽象。
 
-## 7. DS-05：页面布局模板
+## 7. DS-05：全局导航、工作空间与页面布局模板
+
+### 7.1 全局导航与工作标签（产品已确认）
+
+以 [NAVIGATION-LAYOUT-BASELINE.md](./NAVIGATION-LAYOUT-BASELINE.md) 为唯一详细交互基线，关键决策如下：
+
+- 左侧纵向一级导航负责业务模块切换。
+- 全局工具栏下方、工作标签栏上方增加二级横向导航，随当前一级模块动态切换。
+- 二级导航单行显示，溢出时在自身容器内横向滚动，不换行、不造成主体横向溢出。
+- 工作标签按一级模块独立管理；切换模块保留各模块标签、活动标签和工作上下文。
+- 页面内部标签/面板由当前页面实例管理，与全局工作标签分离。
+- 页面注册表区分 active/planned/disabled/hidden；未实现页面不得作为虚假可点击入口。
+- 复用现有 WorkspaceShell 和持久化能力，先审计状态结构，再增量迁移，不另建第二套 Shell。
+
+### 7.2 页面布局模板
 
 ### OverviewLayout
 - 面向工作台和组合概览。
@@ -182,6 +196,15 @@ PR 需要运行与改动相关的组件 Harness、浏览器和业务回归。Smo
 | Table Behavior | 排序、筛选、列宽、局部滚动、虚拟列表 |
 | Cross-workspace E2E | 工作台→行情→研究→策略的证券/版本上下文连续 |
 
+### 导航与工作标签专项验收
+
+- 一级模块切换后，二级导航项正确更新。
+- 二级导航横向溢出只滚动自身容器，当前项自动进入可视区域。
+- 每个一级模块的工作标签、活动项和页面内部状态独立保留。
+- Singleton、Multi-instance、Reuse-by-context 页面打开策略正确。
+- 刷新/重启后按设计恢复各模块标签状态。
+- 1024、1280、1440、1672、1920 视口无导航裁切。
+
 ### 视觉回归原则
 
 - 固定浏览器版本、字体环境、视口、主题和 fixture。
@@ -217,7 +240,7 @@ PR 需要运行与改动相关的组件 Harness、浏览器和业务回归。Smo
 
 ## 12. 进入 DS-01 的前置检查
 
-- [ ] 本规划文档已评审，设计方向无重大分歧。
+- [x] 全局导航与工作空间布局决策已由产品确认，详见 [NAVIGATION-LAYOUT-BASELINE.md](./NAVIGATION-LAYOUT-BASELINE.md)。
 - [ ] PR #127、#130 已合入 main（已满足）。
 - [ ] 工作区干净、main 基线已更新。
 - [ ] 记录当前主题/布局截图作为 DS-01 前基线。
