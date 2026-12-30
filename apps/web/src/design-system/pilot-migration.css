@@ -33,6 +33,10 @@
   width: min(420px, 42vw);
   min-width: 220px;
 }
+.dashboard:not([aria-label="API 市场总览"]) .dashboard-body {
+  grid-template-rows: minmax(64px, .55fr) minmax(145px, 1fr) minmax(170px, 1.1fr) minmax(80px, .55fr);
+  overflow: auto;
+}
 .dashboard-body {
   min-height: 0;
   padding: var(--qs-space-2) var(--qs-space-3);
@@ -242,4 +246,17 @@
 .experimental-market > [data-testid="page-header"] {
   margin-bottom: var(--qs-space-3);
   padding: var(--qs-space-3) var(--qs-space-4);
+}
+
+@media (max-height: 760px) {
+  .prototype-market .market-bottom {
+    height: 84px;
+    min-height: 84px;
+  }
+  .prototype-market .prototype-market-chart > .market-subchart {
+    min-height: 48px;
+  }
+  .prototype-market .prototype-market-chart > .price-subchart {
+    min-height: 110px;
+  }
 }
