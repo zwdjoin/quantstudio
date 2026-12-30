@@ -28,7 +28,7 @@ test('DEMO dashboard uses the shared page header and keeps its market summary us
   await expect(page.getByRole('navigation', { name: '工作台页面' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Dashboard 证券搜索' })).toBeVisible();
 
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }]) {
+  for (const viewport of reviewViewports) {
     await page.setViewportSize(viewport);
     await expectNoHorizontalOverflow(page);
     await testInfo.attach(`ds06-dashboard-${viewport.width}x${viewport.height}`, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
