@@ -277,7 +277,7 @@
    before the two header columns become too narrow. */
 .app[data-layout="market"] .prototype-market .market-toolbar-row {
   display: grid;
-  grid-template-columns: minmax(210px, 0.8fr) minmax(250px, 1fr) minmax(0, 2.2fr);
+  grid-template-columns: 220px minmax(450px, 450px) minmax(0, 1fr);
   align-items: stretch;
   gap: var(--qs-space-2);
   min-width: 0;
