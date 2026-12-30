@@ -63,7 +63,15 @@ test('DEMO market reuses QuoteHeader and ChartToolbar without changing chart int
     await page.setViewportSize(viewport);
     await expectNoHorizontalOverflow(page);
     await expect.poll(() => page.locator('.subchart-host').evaluateAll(nodes =>
-      nodes.length === 4 && nodes.every(node => Number((node as HTMLElement).dataset.chartWidth) === Math.floor(node.clientWidth))
+      nodes.length === 4 && nodes.every(node => {
+        const host = node as HTMLElement;
+        const chartWidth = Number(host.dataset.chartWidth);
+        return host.dataset.chartMounted === 'true'
+          && host.clientWidth > 100
+          && host.clientHeight > 40
+          && chartWidth > 0
+          && Math.abs(chartWidth - host.clientWidth) <= 1;
+      })
     )).toBeTruthy();
     const pageHeaderBounds = await page.getByTestId('page-header').boundingBox();
     const quoteHeaderBounds = await quote.boundingBox();
