@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { mockPrototypeAdapter, type DemoCandle, type DemoFundamentals, type DemoSecurity } from '../services/prototype';
+import { mockPrototypeAdapter, type DemoFundamentals, type DemoSecurity } from '../services/prototype';
 import { createDemoMarketService, type MarketBar, type MarketDataResult, type MarketService } from '../services/market';
 import type { SecurityMasterRecord } from '../services/securityMaster';
 import type { WatchlistService, WatchlistSnapshot } from '../services/watchlist';
