@@ -6,8 +6,13 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByTestId('quantstudio-app')).toBeVisible();
 });
 
-test('semantic design tokens expose a stable dark-theme contract', async ({ page }) => {
+test('semantic design tokens expose a stable dark-theme contract', async ({ page }, testInfo) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  for (const viewport of [{ width: 1920, height: 1080 }, { width: 1440, height: 900 }, { width: 1024, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    await testInfo.attach(`tokens-dark-${viewport.width}x${viewport.height}`, { body: await page.screenshot(), contentType: 'image/png' });
+  }
 
   const tokens = await page.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
@@ -52,9 +57,13 @@ test('semantic design tokens expose a stable dark-theme contract', async ({ page
   expect(tokens.legacyUp).toBe(tokens.marketUp);
 });
 
-test('semantic tokens switch to light theme and persist without changing market semantics', async ({ page }) => {
+test('semantic tokens switch to light theme and persist without changing market semantics', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: '切换主题' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+  await testInfo.attach('tokens-light-1440x900', { body: await page.screenshot(), contentType: 'image/png' });
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await testInfo.attach('tokens-light-1024x768', { body: await page.screenshot(), contentType: 'image/png' });
 
   const light = await page.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
