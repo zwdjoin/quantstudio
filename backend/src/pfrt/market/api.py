@@ -142,6 +142,8 @@ class APIBoundary:
   if host!='127.0.0.1:'+str(self.port):await reject('HOST_DENIED',403);return
   if origin not in [self.web_origin,NATIVE]:await reject('ORIGIN_DENIED',403);return
   if scope['method']=='OPTIONS':await self.app(scope,receive,send);return
+  if path=='/runtime/health' and scope['method']=='GET':
+   await self.app(scope,receive,send);return
   deadline=time.monotonic()+self.request_seconds
   messages=[];size=0
   while True:
@@ -157,7 +159,7 @@ class APIBoundary:
    import json
    try:body=Login.model_validate_json(b''.join(m.get('body',b'') for m in messages))
    except Exception:await reject('LOGIN_SCHEMA',422);return
-   if self.login_used or not hmac.compare_digest(body.enrollment_code,self.web_code):await reject('AUTH_REQUIRED',401);return
+   if self.login_used or not hmac.compare_digest(body.enrollment_code.encode(),self.web_code.encode()):await reject('AUTH_REQUIRED',401);return
    self.login_used=True;token=secrets.token_urlsafe(32);self.sessions[token]=time.monotonic()+3600;response=JSONResponse({'authenticated':True,'expires_seconds':3600});response.set_cookie('pfrt_session',token,httponly=True,samesite='strict',max_age=3600);await response(scope,replay,send);return
   valid=False
   if origin==NATIVE:valid=hmac.compare_digest(headers.get(b'authorization',b'').decode(),'Bearer '+self.native_token)
@@ -227,6 +229,14 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
      active.update(version=current,manifest=manifest,master=master)
      app.state.active_version=current
    return active['version'],active['manifest'],active['master']
+ @app.get('/runtime/health')
+ async def runtime_health():
+  version,manifest,_=snapshot()
+  return {'service':'quantstudio-market','status':'ok','center':'verified','version':version,
+          'data_mode':'API_SYNTHETIC','source':manifest['source'],
+          'experimental_enabled':experimental_real_root is not None,
+          'local_tdx':('available' if Path(local_day_source).is_dir() else 'unavailable') if local_day_source is not None else 'disabled',
+          'local_worker':'enabled' if local_worker_enabled else 'disabled'}
  async def work(fn,timeout=None):
   try:await asyncio.wait_for(semaphore.acquire(),timeout=.2)
   except asyncio.TimeoutError:raise HTTPException(503,'CAPACITY_LIMIT')
