@@ -205,7 +205,7 @@
   /* Semantic: text */
   --qs-text-primary: #263a4d;
   --qs-text-secondary: #486178;
-  --qs-text-muted: #647b90;
+  --qs-text-muted: #526b82;
   --qs-text-disabled: #91a2b2;
   --qs-text-inverse: #f5f8fb;
   --qs-text-link: #205f9f;
@@ -225,7 +225,7 @@
   --qs-status-warning: #946200;
   --qs-status-danger: #b23845;
   --qs-status-info: #2768aa;
-  --qs-status-neutral: #647b90;
+  --qs-status-neutral: #526b82;
   --qs-status-success-bg: rgba(22, 122, 85, 0.10);
   --qs-status-warning-bg: rgba(148, 98, 0, 0.10);
   --qs-status-danger-bg: rgba(196, 60, 72, 0.10);
@@ -233,15 +233,15 @@
 
   /* Market colors remain independent from system feedback colors. */
   --qs-market-up: #c43c48;
-  --qs-market-down: #168363;
-  --qs-market-flat: #647b90;
+  --qs-market-down: #14785d;
+  --qs-market-flat: #526b82;
   --qs-market-up-bg: rgba(196, 60, 72, 0.10);
-  --qs-market-down-bg: rgba(22, 131, 99, 0.10);
+  --qs-market-down-bg: rgba(20, 120, 93, 0.10);
 
   /* Chart */
   --qs-chart-bg: var(--qs-bg-panel);
   --qs-chart-grid: #d5dfe8;
-  --qs-chart-axis: #647b90;
+  --qs-chart-axis: #526b82;
   --qs-chart-crosshair: #526b82;
   --qs-chart-series-1: #2768aa;
   --qs-chart-series-2: #9a6500;
