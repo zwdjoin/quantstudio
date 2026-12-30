@@ -30,7 +30,7 @@ const workspaceTitles:Record<string,string>={'真实行情':'真实行情工作�
 
 function initialWorkspaceTabsByModule():WorkspaceTabsByModule{
  const stored=readWorkspaceValue<Partial<WorkspaceTabsByModule>|null>('qs.workspace.tabsByModule',null);
- const grouped=Object.fromEntries(navigationRegistry.map(item=>[item.id,[]])) as WorkspaceTabsByModule;
+ const grouped={} as WorkspaceTabsByModule;for(const item of navigationRegistry)grouped[item.id]=[];
  if(stored){for(const item of navigationRegistry)grouped[item.id]=Array.isArray(stored[item.id])?stored[item.id]!:[];return grouped}
  const legacy=readWorkspaceValue<WorkspaceTab[]>('qs.workspace.tabs',[{id:'工作台',section:'工作台',title:'工作台',fixed:true}]);
  for(const tab of legacy){const moduleId=moduleForSection(tab.section);grouped[moduleId].push(tab)}
@@ -51,7 +51,7 @@ function initialActiveTabsByModule(tabs:WorkspaceTabsByModule):WorkspaceActiveTa
 }
 function initialClosedTabsByModule():WorkspaceClosedTabsByModule{
  const stored=readWorkspaceValue<Partial<WorkspaceClosedTabsByModule>|null>('qs.workspace.closedTabsByModule',null);
- const grouped=Object.fromEntries(navigationRegistry.map(item=>[item.id,[]])) as WorkspaceClosedTabsByModule;
+ const grouped={} as WorkspaceClosedTabsByModule;for(const item of navigationRegistry)grouped[item.id]=[];
  if(stored){for(const item of navigationRegistry)grouped[item.id]=Array.isArray(stored[item.id])?stored[item.id]!:[];return grouped}
  const legacy=readWorkspaceValue<WorkspaceTab[]>('qs.workspace.closed',[]);
  for(const tab of legacy)grouped[moduleForSection(tab.section)].push(tab);
