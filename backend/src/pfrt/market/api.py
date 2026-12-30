@@ -234,6 +234,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   version,manifest,_=snapshot()
   return {'service':'quantstudio-market','status':'ok','center':'verified','version':version,
           'data_mode':'API_SYNTHETIC','source':manifest['source'],
+          'experimental_enabled':experimental_real_root is not None,
           'local_tdx':('available' if Path(local_day_source).is_dir() else 'unavailable') if local_day_source is not None else 'disabled',
           'local_worker':'enabled' if local_worker_enabled else 'disabled'}
  async def work(fn,timeout=None):

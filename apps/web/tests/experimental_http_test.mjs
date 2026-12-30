@@ -146,9 +146,7 @@ try{
  const strategyResponse=await savedStrategy;assert.equal(strategyResponse.status(),200);const strategyReceipt=await strategyResponse.json();await page.waitForFunction(version=>document.querySelector('.workspace-shell')?.getAttribute('data-strategy-version')===version,strategyReceipt.version);
  await apiFactors.getByRole('button',{name:'查看版本定义'}).click();
  await apiFactors.getByText(/resolved_formula/).waitFor();
- await page.getByLabel('业务数据模式').selectOption('demo');
- await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:/策略实验室/}).click();
- const factors=page.getByRole('region',{name:'因子研究'});
+ const factors=apiFactors;
  await factors.getByRole('button',{name:'因子定义示例'}).click();
  const defined=page.waitForResponse(r=>r.url().endsWith('/factor-research/evaluate'));
  await factors.getByRole('button',{name:'计算或验证定义'}).click();
@@ -162,6 +160,15 @@ try{
  assert.equal((await ic).status(),200);
  await factors.getByText(/实验性合成 IC · -?\d/).waitFor();
  await factors.getByText(/research_eligible=false/).waitFor();
+ const demoRequests=[];
+ const trackDemoRequest=request=>{if(request.url().includes('/api/v1/factor-research/'))demoRequests.push(request.url())};
+ page.on('request',trackDemoRequest);
+ await page.getByLabel('业务数据模式').selectOption('demo');
+ await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:/策略实验室/}).click();
+ await page.getByRole('heading',{name:'策略实验室'}).waitFor();
+ await page.waitForTimeout(500);
+ page.off('request',trackDemoRequest);
+ assert.deepEqual(demoRequests,[],'demo strategy must not call factor APIs');
  assert.deepEqual(errors,[]);
  console.log('Experimental HTTP browser regression passed');
 }finally{

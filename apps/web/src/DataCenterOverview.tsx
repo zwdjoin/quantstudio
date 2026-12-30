@@ -137,6 +137,12 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     catch{setQualityError('质量报告读取失败')}
   }
   useEffect(()=>{
+    if (!overview?.enabled) {
+      setRawVersions([]);
+      setRawVersionsLoading(false);
+      setRawVersionsError('');
+      return;
+    }
     let active=true
     setRawVersionsLoading(true)
     setRawVersionsError('')
@@ -148,7 +154,7 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
       setRawVersionsError(message.includes('LOCAL_DAY_DISABLED')?'LOCAL_DAY_DISABLED':message)
     }).finally(()=>{if(active)setRawVersionsLoading(false)})
     return ()=>{active=false}
-  },[api,revision,ingestNotice])
+  },[api,revision,ingestNotice,overview?.enabled])
   useEffect(()=>{
     if(!ingestTask)return
     let active=true
@@ -276,10 +282,11 @@ export default function DataCenterOverview({api, onQuality}:{api:Api,onQuality:(
     </section>}
     {ingestNotice&&<p role="status">{ingestNotice}</p>}
     <h3>Provider Raw 版本</h3>
+    {overview?.enabled===false&&<p role="status">Provider Raw 版本不可用：本地 Raw 存储未配置</p>}
     {rawVersionsLoading&&<p role="status">正在读取 Provider Raw 版本…</p>}
     {!rawVersionsLoading&&rawVersionsError&&<div><p role={rawVersionsError==='LOCAL_DAY_DISABLED'?'status':'alert'}>{rawVersionsError==='LOCAL_DAY_DISABLED'?'Provider Raw 版本不可用：本地 Raw 存储未配置':`Provider Raw 版本读取失败：${rawVersionsError}`}</p>
       <button onClick={()=>{setRawVersionsError('');setRevision(r=>r+1)}}>重试 Provider Raw 版本</button></div>}
-    {!rawVersionsLoading&&!rawVersionsError&&!rawVersions.length&&<p>暂无 Provider Raw 版本</p>}
+    {overview?.enabled&& !rawVersionsLoading&&!rawVersionsError&&!rawVersions.length&&<p>暂无 Provider Raw 版本</p>}
     {rawVersions.map(v=><p key={v.version}>{v.provider} · {v.dataset} · {v.records} 条 · 水位 {v.watermark} · <code>{v.version}</code>
       <button onClick={()=>void api('/api/v1/data-center/provider-versions/'+v.version+'/lineage').then(setRawLineage).catch(()=>setIngestNotice('血缘读取失败'))}>查看 Raw 血缘</button></p>)}
     {rawLineage&&<section aria-label="Raw 血缘"><pre style={{maxHeight:240,overflow:'auto'}}>{JSON.stringify(rawLineage,null,2)}</pre></section>}
