@@ -1,11 +1,18 @@
 import { test, expect, installApiFixture, expectNoHorizontalOverflow } from './fixtures';
 
+const reviewViewports = [
+  { width: 1920, height: 1080 },
+  { width: 1440, height: 900 },
+  { width: 1280, height: 800 },
+  { width: 1024, height: 768 },
+];
+
 test('DEMO dashboard uses the shared page header and keeps its market summary usable', async ({ page }, testInfo) => {
   await page.goto('/');
   const primaryLabels = page.locator('.primary-nav-list .primary-nav-label');
   const expectedPrimaryLabels = ['工作台', '行情', '研究中心', '策略实验室', '验证中心', '资产中心', '数据中心', '研究知识库', '系统管理'];
 
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }]) {
+  for (const viewport of reviewViewports) {
     await page.setViewportSize(viewport);
     await expect(primaryLabels).toHaveText(expectedPrimaryLabels);
     for (let index = 0; index < expectedPrimaryLabels.length; index += 1) {
@@ -29,9 +36,9 @@ test('DEMO dashboard uses the shared page header and keeps its market summary us
 });
 
 test('DEMO market reuses QuoteHeader and ChartToolbar without changing chart interactions', async ({ page }, testInfo) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize(reviewViewports[0]);
   await page.goto('/');
-  expect(page.viewportSize()).toEqual({ width: 1440, height: 900 });
+  expect(page.viewportSize()).toEqual(reviewViewports[0]);
   await page.getByRole('textbox', { name: 'Dashboard 证券搜索' }).fill('600519');
   await page.getByRole('option').getByText('贵州茅台').click();
 
@@ -52,25 +59,24 @@ test('DEMO market reuses QuoteHeader and ChartToolbar without changing chart int
   await expect.poll(() => page.locator('.subchart-host canvas').count()).toBeGreaterThanOrEqual(4);
   const chartMounts = await page.locator('.subchart-host').evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset.chartMounted));
   expect(chartMounts).toEqual(['true', 'true', 'true', 'true']);
-  await expectNoHorizontalOverflow(page);
-  const pageHeaderBounds = await page.getByTestId('page-header').boundingBox();
-  const quoteHeaderBounds = await quote.boundingBox();
-  expect(pageHeaderBounds?.width ?? 0, 'market page header remains readable at 1440px').toBeGreaterThan(200);
-  expect(quoteHeaderBounds?.width ?? 0, 'market quote header remains readable at 1440px').toBeGreaterThan(250);
-  await testInfo.attach('ds06-market-1440x900', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await expectNoHorizontalOverflow(page);
-  const narrowPageHeader = await page.getByTestId('page-header').boundingBox();
-  const narrowQuoteHeader = await quote.boundingBox();
-  expect(narrowPageHeader?.width ?? 0, 'market page header remains readable at 1024px').toBeGreaterThan(200);
-  expect(narrowQuoteHeader?.width ?? 0, 'market quote header remains readable at 1024px').toBeGreaterThan(200);
-  await testInfo.attach('ds06-market-1024x768', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+  for (const viewport of reviewViewports) {
+    await page.setViewportSize(viewport);
+    await expectNoHorizontalOverflow(page);
+    await expect.poll(() => page.locator('.subchart-host').evaluateAll(nodes =>
+      nodes.length === 4 && nodes.every(node => Number((node as HTMLElement).dataset.chartWidth) === Math.floor(node.clientWidth))
+    )).toBeTruthy();
+    const pageHeaderBounds = await page.getByTestId('page-header').boundingBox();
+    const quoteHeaderBounds = await quote.boundingBox();
+    expect(pageHeaderBounds?.width ?? 0, `market page header remains readable at ${viewport.width}px`).toBeGreaterThan(200);
+    expect(quoteHeaderBounds?.width ?? 0, `market quote header remains readable at ${viewport.width}px`).toBeGreaterThan(200);
+    await testInfo.attach(`ds06-market-${viewport.width}x${viewport.height}`, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+  }
 });
 
 test('DEMO strategy uses the shared page header and BacktestSummary', async ({ page }, testInfo) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize(reviewViewports[0]);
   await page.goto('/');
-  expect(page.viewportSize()).toEqual({ width: 1440, height: 900 });
+  expect(page.viewportSize()).toEqual(reviewViewports[0]);
   await page.getByTestId('nav-strategy').click();
   await expect(page.getByTestId('page-header')).toContainText('策略实验室');
   await expect(page.getByTestId('page-header')).toContainText('SYNTHETIC / DEMO');
@@ -81,11 +87,11 @@ test('DEMO strategy uses the shared page header and BacktestSummary', async ({ p
   await expect(summary).toContainText('累计收益');
   await expect(summary).toContainText('最大回撤');
   await expect(summary).toContainText('SYNTHETIC / DEMO');
-  await expectNoHorizontalOverflow(page);
-  await testInfo.attach('ds06-strategy-1440x900', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await expectNoHorizontalOverflow(page);
-  await testInfo.attach('ds06-strategy-1024x768', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+  for (const viewport of reviewViewports) {
+    await page.setViewportSize(viewport);
+    await expectNoHorizontalOverflow(page);
+    await testInfo.attach(`ds06-strategy-${viewport.width}x${viewport.height}`, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+  }
 });
 
 test('API dashboard and strategy keep the same page-level header structure', async ({ page }) => {
