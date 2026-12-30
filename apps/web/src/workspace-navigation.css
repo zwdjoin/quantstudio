@@ -277,9 +277,18 @@
   flex: none;
 }
 
-.workspace-page-template--strategy,
+ .workspace-page-template--strategy,
 .workspace-page-template--data {
   overflow: hidden;
+}
+
+.workspace-view:has(.research-api-workbench) {
+  overflow: auto;
+}
+
+.workspace-page-template--standard > .unimplemented {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 @media (max-width: 1350px) {
