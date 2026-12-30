@@ -1,6 +1,6 @@
 # QuantStudio Design System 建设方案
 
-> 状态：DS-00 至 DS-05 已合并 main；DS-06 Pilot Migration 实施中（PR #137）
+> 状态：DS-00 至 DS-06 已合并 main；DS-07A 研究中心迁移实施中
 > 基线：`main` / `0ae95499e6d7cb125602d0129ac8b6c0794ccb67`
 > 前置交付：PR #127、PR #130 已合入 main
 > 当前迁移原则：按 DS-01 至 DS-07 分阶段交付；保留现有前端框架和业务契约，不一次性重写业务页面。
@@ -136,7 +136,7 @@
 
 ## 10. 阶段范围
 
-DS-00 至 DS-03 已通过 PR #131 / #132 / #133 / #134 合并 main。DS-04 正在建设 Lightweight Charts 生命周期/主题容器、周期与指标工具栏、图例，以及 QuoteHeader、FactorTable、BacktestSummary 等量化领域展示组件，并提供独立 Gallery 与 Playwright 专项测试。本阶段不迁移业务页面、不改变 API/Provider 契约或量化逻辑。组件 API 见 [PRIMITIVE-COMPONENTS.md](./PRIMITIVE-COMPONENTS.md)、[DATA-FEEDBACK-COMPONENTS.md](./DATA-FEEDBACK-COMPONENTS.md) 和 [CHART-DOMAIN-COMPONENTS.md](./CHART-DOMAIN-COMPONENTS.md)，后续按 [UI-MIGRATION-ROADMAP.md](./UI-MIGRATION-ROADMAP.md) 独立交付。
+DS-00 至 DS-06 已合并 main。DS-06 已完成工作台、行情与策略实验室试点迁移。DS-07A 聚焦研究中心，统一 DEMO 条件选股、API 版本化筛选和因子/策略研究的页面标题、研究上下文、数据来源标记与 Token 样式；保留原有 Service、PIT 约束、研究快照、复现及因子版本能力，不改 API/Provider 契约或量化逻辑。详细范围与验收见 [DS-07A-RESEARCH-MIGRATION.md](./DS-07A-RESEARCH-MIGRATION.md) 和 [UI-MIGRATION-ROADMAP.md](./UI-MIGRATION-ROADMAP.md)。
 
 ## 11. 相关现有资料
 
