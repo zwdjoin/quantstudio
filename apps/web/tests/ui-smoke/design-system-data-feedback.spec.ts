@@ -40,7 +40,7 @@ test('DataTable sorts with TanStack and renders a useful empty state', async ({ 
   const table = page.getByRole('table', { name: '合成证券样本表' });
   const firstRow = table.locator('tbody tr').first();
   await expect(firstRow).toContainText('SYN-600000');
-  await page.getByRole('button', { name: /排序：证券代码/ }).click();
+  await page.getByRole('button', { name: /证券代码/ }).click();
   await expect(table.locator('tbody tr').first()).toContainText('SYN-000001');
   await expect(table.locator('thead th').first()).toHaveAttribute('aria-sort', 'ascending');
 
