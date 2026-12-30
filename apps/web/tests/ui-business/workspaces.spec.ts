@@ -114,6 +114,12 @@ test('Market date-range update sends selected instrument, version and PIT to API
   await useApiMode(page);
   await page.getByLabel('Dashboard 证券搜索').fill('600519');
   await page.getByRole('option').filter({ hasText: '600519 · 合成证券一号' }).getByRole('button', { name: '查看行情' }).click();
+  await expect(page.getByTestId('page-header')).toContainText('行情分析');
+  const quote = page.getByTestId('quote-header');
+  await expect(quote).toContainText('600519');
+  await expect(quote).toContainText('合成证券一号');
+  await expect(page.getByRole('toolbar', { name: '行情图表工具栏' })).toBeVisible();
+  await expect(page.getByLabel('API 图表指标')).toBeVisible();
   const start = page.getByLabel('行情起始日期');
   await start.fill('2024-01-03');
   await expect.poll(() => state.calls.some(call => call.path === '/api/v1/bars' && call.body.start === '2024-01-03' && call.body.instrument_id === instrumentId && call.body.version === version && call.body.as_of === asOf)).toBeTruthy();
