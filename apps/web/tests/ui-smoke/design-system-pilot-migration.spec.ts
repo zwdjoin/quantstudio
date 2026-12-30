@@ -32,6 +32,10 @@ test('DEMO market reuses QuoteHeader and ChartToolbar without changing chart int
   await page.getByLabel('Demo 图表指标').selectOption('EMA');
   await expect(page.locator('.indicator-subchart')).toContainText('EMA 技术指标');
   await expect(page.locator('.market-subchart')).toHaveCount(4);
+  await expect(page.locator('.subchart-host')).toHaveCount(4);
+  await expect.poll(() => page.locator('.subchart-host canvas').count()).toBeGreaterThanOrEqual(4);
+  const chartMounts = await page.locator('.subchart-host').evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset.chartMounted));
+  expect(chartMounts).toEqual(['true', 'true', 'true', 'true']);
 });
 
 test('DEMO strategy uses the shared page header and BacktestSummary', async ({ page }) => {
