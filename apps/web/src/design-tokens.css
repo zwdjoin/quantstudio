@@ -277,7 +277,7 @@
   --qs-accent: var(--qs-accent-primary);
   --qs-up: var(--qs-market-up);
   --qs-down: var(--qs-market-down);
-  --qs-radius: var(--qs-radius-xs);
+  --qs-radius: 3px;
 }
 
 /* The root surfaces inherit the active semantic theme. */
