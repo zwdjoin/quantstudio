@@ -153,6 +153,7 @@ test('Research screen configuration and run history round-trip through API respo
   await expect(researchHeader).toHaveAttribute('data-research-mode', 'api');
   await expect(researchHeader).toHaveAttribute('data-version', version);
   await expect(researchHeader).toHaveAttribute('data-as-of', asOf);
+  await expect(researchHeader).toHaveAttribute('data-instrument-id', instrumentId);
   await page.getByLabel('研究证券范围').fill(instrumentId);
   await page.getByLabel('配置/快照名称').fill('Playwright synthetic screen');
   await page.getByRole('button', { name: '执行筛选' }).first().click();
