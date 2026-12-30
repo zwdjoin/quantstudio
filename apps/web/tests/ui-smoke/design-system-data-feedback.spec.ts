@@ -23,6 +23,7 @@ test('DataStatus preserves seven states, provenance and retry contract', async (
 
 test('MetricCard, FinancialValue and PriceChange preserve units and market direction', async ({ page }) => {
   await expect(page.locator('[data-value="1234567.89"]')).toBeVisible();
+  await expect(page.getByText('¥1,234,567.89', { exact: true })).toBeVisible();
   await expect(page.getByText('股', { exact: true })).toBeVisible();
   await expect(page.locator('[data-direction="up"]').first()).toBeVisible();
   await expect(page.locator('[data-direction="down"]').first()).toBeVisible();
@@ -56,7 +57,8 @@ test('EmptyState, ErrorState, LoadingState and Skeleton expose correct semantics
   await error.getByRole('button', { name: '重试' }).click();
   await expect(page.getByTestId('feedback-retry-count')).toContainText('重试触发：1 次');
   await expect(page.getByRole('status').filter({ hasText: '正在计算' })).toHaveAttribute('aria-busy', 'true');
-  await expect(page.getByTestId('gallery-skeletons').locator('[aria-hidden="true"]')).toBeVisible();
+  await expect(page.getByTestId('gallery-skeletons').locator('[aria-hidden="true"]')).toHaveCount(3);
+  await expect(page.getByTestId('gallery-skeletons').locator('[aria-hidden="true"]').first()).toBeVisible();
 });
 
 test('RuntimeStatusPanel remains presentational and never sends an enrollment request', async ({ page }) => {
