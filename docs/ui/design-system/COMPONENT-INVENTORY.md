@@ -194,8 +194,8 @@ apps/web/src/
 
 ## 9. 工具与文档策略
 
-- 当前没有发现 Storybook 依赖；DS-01 至 DS-02 优先用现有 Vite + Playwright 建立内部组件展示 Harness。
-- DS-02 的内部 Primitive Gallery 作为基础交互组件展示入口；DataStatusHarness 继续专用于 DataStatus 七态验证。
+- 当前没有发现 Storybook 依赖；DS-01 至 DS-03 优先用现有 Vite + Playwright 建立内部组件展示 Harness。
+- DS-02 的 Primitive Gallery 作为基础交互组件展示入口；DS-03 的 Data & Feedback Gallery 作为数据展示组件入口；DataStatusHarness 继续专用于 DataStatus 七态验证。
 - 当组件数量、贡献者和独立开发需求增长后，再评估 Storybook；在评估前不把它作为 Design System 开工前置条件。
 - 视觉基准继续使用 `docs/ui/references/` 三张原图，运行截图放入 `docs/ui/reviews/`，不混放。
 - 组件清单随每个 Design System PR 更新，新增组件需注明消费者和测试入口。
@@ -205,7 +205,7 @@ apps/web/src/
 | 顺序 | 组件 | 原因 |
 |---:|---|---|
 | 1 | Tokens / ThemeProvider | 统一所有后续组件基础 |
-| 2 | DataStatus / RuntimeStatus | 已有组件，改造风险低且跨页面复用价值高 |
+| 2 | DataStatus / RuntimeStatus | 已在 DS-03 标准化展示层；健康检查、轮询和授权仍由 RuntimeStatus 容器负责 |
 | 3 | Button / Input / Select / Badge | 已在 DS-02 建立首批基础组件 API 和 Gallery |
 | 4 | PageHeader / PageToolbar / Panel | 统一页面层级和操作区 |
 | 5 | MetricCard / FinancialValue / PriceChange | 工作台和行情常用 |
