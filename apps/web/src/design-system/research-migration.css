@@ -72,3 +72,11 @@
     width: calc(100% - var(--qs-space-4)); margin: var(--qs-space-2); padding: var(--qs-space-3);
   }
 }
+
+.factor-research-section-header {
+  margin: 0 0 var(--qs-space-3);
+  padding-bottom: var(--qs-space-2);
+  border-bottom: 1px solid var(--qs-border-subtle);
+}
+.factor-research-section-header h2 { margin: 0 0 var(--qs-space-1); color: var(--qs-text-primary); font-size: var(--qs-font-size-lg); }
+.factor-research-section-header p { margin: 0; color: var(--qs-text-muted); line-height: var(--qs-line-height-normal); }
