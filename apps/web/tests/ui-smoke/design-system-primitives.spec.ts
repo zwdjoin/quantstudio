@@ -75,8 +75,10 @@ test('tooltip and popover work with pointer and keyboard dismissal', async ({ pa
   const popover = page.getByRole('dialog', { name: '快速筛选' });
   await expect(popover).toBeVisible();
   await expect(popover.getByText('筛选条件')).toBeVisible();
+  await expect(popover.getByLabel('仅显示有效证券')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(popover).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '快速筛选' })).toBeFocused();
 });
 
 test('dialog and drawer manage focus, Escape and close actions', async ({ page }) => {
