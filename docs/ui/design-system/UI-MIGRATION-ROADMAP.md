@@ -1,6 +1,6 @@
 # QuantStudio Design System 迁移路线图
 
-> 状态：DS-00 已交付；DS-01 实施中
+> 状态：DS-00 / DS-01 已合并 main；DS-02 实施中
 > 起点：Foundation Planning 文档完成后
 > 代码基线：main `e43ae8a37b4619f2434bdf9f7a2c617555edfbbb`
 > 目标：渐进式建立设计系统，保留已验证业务能力，避免一次性重写全站。
@@ -20,8 +20,8 @@
 | 阶段 | 建议 PR | 范围 | 主要交付 | 退出条件 |
 |---|---|---|---|---|
 | DS-00 | 当前规划 PR | 资产盘点、Token/组件规范、路线图 | 本目录四份规划文档 | 设计方向和迁移边界明确 |
-| DS-01 | Token Foundation | 语义 Token、主题映射、基础样式边界 | Token CSS、主题验证 Harness、旧值迁移清单 | 深浅主题一致；无新增全局污染；核心页面构建/Smoke 通过 |
-| DS-02 | Primitive Components | Button、Input、Select、Badge、Tabs、Dialog 等 | 基础组件及 Props/状态规范 | 组件状态/键盘/焦点测试通过 |
+| DS-01 | Token Foundation | 语义 Token、主题映射、基础样式边界 | Token CSS、主题验证 Harness、旧值迁移清单 | 已合并 PR #132；合并前及 main post-merge CI 均通过 |
+| DS-02 | Primitive Components | Button、Input、Select、Badge、Tabs、Dialog 等 | 基础组件库、Gallery、Props/状态规范、Playwright | 构建、状态/键盘/焦点/响应式测试通过；截图证据可评审 |
 | DS-03 | Data & Feedback | DataStatus、RuntimeStatus、Metric、FinancialValue、DataTable、Empty/Error/Loading | 数据展示组件 | 七态和表格行为通过独立测试 |
 | DS-04 | Chart Foundation & Domain Components | ChartContainer、ChartToolbar、QuoteHeader、FactorTable、BacktestSummary 等 | 量化业务组件 | Resize/卸载/主题/数据状态测试通过 |
 | DS-05 | Global Shell & Layout Templates | 一级/二级导航、模块工作标签、Overview/Data/Research/Strategy 模板 | 统一导航注册表、模块级标签状态、页面布局模板 | 导航层级/状态模型符合已确认基线，试点页面接入模板，五种视口无阻塞布局问题 |
@@ -68,7 +68,15 @@
 
 ## 4. DS-02：Primitive Components
 
-首批范围：
+### 当前实现（PR #133）
+
+- 新增 `apps/web/src/design-system/primitives/`：Button、IconButton、TextInput、NumberInput、SearchInput、Select、Checkbox、RadioGroup、Switch、Badge、Tag、Tabs、Tooltip、Popover、Dialog、Drawer。
+- 样式使用 CSS Modules，视觉参数使用 DS-01 Tokens；不引入新的 UI 框架或依赖。
+- 新增内部 Gallery：`/?design-system-gallery=1`，不进入产品主导航、不请求业务 API。
+- 新增 Playwright 专项覆盖组件状态、表单、键盘导航、浮层、Dialog/Drawer、主题切换和多视口截图。
+- API/状态/无障碍规范见 [PRIMITIVE-COMPONENTS.md](./PRIMITIVE-COMPONENTS.md)。
+
+### 原定范围：
 
 - Button / IconButton
 - Input / NumberInput / SearchInput
@@ -87,7 +95,7 @@
 - Token 使用。
 - 独立 Harness 和测试入口。
 
-不建议直接引入大型组件库。先基于现有 HTML 控件和 React 代码封装，只有发现明确能力缺口时再评估第三方依赖。
+不建议直接引入大型组件库。基于现有 HTML 控件和 React 代码封装，只有发现明确能力缺口时再评估第三方依赖。
 
 ## 5. DS-03：Data & Feedback Components
 

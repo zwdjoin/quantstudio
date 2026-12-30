@@ -1,9 +1,9 @@
 # QuantStudio Design System 建设方案
 
-> 状态：Foundation Planning（设计与架构规划）
+> 状态：DS-00 规划、DS-01 Tokens 已合并 main；DS-02 Primitive Components 实施中
 > 基线：`main` / `e43ae8a37b4619f2434bdf9f7a2c617555edfbbb`
 > 前置交付：PR #127、PR #130 已合入 main
-> 本阶段边界：代码盘点、设计规范和迁移计划；不修改业务代码，不迁移页面，不替换前端框架。
+> 当前迁移原则：按 DS-01 至 DS-07 分阶段交付；保留现有前端框架和业务契约，不一次性重写业务页面。
 
 ## 1. 目标
 
@@ -136,7 +136,7 @@
 
 ## 10. 阶段范围
 
-DS-00 已交付设计规范、组件盘点、导航布局基线和迁移路线图。DS-01 正在新增语义 Token 基础设施、深浅主题映射、旧变量兼容层及浏览器专项测试；本阶段不迁移业务页面、不批量重写旧 CSS。旧样式的硬编码迁移顺序见 [TOKEN-MIGRATION-INVENTORY.md](./TOKEN-MIGRATION-INVENTORY.md)。后续 PR 按 [UI-MIGRATION-ROADMAP.md](./UI-MIGRATION-ROADMAP.md) 独立交付。
+DS-00 设计规划和 DS-01 Token Foundation 已分别通过 PR #131 / #132 合并 main。DS-02 正在建设首批基础交互组件、内部 Gallery 和 Playwright 专项测试；本阶段不迁移业务页面、不重写 WorkspaceShell、不改变业务 API/Provider 或量化逻辑。组件 API 见 [PRIMITIVE-COMPONENTS.md](./PRIMITIVE-COMPONENTS.md)，后续按 [UI-MIGRATION-ROADMAP.md](./UI-MIGRATION-ROADMAP.md) 独立交付。
 
 ## 11. 相关现有资料
 

@@ -1,0 +1,23 @@
+.page { display: block; width: 100%; height: auto; min-height: 100vh; grid-template-columns: none; grid-template-rows: none; overflow: visible; padding: 28px clamp(16px, 3vw, 48px) 40px; background: var(--qs-bg-app); color: var(--qs-text-primary); font-family: var(--qs-font-ui); }
+.header { height: auto; min-height: 0; padding: 0; border: 0; background: transparent; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; max-width: 1180px; margin: 0 auto 24px; }
+.header h1 { margin: 4px 0; font-size: 26px; font-weight: var(--qs-font-weight-semibold); }
+.header p { margin: 0; color: var(--qs-text-muted); font-size: var(--qs-font-size-sm); }
+.eyebrow { color: var(--qs-accent-primary) !important; font-size: 10px !important; letter-spacing: .12em; font-weight: 700; }
+.headerActions { display: flex; align-items: center; gap: 10px; }
+.section { max-width: 1180px; margin: 0 auto 14px; padding: 18px 20px; border: 1px solid var(--qs-border-subtle); border-radius: var(--qs-radius-md); background: var(--qs-bg-panel); }
+.sectionHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.sectionHeading h2 { margin: 0 0 3px; font-size: var(--qs-font-size-lg); font-weight: var(--qs-font-weight-semibold); }
+.sectionHeading p { margin: 0; color: var(--qs-text-muted); font-size: var(--qs-font-size-xs); }
+.row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.helper { color: var(--qs-text-muted); font-size: var(--qs-font-size-xs); }
+.formGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.choiceGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; align-items: start; }
+.tabPanel { padding: 16px 4px 2px; color: var(--qs-text-secondary); font-size: var(--qs-font-size-sm); }
+.footer { display: block; height: auto; min-height: 0; padding: 0; border: 0; background: transparent; max-width: 1180px; margin: 20px auto 0; color: var(--qs-text-muted); font-size: var(--qs-font-size-xs); text-align: right; }
+@media (max-width: 760px) {
+  .page { padding: 18px 12px 28px; }
+  .header { flex-direction: column; }
+  .headerActions { flex-wrap: wrap; }
+  .formGrid, .choiceGrid { grid-template-columns: minmax(0, 1fr); }
+  .section { padding: 14px 12px; }
+}
