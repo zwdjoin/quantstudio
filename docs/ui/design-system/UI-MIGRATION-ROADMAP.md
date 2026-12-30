@@ -1,8 +1,8 @@
 # QuantStudio Design System 迁移路线图
 
-> 状态：DS-00 至 DS-03 已合并 main；DS-04 实施中
+> 状态：DS-00 至 DS-04 已合并 main；DS-05 实施中（PR #136）
 > 起点：Foundation Planning 文档完成后
-> 代码基线：main `10bed21ba84c6bc2c014bc8ecec848cf8d3b05f3`（PR #134 合并）
+> 代码基线：main `51e9ed6c1b10e926c9823bb8d943667db96a4aa0`（PR #135 / DS-04 合并）
 > 目标：渐进式建立设计系统，保留已验证业务能力，避免一次性重写全站。
 
 ## 1. 执行原则
@@ -23,8 +23,8 @@
 | DS-01 | Token Foundation | 语义 Token、主题映射、基础样式边界 | Token CSS、主题验证 Harness、旧值迁移清单 | 已合并 PR #132；合并前及 main post-merge CI 均通过 |
 | DS-02 | Primitive Components | Button、Input、Select、Badge、Tabs、Dialog 等 | 基础组件库、Gallery、Props/状态规范、Playwright | 已合并 PR #133，main `298e4f4`；CI 与浏览器验收通过 |
 | DS-03 | Data & Feedback | DataStatus、RuntimeStatus、Metric、FinancialValue、DataTable、Empty/Error/Loading | 数据展示组件、RuntimeStatus 展示层、Gallery、Playwright | 已合并 PR #134，main `10bed21`；合并前完整 CI 通过，合并后独立后端验收有 1 项 M21 Worker 偶发失败（与 UI 无关） |
-| DS-04 | Chart Foundation & Domain Components | ChartContainer、ChartToolbar、ChartLegend、QuoteHeader、FactorTable、BacktestSummary | 图表生命周期/主题基础设施、量化领域展示组件、独立 Gallery、Playwright | Resize/卸载/重复挂载/主题/数据状态、周期操作、金融语义和响应式测试通过 |
-| DS-05 | Global Shell & Layout Templates | 一级/二级导航、模块工作标签、Overview/Data/Research/Strategy 模板 | 统一导航注册表、模块级标签状态、页面布局模板 | 导航层级/状态模型符合已确认基线，试点页面接入模板，五种视口无阻塞布局问题 |
+| DS-04 | Chart Foundation & Domain Components | ChartContainer、ChartToolbar、ChartLegend、QuoteHeader、FactorTable、BacktestSummary | 图表生命周期/主题基础设施、量化领域展示组件、独立 Gallery、Playwright | 已合并 PR #135，main `51e9ed6`；合并后 Run 475：UI Smoke 49/49、Business E2E 9/9、CI 40/40 通过 |
+| DS-05 | Global Shell & Layout Templates | 一级/二级导航、模块工作标签、Overview/Data/Research/Strategy 模板 | PR #136：统一导航注册表、模块级标签状态、页面布局模板、Playwright | 导航层级/状态模型符合已确认基线，试点页面接入模板，五种视口无阻塞布局问题 |
 | DS-06 | Pilot Migration | 工作台、行情、策略实验室 | 三个核心页面迁移 | 原型对照、真实/合成模式状态、E2E 和视觉验收通过 |
 | DS-07 | Remaining Migration | 研究、QC、数据中心、运行状态等 | 其他页面逐步迁移 | 全站一致性和回归通过 |
 
@@ -179,6 +179,17 @@ SecurityPicker、WatchlistTable、KLineWorkspace、VolumePanel、IndicatorPanel�
 只有出现稳定复用场景后才抽取，避免过度抽象。
 
 ## 7. DS-05：全局导航、工作空间与页面布局模板
+
+### 7.0 当前实现（PR #136，验证中）
+
+- 新增 apps/web/src/workspace/navigation.tsx：一级模块/二级页面统一注册表，保留 active / planned / disabled / hidden 状态和 Singleton / Multi-instance / Reuse-by-context 打开策略。
+- 新增 PrimaryNavigation 与 SecondaryNavigation：一级导航始终左侧纵向排列；二级导航仅在右侧内容列，40px 单行高度，横向溢出只发生在自身容器。
+- 二级导航只展示 active 页面；planned 页面留在注册表，不生成伪造的可点击入口。
+- 工作标签、活动标签和最近关闭标签按一级模块分区，使用 qs.workspace.tabsByModule、activeTabsByModule、closedTabsByModule 持久化；首次加载自动从旧版平铺键迁移，并继续写兼容镜像键。
+- 行情页按 instrumentId 使用 Reuse-by-context；API 回测页注册 Multi-instance 策略，支持调用方提供 contextKey。
+- 新增 PageLayoutTemplates.tsx：OverviewLayout、DataWorkspaceLayout、ResearchWorkspaceLayout、StrategyWorkspaceLayout 和 StandardWorkspaceLayout。WorkspaceShell 根据当前模块注入，不重写业务页面。
+- 新增 workspace-navigation.css，采用 DS-01 布局 Token：Toolbar 50px、一级导航 184/60px、二级导航 40px、工作标签 36px。
+- 新增 apps/web/tests/ui-smoke/navigation-layout.spec.ts，覆盖模块切换、标签隔离/恢复、持久化、导航滚动/键盘、页面模板和响应式。
 
 ### 7.1 全局导航与工作标签（产品已确认）
 

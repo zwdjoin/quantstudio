@@ -129,6 +129,7 @@ try {
   const original=runs.runs.find(x=>!x.replay_of); const originalDetail=await fetch(`http://127.0.0.1:8785/api/v1/research-runs/${original.id}`,{headers}).then(r=>r.json()); assert.equal(originalDetail.result.rows[0].instrument_id,'INS_SYN_00002');
   await page.getByLabel('业务数据模式').selectOption('api');
   await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'研究中心'}).click();
+  await page.getByTestId('subnav-research-home').click();
   await page.getByRole('heading',{name:'研究中心 · 版本化条件筛选'}).waitFor();
   const currentVersion=(await fetch('http://127.0.0.1:8785/api/v1/versions?limit=10',{headers}).then(r=>r.json())).versions[0].version;
   const chain=await page.evaluate(async version=>{
@@ -202,6 +203,7 @@ try {
   assert.ok(apiScreens.screens.some(x=>x.name==='ResearchService HTTP 合成筛选'));
   assert.ok(apiRuns.runs.some(x=>x.name==='ResearchService HTTP 合成筛选'&&x.status==='COMPLETED'));
   await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'策略实验室'}).click();
+  await page.getByTestId('subnav-strategy-development').click();
   await page.getByText('● 已连接',{exact:false}).waitFor();
   await page.getByLabel('数据版本').fill(currentVersion);
   const dailyBacktest=page.locator('section.indicator-panel').filter({has:page.getByRole('heading',{name:'单标的日线策略研究'})});

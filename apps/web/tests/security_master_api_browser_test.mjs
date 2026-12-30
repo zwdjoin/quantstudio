@@ -127,7 +127,7 @@ try {
   assert.equal(await page.getByLabel('质量检查查询时点').inputValue(),'2025-01-01T07:00:00Z','selected PIT timestamp must pass from Dashboard through Market, Research and Strategy into QC');
   assert.equal(await page.getByLabel('质量检查结束日期').inputValue(),'2025-01-01','QC default range must end at the selected security context date');
   await page.getByText(version,{exact:true}).first().waitFor();
-  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'▥ 行情'}).click();
+  await page.getByRole('navigation',{name:'业务导航'}).getByTestId('nav-market').click();
   await page.getByRole('button',{name:'★ 已加入自选'}).waitFor();
   await page.getByRole('button', { name: '★ 已加入自选' }).click();
   await page.getByRole('button', { name: '☆ 加入自选' }).waitFor();
@@ -138,7 +138,7 @@ try {
   assert.deepEqual(preferences.workspace.groups['我的自选'], [], 'Market remove must update the same Preferences watchlist');
   assert.equal(await page.locator('.prototype-market-head').getByText('SYNTHETIC / DEMO · 非真实行情').count(), 0, 'API chart must not use the DEMO market label');
   await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: /工作台/ }).click();
-  await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: '▥ 行情' }).click();
+  await page.getByRole('navigation', { name: '业务导航' }).getByTestId('nav-market').click();
   await page.getByText('API 主数据 · synthetic validation dataset').waitFor();
   assert.equal(await page.locator('.prototype-market-head .demo-pill').count(), 0, 'API mode must not route global market navigation into the Demo adapter');
   await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: /工作台/ }).click();
