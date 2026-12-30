@@ -22,6 +22,9 @@ export function Timestamp({
     return <time {...props} className={[styles.timestamp, className].filter(Boolean).join(' ')}>{emptyLabel}</time>;
   }
 
+  if (value instanceof Date && !Number.isFinite(value.getTime())) {
+    return <time {...props} className={[styles.timestamp, className].filter(Boolean).join(' ')}>{emptyLabel}</time>;
+  }
   const raw = value instanceof Date ? value.toISOString() : String(value);
   if (dateOnly || /^\d{4}-\d{2}-\d{2}$/.test(raw)) {
     return <time {...props} className={[styles.timestamp, className].filter(Boolean).join(' ')} dateTime={raw}>{raw.slice(0, 10)}</time>;
