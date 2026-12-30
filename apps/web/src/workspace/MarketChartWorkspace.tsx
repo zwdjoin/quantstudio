@@ -15,7 +15,7 @@ export function MarketChartWorkspace({rows,indicator,maPeriod,marketMode,theme,s
   const hosts=useRef<Array<HTMLDivElement|null>>([null,null,null,null]);
   const [readyCount,setReadyCount]=useState(0);
   const onReady=(index:number)=>(chart:IChartApi)=>{charts.current[index]=chart;setReadyCount(value=>value+1);};
-  const onDispose=(index:number)=>(chart:IChartApi)=>{if(charts.current[index]===chart){charts.current[index]=null;setReadyCount(value=>Math.max(0,value-1));}};
+  const onDispose=(index:number)=>(chart:IChartApi)=>{if(charts.current[index]===chart)charts.current[index]=null;};
   const onHostReady=(index:number)=>(host:HTMLDivElement)=>{hosts.current[index]=host;};
 
   useEffect(()=>{
