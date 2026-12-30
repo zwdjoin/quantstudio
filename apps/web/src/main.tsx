@@ -194,8 +194,8 @@ function closeWorkspaceTab(tab:WorkspaceTab){
  const fallback=next.at(-1);
  TabsByModule(current=>({...current,[moduleId]:next}));
  if(activeTabsByModule[moduleId]===tab.id){
-  ActiveTabsByModule(current=>({...current,[moduleId]:fallback?.id||''}));
-  Nav(fallback?.section||defaultSectionForModule(moduleId));
+  if(fallback)activateWorkspaceTab(fallback);
+  else{ActiveTabsByModule(current=>({...current,[moduleId]:''}));Nav(defaultSectionForModule(moduleId));}
  }
 }
 function toggleWorkspacePin(tab:WorkspaceTab){
