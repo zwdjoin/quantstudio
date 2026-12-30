@@ -68,7 +68,7 @@ export function RuntimeStatus({ baseUrl, mode, onAuthenticated }: {
             code={code}
             login={login}
             onCodeChange={setCode}
-            onRetry={() => retry(value => value + 1)}
+            onRetry={() => { setError(''); retry(value => value + 1); }}
             onEnroll={() => void enroll()}
           />
         </section>
