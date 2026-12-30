@@ -114,6 +114,14 @@
   border-radius: var(--qs-radius-md);
   background: var(--qs-bg-panel);
 }
+.prototype-market .prototype-market-chart > .market-subchart {
+  flex: 1 1 0;
+  min-height: 72px;
+}
+.prototype-market .prototype-market-chart > .price-subchart {
+  flex: 2.4 1 0;
+  min-height: 150px;
+}
 .prototype-market .market-chart-frame {
   flex: 1 1 auto;
   width: 100%;
