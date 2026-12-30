@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { StrategyService, BacktestRun, BacktestSummary, LedgerAudit } from '../services/strategy';
 import {useWorkspaceContext} from './WorkspaceShell';
-import { BacktestSummary, PageHeader } from '../design-system';
+import { BacktestSummary as BacktestSummaryView, PageHeader } from '../design-system';
 
 export function StrategyApiWorkbench({ service, version, asOf, instrumentId, onOpenQc }: { service: StrategyService; version: string; asOf: string; instrumentId?: string; onOpenQc?: (instrumentId:string,version:string,asOf:string)=>void }) {
   const workspace=useWorkspaceContext();
@@ -58,7 +58,7 @@ export function StrategyApiWorkbench({ service, version, asOf, instrumentId, onO
         <div className="strategy-results"><h3>回测结果</h3>{run ? <>
           <p>{run.status} · {run.result.source} · {run.result.license} · {run.result.quality_status}</p>
           <p>期末权益 {run.result.equity ?? '未知'} CNY · 现金 {run.result.cash} · 持仓 {run.result.position}</p>
-          <BacktestSummary title="回测区间统计" columns={2} source={`${run.result.source} · ${completeEquity ? '完整权益序列' : '权益估值不完整'}`} metrics={[
+          <BacktestSummaryView title="回测区间统计" columns={2} source={`${run.result.source} · ${completeEquity ? '完整权益序列' : '权益估值不完整'}`} metrics={[
             {id:'return',label:'区间收益',value:totalReturn,unit:'%',decimals:2,description:completeEquity?'按首末已知权益计算':'未知估值，无法计算'},
             {id:'drawdown',label:'区间最大回撤',value:completeEquity?maxDrawdown:null,unit:'%',decimals:2,description:completeEquity?'按逐日权益峰值计算':'未知估值，无法计算'},
           ]}/>
