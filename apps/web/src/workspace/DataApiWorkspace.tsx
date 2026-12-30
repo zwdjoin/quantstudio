@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { DataCalendar, DataManagementService, DataVersion } from '../services/dataManagement';
 import type { QCService, QualityEvidence, QualityReport } from '../services/qc';
 import {useWorkspaceContext} from './WorkspaceShell';
+import { WorkspacePageHeader } from './WorkspacePageHeader';
 
 function shiftDate(value:string,days:number){const date=new Date(`${value}T00:00:00Z`);date.setUTCDate(date.getUTCDate()+days);return date.toISOString().slice(0,10)}
 
@@ -55,10 +56,16 @@ export function DataApiWorkspace({ data, qc, mode, onImport, initialInstrumentId
   }
   async function openReport(id:string) { load(true);fail('');try{setReport(await qc.get(id));}catch(e){fail(String(e));}finally{load(false);} }
   return <section className={mode === 'qc' ? 'prototype-qc' : 'prototype-data'}>
-    <header><div><h2>{mode === 'qc' ? 'QC 验证中心' : '数据中心'}</h2><small>API · 合成验证数据</small></div>
-      <button onClick={onImport}>{mode === 'data' ? '导入预览' : '文件质量校验'}</button>
-      <button disabled={loading} onClick={() => retry(n => n + 1)}>刷新版本</button>
-    </header>
+    <WorkspacePageHeader
+      title={mode === 'qc' ? 'QC 验证中心' : '数据中心'}
+      description={mode === 'qc' ? '按明确的数据版本、证券有效日期和 PIT 时点执行合成数据质量检查。' : '管理已登记的合成数据版本与交易日历；导入前仍需经过独立预览和确认。'}
+      mode="API"
+      source="合成验证数据 · project-test-only"
+      version={selected || undefined}
+      asOf={asOf}
+      instrumentId={instrumentId}
+      actions={<><button onClick={onImport}>{mode === 'data' ? '导入预览' : '文件质量校验'}</button><button disabled={loading} onClick={() => retry(n => n + 1)}>刷新版本</button></>}
+    />
     {loading && <p role="status">加载中…</p>}
     {error && <p role="alert">{error} <button onClick={() => retry(n => n + 1)}>重试</button></p>}
     {!loading && !error && !versions.length && <p>暂无可用版本</p>}
