@@ -175,8 +175,8 @@ test('market tabs restore their own security and workspace context', async ({ pa
   await expect(shell).toHaveAttribute('data-instrument-id', 'DEMO_A');
   await page.getByRole('tab', { name: 'Beta' }).click();
   await expect(shell).toHaveAttribute('data-instrument-id', 'DEMO_B');
-  await expect(page.getByRole('heading', { name: /Beta Security/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Beta Security/, level: 2 })).toBeVisible();
   await page.getByRole('tab', { name: 'Alpha' }).click();
   await expect(shell).toHaveAttribute('data-instrument-id', 'DEMO_A');
-  await expect(page.getByRole('heading', { name: /Alpha Security/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Alpha Security/, level: 2 })).toBeVisible();
 });
