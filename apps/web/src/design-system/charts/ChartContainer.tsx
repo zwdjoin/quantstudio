@@ -17,6 +17,8 @@ export interface ChartContainerProps extends Omit<HTMLAttributes<HTMLElement>, '
   onDispose?: (chart: IChartApi) => void;
   onRetry?: () => void;
   testId?: string;
+  hostClassName?: string;
+  onHostReady?: (host: HTMLDivElement) => void;
 }
 
 function readToken(name: string, fallback: string) {
@@ -56,6 +58,8 @@ export function ChartContainer({
   onDispose,
   onRetry,
   testId,
+  hostClassName,
+  onHostReady,
   className,
   style,
   ...props
@@ -63,14 +67,17 @@ export function ChartContainer({
   const hostRef = useRef<HTMLDivElement>(null);
   const onReadyRef = useRef(onReady);
   const onDisposeRef = useRef(onDispose);
+  const onHostReadyRef = useRef(onHostReady);
 
   useEffect(() => { onReadyRef.current = onReady; }, [onReady]);
   useEffect(() => { onDisposeRef.current = onDispose; }, [onDispose]);
+  useEffect(() => { onHostReadyRef.current = onHostReady; }, [onHostReady]);
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
 
+    onHostReadyRef.current?.(host);
     const initialWidth = Math.max(1, Math.floor(host.clientWidth));
     const initialHeight = Math.max(1, Math.floor(host.clientHeight));
     const chart = createChart(host, {
@@ -127,7 +134,7 @@ export function ChartContainer({
       style={{ height: heightStyle, ...style }}
       data-testid={testId}
     >
-      <div ref={hostRef} className={styles.chartCanvas} role="img" aria-label={ariaLabel} data-testid={testId ? `${testId}-canvas` : undefined} />
+      <div ref={hostRef} className={[styles.chartCanvas, hostClassName].filter(Boolean).join(' ')} role="img" aria-label={ariaLabel} data-testid={testId ? `${testId}-canvas` : undefined} />
       {state !== 'available' && (
         <div className={styles.chartStatus}>
           <DataStatus
