@@ -90,9 +90,9 @@ test('tooltip and popover work with pointer and keyboard dismissal', async ({ pa
 test('popover closes on outside pointer interaction without stealing focus', async ({ page }) => {
   await page.getByRole('button', { name: '快速筛选' }).click();
   await expect(page.getByRole('dialog', { name: '快速筛选' })).toBeVisible();
-  await page.getByRole('heading', { name: '基础组件库' }).click();
+  await page.getByTestId('toggle-theme').click();
   await expect(page.getByRole('dialog', { name: '快速筛选' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: '基础组件库' })).toBeFocused();
+  await expect(page.getByTestId('toggle-theme')).toBeFocused();
 });
 
 test('dialog and drawer manage focus, Escape and close actions', async ({ page }) => {
