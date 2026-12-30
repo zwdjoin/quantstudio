@@ -56,7 +56,7 @@ test('EmptyState, ErrorState, LoadingState and Skeleton expose correct semantics
   await error.getByRole('button', { name: '重试' }).click();
   await expect(page.getByTestId('feedback-retry-count')).toContainText('重试触发：1 次');
   await expect(page.getByRole('status').filter({ hasText: '正在计算' })).toHaveAttribute('aria-busy', 'true');
-  await expect(page.locator('[aria-hidden="true"]').filter({ has: page.locator('span') }).first()).toBeVisible();
+  await expect(page.getByTestId('gallery-skeletons').locator('[aria-hidden="true"]')).toBeVisible();
 });
 
 test('RuntimeStatusPanel remains presentational and never sends an enrollment request', async ({ page }) => {
@@ -99,7 +99,7 @@ test('gallery supports desktop and narrow viewports with theme screenshots', asy
 test('DataFeedback components do not emit uncaught browser errors', async ({ page, diagnostics }) => {
   await page.getByRole('button', { name: 'error', exact: true }).click();
   await page.getByRole('button', { name: '切换空数据示例' }).click();
-  await page.getByRole('button', { name: 'feedback-toggle-theme' }).count();
+  await page.getByTestId('feedback-toggle-theme').click();
   expect(diagnostics.pageErrors, diagnostics.pageErrors.join('\n')).toEqual([]);
   expect(diagnostics.consoleErrors, diagnostics.consoleErrors.join('\n')).toEqual([]);
 });
