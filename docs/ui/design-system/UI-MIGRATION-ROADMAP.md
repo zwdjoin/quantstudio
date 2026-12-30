@@ -20,7 +20,7 @@
 | 阶段 | 建议 PR | 范围 | 主要交付 | 退出条件 |
 |---|---|---|---|---|
 | DS-00 | 当前规划 PR | 资产盘点、Token/组件规范、路线图 | 本目录四份规划文档 | 设计方向和迁移边界明确 |
-| DS-01 | Token Foundation | 语义 Token、主题映射、基础样式边界 | Token CSS、主题验证 Harness、旧值迁移清单 | 已合并 PR #132；合并前 CI 通过，main post-merge CI 跟踪中 |
+| DS-01 | Token Foundation | 语义 Token、主题映射、基础样式边界 | Token CSS、主题验证 Harness、旧值迁移清单 | 已合并 PR #132；合并前及 main post-merge CI 均通过 |
 | DS-02 | Primitive Components | Button、Input、Select、Badge、Tabs、Dialog 等 | 基础组件库、Gallery、Props/状态规范、Playwright | 构建、状态/键盘/焦点/响应式测试通过；截图证据可评审 |
 | DS-03 | Data & Feedback | DataStatus、RuntimeStatus、Metric、FinancialValue、DataTable、Empty/Error/Loading | 数据展示组件 | 七态和表格行为通过独立测试 |
 | DS-04 | Chart Foundation & Domain Components | ChartContainer、ChartToolbar、QuoteHeader、FactorTable、BacktestSummary 等 | 量化业务组件 | Resize/卸载/主题/数据状态测试通过 |
