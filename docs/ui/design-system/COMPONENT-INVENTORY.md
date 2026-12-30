@@ -44,14 +44,26 @@
 | 虚拟滚动 | `@tanstack/react-virtual` | 保留；封装为可选能力，不让简单小表承担虚拟化复杂度 |
 | 金融数字 | 多处局部格式/颜色样式 | 建立 FinancialValue/PriceChange 等显示组件和格式化约定，数值语义不能只靠颜色表达 |
 
-## 2. 全局导航布局决策（已确认）
+## 2. 已实现的 Primitive Components（DS-02）
+
+首批基础组件已集中到 `apps/web/src/design-system/primitives/`：
+
+- `Button` / `IconButton`
+- `TextInput` / `NumberInput` / `SearchInput` / `Select`
+- `Checkbox` / `RadioGroup` / `Switch`
+- `Badge` / `Tag` / `Tabs`
+- `Tooltip` / `Popover` / `Dialog` / `Drawer`
+
+样式采用 CSS Modules，颜色/尺寸/层级使用 DS-01 `--qs-*` Tokens。组件不请求 API、不接触 Provider、不判断数据模式。组件 API、无障碍规则、状态矩阵和测试入口见 [PRIMITIVE-COMPONENTS.md](./PRIMITIVE-COMPONENTS.md)。
+
+## 3. 全局导航布局决策（已确认）
 
 - 左侧纵向一级导航负责业务模块切换。
 - 全局工具栏下方、工作标签栏上方新增模块动态二级横向导航，溢出时横向滚动。
 - 工作标签按一级模块独立管理；页面内部标签/面板属于当前页面实例。
 - 完整状态模型和交互要求见 [NAVIGATION-LAYOUT-BASELINE.md](./NAVIGATION-LAYOUT-BASELINE.md)。
 
-## 3. 目标组件分层
+## 4. 目标组件分层
 
 ### Layer A — Foundation
 
@@ -102,7 +114,7 @@
 - ResearchWorkspaceLayout
 - StrategyWorkspaceLayout
 
-## 4. 推荐代码组织
+## 5. 推荐代码组织
 
 目标目录提案：
 
@@ -146,7 +158,7 @@ apps/web/src/
 
 不要求在 DS-01 一次性创建所有目录。组件只在有至少两个真实使用场景，或确实需要独立状态测试时才抽取；避免为“看起来像组件库”而制造过度抽象。
 
-## 5. 组件 API 约定
+## 6. 组件 API 约定
 
 1. **数据由外部注入**：组件不直接请求 API、不读取 Provider、不自行判断 Demo/API 模式。
 2. **状态显式**：加载、空、错误、过期、禁用和权限不足等状态通过 Props 明确传入。
@@ -157,7 +169,7 @@ apps/web/src/
 7. **金融格式**：数值格式化规则由共享 formatter 或上层传入，组件不自行猜单位、精度或币种。
 8. **可测试性**：组件可在独立 Harness 中展示所有状态，避免依赖完整业务服务才能验收。
 
-## 6. 当前不应重复建设的东西
+## 7. 当前不应重复建设的东西
 
 - 不重写 WorkspaceShell；先标准化它的 token 和内部区域样式。
 - 不替换 Lightweight Charts。
@@ -168,7 +180,7 @@ apps/web/src/
 - 不为了目录整齐而整体搬迁现有业务 View。
 - 不在尚无实际需求时引入大型 UI 框架或完整设计工具链。
 
-## 7. 工具与文档策略
+## 8. 工具与文档策略
 
 - 当前没有发现 Storybook 依赖；DS-01 至 DS-02 优先用现有 Vite + Playwright 建立内部组件展示 Harness。
 - DataStatusHarness 可作为首个模式参考。
@@ -176,22 +188,23 @@ apps/web/src/
 - 视觉基准继续使用 `docs/ui/references/` 三张原图，运行截图放入 `docs/ui/reviews/`，不混放。
 - 组件清单随每个 Design System PR 更新，新增组件需注明消费者和测试入口。
 
-## 8. 首批组件优先级
+## 9. 首批组件优先级
 
 | 顺序 | 组件 | 原因 |
 |---:|---|---|
 | 1 | Tokens / ThemeProvider | 统一所有后续组件基础 |
 | 2 | DataStatus / RuntimeStatus | 已有组件，改造风险低且跨页面复用价值高 |
-| 3 | Button / Input / Select / Badge | 所有工作区基础控件 |
+| 3 | Button / Input / Select / Badge | 已在 DS-02 建立首批基础组件 API 和 Gallery |
 | 4 | PageHeader / PageToolbar / Panel | 统一页面层级和操作区 |
 | 5 | MetricCard / FinancialValue / PriceChange | 工作台和行情常用 |
 | 6 | DataTable / TableToolbar | 研究、行情、数据中心共用 |
 | 7 | ChartContainer / ChartToolbar | 统一图表容器、Resize 和主题 |
 | 8 | QuoteHeader / FactorTable / BacktestSummary 等业务组件 | 形成 QuantStudio 专业体验 |
 
-## 9. 相关资料
+## 10. 相关资料
 
 - [Foundation Plan](./README.md)
+- [Primitive Components API](./PRIMITIVE-COMPONENTS.md)
 - [已确认的导航布局基线](./NAVIGATION-LAYOUT-BASELINE.md)
 - [Design Tokens Spec](./DESIGN_TOKENS_SPEC.md)
 - [UI/UX 研发规范](../../engineering/UI_UX_DESIGN_GUIDELINES.md)
