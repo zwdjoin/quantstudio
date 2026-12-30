@@ -63,6 +63,10 @@ test('tabs support activation, arrow navigation and disabled items', async ({ pa
   await expect(indicators).toBeFocused();
   await expect(indicators).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('tabpanel')).toContainText('技术指标配置');
+  await expect(indicators).toHaveAttribute('aria-controls', 'component-tabs-panel-1');
+  await expect(page.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'component-tabs-tab-1');
+  await page.keyboard.press('End');
+  await expect(tablist.getByRole('tab', { name: '成交记录' })).toHaveAttribute('aria-selected', 'true');
   await expect(tablist.getByRole('tab', { name: '暂不可用' })).toBeDisabled();
 });
 
@@ -70,6 +74,8 @@ test('tooltip and popover work with pointer and keyboard dismissal', async ({ pa
   const tooltipTrigger = page.getByTestId('tooltip-trigger');
   await tooltipTrigger.hover();
   await expect(page.getByRole('tooltip')).toBeVisible();
+  await tooltipTrigger.focus();
+  await expect(tooltipTrigger).toHaveAttribute('aria-describedby');
 
   await page.getByRole('button', { name: '快速筛选' }).click();
   const popover = page.getByRole('dialog', { name: '快速筛选' });
@@ -81,6 +87,14 @@ test('tooltip and popover work with pointer and keyboard dismissal', async ({ pa
   await expect(page.getByRole('button', { name: '快速筛选' })).toBeFocused();
 });
 
+test('popover closes on outside pointer interaction without stealing focus', async ({ page }) => {
+  await page.getByRole('button', { name: '快速筛选' }).click();
+  await expect(page.getByRole('dialog', { name: '快速筛选' })).toBeVisible();
+  await page.getByRole('heading', { name: '基础组件库' }).click();
+  await expect(page.getByRole('dialog', { name: '快速筛选' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '基础组件库' })).toBeFocused();
+});
+
 test('dialog and drawer manage focus, Escape and close actions', async ({ page }) => {
   await page.getByTestId('open-dialog').click();
   const dialog = page.getByRole('dialog', { name: '确认操作' });
@@ -89,6 +103,7 @@ test('dialog and drawer manage focus, Escape and close actions', async ({ page }
   expect(focusInsideDialog).toBe(true);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
+  await expect(page.getByTestId('open-dialog')).toBeFocused();
 
   await page.getByTestId('open-dialog').click();
   await page.getByRole('button', { name: '关闭弹窗' }).click();
