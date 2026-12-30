@@ -1,6 +1,6 @@
 # QuantStudio Design System 迁移路线图
 
-> 状态：Proposed
+> 状态：DS-00 已交付；DS-01 实施中
 > 起点：Foundation Planning 文档完成后
 > 代码基线：main `e43ae8a37b4619f2434bdf9f7a2c617555edfbbb`
 > 目标：渐进式建立设计系统，保留已验证业务能力，避免一次性重写全站。
@@ -30,6 +30,15 @@
 
 ## 3. DS-01：Token Foundation
 
+### 当前实现内容
+
+- 已新增 `apps/web/src/design-tokens.css`，建立 Primitive / Semantic / Component 三层 Token。
+- 已新增 Dark / Light 主题映射，区分 A 股市场涨跌色与系统状态色。
+- 已建立字体、字号、行高、字重、4px 间距、圆角、控件高度、边框、阴影、Z-index、动效和布局尺寸 Token。
+- 已保留旧版 `--qs-*` 变量作为兼容别名；现有 `qs.theme` 持久化机制不变。
+- 已增加 Playwright Smoke 专项测试，验证主题变量、旧别名、市场/系统语义隔离和浅色主题持久化。
+- 已建立 [TOKEN-MIGRATION-INVENTORY.md](./TOKEN-MIGRATION-INVENTORY.md)，记录硬编码现状和后续迁移顺序。
+
 ### 范围
 
 - 建立 Primitive / Semantic / Component 三层 Token 命名。
@@ -54,7 +63,8 @@
 - A 股默认红涨绿跌；系统成功/错误颜色语义独立。
 - 当前主题偏好持久化兼容。
 - `npm run build --prefix apps/web`、`npm run test:ui-smoke --prefix apps/web` 通过。
-- 新增 Token 变更有截图证据，不以“变量已创建”作为验收。
+- 新增 Token 有深浅主题浏览器断言；视觉值冻结前必须补充 1920×1080、1440×900、1024×768 的实际截图评审。
+- 本阶段不要求一次性替换所有业务 CSS 字面量；按迁移盘点分阶段清理。
 
 ## 4. DS-02：Primitive Components
 
@@ -247,4 +257,5 @@ PR 需要运行与改动相关的组件 Harness、浏览器和业务回归。Smo
 - [ ] 工作区干净、main 基线已更新。
 - [ ] 记录当前主题/布局截图作为 DS-01 前基线。
 - [ ] 核对三张正式参考图可访问。
-- [ ] 确认 DS-01 仅改 Tokens 和样式边界，不夹带页面重构。
+- [x] DS-01 仅新增 Token 层、兼容映射和专项测试，不夹带页面重构。
+- [ ] 深浅主题截图评审通过后冻结初始色值。

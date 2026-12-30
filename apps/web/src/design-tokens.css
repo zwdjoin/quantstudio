@@ -1,0 +1,311 @@
+/*
+ * QuantStudio Design Tokens — DS-01
+ *
+ * Semantic tokens are the supported styling API for new UI work.
+ * Legacy aliases below keep existing screens stable while hard-coded
+ * values are migrated incrementally in later component/page PRs.
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Primitive palette */
+  --qs-color-neutral-950: #080f19;
+  --qs-color-neutral-925: #0a111c;
+  --qs-color-neutral-900: #0c1420;
+  --qs-color-neutral-850: #101b2a;
+  --qs-color-neutral-800: #17283b;
+  --qs-color-neutral-700: #223247;
+  --qs-color-neutral-600: #344a61;
+  --qs-color-neutral-500: #526b82;
+  --qs-color-neutral-400: #7d91a6;
+  --qs-color-neutral-300: #9aaec2;
+  --qs-color-neutral-200: #c4d0dd;
+  --qs-color-neutral-100: #e8eef5;
+  --qs-color-blue-500: #6ea8ef;
+  --qs-color-blue-400: #86b7f5;
+  --qs-color-blue-600: #4f91dc;
+  --qs-color-red-500: #ed626b;
+  --qs-color-green-500: #32b992;
+  --qs-color-amber-500: #d5a85b;
+
+  /* Semantic: surfaces */
+  --qs-bg-app: var(--qs-color-neutral-950);
+  --qs-bg-panel: var(--qs-color-neutral-900);
+  --qs-bg-elevated: var(--qs-color-neutral-850);
+  --qs-bg-overlay: #132033;
+  --qs-bg-hover: var(--qs-color-neutral-800);
+  --qs-bg-selected: #1c3550;
+  --qs-bg-inverse: var(--qs-color-neutral-100);
+
+  /* Semantic: text */
+  --qs-text-primary: var(--qs-color-neutral-200);
+  --qs-text-secondary: var(--qs-color-neutral-300);
+  --qs-text-muted: var(--qs-color-neutral-400);
+  --qs-text-disabled: #60758a;
+  --qs-text-inverse: var(--qs-color-neutral-950);
+  --qs-text-link: var(--qs-color-blue-400);
+
+  /* Semantic: borders and focus */
+  --qs-border-subtle: #1a2939;
+  --qs-border-default: var(--qs-color-neutral-700);
+  --qs-border-strong: var(--qs-color-neutral-600);
+  --qs-border-focus: var(--qs-color-blue-500);
+  --qs-focus-ring: rgba(110, 168, 239, 0.55);
+
+  /* Semantic: brand and system feedback */
+  --qs-accent-primary: var(--qs-color-blue-500);
+  --qs-accent-hover: var(--qs-color-blue-400);
+  --qs-accent-active: var(--qs-color-blue-600);
+  --qs-status-success: #43b88e;
+  --qs-status-warning: var(--qs-color-amber-500);
+  --qs-status-danger: #e06a73;
+  --qs-status-info: var(--qs-color-blue-500);
+  --qs-status-neutral: var(--qs-color-neutral-400);
+  --qs-status-success-bg: rgba(67, 184, 142, 0.12);
+  --qs-status-warning-bg: rgba(213, 168, 91, 0.12);
+  --qs-status-danger-bg: rgba(224, 106, 115, 0.12);
+  --qs-status-info-bg: rgba(110, 168, 239, 0.12);
+
+  /* Semantic: market convention (A-share default: red up, green down) */
+  --qs-market-up: #ed626b;
+  --qs-market-down: #32b992;
+  --qs-market-flat: #8b9aaa;
+  --qs-market-up-bg: rgba(237, 98, 107, 0.12);
+  --qs-market-down-bg: rgba(50, 185, 146, 0.12);
+
+  /* Semantic: chart */
+  --qs-chart-bg: var(--qs-bg-panel);
+  --qs-chart-grid: #1b2a3a;
+  --qs-chart-axis: #8b9fb3;
+  --qs-chart-crosshair: #9eb6cc;
+  --qs-chart-series-1: #6ea8ef;
+  --qs-chart-series-2: #e0ad62;
+  --qs-chart-series-3: #a78bdb;
+  --qs-chart-series-4: #43bda8;
+  --qs-chart-series-5: #dc8295;
+  --qs-chart-series-6: #9aaec2;
+  --qs-chart-benchmark: #d5a85b;
+  --qs-chart-drawdown: #e06a73;
+  --qs-chart-volume-up: var(--qs-market-up);
+  --qs-chart-volume-down: var(--qs-market-down);
+
+  /* Typography */
+  --qs-font-ui: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --qs-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --qs-font-size-2xs: 10px;
+  --qs-font-size-xs: 11px;
+  --qs-font-size-sm: 12px;
+  --qs-font-size-md: 13px;
+  --qs-font-size-lg: 14px;
+  --qs-font-size-xl: 16px;
+  --qs-font-size-2xl: 18px;
+  --qs-font-size-3xl: 22px;
+  --qs-font-size-4xl: 28px;
+  --qs-line-height-compact: 1.25;
+  --qs-line-height-normal: 1.45;
+  --qs-line-height-relaxed: 1.65;
+  --qs-font-weight-regular: 400;
+  --qs-font-weight-medium: 500;
+  --qs-font-weight-semibold: 600;
+  --qs-font-weight-bold: 700;
+
+  /* Spacing: 4px base scale */
+  --qs-space-1: 4px;
+  --qs-space-2: 8px;
+  --qs-space-3: 12px;
+  --qs-space-4: 16px;
+  --qs-space-5: 20px;
+  --qs-space-6: 24px;
+  --qs-space-7: 28px;
+  --qs-space-8: 32px;
+  --qs-space-9: 36px;
+  --qs-space-10: 40px;
+  --qs-space-11: 44px;
+  --qs-space-12: 48px;
+
+  /* Shape, controls and borders */
+  --qs-radius-xs: 2px;
+  --qs-radius-sm: 4px;
+  --qs-radius-md: 6px;
+  --qs-radius-lg: 8px;
+  --qs-radius-xl: 12px;
+  --qs-radius-pill: 999px;
+  --qs-border-width-thin: 1px;
+  --qs-border-width-strong: 2px;
+  --qs-control-height-sm: 28px;
+  --qs-control-height-md: 32px;
+  --qs-control-height-lg: 36px;
+
+  /* Elevation and stacking */
+  --qs-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --qs-shadow-modal: 0 18px 48px rgba(0, 0, 0, 0.36);
+  --qs-z-base: 0;
+  --qs-z-sticky: 10;
+  --qs-z-dropdown: 20;
+  --qs-z-popover: 30;
+  --qs-z-overlay: 40;
+  --qs-z-modal: 50;
+  --qs-z-toast: 60;
+
+  /* Motion */
+  --qs-motion-fast: 120ms;
+  --qs-motion-normal: 160ms;
+  --qs-motion-slow: 220ms;
+  --qs-motion-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout sizing targets; adoption is owned by DS-05 */
+  --qs-size-toolbar-height: 50px;
+  --qs-size-primary-nav-expanded: 184px;
+  --qs-size-primary-nav-compact: 60px;
+  --qs-size-secondary-nav-height: 40px;
+  --qs-size-workspace-tabs-height: 36px;
+  --qs-size-statusbar-height: 38px;
+  --qs-size-dock-height: 34px;
+
+  /* Component semantics */
+  --qs-button-primary-bg: var(--qs-accent-primary);
+  --qs-button-primary-fg: #08111d;
+  --qs-button-primary-hover-bg: var(--qs-accent-hover);
+  --qs-input-bg: var(--qs-bg-app);
+  --qs-input-border: var(--qs-border-default);
+  --qs-input-focus-ring: var(--qs-focus-ring);
+  --qs-table-header-bg: var(--qs-bg-elevated);
+  --qs-table-row-hover-bg: var(--qs-bg-hover);
+  --qs-table-row-selected-bg: var(--qs-bg-selected);
+  --qs-tab-active-fg: var(--qs-accent-hover);
+  --qs-tab-active-indicator: var(--qs-accent-primary);
+
+  /* Backward-compatible aliases; new code should use semantic names. */
+  --qs-bg: var(--qs-bg-app);
+  --qs-surface: var(--qs-bg-panel);
+  --qs-raised: var(--qs-bg-elevated);
+  --qs-border: var(--qs-border-default);
+  --qs-text: var(--qs-text-primary);
+  --qs-muted: var(--qs-text-muted);
+  --qs-accent: var(--qs-accent-primary);
+  --qs-up: var(--qs-market-up);
+  --qs-down: var(--qs-market-down);
+  --qs-radius: 3px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Semantic: surfaces */
+  --qs-bg-app: #e8eef4;
+  --qs-bg-panel: #f5f8fb;
+  --qs-bg-elevated: #dce6ef;
+  --qs-bg-overlay: #f8fafc;
+  --qs-bg-hover: #eaf0f5;
+  --qs-bg-selected: #c8dceb;
+  --qs-bg-inverse: #182b3e;
+
+  /* Semantic: text */
+  --qs-text-primary: #263a4d;
+  --qs-text-secondary: #486178;
+  --qs-text-muted: #526b82;
+  --qs-text-disabled: #91a2b2;
+  --qs-text-inverse: #f5f8fb;
+  --qs-text-link: #205f9f;
+
+  /* Semantic: borders and focus */
+  --qs-border-subtle: #dce5ed;
+  --qs-border-default: #bac9d7;
+  --qs-border-strong: #8fa4b8;
+  --qs-border-focus: #2768aa;
+  --qs-focus-ring: rgba(39, 104, 170, 0.42);
+
+  /* Semantic: brand and system feedback */
+  --qs-accent-primary: #2768aa;
+  --qs-accent-hover: #205f9f;
+  --qs-accent-active: #174f88;
+  --qs-status-success: #167a55;
+  --qs-status-warning: #946200;
+  --qs-status-danger: #b23845;
+  --qs-status-info: #2768aa;
+  --qs-status-neutral: #526b82;
+  --qs-status-success-bg: rgba(22, 122, 85, 0.10);
+  --qs-status-warning-bg: rgba(148, 98, 0, 0.10);
+  --qs-status-danger-bg: rgba(196, 60, 72, 0.10);
+  --qs-status-info-bg: rgba(39, 104, 170, 0.10);
+
+  /* Market colors remain independent from system feedback colors. */
+  --qs-market-up: #c43c48;
+  --qs-market-down: #14785d;
+  --qs-market-flat: #526b82;
+  --qs-market-up-bg: rgba(196, 60, 72, 0.10);
+  --qs-market-down-bg: rgba(20, 120, 93, 0.10);
+
+  /* Chart */
+  --qs-chart-bg: var(--qs-bg-panel);
+  --qs-chart-grid: #d5dfe8;
+  --qs-chart-axis: #526b82;
+  --qs-chart-crosshair: #526b82;
+  --qs-chart-series-1: #2768aa;
+  --qs-chart-series-2: #9a6500;
+  --qs-chart-series-3: #7254a8;
+  --qs-chart-series-4: #167a70;
+  --qs-chart-series-5: #b04c69;
+  --qs-chart-series-6: #526b82;
+  --qs-chart-benchmark: #946200;
+  --qs-chart-drawdown: #c43c48;
+  --qs-chart-volume-up: var(--qs-market-up);
+  --qs-chart-volume-down: var(--qs-market-down);
+
+  /* Component semantics */
+  --qs-button-primary-bg: var(--qs-accent-primary);
+  --qs-button-primary-fg: #ffffff;
+  --qs-button-primary-hover-bg: var(--qs-accent-hover);
+  --qs-input-bg: #edf3f9;
+  --qs-input-border: var(--qs-border-default);
+  --qs-input-focus-ring: var(--qs-focus-ring);
+  --qs-table-header-bg: var(--qs-bg-elevated);
+  --qs-table-row-hover-bg: #eaf0f5;
+  --qs-table-row-selected-bg: var(--qs-bg-selected);
+  --qs-tab-active-fg: var(--qs-accent-primary);
+  --qs-tab-active-indicator: var(--qs-accent-primary);
+
+  /* Keep legacy aliases in sync with semantic values. */
+  --qs-bg: var(--qs-bg-app);
+  --qs-surface: var(--qs-bg-panel);
+  --qs-raised: var(--qs-bg-elevated);
+  --qs-border: var(--qs-border-default);
+  --qs-text: var(--qs-text-primary);
+  --qs-muted: var(--qs-text-muted);
+  --qs-accent: var(--qs-accent-primary);
+  --qs-up: var(--qs-market-up);
+  --qs-down: var(--qs-market-down);
+  --qs-radius: 3px;
+}
+
+/* The root surfaces inherit the active semantic theme. */
+html {
+  background: var(--qs-bg-app);
+  color: var(--qs-text-primary);
+}
+
+body {
+  background: var(--qs-bg-app);
+  color: var(--qs-text-primary);
+  font-family: var(--qs-font-ui);
+  font-size: var(--qs-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  color: var(--qs-text-inverse);
+  background: var(--qs-accent-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

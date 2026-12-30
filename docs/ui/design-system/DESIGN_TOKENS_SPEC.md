@@ -1,6 +1,6 @@
 # QuantStudio Design Tokens 规范（提案）
 
-> 状态：Proposed / DS-01 实施前待确认
+> 状态：DS-01 已落地初始 Token CSS；候选色值仍待参考图与浏览器截图评审后冻结
 > 适用范围：`apps/web` 的主题、基础组件、数据组件和量化图表
 > 原则：保留现有视觉基调，先语义化和补齐 Token，不在本规范阶段批量改写 CSS。
 
@@ -52,10 +52,10 @@ CSS 变量统一以 `--qs-` 开头：
 | `--qs-market-up` | `#ED626B` | A 股上涨 |
 | `--qs-market-down` | `#32B992` | A 股下跌 |
 | `--qs-market-flat` | `#8B9AAA` | 平盘/无方向 |
-| `--qs-status-success` | 待对比度校准 | 系统操作成功 |
-| `--qs-status-warning` | 待对比度校准 | 警告 |
-| `--qs-status-danger` | 待对比度校准 | 错误/危险操作 |
-| `--qs-status-info` | 待对比度校准 | 信息提示 |
+| `--qs-status-success` | `#43B88E` | 系统操作成功 |
+| `--qs-status-warning` | `#D5A85B` | 警告 |
+| `--qs-status-danger` | `#E06A73` | 错误/危险操作 |
+| `--qs-status-info` | `#6EA8EF` | 信息提示 |
 
 ### 3.2 Light Theme 候选值
 
@@ -64,17 +64,20 @@ CSS 变量统一以 `--qs-` 开头：
 | `--qs-bg-app` | `#E8EEF4` | 应用最底层背景 |
 | `--qs-bg-panel` | `#F5F8FB` | 页面主面板 |
 | `--qs-bg-elevated` | `#DCE6EF` | 卡片/次级面板 |
-| `--qs-bg-hover` | 待校准 | 悬停背景 |
+| `--qs-bg-hover` | `#EAF0F5` | 悬停背景 |
 | `--qs-bg-selected` | `#C8DCEB` | 选中项背景 |
 | `--qs-text-primary` | `#263A4D` | 正文/主要数据 |
 | `--qs-text-secondary` | `#486178` | 次级说明 |
-| `--qs-text-muted` | `#647B90` | 辅助/弱化信息 |
+| `--qs-text-muted` | `#526B82` | 辅助/弱化信息 |
 | `--qs-border-default` | `#BAC9D7` | 面板和控件边框 |
 | `--qs-accent-primary` | `#2768AA` | 品牌强调、焦点和链接 |
 | `--qs-market-up` | `#C43C48` | A 股上涨 |
-| `--qs-market-down` | `#168363` | A 股下跌 |
-| `--qs-market-flat` | 待校准 | 平盘/无方向 |
-| `--qs-status-*` | 待对比度校准 | 系统状态色，不能从市场涨跌色推导 |
+| `--qs-market-down` | `#14785D` | A 股下跌 |
+| `--qs-market-flat` | `#526B82` | 平盘/无方向 |
+| `--qs-status-success` | `#167A55` | 系统成功 |
+| `--qs-status-warning` | `#946200` | 系统警告 |
+| `--qs-status-danger` | `#B23845` | 系统错误/危险操作 |
+| `--qs-status-info` | `#2768AA` | 系统信息 |
 
 ### 3.3 重要语义区分
 
@@ -213,8 +216,18 @@ CSS 变量统一以 `--qs-` 开头：
 - [ ] 对比现有 hardcoded 值，建立迁移清单。
 - [ ] 未经视觉检查的 Token 不标记为最终冻结。
 
-## 11. 相关资料
+## 11. 实施映射
+
+- CSS 实现：`apps/web/src/design-tokens.css`，由 `main.tsx` 在旧版样式之后加载。
+- 旧变量兼容：`--qs-bg`、`--qs-surface`、`--qs-raised`、`--qs-border`、`--qs-text`、`--qs-muted`、`--qs-accent`、`--qs-up`、`--qs-down` 保留为语义别名。
+- 主题状态：沿用 `qs.theme` localStorage 和 HTML `data-theme`，不引入第二套状态。
+- 专项验证：`apps/web/tests/ui-smoke/design-tokens.spec.ts`。
+- 硬编码迁移边界和优先级见 [TOKEN-MIGRATION-INVENTORY.md](./TOKEN-MIGRATION-INVENTORY.md)。
+- 当前 Token 值为可运行的初始实现，不代表视觉冻结；需要结合三张原始参考图和深浅主题截图评审。
+
+## 12. 相关资料
 
 - [现有 UI/UX 研发规范](../../engineering/UI_UX_DESIGN_GUIDELINES.md)
 - [正式高保真参考图索引](../references/README.md)
 - [Foundation Plan](./README.md)
+- [Token Migration Inventory](./TOKEN-MIGRATION-INVENTORY.md)
