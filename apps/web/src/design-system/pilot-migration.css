@@ -75,10 +75,10 @@
   border: 1px solid var(--qs-border-subtle);
   border-radius: var(--qs-radius-md);
 }
-.dashboard-api-metric .metricValue {
+.dashboard-api-metric > strong {
   font-size: clamp(18px, 1.8vw, 24px);
 }
-.dashboard-api-metric .metricDescription {
+.dashboard-api-metric > small {
   line-height: var(--qs-line-height-normal);
 }
 .prototype-market {
