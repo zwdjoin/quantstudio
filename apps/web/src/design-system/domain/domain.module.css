@@ -1,0 +1,28 @@
+.quoteHeader {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.2fr) minmax(180px, 1fr) minmax(180px, auto);
+  align-items: center;
+  gap: var(--qs-space-4);
+  min-width: 0;
+  padding: var(--qs-space-3) var(--qs-space-4);
+  background: var(--qs-bg-panel);
+  border: 1px solid var(--qs-border-subtle);
+  border-radius: var(--qs-radius-md);
+}
+.quoteIdentity, .quotePrice, .quoteMeta { display: flex; flex-direction: column; gap: var(--qs-space-1); min-width: 0; }
+.quoteIdentity h2 { margin: 0; color: var(--qs-text-primary); font-size: var(--qs-font-size-xl); font-weight: var(--qs-font-weight-semibold); }
+.quoteIdentity span, .quoteMeta small { color: var(--qs-text-muted); font-size: var(--qs-font-size-xs); overflow-wrap: anywhere; }
+.quotePrice { align-items: flex-start; }
+.quotePrice > :first-child { color: var(--qs-text-primary); font-size: clamp(20px, 2.4vw, 28px); font-weight: var(--qs-font-weight-semibold); }
+.backtestSummary { display: flex; flex-direction: column; gap: var(--qs-space-3); min-width: 0; }
+.domainHeading { display: flex; align-items: baseline; justify-content: space-between; gap: var(--qs-space-3); min-width: 0; }
+.domainHeading h3 { margin: 0; color: var(--qs-text-primary); font-size: var(--qs-font-size-md); }
+.domainHeading small { color: var(--qs-text-muted); font-size: var(--qs-font-size-2xs); }
+@media (max-width: 760px) {
+  .quoteHeader { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .quoteMeta { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .quoteHeader { grid-template-columns: minmax(0, 1fr); }
+  .quoteMeta { grid-column: auto; }
+}
