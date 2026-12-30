@@ -1,6 +1,6 @@
 # QuantStudio Design System 迁移路线图
 
-> 状态：DS-00 至 DS-05 已合并 main；DS-06 Pilot Migration 实施中
+> 状态：DS-00 至 DS-05 已合并 main；DS-06 Pilot Migration 实施中（PR #137）
 > 起点：Foundation Planning 文档完成后
 > 代码基线：main `0ae95499e6d7cb125602d0129ac8b6c0794ccb67`（PR #136 / DS-05 合并）
 > 目标：渐进式建立设计系统，保留已验证业务能力，避免一次性重写全站。
