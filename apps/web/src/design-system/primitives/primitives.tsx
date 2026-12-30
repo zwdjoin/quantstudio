@@ -321,15 +321,18 @@ export function Tabs({ id, items, value, defaultValue, onValueChange, ariaLabel,
   const onKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
     const key = orientation === 'horizontal' ? ['ArrowRight', 'ArrowLeft'] : ['ArrowDown', 'ArrowUp'];
     let next = index;
+    let direction = 1;
     if (event.key === key[0]) next = (index + 1) % items.length;
-    else if (event.key === key[1]) next = (index - 1 + items.length) % items.length;
+    else if (event.key === key[1]) { next = (index - 1 + items.length) % items.length; direction = -1; }
     else if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = items.length - 1;
+    else if (event.key === 'End') { next = items.length - 1; direction = -1; }
     else return;
     event.preventDefault();
-    for (let step = 0; step < items.length && items[next]?.disabled; step++) next = (next + (next === index || event.key === key[1] ? -1 : 1) + items.length) % items.length;
-    refs.current[next]?.focus();
-    if (!items[next]?.disabled) activate(items[next].value);
+    for (let step = 0; step < items.length && items[next]?.disabled; step++) next = (next + direction + items.length) % items.length;
+    if (!items[next]?.disabled) {
+      refs.current[next]?.focus();
+      activate(items[next].value);
+    }
   };
   return <div className={cx(styles.tabs, styles[`tabs_${orientation}`])} role="tablist" aria-label={ariaLabel} aria-orientation={orientation}>
     {items.map((item, index) => <button
