@@ -1,8 +1,8 @@
 # QuantStudio Design System 迁移路线图
 
-> 状态：DS-00 / DS-01 已合并 main；DS-02 实施中
+> 状态：DS-00 至 DS-02 已合并 main；DS-03 实施中
 > 起点：Foundation Planning 文档完成后
-> 代码基线：main `e43ae8a37b4619f2434bdf9f7a2c617555edfbbb`
+> 代码基线：main `298e4f4b8f3c4ef5359cd7a4ff77b6c66d67e3df`（PR #133 合并）
 > 目标：渐进式建立设计系统，保留已验证业务能力，避免一次性重写全站。
 
 ## 1. 执行原则
@@ -21,8 +21,8 @@
 |---|---|---|---|---|
 | DS-00 | 当前规划 PR | 资产盘点、Token/组件规范、路线图 | 本目录四份规划文档 | 设计方向和迁移边界明确 |
 | DS-01 | Token Foundation | 语义 Token、主题映射、基础样式边界 | Token CSS、主题验证 Harness、旧值迁移清单 | 已合并 PR #132；合并前及 main post-merge CI 均通过 |
-| DS-02 | Primitive Components | Button、Input、Select、Badge、Tabs、Dialog 等 | 基础组件库、Gallery、Props/状态规范、Playwright | 构建、状态/键盘/焦点/响应式测试通过；截图证据可评审 |
-| DS-03 | Data & Feedback | DataStatus、RuntimeStatus、Metric、FinancialValue、DataTable、Empty/Error/Loading | 数据展示组件 | 七态和表格行为通过独立测试 |
+| DS-02 | Primitive Components | Button、Input、Select、Badge、Tabs、Dialog 等 | 基础组件库、Gallery、Props/状态规范、Playwright | 已合并 PR #133，main `298e4f4`；CI 与浏览器验收通过 |
+| DS-03 | Data & Feedback | DataStatus、RuntimeStatus、Metric、FinancialValue、DataTable、Empty/Error/Loading | 数据展示组件、RuntimeStatus 展示层、Gallery、Playwright | 七态、来源/质量/新鲜度、金融数值语义、排序/空态、响应式和主题测试通过 |
 | DS-04 | Chart Foundation & Domain Components | ChartContainer、ChartToolbar、QuoteHeader、FactorTable、BacktestSummary 等 | 量化业务组件 | Resize/卸载/主题/数据状态测试通过 |
 | DS-05 | Global Shell & Layout Templates | 一级/二级导航、模块工作标签、Overview/Data/Research/Strategy 模板 | 统一导航注册表、模块级标签状态、页面布局模板 | 导航层级/状态模型符合已确认基线，试点页面接入模板，五种视口无阻塞布局问题 |
 | DS-06 | Pilot Migration | 工作台、行情、策略实验室 | 三个核心页面迁移 | 原型对照、真实/合成模式状态、E2E 和视觉验收通过 |
@@ -99,10 +99,22 @@
 
 ## 5. DS-03：Data & Feedback Components
 
+### 当前实现（feature/design-system-data-feedback）
+
+- 新增 apps/web/src/design-system/data-display/：DataStatus、RuntimeStatusPanel、MetricCard、MetricGroup、FinancialValue、PriceChange、Timestamp、DataFreshness、DataTable、EmptyState、ErrorState、LoadingState、Skeleton。
+- workspace/DataStatus.tsx 保留兼容导出，现有七态和调用方式不变；组件视觉样式改为 CSS Modules + 语义 Token。
+- workspace/RuntimeStatus.tsx 继续负责 API 健康检查、轮询、重试和会话授权；纯展示层抽到 RuntimeStatusPanel，不把数据请求塞进组件库。
+- DataTable 基于现有 TanStack Table，负责通用表格语义、排序和局部滚动；不重复实现虚拟化，超大数据集继续由业务层组合 TanStack Virtual。
+- 新增内部 Gallery：/?data-feedback-gallery=1，全部使用明确标记的合成 fixture，不调用 API/Provider。
+- 专项测试：apps/web/tests/ui-smoke/design-system-data-feedback.spec.ts。
+- 组件 API、金融数值规则、数据来源约束和测试说明见 DATA-FEEDBACK-COMPONENTS.md。
+
+### 设计边界
+
 先统一已有 DataStatus 和 RuntimeStatus，不重新造一个万能 Status 组件。
 
 重点建设：
-- DataStatus：available / empty / unavailable / loading / error / stale / unknown。
+- DataStatus：available / empty / unavailable / loading / error / stale / unknown。七态名称和现有调用保持兼容。
 - RuntimeStatus：服务连接、认证、后台能力和服务运行状态。
 - MetricCard / MetricGroup。
 - FinancialValue / PriceChange。
