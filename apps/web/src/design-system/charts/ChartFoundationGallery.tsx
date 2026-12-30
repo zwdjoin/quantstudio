@@ -11,7 +11,7 @@ const bars: CandlestickData<Time>[] = Array.from({ length: 48 }, (_, index) => {
   const open = Number(base.toFixed(2));
   const close = Number((base + Math.sin(index * 1.7) * 0.42).toFixed(2));
   return {
-    time: `2026-11-${day}` as Time,
+    time: day as Time,
     open,
     close,
     high: Number((Math.max(open, close) + 0.28).toFixed(2)),
