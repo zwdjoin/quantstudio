@@ -173,11 +173,11 @@ function closeWorkspaceTab(tab:WorkspaceTab){
  const moduleId=moduleForSection(tab.section),currentTabs=tabsByModule[moduleId]||[];
  const next=currentTabs.filter(item=>item.id!==tab.id);
  ClosedTabsByModule(current=>({...current,[moduleId]:[...(current[moduleId]||[]).filter(item=>item.id!==tab.id),tab].slice(-20)}));
- const fallback=next.at(-1)||defaultWorkspaceTab(moduleId);
- TabsByModule(current=>({...current,[moduleId]:next.length?next:[fallback]}));
+ const fallback=next.at(-1);
+ TabsByModule(current=>({...current,[moduleId]:next}));
  if(activeTabsByModule[moduleId]===tab.id){
-  ActiveTabsByModule(current=>({...current,[moduleId]:fallback.id}));
-  Nav(fallback.section);
+  ActiveTabsByModule(current=>({...current,[moduleId]:fallback?.id||''}));
+  Nav(fallback?.section||defaultSectionForModule(moduleId));
  }
 }
 function toggleWorkspacePin(tab:WorkspaceTab){
