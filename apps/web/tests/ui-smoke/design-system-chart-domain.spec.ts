@@ -77,7 +77,7 @@ test('QuoteHeader, FactorTable and BacktestSummary preserve explicit financial s
   await expect(factors).toContainText('盈利质量');
   await expect(factors).toContainText('0.8234');
   await expect(factors).toContainText('—');
-  await factors.getByRole('button', { name: /因子/ }).click();
+  await factors.getByRole('button', { name: '因子', exact: true }).click();
   await expect(factors.locator('tbody tr').first()).toContainText('价格动量');
 
   const summary = page.getByTestId('backtest-summary');
