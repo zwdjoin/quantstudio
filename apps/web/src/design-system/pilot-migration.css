@@ -94,6 +94,8 @@
   color: var(--qs-text-primary);
 }
 .prototype-market .market-toolbar-row {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--qs-space-2);
@@ -102,6 +104,10 @@
 .prototype-market .market-toolbar-row > [data-testid="page-header"] {
   min-width: 0;
   padding: var(--qs-space-2) var(--qs-space-3);
+}
+.prototype-market .prototype-market-layout {
+  position: relative;
+  z-index: 0;
 }
 .prototype-market .market-toolbar-row [data-testid="quote-header"] {
   padding: var(--qs-space-2) var(--qs-space-3);
