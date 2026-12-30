@@ -131,7 +131,7 @@ class ResearchAPI(unittest.IsolatedAsyncioTestCase):
   status,missing,_=await self.request('/api/v1/backtest-runs/not-found/ledger-audit')
   self.assertEqual(status,404);self.assertIn('BACKTEST_RUN_NOT_FOUND',str(missing))
   status,replay,_=await self.request('/api/v1/backtest-runs/'+run['id']+'/replay',method='POST')
-  self.assertEqual(status,200);self.assertTrue(replay['matches_original']);self.assertEqual(replay['replay']['replay_of'],run['id'])
+  self.assertEqual(status,200);self.assertTrue(replay['matches_original']);self.assertEqual(replay['replay']['replay_of'],run['id']);self.assertEqual(replay['replay']['result'],run['result'])
   listing=(await self.request('/api/v1/backtest-runs'))[1];self.assertEqual(listing['count'],2)
   await self.app.router.shutdown();self.app=create_market_app(self.root/'data',self.version,self.root/'prefs.sqlite',TOKEN,CODE)
   restored=(await self.request('/api/v1/backtest-runs/'+run['id']))[1]
