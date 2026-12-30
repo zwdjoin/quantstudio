@@ -62,7 +62,7 @@ test('tabs support activation, arrow navigation and disabled items', async ({ pa
   await page.keyboard.press('ArrowRight');
   await expect(indicators).toBeFocused();
   await expect(indicators).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByTestId('tab-content')).toContainText('indicators');
+  await expect(page.getByRole('tabpanel')).toContainText('技术指标配置');
   await expect(tablist.getByRole('tab', { name: '暂不可用' })).toBeDisabled();
 });
 
