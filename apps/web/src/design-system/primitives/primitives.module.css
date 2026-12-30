@@ -176,3 +176,6 @@
   .button, .inputFrame, .selectFrame, .switch, .switchThumb, .tooltipContent { transition: none; }
   .spinner { animation: none; }
 }
+
+.tabPanel { min-width: 0; padding: var(--qs-space-3) var(--qs-space-1); color: var(--qs-text-secondary); font-size: var(--qs-font-size-sm); outline: none; }
+.tabPanel:focus-visible { outline: 2px solid var(--qs-border-focus); outline-offset: -2px; }
