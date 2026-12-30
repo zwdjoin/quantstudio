@@ -176,7 +176,7 @@ export function PrimaryNavigation({
           <button
             key={item.id}
             type="button"
-            data-testid={item.testId === 'other' ? 'nav-other-' + item.id : 'nav-' + item.testId}
+            data-testid={item.testId === 'other' ? 'nav-other' : 'nav-' + item.testId}
             aria-label={item.label}
             aria-current={activeModule === item.id ? 'page' : undefined}
             title={collapsed ? item.label : undefined}
