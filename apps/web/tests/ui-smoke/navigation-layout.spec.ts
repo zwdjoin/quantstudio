@@ -180,3 +180,14 @@ test('market tabs restore their own security and workspace context', async ({ pa
   await expect(shell).toHaveAttribute('data-instrument-id', 'DEMO_A');
   await expect(page.getByRole('heading', { name: /Alpha Security/, level: 2 })).toBeVisible();
 });
+
+test('closing the last module tab recreates its default page and restore does not duplicate it', async ({ page }) => {
+  await page.getByTestId('nav-research').click();
+  const workTabs = page.getByRole('tablist', { name: '工作区标签' });
+  await expect(workTabs.getByRole('tab', { name: '研究中心' })).toBeVisible();
+  await page.getByRole('button', { name: '关闭研究中心' }).click();
+  await expect(workTabs.getByRole('tab', { name: '研究中心' })).toBeVisible();
+  await expect(page.getByTestId('subnav-research-home')).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('button', { name: /恢复关闭标签/ }).click();
+  await expect(workTabs.getByRole('tab', { name: '研究中心' })).toHaveCount(1);
+});
