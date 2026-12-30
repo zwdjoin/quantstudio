@@ -1,6 +1,6 @@
 import type { ComponentTone } from '../primitives';
 import { Badge, Button, TextInput } from '../primitives';
-import { DataStatus } from './DataStatus';
+import { ErrorState } from './ErrorState';
 import styles from './data-display.module.css';
 
 export interface RuntimeHealth {
@@ -64,7 +64,7 @@ export function RuntimeStatusPanel({
         <RuntimeRow label="Local TDX" value={health?.local_tdx} />
         <RuntimeRow label="Local Worker" value={health?.local_worker} />
       </dl>
-      {error && <DataStatus state="error" title="运行状态连接失败" description={error} source="Runtime Health" actionLabel="重试连接" onAction={onRetry} />}
+      {error && <ErrorState title="运行状态连接失败" description={error} retryLabel="重试连接" onRetry={onRetry} compact />}
       <div className={styles.enrollment}>
         <TextInput
           label="浏览器一次性配对码"
