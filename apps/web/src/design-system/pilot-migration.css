@@ -260,3 +260,8 @@
     min-height: 110px;
   }
 }
+
+.real-charts .real-chart-frame {
+  min-height: 0;
+  border-radius: var(--qs-radius-md);
+}
