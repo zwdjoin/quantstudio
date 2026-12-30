@@ -209,7 +209,7 @@ try {
   const dailyBacktest=page.locator('section.indicator-panel').filter({has:page.getByRole('heading',{name:'单标的日线策略研究'})});
   await dailyBacktest.getByLabel('回测标的').fill('INS_SYN_00001');
   await dailyBacktest.getByRole('button',{name:'运行日线回测'}).click();
-  try { await page.getByText(/期末权益 .* CNY/).waitFor({ timeout: 10000 }); }
+  try { await page.getByText(/期末权益 .* CNY/).waitFor({ timeout: 10000 }); const activeBacktestId=await page.getByTestId('workspace-shell').getAttribute('data-backtest-run-id'); assert.ok(activeBacktestId,'created backtest must be retained in workspace context'); assert.equal(await dailyBacktest.getByLabel('已保存日线回测').inputValue(),activeBacktestId,'the rendered backtest detail must match the active workspace run'); }
   catch (error) {
     console.error('Daily backtest panel after HTTP run:', await dailyBacktest.innerText());
     console.error('Workspace context:', await page.getByTestId('workspace-shell').evaluate(el => ({
