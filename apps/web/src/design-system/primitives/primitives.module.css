@@ -145,7 +145,7 @@
 
 .tooltip { position: relative; display: inline-flex; width: fit-content; max-width: 100%; }
 .tooltipTarget { display: inline-flex; }
-.tooltipContent { position: absolute; z-index: var(--qs-z-tooltip, var(--qs-z-popover)); width: max-content; max-width: 260px; padding: 6px 9px; border: 1px solid var(--qs-border-default); border-radius: var(--qs-radius-sm); background: var(--qs-bg-overlay); color: var(--qs-text-primary); box-shadow: var(--qs-shadow-popover); font-size: var(--qs-font-size-xs); line-height: var(--qs-line-height-normal); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--qs-motion-fast) var(--qs-motion-ease); }
+.tooltipContent { position: absolute; z-index: var(--qs-z-popover); width: max-content; max-width: 260px; padding: 6px 9px; border: 1px solid var(--qs-border-default); border-radius: var(--qs-radius-sm); background: var(--qs-bg-overlay); color: var(--qs-text-primary); box-shadow: var(--qs-shadow-popover); font-size: var(--qs-font-size-xs); line-height: var(--qs-line-height-normal); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--qs-motion-fast) var(--qs-motion-ease); }
 .tooltip:hover .tooltipContent, .tooltip:focus-within .tooltipContent { opacity: 1; visibility: visible; }
 .tooltip_top .tooltipContent { bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%); }
 .tooltip_bottom .tooltipContent { top: calc(100% + 7px); left: 50%; transform: translateX(-50%); }
