@@ -203,6 +203,7 @@ try {
   assert.ok(apiScreens.screens.some(x=>x.name==='ResearchService HTTP 合成筛选'));
   assert.ok(apiRuns.runs.some(x=>x.name==='ResearchService HTTP 合成筛选'&&x.status==='COMPLETED'));
   await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'策略实验室'}).click();
+  await page.getByTestId('subnav-strategy-development').click();
   await page.getByText('● 已连接',{exact:false}).waitFor();
   await page.getByLabel('数据版本').fill(currentVersion);
   const dailyBacktest=page.locator('section.indicator-panel').filter({has:page.getByRole('heading',{name:'单标的日线策略研究'})});
