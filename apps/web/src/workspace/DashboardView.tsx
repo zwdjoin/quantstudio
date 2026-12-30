@@ -3,6 +3,7 @@ import { mockPrototypeAdapter, type DemoMarketScope, type DemoSecurity } from '.
 import { DataStatus } from './DataStatus';
 import type { SecurityMasterRecord, SecurityMasterService } from '../services/securityMaster';
 import type { WatchlistService, WatchlistSnapshot } from '../services/watchlist';
+import { PageHeader } from '../design-system';
 
 type Props = {
   theme: string; status: string; version: string; source: string;
@@ -57,11 +58,14 @@ export function DashboardView({ theme, searchText, onSearch, onNavigate, onSelec
   async function authenticateApi() { if (!securityService.authenticate || !enrollmentCode) return; setAuthBusy(true); try { await securityService.authenticate(enrollmentCode); setEnrollmentCode(''); setAuthRequired(false); setSearchRetry(value => value + 1); } catch (error) { setMasterError(error instanceof Error ? error.message : '授权失败'); } finally { setAuthBusy(false); } }
   const trendPoints = overview?.series.map((y, index) => `${index * 100 / ((overview?.series.length || 2) - 1)},${100 - y}`).join(' ') || '';
   return <div className="dashboard" data-testid="dashboard-view" data-theme={theme}>
-    <div className="dashboard-tabs">{['市场总览', '我的关注', '研究动态', '任务中心'].map(label => <button key={label} className={tab === label ? 'selected' : ''} onClick={() => setTab(label)}>{label}</button>)}
-      <form className="dashboard-search" onSubmit={submitSearch}><input aria-label="Dashboard 证券搜索" placeholder="搜索证券代码 / 名称" value={searchText} onChange={event => onSearch(event.target.value)} /><button type="submit">搜索</button>
+    <PageHeader
+      title="市场总览"
+      description={securityMode === 'api' ? 'API · 合成验证数据 · 版本化市场快照' : 'SYNTHETIC / DEMO · 非真实行情 · 市场总览与研究动态'}
+      actions={<form className="dashboard-search" onSubmit={submitSearch}><input aria-label="Dashboard 证券搜索" placeholder="搜索证券代码 / 名称" value={searchText} onChange={event => onSearch(event.target.value)} /><button type="submit">搜索</button>
         {searchText.trim() && <div className="demo-search-results" role="listbox" aria-label="证券搜索结果">{masterLoading ? <p role="status">正在搜索 {securityMode === 'api' ? 'API 证券主数据' : 'DEMO 证券目录'}…</p> : masterError ? <div role="status">{securityMode === 'api' ? 'API' : 'DEMO'} 搜索失败：{masterError}{securityMode === 'api' && authRequired && securityService.authenticate && <div className="api-enrollment"><input type="password" minLength={32} maxLength={128} aria-label="API enrollment code" value={enrollmentCode} onChange={event => setEnrollmentCode(event.target.value)} placeholder="本次会话配对码"/><button type="button" disabled={enrollmentCode.length < 32 || authBusy} onClick={() => void authenticateApi()}>{authBusy ? '授权中…' : '授权并重试'}</button></div>}<button type="button" onClick={() => setSearchRetry(value => value + 1)}>重试</button></div> : securityMode === 'api' ? masterMatches.length ? masterMatches.map(item => <div className="search-result-row" key={item.instrumentId} role="option"><button type="button" onClick={() => onSelectMasterSecurity(item, masterVersion, new Date().toISOString().slice(0, 10), masterReceivedAt)}><b>{item.code}</b><span>{item.name}</span><small>{item.exchange} · API · 合成测试数据</small></button><button type="button" disabled={watchlistBusy} onClick={() => void addFavorite(item.instrumentId)}>加入自选</button></div>) : <p role="status">没有匹配证券 · API 主数据</p> : matches.length ? matches.map(item => <div className="search-result-row" key={item.id} role="option"><button type="button" onClick={() => onSelectSecurity(item)}><b>{item.code}</b><span>{item.name}</span><small>{item.market} · DEMO</small></button><button type="button" disabled={watchlistBusy} onClick={() => void addFavorite(item.id)}>加入自选</button></div>) : <p role="status">没有匹配证券 · DEMO 目录</p>}</div>}
-      </form>
-    </div>
+      </form>}
+      toolbar={<nav className="dashboard-tabs" aria-label="工作台页面">{['市场总览', '我的关注', '研究动态', '任务中心'].map(label => <button type="button" key={label} className={tab === label ? 'selected' : ''} aria-pressed={tab === label} onClick={() => setTab(label)}>{label}</button>)}</nav>}
+    />
     <div className="dashboard-body dashboard-reference-grid">
       <div className="index-strip">{overview?.indexes.map(index => <button className="index-card" key={index.code} onClick={() => onNavigate('行情')}><b>{index.name}</b><strong className={index.direction}>{index.value}</strong><small>{index.code} <em className={index.direction}>{index.change}　{index.percent}</em></small><svg className={`mini-spark ${index.direction}`} viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points={index.sparkline.map((value, point) => `${point * 100 / (index.sparkline.length - 1)},${38 - value * .36}`).join(' ')}/></svg></button>)}</div>
       <div className="dash-row dash-top">
