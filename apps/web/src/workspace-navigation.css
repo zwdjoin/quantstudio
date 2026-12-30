@@ -1,0 +1,316 @@
+/* DS-05: one global toolbar, then a persistent left rail and an independent content column. */
+.app > header {
+  height: var(--qs-size-toolbar-height, 50px);
+  min-height: var(--qs-size-toolbar-height, 50px);
+}
+
+.app-frame {
+  display: grid !important;
+  grid-template-columns: var(--qs-primary-nav-width, var(--qs-size-primary-nav-expanded, 184px)) minmax(0, 1fr);
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.primary-nav {
+  width: auto !important;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--qs-bg-panel);
+  border-right: 1px solid var(--qs-border-default);
+  box-sizing: border-box;
+}
+
+.primary-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.primary-nav button {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--qs-radius-sm, 4px);
+  background: transparent;
+  color: var(--qs-text-secondary);
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primary-nav button:hover {
+  background: var(--qs-bg-hover);
+  color: var(--qs-text-primary);
+}
+
+.primary-nav button:focus-visible,
+.secondary-navigation button:focus-visible {
+  outline: 2px solid var(--qs-border-focus);
+  outline-offset: 2px;
+}
+
+.primary-nav button.active {
+  background: var(--qs-bg-selected);
+  border-color: var(--qs-border-subtle);
+  color: var(--qs-text-primary);
+  font-weight: 650;
+}
+
+.primary-nav-icon {
+  flex: none;
+  width: 20px;
+  text-align: center;
+  font-size: 17px;
+}
+
+.primary-nav-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.primary-nav-footer {
+  margin-top: auto;
+  min-width: 0;
+  border-top: 1px solid var(--qs-border-subtle);
+  padding: 10px 4px 0;
+}
+
+.primary-nav-footer small {
+  color: var(--qs-text-muted);
+  font-size: 10px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.primary-nav .primary-nav-toggle {
+  flex: none;
+  justify-content: center;
+  margin-top: 0;
+  border-color: var(--qs-border-subtle);
+  color: var(--qs-text-muted);
+}
+
+.primary-nav-toggle > span:first-child {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.app[data-nav-collapsed="true"] .primary-nav {
+  padding-inline: 6px;
+}
+
+.app[data-nav-collapsed="true"] .primary-nav button {
+  justify-content: center;
+  padding-inline: 2px;
+}
+
+.app[data-nav-collapsed="true"] .primary-nav-label,
+.app[data-nav-collapsed="true"] .primary-nav-footer {
+  display: none;
+}
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  padding-bottom: var(--qs-size-statusbar-height, 38px);
+  box-sizing: border-box;
+}
+
+.secondary-navigation {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  height: var(--qs-size-secondary-nav-height, 40px);
+  min-height: var(--qs-size-secondary-nav-height, 40px);
+  padding: 0 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--qs-bg-app);
+  border-bottom: 1px solid var(--qs-border-subtle);
+}
+
+.secondary-navigation-viewport {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--qs-border-strong) transparent;
+  overscroll-behavior-x: contain;
+}
+
+.secondary-navigation-viewport::-webkit-scrollbar {
+  height: 3px;
+}
+
+.secondary-navigation-viewport::-webkit-scrollbar-thumb {
+  background: var(--qs-border-strong);
+  border-radius: 4px;
+}
+
+.secondary-navigation-list {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 3px;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+}
+
+.secondary-navigation-list button {
+  position: relative;
+  flex: none;
+  height: 100%;
+  min-width: 0;
+  padding: 0 11px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--qs-text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.secondary-navigation-list button:hover {
+  color: var(--qs-text-primary);
+  background: var(--qs-bg-hover);
+}
+
+.secondary-navigation-list button.active {
+  color: var(--qs-text-primary);
+  border-bottom-color: var(--qs-border-focus);
+  font-weight: 650;
+}
+
+.secondary-navigation-empty {
+  margin: 0;
+  padding: 0 8px;
+  color: var(--qs-text-muted);
+  font-size: 11px;
+}
+
+.secondary-scroll-control {
+  flex: none;
+  width: 24px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--qs-border-subtle);
+  border-radius: var(--qs-radius-sm, 4px);
+  background: var(--qs-bg-panel);
+  color: var(--qs-text-secondary);
+  cursor: pointer;
+}
+
+.workspace-shell .workspace-tabbar {
+  flex: none;
+  height: var(--qs-size-workspace-tabs-height, 36px);
+  min-height: var(--qs-size-workspace-tabs-height, 36px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-wrap: nowrap;
+  scrollbar-width: thin;
+}
+
+.workspace-page-template {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace-page-template--overview > .dashboard,
+.workspace-page-template--data > *,
+.workspace-page-template--research > *,
+.workspace-page-template--strategy > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace-page-template--overview > .dashboard {
+  flex: 1 1 auto;
+}
+
+.workspace-page-template--research {
+  overflow: auto;
+}
+
+.workspace-page-template--research > * {
+  flex: none;
+}
+
+.workspace-page-template--strategy,
+.workspace-page-template--data {
+  overflow: hidden;
+}
+
+@media (max-width: 1100px) {
+  .app > header {
+    height: auto;
+    min-height: var(--qs-size-toolbar-height, 50px);
+  }
+
+  .primary-nav {
+    padding-inline: 5px;
+  }
+
+  .primary-nav button {
+    min-height: 36px;
+    height: 36px;
+  }
+
+  .secondary-navigation {
+    padding-inline: 5px;
+  }
+
+  .secondary-navigation-list button {
+    padding-inline: 9px;
+  }
+}
+
+@media (max-width: 760px) {
+  .app > header .brand-name {
+    min-width: 0;
+  }
+
+  .secondary-navigation {
+    gap: 2px;
+  }
+
+  .secondary-navigation-list button {
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+}
