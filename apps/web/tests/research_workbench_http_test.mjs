@@ -220,10 +220,20 @@ try {
     console.error('Backtest runs API:', await fetch('http://127.0.0.1:8785/api/v1/backtest-runs', { headers }).then(response => response.text()));
     throw error;
   }
+  const replaySourceId=await dailyBacktest.getByLabel('已保存日线回测').inputValue();
   await dailyBacktest.getByRole('button',{name:'复现回测'}).click();
-  await page.getByText('复现完成，账本结果一致').waitFor();
+  try { await dailyBacktest.getByRole('status').filter({hasText:'复现完成，账本结果一致'}).waitFor({timeout:10000}); }
+  catch(error) {
+    console.error('Daily backtest replay status:',await dailyBacktest.innerText());
+    console.error('Persisted backtest runs:',await fetch('http://127.0.0.1:8785/api/v1/backtest-runs',{headers}).then(r=>r.text()));
+    throw error;
+  }
   const strategyRuns=await fetch('http://127.0.0.1:8785/api/v1/backtest-runs',{headers}).then(r=>r.json());
   assert.ok(strategyRuns.runs.length>=4);
+  const dailyReplay=strategyRuns.runs.find(item=>item.replay_of===replaySourceId);
+  assert.ok(dailyReplay,'daily backtest replay must be persisted with its original run reference');
+  const [originalDetail,replayDetail]=await Promise.all([replaySourceId,dailyReplay.id].map(id=>fetch('http://127.0.0.1:8785/api/v1/backtest-runs/'+id,{headers}).then(r=>r.json())));
+  assert.deepEqual(replayDetail.result,originalDetail.result,'persisted replay result must exactly match the original result');
   await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'数据中心'}).click();
   await page.getByText('质量 VALIDATED_SYNTHETIC · SYNTHETIC').waitFor();
   await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'验证中心'}).click();
