@@ -382,13 +382,20 @@ export interface PopoverProps {
 export function Popover({ trigger, children, label, align = 'start' }: PopoverProps) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const panelId = generatedId(useId());
   useEffect(() => {
     if (!open) return;
+    panelRef.current?.querySelector<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]')?.focus();
     const onPointerDown = (event: PointerEvent) => {
       if (root.current && !root.current.contains(event.target as Node)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -398,8 +405,8 @@ export function Popover({ trigger, children, label, align = 'start' }: PopoverPr
     };
   }, [open]);
   return <div className={styles.popoverRoot} ref={root}>
-    <button type="button" className={styles.popoverTrigger} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(value => !value)}>{trigger}</button>
-    {open && <div className={cx(styles.popoverPanel, align === 'end' && styles.popoverEnd)} role="dialog" aria-label={label}>{children}</div>}
+    <button ref={triggerRef} type="button" className={styles.popoverTrigger} aria-haspopup="dialog" aria-controls={panelId} aria-expanded={open} onClick={() => setOpen(value => !value)}>{trigger}</button>
+    {open && <div ref={panelRef} id={panelId} className={cx(styles.popoverPanel, align === 'end' && styles.popoverEnd)} role="dialog" aria-label={label}>{children}</div>}
   </div>;
 }
 
