@@ -99,7 +99,7 @@ export function DataFeedbackGallery() {
           <ErrorState title="数据读取失败" description="合成测试故障：请求暂时不可用。" onRetry={retry} />
           <LoadingState title="正在计算" description="正在准备合成回测结果。" />
         </div>
-        <div className={styles.skeletonExamples}><Skeleton variant="circle" width={36} height={36} /><Skeleton variant="text" count={3} width="70%" /><Skeleton variant="rect" width="100%" height={54} /></div>
+        <div className={styles.skeletonExamples} data-testid="gallery-skeletons"><Skeleton variant="circle" width={36} height={36} /><Skeleton variant="text" count={3} width="70%" /><Skeleton variant="rect" width="100%" height={54} /></div>
         <p className={styles.helper}>重试触发：{retryCount} 次</p>
       </section>
 
