@@ -54,7 +54,7 @@ export function RuntimeStatusPanel({
     <div className={styles.runtimePanel} data-testid="runtime-status-panel">
       <div className={styles.runtimeHeading}>
         <div><strong>运行环境</strong><small>服务连接与本地能力</small></div>
-        <Badge tone={health ? statusTone(health.status || 'online') : 'danger'} dot>{health ? health.status || 'API 在线' : 'API 离线'}</Badge>
+        <Badge tone={health ? statusTone(health.status || 'online') : error ? 'danger' : 'info'} dot>{health ? health.status || 'API 在线' : error ? 'API 离线' : 'API 检查中'}</Badge>
       </div>
       <dl className={styles.runtimeRows}>
         <RuntimeRow label="Web" value="运行中" />
