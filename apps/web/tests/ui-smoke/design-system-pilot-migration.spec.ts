@@ -36,6 +36,8 @@ test('DEMO market reuses QuoteHeader and ChartToolbar without changing chart int
   await expect.poll(() => page.locator('.subchart-host canvas').count()).toBeGreaterThanOrEqual(4);
   const chartMounts = await page.locator('.subchart-host').evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset.chartMounted));
   expect(chartMounts).toEqual(['true', 'true', 'true', 'true']);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expectNoHorizontalOverflow(page);
 });
 
 test('DEMO strategy uses the shared page header and BacktestSummary', async ({ page }) => {
@@ -50,6 +52,8 @@ test('DEMO strategy uses the shared page header and BacktestSummary', async ({ p
   await expect(summary).toContainText('累计收益');
   await expect(summary).toContainText('最大回撤');
   await expect(summary).toContainText('SYNTHETIC / DEMO');
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expectNoHorizontalOverflow(page);
 });
 
 test('API dashboard and strategy keep the same page-level header structure', async ({ page }) => {
