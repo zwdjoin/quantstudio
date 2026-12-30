@@ -19,7 +19,7 @@
 | Switch | `Switch` | switch 语义、受控/非受控状态、描述和禁用态 |
 | Badge | `Badge` | neutral/info/success/warning/danger，sm/md，dot |
 | Tag | `Tag` | 标签和可选移除动作 |
-| Tabs | `Tabs` | 受控/非受控、禁用项、方向键/Home/End 导航 |
+| Tabs / TabPanel | `Tabs` / `TabPanel` | 受控/非受控、禁用项、方向键/Home/End 导航及 tab-panel 关联 |
 | Tooltip | `Tooltip` | hover/focus 提示和描述关联 |
 | Popover | `Popover` | 点击开合、外部点击和 Escape 关闭 |
 | Dialog | `Dialog` | 原生 modal dialog、焦点管理、Escape、遮罩关闭和 footer |
@@ -56,7 +56,7 @@
 - Checkbox / Radio 使用原生 input；Switch 提供 `role=switch`、`aria-checked`、`aria-labelledby` 和可选描述。
 - Tabs 提供 tablist/tab/aria-selected，支持方向键、Home 和 End；禁用项不可激活。
 - Tooltip 关联到触发元素的 `aria-describedby`，支持 hover/focus。
-- Popover 支持 Escape 和外部点击关闭。
+- Popover 打开后将焦点移动到首个可交互控件；支持 Escape 关闭并将焦点还给触发器，外部点击关闭不抢夺外部焦点。
 - Dialog / Drawer 使用原生 `<dialog>.showModal()`，继承浏览器 modal 焦点约束和 Escape 机制；标题、描述和关闭动作有语义关联。
 - 尊重 `prefers-reduced-motion`。
 
