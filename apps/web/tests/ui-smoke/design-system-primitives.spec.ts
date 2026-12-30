@@ -136,6 +136,7 @@ test('badges, removable tags and theme tokens render consistently', async ({ pag
 test('component gallery remains usable without document-wide overflow at desktop and compact widths', async ({ page }, testInfo) => {
   for (const viewport of [{ width: 1920, height: 1080 }, { width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 760, height: 900 }]) {
     await page.setViewportSize(viewport);
+    await expect(page.getByRole('tab', { name: '概览' })).toBeVisible();
     const dimensions = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
     expect(dimensions.scroll, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.width + 1);
     await testInfo.attach(`ds02-gallery-${viewport.width}x${viewport.height}`, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
