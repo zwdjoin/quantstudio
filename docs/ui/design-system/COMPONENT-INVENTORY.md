@@ -183,7 +183,7 @@ apps/web/src/
 ## 8. 工具与文档策略
 
 - 当前没有发现 Storybook 依赖；DS-01 至 DS-02 优先用现有 Vite + Playwright 建立内部组件展示 Harness。
-- DataStatusHarness 可作为首个模式参考。
+- DS-02 的内部 Primitive Gallery 作为基础交互组件展示入口；DataStatusHarness 继续专用于 DataStatus 七态验证。
 - 当组件数量、贡献者和独立开发需求增长后，再评估 Storybook；在评估前不把它作为 Design System 开工前置条件。
 - 视觉基准继续使用 `docs/ui/references/` 三张原图，运行截图放入 `docs/ui/reviews/`，不混放。
 - 组件清单随每个 Design System PR 更新，新增组件需注明消费者和测试入口。
