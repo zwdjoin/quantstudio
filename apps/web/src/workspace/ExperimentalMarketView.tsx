@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {EvidenceCenterView} from './EvidenceCenterView';
-import {createChart, CandlestickSeries, HistogramSeries, LineSeries} from 'lightweight-charts';
+import { ChartContainer, PageHeader } from '../design-system';
+import {CandlestickSeries, HistogramSeries, LineSeries, type IChartApi} from 'lightweight-charts';
 
 type Version = {version:string; source:string; quality_status:string; pit_status:string; imported_at:string; parent:string|null; symbols:string[]};
 type Security = {symbol:string; name:string};
@@ -9,38 +10,64 @@ export type Bar = {trade_date:string; open:string; high:string; low:string; clos
 type Envelope = {scope:string; version:string; source:string; quality_status:string; pit_status:string; rows:Bar[]};
 type Request = (path:string, body?:unknown, method?:string, signal?:AbortSignal)=>Promise<any>;
 
-export function Charts({rows, theme, averages}:{rows:Bar[]; theme:string; averages:boolean}) {
-  const price=useRef<HTMLDivElement>(null), volume=useRef<HTMLDivElement>(null), turnover=useRef<HTMLDivElement>(null);
-  const [detail, setDetail]=useState<Bar|null>(null);
+export function Charts({rows,theme,averages}:{rows:Bar[];theme:string;averages:boolean}) {
+  const chartRefs=useRef<Array<IChartApi|null>>([null,null,null]);
+  const [detail,setDetail]=useState<Bar|null>(null);
+  const [readyCount,setReadyCount]=useState(0);
+  const onReady=(index:number)=>(chart:IChartApi)=>{chartRefs.current[index]=chart;setReadyCount(value=>value+1);};
+  const onDispose=(index:number)=>(chart:IChartApi)=>{if(chartRefs.current[index]===chart)chartRefs.current[index]=null;};
+  const readToken=(name:string,fallback:string)=>getComputedStyle(document.documentElement).getPropertyValue(name).trim()||fallback;
   useEffect(()=>{
-    if (!price.current || !volume.current || !turnover.current || !rows.length) return;
-    const options={autoSize:true,layout:{background:{color:theme==='light'?'#f4f7fa':'#0b1420'} as any,
-      textColor:theme==='light'?'#334c63':'#9aadc0'},grid:{vertLines:{color:'#192a3d'},horzLines:{color:'#192a3d'}}};
-    const p=createChart(price.current,options), v=createChart(volume.current,options), t=createChart(turnover.current,options);
-    const candles=p.addSeries(CandlestickSeries,{upColor:'#ef5965',downColor:'#20b58a',wickUpColor:'#ef5965',wickDownColor:'#20b58a',borderVisible:false});
-    candles.setData(rows.map(r=>({time:r.trade_date,open:+r.open,high:+r.high,low:+r.low,close:+r.close})) as any);
-    if (averages) (['ma5','ma10','ma20'] as const).forEach((key,i)=>{
-      const line=p.addSeries(LineSeries,{color:['#e9b849','#48b5f2','#bf73dc'][i],lineWidth:1,priceLineVisible:false});
-      line.setData(rows.flatMap(r=>r[key]===null?[]:[{time:r.trade_date,value:r[key]}]) as any);
+    if(readyCount<3||!rows.length||chartRefs.current.some(chart=>!chart))return;
+    const charts=chartRefs.current as IChartApi[];
+    const [price,volume,turnover]=charts;
+    const seriesByChart:any[][]=[[],[],[]];
+    const rangeHandlers:Array<((range:any)=>void)|null>=[null,null,null];
+    const closeData=rows.map(row=>({time:row.trade_date,open:Number(row.open),high:Number(row.high),low:Number(row.low),close:Number(row.close)}));
+    const up=readToken('--qs-market-up','#ed626b'),down=readToken('--qs-market-down','#32b992');
+    const candles=price.addSeries(CandlestickSeries,{upColor:up,downColor:down,wickUpColor:up,wickDownColor:down,borderVisible:false});
+    seriesByChart[0].push(candles);candles.setData(closeData as any);
+    if(averages)(['ma5','ma10','ma20'] as const).forEach((key,index)=>{
+      const line=price.addSeries(LineSeries,{color:[readToken('--qs-chart-series-2','#e0ad62'),readToken('--qs-chart-series-1','#6ea8ef'),readToken('--qs-chart-series-3','#a78bdb')][index],lineWidth:1,priceLineVisible:false});
+      seriesByChart[0].push(line);
+      line.setData(rows.flatMap(row=>row[key]===null?[]:[{time:row.trade_date,value:row[key]}]) as any);
     });
-    v.addSeries(HistogramSeries,{priceFormat:{type:'volume'}}).setData(rows.map(r=>({time:r.trade_date,value:+r.volume})) as any);
-    t.addSeries(HistogramSeries,{priceFormat:{type:'volume'}}).setData(rows.map(r=>({time:r.trade_date,value:+r.turnover})) as any);
-    const byDate=new Map(rows.map(r=>[r.trade_date,r]));
+    const volumeSeries=volume.addSeries(HistogramSeries,{priceFormat:{type:'volume'},priceLineVisible:false});
+    seriesByChart[1].push(volumeSeries);
+    volumeSeries.setData(rows.map(row=>({time:row.trade_date,value:Number(row.volume),color:Number(row.close)>=Number(row.open)?up:down})) as any);
+    const turnoverSeries=turnover.addSeries(HistogramSeries,{priceFormat:{type:'volume'},priceLineVisible:false});
+    seriesByChart[2].push(turnoverSeries);
+    turnoverSeries.setData(rows.map(row=>({time:row.trade_date,value:Number(row.turnover),color:Number(row.close)>=Number(row.open)?up:down})) as any);
     setDetail(rows[rows.length-1]);
-    p.subscribeCrosshairMove(e=>{const r=byDate.get(String(e.time)); if(r)setDetail(r)});
-    const charts=[p,v,t]; let syncing=false;
-    charts.forEach(c=>c.timeScale().fitContent());
-    charts.forEach(c=>c.timeScale().subscribeVisibleLogicalRangeChange(range=>{
-      if(!range||syncing)return; syncing=true;
-      charts.filter(other=>other!==c).forEach(other=>other.timeScale().setVisibleLogicalRange(range)); syncing=false;
-    }));
-    return ()=>charts.forEach(c=>c.remove());
-  },[rows,theme,averages]);
+    const byDate=new Map(rows.map(row=>[row.trade_date,row]));
+    const crosshairHandler=(event:any)=>{const row=byDate.get(String(event.time));if(row)setDetail(row);};
+    price.subscribeCrosshairMove(crosshairHandler);
+    charts.forEach(chart=>chart.timeScale().fitContent());
+    let syncing=false;
+    charts.forEach((chart,index)=>{
+      const handler=(range:any)=>{
+        if(!range||syncing)return;
+        syncing=true;
+        charts.filter(other=>other!==chart).forEach(other=>{try{other.timeScale().setVisibleLogicalRange(range);}catch{/* disposing */}});
+        syncing=false;
+      };
+      rangeHandlers[index]=handler;chart.timeScale().subscribeVisibleLogicalRangeChange(handler);
+    });
+    return ()=>{
+      try{price.unsubscribeCrosshairMove(crosshairHandler);}catch{/* disposing */}
+      charts.forEach((chart,index)=>{
+        try{
+          if(rangeHandlers[index])chart.timeScale().unsubscribeVisibleLogicalRangeChange(rangeHandlers[index]!);
+          seriesByChart[index].forEach(series=>chart.removeSeries(series));
+        }catch{/* ChartContainer owns chart disposal. */}
+      });
+    };
+  },[readyCount,rows,theme,averages]);
   return <div className="real-charts">
     {detail&&<p>{detail.trade_date}　开 {detail.open}　高 {detail.high}　低 {detail.low}　收 {detail.close}　量 {detail.volume}　额 {detail.turnover}</p>}
-    <div ref={price} aria-label="真实实验日 K 线" style={{height:350}}/>
-    <small>成交量 · 候选单位</small><div ref={volume} aria-label="真实实验成交量" style={{height:110}}/>
-    <small>成交额 · 候选单位</small><div ref={turnover} aria-label="真实实验成交额" style={{height:110}}/>
+    <ChartContainer ariaLabel="真实实验日 K 线" testId="local-market-price-chart" className="real-chart-frame" height={350} onReady={onReady(0)} onDispose={onDispose(0)}/>
+    <small>成交量 · 候选单位</small><ChartContainer ariaLabel="真实实验成交量" testId="local-market-volume-chart" className="real-chart-frame" height={110} onReady={onReady(1)} onDispose={onDispose(1)}/>
+    <small>成交额 · 候选单位</small><ChartContainer ariaLabel="真实实验成交额" testId="local-market-turnover-chart" className="real-chart-frame" height={110} onReady={onReady(2)} onDispose={onDispose(2)}/>
   </div>;
 }
 
@@ -98,8 +125,11 @@ export function ExperimentalMarketView({request,theme}:{request:Request;theme:st
   const toggle=()=>{const next=favorites.includes(symbol)?favorites.filter(s=>s!==symbol):[...favorites,symbol];F(next);localStorage.setItem('qs.real.favorites',JSON.stringify(next))};
   const selected=versions.find(v=>v.version===effectiveVersion);
   return <section className="experimental-market" style={{padding:20,overflow:'auto',height:'100%'}}>
-    <h2>真实行情工作台</h2><strong>LOCAL REAL DATA · NON-PIT</strong>
-    <p>实验性候选数据 · 单位和授权需独立核验 · 不支持严格 PIT、正式复权或交易</p>
+    <PageHeader
+      title="本地行情实验"
+      eyebrow="LOCAL REAL DATA · NON-PIT"
+      description="实验性候选数据 · 单位和授权需独立核验 · 不支持严格 PIT、正式复权或交易"
+    />
     <EvidenceCenterView request={request} version={effectiveVersion} symbol={symbol}
       onSelectSymbol={(s,v)=>{if(versions.some(item=>item.version===v))VersionState(v);
         Search('');OnlyFavorites(false);SymbolState(s);}}/>

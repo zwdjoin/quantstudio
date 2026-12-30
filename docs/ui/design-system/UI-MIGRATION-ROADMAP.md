@@ -1,8 +1,8 @@
 # QuantStudio Design System 迁移路线图
 
-> 状态：DS-00 至 DS-04 已合并 main；DS-05 实施中（PR #136）
+> 状态：DS-00 至 DS-05 已合并 main；DS-06 Pilot Migration 实施中（PR #137）
 > 起点：Foundation Planning 文档完成后
-> 代码基线：main `51e9ed6c1b10e926c9823bb8d943667db96a4aa0`（PR #135 / DS-04 合并）
+> 代码基线：main `0ae95499e6d7cb125602d0129ac8b6c0794ccb67`（PR #136 / DS-05 合并）
 > 目标：渐进式建立设计系统，保留已验证业务能力，避免一次性重写全站。
 
 ## 1. 执行原则
@@ -24,7 +24,7 @@
 | DS-02 | Primitive Components | Button、Input、Select、Badge、Tabs、Dialog 等 | 基础组件库、Gallery、Props/状态规范、Playwright | 已合并 PR #133，main `298e4f4`；CI 与浏览器验收通过 |
 | DS-03 | Data & Feedback | DataStatus、RuntimeStatus、Metric、FinancialValue、DataTable、Empty/Error/Loading | 数据展示组件、RuntimeStatus 展示层、Gallery、Playwright | 已合并 PR #134，main `10bed21`；合并前完整 CI 通过，合并后独立后端验收有 1 项 M21 Worker 偶发失败（与 UI 无关） |
 | DS-04 | Chart Foundation & Domain Components | ChartContainer、ChartToolbar、ChartLegend、QuoteHeader、FactorTable、BacktestSummary | 图表生命周期/主题基础设施、量化领域展示组件、独立 Gallery、Playwright | 已合并 PR #135，main `51e9ed6`；合并后 Run 475：UI Smoke 49/49、Business E2E 9/9、CI 40/40 通过 |
-| DS-05 | Global Shell & Layout Templates | 一级/二级导航、模块工作标签、Overview/Data/Research/Strategy 模板 | PR #136：统一导航注册表、模块级标签状态、页面布局模板、Playwright | 导航层级/状态模型符合已确认基线，试点页面接入模板，五种视口无阻塞布局问题 |
+| DS-05 | Global Shell & Layout Templates | 一级/二级导航、模块工作标签、Overview/Data/Research/Strategy 模板 | PR #136 已合并：统一导航注册表、模块级标签状态、页面布局模板、Playwright | 已合并 main `0ae9549`；合并前 CI 40/40 通过，合并后 CI 独立运行中 |
 | DS-06 | Pilot Migration | 工作台、行情、策略实验室 | 三个核心页面迁移 | 原型对照、真实/合成模式状态、E2E 和视觉验收通过 |
 | DS-07 | Remaining Migration | 研究、QC、数据中心、运行状态等 | 其他页面逐步迁移 | 全站一致性和回归通过 |
 
@@ -180,7 +180,7 @@ SecurityPicker、WatchlistTable、KLineWorkspace、VolumePanel、IndicatorPanel�
 
 ## 7. DS-05：全局导航、工作空间与页面布局模板
 
-### 7.0 当前实现（PR #136，验证中）
+### 7.0 已合并实现（PR #136，main `0ae9549`）
 
 - 新增 apps/web/src/workspace/navigation.tsx：一级模块/二级页面统一注册表，保留 active / planned / disabled / hidden 状态和 Singleton / Multi-instance / Reuse-by-context 打开策略。
 - 新增 PrimaryNavigation 与 SecondaryNavigation：一级导航始终左侧纵向排列；二级导航仅在右侧内容列，40px 单行高度，横向溢出只发生在自身容器。
