@@ -74,6 +74,35 @@ test('RuntimeStatusPanel remains presentational and never sends an enrollment re
   expect(sessionRequests).toBe(0);
 });
 
+test('existing RuntimeStatus keeps health retry and session enrollment behavior', async ({ page }) => {
+  await installApiFixture(page);
+  let healthRequests = 0;
+  let sessionPayload: unknown;
+  await page.route('http://127.0.0.1:8785/runtime/health', async route => {
+    healthRequests += 1;
+    if (healthRequests === 1) return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'synthetic runtime outage' }) });
+    return route.fulfill({ json: {
+      service: 'quantstudio-market', status: 'healthy', center: 'online',
+      version: 'runtime-fixture-v1', data_mode: 'synthetic',
+      local_tdx: 'unavailable', local_worker: 'unknown',
+    } });
+  });
+  await page.route('http://127.0.0.1:8785/session', async route => {
+    sessionPayload = route.request().postDataJSON();
+    await route.fulfill({ json: { authenticated: true } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: '运行状态' }).click();
+  const panel = page.getByTestId('runtime-status-panel');
+  await expect(panel).toContainText('运行状态连接失败');
+  await panel.getByRole('button', { name: '重试连接' }).click();
+  await expect(panel).toContainText('runtime-fixture-v1');
+  await panel.getByLabel('浏览器一次性配对码').fill('SYNTHETIC-SESSION-CODE');
+  await panel.getByRole('button', { name: '建立会话' }).click();
+  await expect(panel).toContainText('已建立浏览器会话');
+  expect(sessionPayload).toEqual({ enrollment_code: 'SYNTHETIC-SESSION-CODE' });
+});
+
 test('DataFreshness and Timestamp show explicit freshness and timezone behavior', async ({ page }) => {
   await expect(page.locator('[data-freshness="stale"]')).toContainText('数据过期');
   await expect(page.locator('[data-freshness="stale"] time')).toHaveAttribute('dateTime', '2026-12-30T08:00:00.000Z');
