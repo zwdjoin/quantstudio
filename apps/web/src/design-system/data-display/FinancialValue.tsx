@@ -25,11 +25,12 @@ export function FinancialValue({
   const valid = typeof value === 'number' && Number.isFinite(value);
   if (!valid) return <span {...props} className={[styles.financialValue, styles.missingValue, className].filter(Boolean).join(' ')}>{emptyLabel}</span>;
 
+  const precision = Number.isInteger(decimals) ? Math.max(0, Math.min(12, decimals as number)) : undefined;
   const options: Intl.NumberFormatOptions = {
     style: currency ? 'currency' : 'decimal',
     ...(currency ? { currency } : {}),
-    minimumFractionDigits: decimals ?? 0,
-    maximumFractionDigits: decimals ?? 6,
+    minimumFractionDigits: precision ?? 0,
+    maximumFractionDigits: precision ?? 6,
     signDisplay,
   };
   const formatted = new Intl.NumberFormat(locale, options).format(value as number);
