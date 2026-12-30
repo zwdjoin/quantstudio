@@ -159,7 +159,7 @@
 .popoverEnd { right: 0; left: auto; }
 
 .dialog { width: min(480px, calc(100vw - 32px)); max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: auto; border: 1px solid var(--qs-border-default); border-radius: var(--qs-radius-lg); background: var(--qs-bg-panel); color: var(--qs-text-primary); box-shadow: var(--qs-shadow-modal); }
-.dialog::backdrop { background: rgba(4, 10, 18, .62); backdrop-filter: blur(2px); }
+.dialog::backdrop { background: var(--qs-overlay-backdrop); backdrop-filter: blur(2px); }
 .dialog_sm { width: min(360px, calc(100vw - 32px)); }
 .dialog_lg { width: min(720px, calc(100vw - 32px)); }
 .dialogSurface { display: grid; min-height: 0; }
@@ -170,7 +170,7 @@
 .dialogFooter { display: flex; justify-content: flex-end; gap: var(--qs-space-2); padding: var(--qs-space-3) var(--qs-space-4); border-top: 1px solid var(--qs-border-subtle); }
 .drawer { width: min(440px, calc(100vw - 24px)); height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto; border-radius: var(--qs-radius-lg) 0 0 var(--qs-radius-lg); }
 .drawerLeft { margin: 0 auto 0 0; border-radius: 0 var(--qs-radius-lg) var(--qs-radius-lg) 0; }
-.drawer::backdrop { background: rgba(4, 10, 18, .48); }
+.drawer::backdrop { background: var(--qs-overlay-backdrop-soft); }
 
 @media (prefers-reduced-motion: reduce) {
   .button, .inputFrame, .selectFrame, .switch, .switchThumb, .tooltipContent { transition: none; }
