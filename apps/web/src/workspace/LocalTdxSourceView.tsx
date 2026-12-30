@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from 'react';
+import { PageHeader } from '../design-system';
 import {Bar, Charts} from './ExperimentalMarketView';
 
 type Asset={symbol:string;name:string|null;asset_type:string};
@@ -58,9 +59,11 @@ export function LocalTdxSourceView({request,theme}:{request:Request;theme:string
   }
 
   return <section className="experimental-market" style={{padding:20,overflow:'auto',minHeight:420}}>
-    <h2>本地通达信源文件</h2>
-    <strong>LOCAL REAL · NON-PIT · 原始文件只读</strong>
-    <p>按当前本地源目录直接查看候选日线。证券名称和资产类型未知；单位、复权、日历、公司行为及历史可用时间未验证。</p>
+    <PageHeader
+      title="本地通达信源文件"
+      eyebrow="LOCAL REAL · NON-PIT · 原始文件只读"
+      description="按当前本地源目录直接查看候选日线。证券名称和资产类型未知；单位、复权、日历、公司行为及历史可用时间未验证。"
+    />
     <div className="toolbar">
       <input aria-label="本地 TDX 代码搜索" placeholder="代码搜索" value={query} onChange={event=>Q(event.target.value)}/>
       <select aria-label="本地 TDX 证券代码" value={symbol} onChange={event=>S(event.target.value)}>
