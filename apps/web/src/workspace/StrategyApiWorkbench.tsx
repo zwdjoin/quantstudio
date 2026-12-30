@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { StrategyService, BacktestRun, BacktestSummary, LedgerAudit } from '../services/strategy';
 import {useWorkspaceContext} from './WorkspaceShell';
-import { BacktestSummary as BacktestSummaryView, PageHeader } from '../design-system';
+import { BacktestSummary as BacktestSummaryView, DataTable, PageHeader } from '../design-system';
 
 export function StrategyApiWorkbench({ service, version, asOf, instrumentId, onOpenQc }: { service: StrategyService; version: string; asOf: string; instrumentId?: string; onOpenQc?: (instrumentId:string,version:string,asOf:string)=>void }) {
   const workspace=useWorkspaceContext();
@@ -63,7 +63,13 @@ export function StrategyApiWorkbench({ service, version, asOf, instrumentId, onO
             {id:'drawdown',label:'区间最大回撤',value:completeEquity?maxDrawdown:null,unit:'%',decimals:2,description:completeEquity?'按逐日权益峰值计算':'未知估值，无法计算'},
           ]}/>
           <section className="equity-demo"><h3>权益曲线</h3><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points={points}/></svg></section>
-          <h3>成交记录</h3><table><thead><tr><th>日期</th><th>方向</th><th>价格</th><th>数量</th><th>手续费</th></tr></thead><tbody>{run.result.fills.map((f,i) => <tr key={i}><td>{f.fill_date}</td><td>{f.side}</td><td>{f.price}</td><td>{f.quantity}</td><td>{f.commission}</td></tr>)}</tbody></table>
+          <h3>成交记录</h3><DataTable ariaLabel="回测成交记录" data={run.result.fills} columns={[
+            {accessorKey:'fill_date',header:'日期'},
+            {accessorKey:'side',header:'方向'},
+            {accessorKey:'price',header:'价格'},
+            {accessorKey:'quantity',header:'数量'},
+            {accessorKey:'commission',header:'手续费'},
+          ]}/>
           <p>{run.result.limitations.join(' · ')}</p>
         </> : <p>尚无回测结果。编辑当前参数后可提交到现有 API 回测引擎；已保存的回测快照列在左侧历史中。</p>}</div>
       </main>
