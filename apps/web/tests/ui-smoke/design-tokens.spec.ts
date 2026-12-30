@@ -115,7 +115,7 @@ test('semantic tokens switch to light theme and persist without changing market 
   expect(contrastRatio(light.marketUp, light.panelBackground)).toBeGreaterThanOrEqual(4.5);
   expect(contrastRatio(light.marketDown, light.panelBackground)).toBeGreaterThanOrEqual(4.5);
   expect(light.marketUp).toBe('#c43c48');
-  expect(light.marketDown).toBe('#168363');
+  expect(light.marketDown).toBe('#14785d');
   expect(light.statusSuccess).not.toBe(light.marketDown);
   expect(light.statusDanger).not.toBe(light.marketUp);
   expect(light.legacyBg).toBe(light.app);
