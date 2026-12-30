@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {EvidenceCenterView} from './EvidenceCenterView';
+import { PageHeader } from '../design-system';
 import {createChart, CandlestickSeries, HistogramSeries, LineSeries} from 'lightweight-charts';
 
 type Version = {version:string; source:string; quality_status:string; pit_status:string; imported_at:string; parent:string|null; symbols:string[]};
@@ -98,8 +99,11 @@ export function ExperimentalMarketView({request,theme}:{request:Request;theme:st
   const toggle=()=>{const next=favorites.includes(symbol)?favorites.filter(s=>s!==symbol):[...favorites,symbol];F(next);localStorage.setItem('qs.real.favorites',JSON.stringify(next))};
   const selected=versions.find(v=>v.version===effectiveVersion);
   return <section className="experimental-market" style={{padding:20,overflow:'auto',height:'100%'}}>
-    <h2>真实行情工作台</h2><strong>LOCAL REAL DATA · NON-PIT</strong>
-    <p>实验性候选数据 · 单位和授权需独立核验 · 不支持严格 PIT、正式复权或交易</p>
+    <PageHeader
+      title="本地行情实验"
+      eyebrow="LOCAL REAL DATA · NON-PIT"
+      description="实验性候选数据 · 单位和授权需独立核验 · 不支持严格 PIT、正式复权或交易"
+    />
     <EvidenceCenterView request={request} version={effectiveVersion} symbol={symbol}
       onSelectSymbol={(s,v)=>{if(versions.some(item=>item.version===v))VersionState(v);
         Search('');OnlyFavorites(false);SymbolState(s);}}/>
