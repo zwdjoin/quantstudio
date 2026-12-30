@@ -7,8 +7,14 @@ import type { WatchlistService, WatchlistSnapshot } from '../services/watchlist'
 import type { FundamentalsService, FundamentalsResult } from '../services/fundamentals';
 import { DataStatus } from './DataStatus';
 import {useWorkspaceContext} from './WorkspaceShell';
+import { ChartToolbar, PageHeader, QuoteHeader } from '../design-system';
 
 const demoMarketService = createDemoMarketService();
+const numericQuoteValue = (value: string | number | null | undefined): number | null => {
+  if (value === null || value === undefined || value === '') return null;
+  const parsed = Number(String(value).replace(/,/g, '').replace(/%/g, '').trim());
+  return Number.isFinite(parsed) ? parsed : null;
+};
 type MarketSecurity = DemoSecurity | SecurityMasterRecord;
 
 function ema(values: number[], period: number) {
@@ -122,15 +128,57 @@ export function PrototypeMarketView({ security, theme, onBack, onOpenResearch, o
     }));
     return () => { charts.current.forEach(chart => chart.remove()); charts.current = []; };
   }, [rows, theme, indicator, maPeriod]);
-  const favorite = Boolean(watchlist?.items.some(item => item.instrumentId === securityId)); const lastBar = [...rows].reverse().find(row => row.close !== null);
+  const favorite = Boolean(watchlist?.items.some(item => item.instrumentId === securityId));
+  const pricedBars = rows.filter(row => row.close !== null);
+  const lastBar = pricedBars.at(-1);
+  const previousBar = pricedBars.at(-2);
+  const quoteChange = demoSecurity ? numericQuoteValue(demoSecurity.change) : lastBar && previousBar ? lastBar.close! - previousBar.close! : null;
+  const quotePercent = demoSecurity ? numericQuoteValue(demoSecurity.percent) : lastBar && previousBar && previousBar.close ? (lastBar.close! / previousBar.close! - 1) * 100 : null;
   async function runWatchlistAction(action: () => Promise<WatchlistSnapshot>) { if (watchlistBusy) return; pendingWatchlistAction.current = action; WatchlistBusy(true); WatchlistErrorMessage(''); try { const snapshot = await action(); pendingWatchlistAction.current = null; setWatchlist(snapshot); onWatchlistSnapshot(snapshot); } catch (error) { WatchlistErrorMessage(error instanceof Error ? error.message : '自选保存失败'); } finally { WatchlistBusy(false); } }
   async function toggleFavorite() { if (!watchlist) return; await runWatchlistAction(() => favorite ? watchlistService.remove(securityId, watchlist.group) : watchlistService.add(securityId, watchlist.group)); }
   async function retryWatchlist() { if (pendingWatchlistAction.current) await runWatchlistAction(pendingWatchlistAction.current); else WatchlistRetry(value => value + 1); }
   async function addToResearch() { if (!demoSecurity) return; setPool(await mockPrototypeAdapter.addToResearchPool([securityId])); }
   const poolSecurities = pool.map(id => securities.find(item => item.id === id)).filter((item): item is DemoSecurity => Boolean(item));
   return <section className="prototype-market" data-watchlist-ready={watchlistReady}>
-    <div className="market-toolbar-row"><header className="prototype-market-head"><button onClick={onBack}>← 工作台</button><div><h2>{security.code}　{security.name}</h2><small>{marketMode === 'api' ? 'PFRT API · SYNTHETIC / DEMO · 非生产行情' : `${security.market} · SYNTHETIC / DEMO · 非真实行情`}</small></div>{demoSecurity ? <strong className={demoSecurity.percent.startsWith('-') ? 'down' : 'up'}>{demoSecurity.price}　{demoSecurity.change}　{demoSecurity.percent}</strong> : <strong>{lastBar?.close ?? '—'} · {lastBar?.time || '尚无历史数据'}</strong>}<button disabled={!watchlistReady || watchlistBusy || Boolean(watchlistError)} onClick={() => void toggleFavorite()}>{!watchlistReady ? '读取自选…' : watchlistBusy ? '保存中…' : favorite ? '★ 已加入自选' : '☆ 加入自选'}</button></header>
-    <div className="market-controls"><label>起始日期<input aria-label="行情起始日期" type="date" value={rangeStart} max={rangeEnd} onChange={event => setRangeStart(event.target.value)}/></label><label>结束日期<input aria-label="行情结束日期" type="date" value={rangeEnd} min={rangeStart} onChange={event => setRangeEnd(event.target.value)}/></label><div>{['分时', '日K', '周K', '月K'].map(value => <button className={period === value ? 'active' : ''} key={value} disabled={value === '分时'} title={value === '分时' ? '后端未提供分钟线' : marketMode === 'api' && value !== '日K' ? '从所选版本 1d 日线聚合；不是独立周期数据源' : undefined} onClick={() => setPeriod(value)}>{value}</button>)}</div><label>MA 周期<input aria-label="MA 周期" type="number" min="2" max="60" value={maPeriod} onChange={event => setMaPeriod(Math.max(2, Math.min(60, Number(event.target.value) || 5)))}/></label><label>技术指标 <select aria-label={marketMode === 'api' ? 'API 图表指标' : 'Demo 图表指标'} value={indicator} onChange={event => setIndicator(event.target.value)}><option>MACD</option><option>RSI</option><option>MA</option><option>EMA</option><option>无</option></select></label>{marketMode === 'api' && <label>复权<select aria-label="行情复权口径" value={priceView} onChange={event => PriceView(event.target.value as 'raw' | 'adjusted')}><option value="raw">原始</option><option value="adjusted">研究复权</option></select></label>}<span>{busy ? '行情加载中…' : marketError ? '行情请求失败' : `${rows.length} 根${marketMode === 'api' ? ' API ' : ' DEMO '}${period} K 线`}</span>{marketData?.warnings.map((warning, index) => <small key={index} role="status" className="market-quality-warning">{warning}</small>)}</div></div>
+    <div className="market-toolbar-row">
+      <PageHeader
+        title="行情分析"
+        description={marketMode === 'api' ? 'API · 版本化合成验证行情 · 不代表生产行情' : 'SYNTHETIC / DEMO · 非真实行情'}
+        actions={<><button onClick={onBack}>返回工作台</button><button disabled={!watchlistReady || watchlistBusy || Boolean(watchlistError)} onClick={() => void toggleFavorite()}>{!watchlistReady ? '读取自选…' : watchlistBusy ? '保存中…' : favorite ? '★ 已加入自选' : '☆ 加入自选'}</button></>}
+      />
+      <QuoteHeader
+        symbol={security.code}
+        name={security.name}
+        market={demoSecurity?.market}
+        exchange={apiSecurity?.exchange}
+        price={demoSecurity ? numericQuoteValue(demoSecurity.price) : lastBar?.close ?? null}
+        change={quoteChange}
+        changePercent={quotePercent}
+        source={marketData?.source || (marketMode === 'api' ? 'PFRT API · 合成验证' : 'SYNTHETIC / DEMO')}
+        updatedAt={marketData?.receivedAt || marketAsOf || undefined}
+      />
+      <div className="market-controls">
+        <label>起始日期<input aria-label="行情起始日期" type="date" value={rangeStart} max={rangeEnd} onChange={event => setRangeStart(event.target.value)}/></label>
+        <label>结束日期<input aria-label="行情结束日期" type="date" value={rangeEnd} min={rangeStart} onChange={event => setRangeEnd(event.target.value)}/></label>
+        <ChartToolbar
+          className="market-chart-toolbar"
+          ariaLabel="行情图表工具栏"
+          periods={[
+            {value:'分时',label:'分时',disabled:true,title:'后端未提供分钟线'},
+            {value:'日K',label:'日K'},
+            {value:'周K',label:'周K',title:marketMode === 'api' ? '从所选版本 1d 日线聚合；不是独立周期数据源' : undefined},
+            {value:'月K',label:'月K',title:marketMode === 'api' ? '从所选版本 1d 日线聚合；不是独立周期数据源' : undefined},
+          ]}
+          period={period}
+          onPeriodChange={setPeriod}
+          indicators={[{value:'MACD',label:'MACD'},{value:'RSI',label:'RSI'},{value:'MA',label:'MA'},{value:'EMA',label:'EMA'},{value:'无',label:'无'}]}
+          indicator={indicator}
+          indicatorLabel={marketMode === 'api' ? 'API 图表指标' : 'Demo 图表指标'}
+          onIndicatorChange={setIndicator}
+          actions={<><label>MA 周期<input aria-label="MA 周期" type="number" min="2" max="60" value={maPeriod} onChange={event => setMaPeriod(Math.max(2, Math.min(60, Number(event.target.value) || 5)))}/></label>{marketMode === 'api' && <label>复权<select aria-label="行情复权口径" value={priceView} onChange={event => PriceView(event.target.value as 'raw' | 'adjusted')}><option value="raw">原始</option><option value="adjusted">研究复权</option></select></label>}<span>{busy ? '行情加载中…' : marketError ? '行情请求失败' : `${rows.length} 根${marketMode === 'api' ? ' API ' : ' DEMO '}${period} K 线`}</span>{marketData?.warnings.map((warning, index) => <small key={index} role="status" className="market-quality-warning">{warning}</small>)}</>}
+        />
+      </div>
+    </div>
     <div className="prototype-market-layout">
       <aside className="prototype-market-list"><header><b>自选证券（{watchlist?.items.length || 0}）</b><small>{watchlist?.source || (marketMode === 'api' ? 'API' : 'SYNTHETIC / DEMO')}</small></header>{!watchlistReady ? <DataStatus state="loading" title="正在读取自选" source={marketMode === 'api' ? 'Preferences API' : 'DEMO Adapter'} version={watchlist?.masterVersion}/> : watchlistError ? <DataStatus state="error" title="自选读取或保存失败" description={watchlistError} source={marketMode === 'api' ? 'Preferences API' : 'DEMO Adapter'} actionLabel="重试" onAction={() => void retryWatchlist()}/> : (watchlist?.items || []).map(item => { const demo = securities.find(security => security.id === item.instrumentId); return <button key={item.instrumentId} className={item.instrumentId === securityId ? 'selected' : ''} onClick={() => marketMode === 'api' ? onSelectMasterSecurity(item, item.masterVersion, marketAsOf || new Date().toISOString(), watchlist?.receivedAt || new Date().toISOString()) : demo && onSelectSecurity(demo)}><b>{item.code}</b><span>{item.name}</span><strong>{demo?.percent || item.status}</strong></button>; })}</aside>
       <div className="prototype-market-chart">{marketError ? <DataStatus state="error" title="行情 API 加载失败" description={marketError} source={marketMode === 'api' ? 'PFRT /api/v1/bars' : 'DEMO Adapter'} version={marketVersion || 'DEMO-2026.12'} actionLabel="重试" onAction={() => Retry(value => value + 1)}/> : busy ? <DataStatus state="loading" title="正在加载历史行情" source={marketMode === 'api' ? 'PFRT /api/v1/bars' : 'DEMO Adapter'} version={marketVersion || 'DEMO-2026.12'}/> : rows.length === 0 ? <DataStatus state="empty" title="所选范围没有行情记录" description="没有生成占位 K 线。" source={marketData?.source || '未知'} version={marketData?.version || marketVersion}/> : <><div className="market-subchart price-subchart"><header><b>{security.code} · {period} K 线　<span className="market-ma-legend">MA{maPeriod}　MA10　MA20　MA60</span></b><span>{lastBar?.close ?? '—'}　{lastBar?.time || ''}</span></header><div className="subchart-host" ref={priceHost} aria-label={`${marketMode === 'api' ? 'API' : 'DEMO'} K线主图与 MA${maPeriod} MA10 MA20 MA60 均线`}/></div><div className="market-subchart volume-subchart"><header><b>成交量 · 股</b><span>{marketData?.source} · {marketData?.version}</span></header><div className="subchart-host" ref={volumeHost} aria-label="成交量图"/></div><div className="market-subchart indicator-subchart"><header><b>{indicator} 技术指标</b><span>{indicator === 'MACD' ? '12 / 26 / 9' : indicator === 'RSI' ? '周期 14 · 阈值 30 / 70' : `周期 ${indicator === 'MA' ? maPeriod : 5}`}</span></header><div className="subchart-host" ref={indicatorHost} aria-label={`${marketMode === 'api' ? 'API' : 'DEMO'} ${indicator} 独立指标图`}/></div><div className="market-subchart rsi-subchart"><header><b>RSI(14)</b><span>30 / 70</span></header><div className="subchart-host" ref={rsiHost} aria-label="RSI 同步子图"/></div></>}</div>
