@@ -87,7 +87,8 @@ try {
   assert.deepEqual(preferences.workspace.groups['我的自选'], ['INS_SYN_00001'], 'Dashboard add must persist via Preferences workspace groups');
   await apiResult.waitFor();
   await apiResult.getByRole('button', { name: '查看行情' }).click();
-  await page.getByRole('heading', { level: 1, name: /600519.*贵州茅台/ }).waitFor();
+  await page.getByRole('heading', { level: 2, name: '贵州茅台' }).waitFor();
+  await page.getByTestId('quote-header').getByText(/600519/).waitFor();
   await page.getByText('INS_SYN_00001', { exact: true }).waitFor();
   await page.getByText(version, { exact: true }).waitFor();
   assert.equal(await shell.getAttribute('data-instrument-id'),'INS_SYN_00001');assert.equal(await shell.getAttribute('data-market'),'XSHG');assert.equal(await shell.getAttribute('data-data-version'),version);assert.equal(await shell.getAttribute('data-as-of'),'2025-01-01T07:00:00Z');
