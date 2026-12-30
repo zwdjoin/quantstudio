@@ -12,6 +12,7 @@ export interface QuoteHeaderProps extends HTMLAttributes<HTMLElement> {
   changePercent?: number | null;
   currency?: string;
   unit?: string;
+  decimals?: number;
   source?: string;
   updatedAt?: string;
   freshness?: FreshnessState;
@@ -27,6 +28,7 @@ export function QuoteHeader({
   changePercent,
   currency,
   unit,
+  decimals,
   source,
   updatedAt,
   freshness,
@@ -40,7 +42,7 @@ export function QuoteHeader({
         <span>{symbol}{exchange ? ` · ${exchange}` : ''}{market ? ` · ${market}` : ''}</span>
       </div>
       <div className={styles.quotePrice}>
-        <FinancialValue value={price} currency={currency} unit={unit} decimals={2} />
+        <FinancialValue value={price} currency={currency} unit={unit} decimals={decimals} />
         {(change !== undefined || changePercent !== undefined) && <PriceChange value={change} percent={changePercent} />}
       </div>
       {(freshness || source || updatedAt) && (
