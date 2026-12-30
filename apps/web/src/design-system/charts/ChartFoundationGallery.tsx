@@ -38,11 +38,14 @@ export function ChartFoundationGallery() {
 
   const onReady = useCallback((chart: IChartApi) => {
     setMountCount(value => value + 1);
+    const tokens = getComputedStyle(document.documentElement);
+    const upColor = tokens.getPropertyValue('--qs-chart-volume-up').trim() || '#ed626b';
+    const downColor = tokens.getPropertyValue('--qs-chart-volume-down').trim() || '#32b992';
     const series = chart.addSeries(CandlestickSeries, {
-      upColor: 'var(--qs-chart-volume-up)',
-      downColor: 'var(--qs-chart-volume-down)',
-      wickUpColor: 'var(--qs-chart-volume-up)',
-      wickDownColor: 'var(--qs-chart-volume-down)',
+      upColor,
+      downColor,
+      wickUpColor: upColor,
+      wickDownColor: downColor,
       borderVisible: false,
     });
     series.setData(bars);
