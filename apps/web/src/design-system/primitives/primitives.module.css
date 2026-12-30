@@ -163,11 +163,11 @@
 .dialog_sm { width: min(360px, calc(100vw - 32px)); }
 .dialog_lg { width: min(720px, calc(100vw - 32px)); }
 .dialogSurface { display: grid; min-height: 0; }
-.dialogHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--qs-space-3); padding: var(--qs-space-4); border-bottom: 1px solid var(--qs-border-subtle); }
+.dialogHeader { height: auto; min-height: 0; background: transparent; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--qs-space-3); padding: var(--qs-space-4); border-bottom: 1px solid var(--qs-border-subtle); }
 .dialogHeader h2 { margin: 0; color: var(--qs-text-primary); font-size: var(--qs-font-size-lg); font-weight: var(--qs-font-weight-semibold); }
 .dialogHeader p { margin: var(--qs-space-1) 0 0; color: var(--qs-text-muted); font-size: var(--qs-font-size-xs); }
 .dialogBody { padding: var(--qs-space-4); overflow: auto; }
-.dialogFooter { display: flex; justify-content: flex-end; gap: var(--qs-space-2); padding: var(--qs-space-3) var(--qs-space-4); border-top: 1px solid var(--qs-border-subtle); }
+.dialogFooter { height: auto; min-height: 0; background: transparent; display: flex; justify-content: flex-end; gap: var(--qs-space-2); padding: var(--qs-space-3) var(--qs-space-4); border-top: 1px solid var(--qs-border-subtle); }
 .drawer { width: min(440px, calc(100vw - 24px)); height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto; border-radius: var(--qs-radius-lg) 0 0 var(--qs-radius-lg); }
 .drawerLeft { margin: 0 auto 0 0; border-radius: 0 var(--qs-radius-lg) var(--qs-radius-lg) 0; }
 .drawer::backdrop { background: var(--qs-overlay-backdrop-soft); }
