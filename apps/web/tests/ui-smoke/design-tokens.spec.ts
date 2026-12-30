@@ -61,6 +61,7 @@ test('semantic tokens switch to light theme and persist without changing market 
   await page.getByRole('button', { name: '切换主题' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
+  await page.setViewportSize({ width: 1440, height: 900 });
   await testInfo.attach('tokens-light-1440x900', { body: await page.screenshot(), contentType: 'image/png' });
   await page.setViewportSize({ width: 1024, height: 768 });
   await testInfo.attach('tokens-light-1024x768', { body: await page.screenshot(), contentType: 'image/png' });
