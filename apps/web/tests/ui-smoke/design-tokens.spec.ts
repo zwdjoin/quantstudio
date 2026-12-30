@@ -1,5 +1,16 @@
 import { test, expect, installApiFixture } from './fixtures';
 
+function contrastRatio(foreground: string, background: string) {
+  const luminance = (hex: string) => {
+    const rgb = [0, 2, 4].map(index => parseInt(hex.replace('#', '').slice(index, index + 2), 16) / 255);
+    const linear = rgb.map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  };
+  const a = luminance(foreground);
+  const b = luminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
 test.beforeEach(async ({ page }) => {
   await installApiFixture(page);
   await page.goto('/');
@@ -22,6 +33,9 @@ test('semantic design tokens expose a stable dark-theme contract', async ({ page
       app: read('--qs-bg-app'),
       panel: read('--qs-bg-panel'),
       primaryText: read('--qs-text-primary'),
+      secondaryText: read('--qs-text-secondary'),
+      mutedText: read('--qs-text-muted'),
+      panelBackground: read('--qs-bg-panel'),
       accent: read('--qs-accent-primary'),
       marketUp: read('--qs-market-up'),
       marketDown: read('--qs-market-down'),
@@ -43,6 +57,9 @@ test('semantic design tokens expose a stable dark-theme contract', async ({ page
   expect(tokens.app).toBe('#080f19');
   expect(tokens.panel).toBe('#0c1420');
   expect(tokens.primaryText).toBe('#c4d0dd');
+  expect(contrastRatio(tokens.primaryText, tokens.panelBackground)).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatio(tokens.secondaryText, tokens.panelBackground)).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatio(tokens.mutedText, tokens.panelBackground)).toBeGreaterThanOrEqual(4.5);
   expect(tokens.accent).toBe('#6ea8ef');
   expect(tokens.marketUp).toBe('#ed626b');
   expect(tokens.marketDown).toBe('#32b992');
@@ -75,6 +92,9 @@ test('semantic tokens switch to light theme and persist without changing market 
       colorScheme: root.colorScheme,
       app: read('--qs-bg-app'),
       primaryText: read('--qs-text-primary'),
+      secondaryText: read('--qs-text-secondary'),
+      mutedText: read('--qs-text-muted'),
+      panelBackground: read('--qs-bg-panel'),
       marketUp: read('--qs-market-up'),
       marketDown: read('--qs-market-down'),
       statusSuccess: read('--qs-status-success'),
@@ -88,6 +108,12 @@ test('semantic tokens switch to light theme and persist without changing market 
   expect(light.colorScheme).toBe('light');
   expect(light.app).toBe('#e8eef4');
   expect(light.primaryText).toBe('#263a4d');
+  expect(light.marketDown).toBe('#14785d');
+  expect(contrastRatio(light.primaryText, light.panelBackground)).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatio(light.secondaryText, light.panelBackground)).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatio(light.mutedText, light.panelBackground)).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatio(light.marketUp, light.panelBackground)).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatio(light.marketDown, light.panelBackground)).toBeGreaterThanOrEqual(4.5);
   expect(light.marketUp).toBe('#c43c48');
   expect(light.marketDown).toBe('#168363');
   expect(light.statusSuccess).not.toBe(light.marketDown);
