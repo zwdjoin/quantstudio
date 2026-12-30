@@ -2,6 +2,20 @@ import { test, expect, installApiFixture, expectNoHorizontalOverflow } from './f
 
 test('DEMO dashboard uses the shared page header and keeps its market summary usable', async ({ page }, testInfo) => {
   await page.goto('/');
+  const primaryLabels = page.locator('.primary-nav-list .primary-nav-label');
+  const expectedPrimaryLabels = ['工作台', '行情', '研究中心', '策略实验室', '验证中心', '资产中心', '数据中心', '研究知识库', '系统管理'];
+
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    await expect(primaryLabels).toHaveText(expectedPrimaryLabels);
+    for (let index = 0; index < expectedPrimaryLabels.length; index += 1) {
+      const label = primaryLabels.nth(index);
+      await expect(label).toBeVisible();
+      const bounds = await label.boundingBox();
+      expect(bounds?.width ?? 0, `primary navigation label width: ${expectedPrimaryLabels[index]}`).toBeGreaterThan(20);
+    }
+  }
+
   await page.getByTestId('nav-dashboard').click();
   await expect(page.getByTestId('page-header')).toContainText('市场总览');
   await expect(page.getByRole('navigation', { name: '工作台页面' })).toBeVisible();
@@ -14,7 +28,7 @@ test('DEMO dashboard uses the shared page header and keeps its market summary us
   }
 });
 
-test('DEMO market reuses QuoteHeader and ChartToolbar without changing chart interactions', async ({ page }) => {
+test('DEMO market reuses QuoteHeader and ChartToolbar without changing chart interactions', async ({ page }, testInfo) => {
   await page.goto('/');
   await page.getByRole('textbox', { name: 'Dashboard 证券搜索' }).fill('600519');
   await page.getByRole('option').getByText('贵州茅台').click();
@@ -36,11 +50,13 @@ test('DEMO market reuses QuoteHeader and ChartToolbar without changing chart int
   await expect.poll(() => page.locator('.subchart-host canvas').count()).toBeGreaterThanOrEqual(4);
   const chartMounts = await page.locator('.subchart-host').evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset.chartMounted));
   expect(chartMounts).toEqual(['true', 'true', 'true', 'true']);
+  await testInfo.attach('ds06-market-1440x900', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
   await page.setViewportSize({ width: 1024, height: 768 });
   await expectNoHorizontalOverflow(page);
+  await testInfo.attach('ds06-market-1024x768', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
 });
 
-test('DEMO strategy uses the shared page header and BacktestSummary', async ({ page }) => {
+test('DEMO strategy uses the shared page header and BacktestSummary', async ({ page }, testInfo) => {
   await page.goto('/');
   await page.getByTestId('nav-strategy').click();
   await expect(page.getByTestId('page-header')).toContainText('策略实验室');
@@ -52,8 +68,10 @@ test('DEMO strategy uses the shared page header and BacktestSummary', async ({ p
   await expect(summary).toContainText('累计收益');
   await expect(summary).toContainText('最大回撤');
   await expect(summary).toContainText('SYNTHETIC / DEMO');
+  await testInfo.attach('ds06-strategy-1440x900', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
   await page.setViewportSize({ width: 1024, height: 768 });
   await expectNoHorizontalOverflow(page);
+  await testInfo.attach('ds06-strategy-1024x768', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
 });
 
 test('API dashboard and strategy keep the same page-level header structure', async ({ page }) => {
