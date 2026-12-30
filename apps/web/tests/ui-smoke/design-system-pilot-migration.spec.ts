@@ -68,7 +68,7 @@ test('DEMO market reuses QuoteHeader and ChartToolbar without changing chart int
     const pageHeaderBounds = await page.getByTestId('page-header').boundingBox();
     const quoteHeaderBounds = await quote.boundingBox();
     expect(pageHeaderBounds?.width ?? 0, `market page header remains readable at ${viewport.width}px`).toBeGreaterThan(200);
-    expect(quoteHeaderBounds?.width ?? 0, `market quote header retains its three-column content at ${viewport.width}px`).toBeGreaterThan(400);
+    expect(quoteHeaderBounds?.width ?? 0, `market quote header retains its three-column content at ${viewport.width}px`).toBeGreaterThan(480);
     await testInfo.attach(`ds06-market-${viewport.width}x${viewport.height}`, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
   }
 });
