@@ -136,13 +136,14 @@
 
 ## 10. 阶段范围
 
-本阶段交付设计规范和路线图，不修改业务代码。下一阶段 DS-01 才开始 Token 基础设施与样式边界治理。后续 PR 按 [UI-MIGRATION-ROADMAP.md](./UI-MIGRATION-ROADMAP.md) 独立交付。
+DS-00 已交付设计规范、组件盘点、导航布局基线和迁移路线图。DS-01 正在新增语义 Token 基础设施、深浅主题映射、旧变量兼容层及浏览器专项测试；本阶段不迁移业务页面、不批量重写旧 CSS。旧样式的硬编码迁移顺序见 [TOKEN-MIGRATION-INVENTORY.md](./TOKEN-MIGRATION-INVENTORY.md)。后续 PR 按 [UI-MIGRATION-ROADMAP.md](./UI-MIGRATION-ROADMAP.md) 独立交付。
 
 ## 11. 相关现有资料
 
 - [UI/UX 研发规范](../../engineering/UI_UX_DESIGN_GUIDELINES.md)
 - [高保真视觉参考索引](../references/README.md)
 - [已确认的全局导航与布局基线](./NAVIGATION-LAYOUT-BASELINE.md)
+- [Token Migration Inventory](./TOKEN-MIGRATION-INVENTORY.md)
 - [UI 第一轮修复报告](../../quality/UI-ROUND1-REPAIR.md)
 - [WorkspaceShell](../../../apps/web/src/workspace/WorkspaceShell.tsx)
 - [页面布局配置](../../../apps/web/src/workspace/layouts.ts)
