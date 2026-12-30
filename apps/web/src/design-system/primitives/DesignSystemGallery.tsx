@@ -99,7 +99,8 @@ export function DesignSystemGallery() {
     <section className={styles.section} aria-labelledby="floating-title">
       <div className={styles.sectionHeading}><div><h2 id="floating-title">浮层 Tooltip / Popover</h2><p>悬停与键盘焦点提示、点击展开及 Escape / 外部点击关闭。</p></div></div>
       <div className={styles.row}>
-        <Tooltip content="该数据为合成验证样本，不代表真实行情。"><Button data-testid="tooltip-trigger" variant="secondary">悬停查看提示</Button></Tooltip>
+        <Tooltip content="该数据为合成验证样本，不代表真实行情。"><Button data-testid="tooltip-trigger" aria-describedby="existing-tooltip-description" variant="secondary">悬停查看提示</Button></Tooltip>
+        <span id="existing-tooltip-description" className={styles.helper}>按钮的原有说明</span>
         <Popover label="快速筛选" trigger="快速筛选">
           <strong>筛选条件</strong>
           <Checkbox label="仅显示有效证券" defaultChecked />
