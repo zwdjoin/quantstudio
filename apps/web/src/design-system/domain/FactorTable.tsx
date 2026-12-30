@@ -6,7 +6,9 @@ export interface FactorRow {
   factor: string;
   value: number | null;
   unit?: string;
+  valueDecimals?: number;
   weight?: number | null;
+  weightDecimals?: number;
   weightUnit?: string;
   description?: string;
 }
@@ -18,7 +20,7 @@ const columns: ColumnDef<FactorRow, unknown>[] = [
     header: '因子值',
     cell: info => {
       const row = info.row.original;
-      return <FinancialValue value={row.value} unit={row.unit} decimals={4} />;
+      return <FinancialValue value={row.value} unit={row.unit} decimals={row.valueDecimals} />;
     },
   },
   {
@@ -26,7 +28,7 @@ const columns: ColumnDef<FactorRow, unknown>[] = [
     header: '权重',
     cell: info => {
       const row = info.row.original;
-      return <FinancialValue value={row.weight} unit={row.weightUnit} decimals={4} />;
+      return <FinancialValue value={row.weight} unit={row.weightUnit} decimals={row.weightDecimals} />;
     },
   },
   { accessorKey: 'description', header: '说明', enableSorting: false },
