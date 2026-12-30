@@ -91,6 +91,19 @@
   border-radius: var(--qs-radius-md);
   background: var(--qs-bg-panel);
 }
+.prototype-market .market-chart-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.prototype-market .market-chart-frame > .subchart-host {
+  min-height: 0;
+  flex: 1 1 auto;
+}
 .prototype-market .market-controls > label {
   display: inline-flex;
   align-items: center;
