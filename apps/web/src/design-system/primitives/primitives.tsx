@@ -367,9 +367,13 @@ export interface TooltipProps {
 }
 export function Tooltip({ content, children, placement = 'top' }: TooltipProps) {
   const tooltipId = generatedId(useId());
+  const childDescription = React.isValidElement(children)
+    ? (children.props as { 'aria-describedby'?: string })['aria-describedby']
+    : undefined;
+  const describedBy = [childDescription, tooltipId].filter(Boolean).join(' ');
   const target = React.isValidElement(children)
-    ? React.cloneElement(children as React.ReactElement<{ 'aria-describedby'?: string }>, { 'aria-describedby': tooltipId })
-    : <span tabIndex={0} aria-describedby={tooltipId}>{children}</span>;
+    ? React.cloneElement(children as React.ReactElement<{ 'aria-describedby'?: string }>, { 'aria-describedby': describedBy })
+    : <span tabIndex={0} aria-describedby={describedBy}>{children}</span>;
   return <span className={cx(styles.tooltip, styles[`tooltip_${placement}`])}>
     <span className={styles.tooltipTarget}>{target}</span>
     <span className={styles.tooltipContent} role="tooltip" id={tooltipId}>{content}</span>
