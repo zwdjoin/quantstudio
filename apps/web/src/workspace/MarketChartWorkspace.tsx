@@ -3,14 +3,14 @@ import { CandlestickSeries, HistogramSeries, LineSeries, type IChartApi, type Ti
 import { ChartContainer } from '../design-system';
 import type { MarketBar, MarketDataResult } from '../services/market';
 
-type Props = { rows: MarketBar[]; indicator: string; maPeriod: number; marketMode: 'demo'|'api'; theme: string; securityCode: string; marketData: MarketDataResult|null; lastBar?: MarketBar };
+type Props = { rows: MarketBar[]; indicator: string; maPeriod: number; period: string; marketMode: 'demo'|'api'; theme: string; securityCode: string; marketData: MarketDataResult|null; lastBar?: MarketBar };
 
 function ema(values:number[],period:number){if(!values.length)return[];const factor=2/(period+1);let current=values[0];return values.map((value,index)=>{current=index?value*factor+current*(1-factor):value;return current;});}
 function sma(values:number[],period:number){return values.map((_,index)=>index+1<period?null:values.slice(index+1-period,index+1).reduce((sum,value)=>sum+value,0)/period);}
 function rsi(values:number[],period=14){return values.map((_,index)=>{if(index<period)return null;let gain=0,loss=0;for(let i=index-period+1;i<=index;i++){const delta=values[i]-values[i-1];if(delta>0)gain+=delta;else loss-=delta;}return loss===0?100:100-100/(1+gain/loss);});}
 function token(name:string,fallback:string){return getComputedStyle(document.documentElement).getPropertyValue(name).trim()||fallback;}
 
-export function MarketChartWorkspace({rows,indicator,maPeriod,marketMode,theme,securityCode,marketData,lastBar}:Props){
+export function MarketChartWorkspace({rows,indicator,maPeriod,period,marketMode,theme,securityCode,marketData,lastBar}:Props){
   const charts=useRef<Array<IChartApi|null>>([null,null,null,null]);
   const hosts=useRef<Array<HTMLDivElement|null>>([null,null,null,null]);
   const [readyCount,setReadyCount]=useState(0);
@@ -130,7 +130,7 @@ export function MarketChartWorkspace({rows,indicator,maPeriod,marketMode,theme,s
 
   return <>
     <div className="market-subchart price-subchart">
-      <header><b>{securityCode} · K 线　<span className="market-ma-legend">MA{maPeriod}　MA10　MA20　MA60</span></b><span>{lastBar?.close??'—'}　{lastBar?.time||''}</span></header>
+      <header><b>{securityCode} · {period} K 线　<span className="market-ma-legend">MA{maPeriod}　MA10　MA20　MA60</span></b><span>{lastBar?.close??'—'}　{lastBar?.time||''}</span></header>
       <ChartContainer ariaLabel={`${marketMode==='api'?'API':'DEMO'} K线主图与 MA${maPeriod} MA10 MA20 MA60 均线`} testId="market-price-chart" hostClassName="subchart-host" className="market-chart-frame" height="100%" onReady={onReady(0)} onDispose={onDispose(0)} onHostReady={onHostReady(0)}/>
     </div>
     <div className="market-subchart volume-subchart">
