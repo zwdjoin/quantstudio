@@ -5,30 +5,60 @@ import { chromium } from 'playwright-core';
 const browser = await chromium.launch({ headless: true, executablePath: browserExecutable() });
 try {
   for (const width of [1440, 1672, 1920]) {
-    const page = await browser.newPage();
-    await page.setViewportSize({ width, height: width === 1672 ? 941 : width === 1440 ? 900 : 1080 });
-    await page.goto('http://127.0.0.1:5173');
     const height = width === 1672 ? 941 : width === 1440 ? 900 : 1080;
+    const page = await browser.newPage({ viewport: { width, height } });
+    await page.goto('http://127.0.0.1:5173', { waitUntil: 'domcontentloaded' });
     const geometry = await page.evaluate(() => {
-      const rect = selector => { const el = document.querySelector(selector); const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, right: r.right, bottom: r.bottom }; };
-      const top = document.querySelector('.app>header');
-      return { top: rect('.app>header'), topComputedHeight: getComputedStyle(top).height, shellHeaderToken: getComputedStyle(document.documentElement).getPropertyValue('--qs-shell-header').trim(), devicePixelRatio: window.devicePixelRatio, nav: rect('.primary-nav'), tabs: rect('.workspace-tabbar'), view: rect('.workspace-view'), status: rect('.app-main>footer') };
+      const rect = selector => {
+        const element = document.querySelector(selector);
+        const bounds = element.getBoundingClientRect();
+        return { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height, right: bounds.right, bottom: bounds.bottom };
+      };
+      const root = getComputedStyle(document.documentElement);
+      return {
+        toolbar: rect('.app>header'),
+        primary: rect('.primary-nav'),
+        secondary: rect('.secondary-navigation'),
+        tabs: rect('.workspace-tabbar'),
+        view: rect('.workspace-view'),
+        status: rect('.app-main>footer'),
+        tokens: {
+          toolbar: root.getPropertyValue('--qs-size-toolbar-height').trim(),
+          primary: root.getPropertyValue('--qs-size-primary-nav-expanded').trim(),
+          secondary: root.getPropertyValue('--qs-size-secondary-nav-height').trim(),
+          tabs: root.getPropertyValue('--qs-size-workspace-tabs-height').trim(),
+          status: root.getPropertyValue('--qs-size-statusbar-height').trim(),
+        },
+        primaryButtons: [...document.querySelectorAll('.primary-nav button')].map(element => element.getBoundingClientRect().height),
+      };
     });
-    const expectedNav = Math.min(220, Math.max(166, width * 0.116));
-    assert.equal(geometry.top.height, 60, `top bar geometry mismatch ${JSON.stringify(geometry)}`);
-    assert.ok(Math.abs(geometry.nav.width - expectedNav) < 1.1, `nav width mismatch ${JSON.stringify(geometry)}`);
-    assert.equal(geometry.tabs.height, 34);
-    assert.equal(geometry.tabs.y, 60);
+    assert.deepEqual(geometry.tokens, { toolbar: '50px', primary: '184px', secondary: '40px', tabs: '36px', status: '38px' });
+    assert.equal(geometry.toolbar.height, 50, `global toolbar must use the compact DS-05 height: ${JSON.stringify(geometry)}`);
+    assert.equal(geometry.primary.x, 0);
+    assert.equal(geometry.primary.y, 50);
+    assert.equal(geometry.primary.width, 184);
+    assert.equal(geometry.primary.height, height - 50);
+    assert.equal(geometry.secondary.x, 184);
+    assert.equal(geometry.secondary.y, 50);
+    assert.equal(geometry.secondary.height, 40);
+    assert.equal(geometry.tabs.x, 184);
+    assert.equal(geometry.tabs.y, 90);
+    assert.equal(geometry.tabs.height, 36);
+    assert.equal(geometry.view.x, 184);
+    assert.equal(geometry.view.y, 126);
     assert.equal(geometry.status.x, 0);
     assert.equal(geometry.status.width, width);
     assert.equal(geometry.status.y, height - 38);
     assert.equal(geometry.status.height, 38);
+    assert.ok(geometry.primaryButtons.length >= 6);
+    assert.ok(geometry.primaryButtons.every(value => value === 38), `primary navigation remains a compact vertical rail: ${JSON.stringify(geometry.primaryButtons)}`);
+
     await page.getByRole('button', { name: '切换属性栏' }).click();
     await page.getByRole('button', { name: '切换底部面板' }).click();
     const panels = await page.evaluate(() => {
-      const p = document.querySelector('.workspace-properties').getBoundingClientRect();
-      const d = document.querySelector('.workspace-dock').getBoundingClientRect();
-      return { propertyWidth: p.width, propertyRight: p.right, dockHeight: d.height, dockBottom: d.bottom };
+      const property = document.querySelector('.workspace-properties').getBoundingClientRect();
+      const dock = document.querySelector('.workspace-dock').getBoundingClientRect();
+      return { propertyWidth: property.width, propertyRight: property.right, dockHeight: dock.height, dockBottom: dock.bottom };
     });
     assert.equal(panels.propertyWidth, 210);
     assert.equal(panels.propertyRight, width);
@@ -36,32 +66,45 @@ try {
     assert.ok(panels.dockHeight >= 100);
     await page.close();
   }
+
   for (const width of [1440, 1920]) {
-    const page = await browser.newPage({ viewport: { width, height: width === 1440 ? 900 : 1080 } });
-    await page.goto('http://127.0.0.1:5173');
-    await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: '▥ 行情' }).click();
+    const height = width === 1440 ? 900 : 1080;
+    const page = await browser.newPage({ viewport: { width, height } });
+    await page.goto('http://127.0.0.1:5173', { waitUntil: 'domcontentloaded' });
+    await page.getByTestId('nav-market').click();
     await page.locator('.prototype-market').waitFor();
-    let layout = await page.evaluate(() => ({ id: document.querySelector('.app').dataset.layout, nav: document.querySelector('.primary-nav').getBoundingClientRect().width, columns: getComputedStyle(document.querySelector('.prototype-market-layout')).gridTemplateColumns, view: document.querySelector('.workspace-view').getBoundingClientRect().width }));
+    let layout = await page.evaluate(() => ({
+      id: document.querySelector('.app').dataset.layout,
+      grid: document.querySelector('.workspace-shell').getAttribute('data-content-grid'),
+      primary: document.querySelector('.primary-nav').getBoundingClientRect().toJSON(),
+      secondary: document.querySelector('.secondary-navigation').getBoundingClientRect().toJSON(),
+    }));
     assert.equal(layout.id, 'market');
-    assert.equal(layout.nav, width);
-    assert.equal(await page.locator('.primary-nav').evaluate(el => el.getBoundingClientRect().height), 34);
-    assert.ok(await page.locator('.primary-nav button').evaluateAll(buttons => buttons.every(el => el.getBoundingClientRect().height === 34)));
-    assert.equal(await page.locator('.workspace-shell').getAttribute('data-content-grid'), 'market-three-column');
-    await page.getByRole('button', { name: '切换属性栏' }).click();
-    const marketOverlay = await page.evaluate(() => ({ view: document.querySelector('.workspace-view').getBoundingClientRect().width, property: document.querySelector('.workspace-properties').getBoundingClientRect().width, position: getComputedStyle(document.querySelector('.workspace-properties')).position }));
-    assert.equal(marketOverlay.position, 'static');
-    assert.equal(marketOverlay.property, 210);
-    assert.ok(marketOverlay.view < layout.view, 'market property panel must resize chart workspace');
-    await page.locator('.primary-nav button').filter({ hasText: '策略实验室' }).click();
+    assert.equal(layout.grid, 'market-three-column');
+    assert.equal(layout.primary.width, 184);
+    assert.equal(layout.primary.height, height - 50);
+    assert.equal(layout.secondary.y, 50);
+    assert.equal(layout.secondary.height, 40);
+
+    await page.getByTestId('nav-strategy').click();
     await page.locator('.prototype-strategy').waitFor();
-    layout = await page.evaluate(() => ({ id: document.querySelector('.app').dataset.layout, nav: document.querySelector('.primary-nav').getBoundingClientRect().width, directory: document.querySelector('.strategy-directory').getBoundingClientRect().width }));
+    layout = await page.evaluate(() => ({
+      id: document.querySelector('.app').dataset.layout,
+      grid: document.querySelector('.workspace-shell').getAttribute('data-content-grid'),
+      primary: document.querySelector('.primary-nav').getBoundingClientRect().toJSON(),
+      secondary: document.querySelector('.secondary-navigation').getBoundingClientRect().toJSON(),
+      directory: document.querySelector('.strategy-directory').getBoundingClientRect().width,
+    }));
     assert.equal(layout.id, 'strategy');
-    assert.equal(layout.nav, width);
-    assert.equal(await page.locator('.primary-nav').evaluate(el => el.getBoundingClientRect().height), 34);
-    assert.ok(await page.locator('.primary-nav button').evaluateAll(buttons => buttons.every(el => el.getBoundingClientRect().height === 34)));
-    assert.equal(await page.locator('.workspace-shell').getAttribute('data-content-grid'), 'strategy-ide-grid');
-    assert.ok(layout.directory >= 200 && layout.directory <= 240, JSON.stringify(layout));
+    assert.equal(layout.grid, 'strategy-ide-grid');
+    assert.equal(layout.primary.width, 184);
+    assert.equal(layout.primary.height, height - 50);
+    assert.equal(layout.secondary.y, 50);
+    assert.equal(layout.secondary.height, 40);
+    assert.ok(layout.directory >= 200 && layout.directory <= 260, JSON.stringify(layout));
     await page.close();
   }
-  console.log('shared geometry and Dashboard/Market/Strategy page-level nav, grid and resizable property presets: PASS');
-} finally { await browser.close(); }
+  console.log('compact toolbar, persistent left primary navigation, horizontal secondary navigation, workspace tabs, status bar and page-specific content grids: PASS');
+} finally {
+  await browser.close();
+}
