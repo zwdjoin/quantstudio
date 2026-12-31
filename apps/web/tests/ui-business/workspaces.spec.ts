@@ -374,9 +374,11 @@ test('API data center import publishes a version and opens the imported security
     buffer: fixtureBytes,
   });
   await page.getByLabel('预览时点').fill(importAsOf);
+  await expect(page.getByText(/预览阶段不会写入数据中心/)).toBeVisible();
   await page.getByRole('button', { name: '校验并预览' }).click();
   await expect(page.locator('.preview-table')).toContainText(instrumentId);
   await expect(page.getByRole('button', { name: '确认并发布导入' })).toBeEnabled();
+  expect(state.calls.some(call => call.path === '/api/v1/imports' && call.method === 'POST')).toBe(false);
   await page.getByRole('button', { name: '确认并发布导入' }).click();
 
   await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-instrument-id', instrumentId);
