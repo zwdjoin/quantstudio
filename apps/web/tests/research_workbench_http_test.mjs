@@ -53,7 +53,7 @@ try {
   await page.getByText('INS_SYN_00000',{exact:false}).first().waitFor();
   await page.getByLabel('标的池日期').fill('2024-01-08');
   await page.getByLabel('筛选名称').fill('HTTP 合成筛选'); await page.getByRole('button',{name:'运行筛选'}).click();
-  await page.waitForTimeout(1500);
+  await page.waitForFunction(()=>document.querySelector('.indicator-panel')?.innerText.includes('2 项'));
   const screenText=await page.locator('.indicator-panel').innerText();
   assert.match(screenText,/2 项/,screenText);
   await page.getByRole('button',{name:'加入自选'}).first().click();
