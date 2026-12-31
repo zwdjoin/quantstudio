@@ -11,10 +11,11 @@ try {
     const height = width === 1672 ? 941 : width === 1440 ? 900 : 1080;
     const geometry = await page.evaluate(() => {
       const rect = selector => { const el = document.querySelector(selector); const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, right: r.right, bottom: r.bottom }; };
-      return { top: rect('.app>header'), nav: rect('.primary-nav'), tabs: rect('.workspace-tabbar'), view: rect('.workspace-view'), status: rect('.app-main>footer') };
+      const top = document.querySelector('.app>header');
+      return { top: rect('.app>header'), topComputedHeight: getComputedStyle(top).height, shellHeaderToken: getComputedStyle(document.documentElement).getPropertyValue('--qs-shell-header').trim(), devicePixelRatio: window.devicePixelRatio, nav: rect('.primary-nav'), tabs: rect('.workspace-tabbar'), view: rect('.workspace-view'), status: rect('.app-main>footer') };
     });
     const expectedNav = Math.min(220, Math.max(166, width * 0.116));
-    assert.equal(geometry.top.height, 60);
+    assert.equal(geometry.top.height, 60, `top bar geometry mismatch ${JSON.stringify(geometry)}`);
     assert.ok(Math.abs(geometry.nav.width - expectedNav) < 1.1, `nav width mismatch ${JSON.stringify(geometry)}`);
     assert.equal(geometry.tabs.height, 34);
     assert.equal(geometry.tabs.y, 60);
