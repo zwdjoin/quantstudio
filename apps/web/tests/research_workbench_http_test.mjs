@@ -221,9 +221,23 @@ try {
     throw error;
   }
   const replaySourceId=await dailyBacktest.getByLabel('已保存日线回测').inputValue();
-  const replayResponsePromise=page.waitForResponse(response=>{const url=new URL(response.url());return url.pathname===`/api/v1/backtest-runs/${replaySourceId}/replay`&&response.request().method()==='POST';});
-  await dailyBacktest.getByRole('button',{name:'复现回测'}).click();
-  const replayResponse=await replayResponsePromise;
+  const replayButton=dailyBacktest.getByRole('button',{name:'复现回测'});
+  assert.equal(await replayButton.isEnabled(),true,`daily replay must be enabled before request; panel: ${await dailyBacktest.innerText()}`);
+  const replayRequestPromise=page.waitForRequest(request=>{const url=new URL(request.url());return url.pathname.startsWith('/api/v1/backtest-runs/')&&url.pathname.endsWith('/replay')&&request.method()==='POST';},{timeout:10000});
+  await replayButton.click();
+  let replayRequest;
+  try { replayRequest=await replayRequestPromise; }
+  catch(error) {
+    console.error('Daily backtest replay panel:',await dailyBacktest.innerText());
+    console.error('Daily backtest replay button enabled:',await replayButton.isEnabled());
+    console.error('Daily backtest selected run:',replaySourceId);
+    console.error('Workspace context:',await page.getByTestId('workspace-shell').evaluate(el=>({instrument:el.getAttribute('data-instrument-id'),version:el.getAttribute('data-data-version'),asOf:el.getAttribute('data-as-of'),runId:el.getAttribute('data-backtest-run-id')})));
+    throw error;
+  }
+  const replayRequestUrl=new URL(replayRequest.url());
+  assert.equal(replayRequestUrl.pathname,`/api/v1/backtest-runs/${replaySourceId}/replay`,`replay request must target the selected source run, got ${replayRequestUrl.pathname}`);
+  const replayResponse=await replayRequest.response();
+  assert.ok(replayResponse,`daily replay request failed before receiving a response: ${replayRequest.failure()?.errorText||'unknown network failure'}`);
   const replayPayload=await replayResponse.json();
   assert.equal(replayResponse.status(),200,`daily replay endpoint response: ${JSON.stringify(replayPayload)}`);
   assert.equal(replayPayload.replay?.replay_of,replaySourceId,`daily replay must retain its source reference: ${JSON.stringify(replayPayload)}`);
