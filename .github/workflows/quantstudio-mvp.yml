@@ -136,6 +136,10 @@ jobs:
         if: ${{ !cancelled() && steps.python-deps.outcome == 'success' }}
         run: python -m unittest discover -s backend/tests/level2 -p 'test*.py'
 
+      - name: Run root cloud validation and foundation tests
+        if: ${{ !cancelled() && steps.python-deps.outcome == 'success' }}
+        run: python -m pytest -q backend/tests/test_cloud_validation.py backend/tests/test_foundation.py
+
       - name: Run cloud validation Level 2B partition tests
         if: ${{ !cancelled() && steps.python-deps.outcome == 'success' }}
         run: PYTHONPATH=backend/src python -m pytest -q backend/tests/level2b backend/tests/test_cloud_validation_partitions.py
@@ -230,6 +234,127 @@ jobs:
       - name: Run real HTTP research workbench check
         if: ${{ !cancelled() && steps.browser.outcome == 'success' && steps.backend-deps.outcome == 'success' }}
         run: npm run test:research:http --prefix apps/web
+
+  web-regression:
+    name: Web service contracts and browser regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install Web dependencies
+        id: web-deps
+        run: npm ci --prefix apps/web
+
+      - name: Install Chromium for browser regressions
+        id: browser
+        if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
+        run: apps/web/node_modules/.bin/playwright-core install --with-deps chromium
+
+      - name: Run Data Management and QC service contract
+        if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
+        run: node apps/web/tests/data_qc_contract_test.mjs
+
+      - name: Run Strategy service contract
+        if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
+        run: node apps/web/tests/strategy_service_contract_test.mjs
+
+      - name: Run Market Service contract and browser regression
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: npm run test:market:service --prefix apps/web
+
+      - name: Run Research Service browser workflow
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: node apps/web/tests/research_service_browser_test.mjs
+
+      - name: Run Research Service contract
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: node apps/web/tests/research_service_contract_test.mjs
+
+      - name: Run Watchlist and Fundamentals contract
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: node apps/web/tests/watchlist_fundamentals_contract_test.mjs
+
+      - name: Start Vite for shared browser regressions
+        id: vite-server
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        working-directory: apps/web
+        shell: bash
+        run: |
+          node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort > "$RUNNER_TEMP/web-regression-vite.log" 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/web-regression-vite.pid"
+          ready=false
+          for attempt in $(seq 1 80); do
+            if curl --fail --silent http://127.0.0.1:5173/ >/dev/null; then ready=true; break; fi
+            if ! kill -0 "$(cat "$RUNNER_TEMP/web-regression-vite.pid")" 2>/dev/null; then break; fi
+            sleep 0.25
+          done
+          if [[ "$ready" != true ]]; then cat "$RUNNER_TEMP/web-regression-vite.log"; exit 1; fi
+
+      - name: Run prototype DataStatus browser regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/data_status_browser_test.mjs
+
+      - name: Run DataStatus component browser regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/data_status_component_browser_test.mjs
+
+      - name: Run initial loading retry and dedup regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/initial_retry_test.mjs
+
+      - name: Run market chart interaction regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/market_chart_interaction_test.mjs
+
+      - name: Run market indicator data regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/market_indicator_data_test.mjs
+
+      - name: Run prototype error-state regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/prototype_error_state_test.mjs
+
+      - name: Run workspace geometry regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/shell_geometry_test.mjs
+
+      - name: Run workspace shell navigation regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/workspace_shell_test.mjs
+
+      - name: Run workspace state matrix regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/workspace_state_matrix_test.mjs
+
+      - name: Run 1440px visual target assertions
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/visual_target_test.mjs
+
+      - name: Stop shared Vite server
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/web-regression-vite.pid" ]]; then
+            kill "$(cat "$RUNNER_TEMP/web-regression-vite.pid")" 2>/dev/null || true
+          fi
+
+      - name: Upload visual target screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-visual-target-${{ github.run_id }}
+          path: docs/ui/reviews/2026-12-21/dashboard-last-row-1440.png
+          if-no-files-found: warn
+          retention-days: 21
 
   desktop-shell:
     name: Desktop native shell build and launch
@@ -332,6 +457,7 @@ jobs:
       - ui-quality
       - backend-quality
       - web-http
+      - web-regression
       - desktop-shell
     runs-on: ubuntu-latest
     steps:
@@ -340,15 +466,17 @@ jobs:
           UI_RESULT: ${{ needs.ui-quality.result }}
           BACKEND_RESULT: ${{ needs.backend-quality.result }}
           WEB_HTTP_RESULT: ${{ needs.web-http.result }}
+          WEB_REGRESSION_RESULT: ${{ needs.web-regression.result }}
           DESKTOP_RESULT: ${{ needs.desktop-shell.result }}
         shell: bash
         run: |
           printf 'UI smoke/business: %s\n' "$UI_RESULT"
           printf 'Backend/data/financial: %s\n' "$BACKEND_RESULT"
           printf 'Web build/HTTP: %s\n' "$WEB_HTTP_RESULT"
+          printf 'Web service/browser regression: %s\n' "$WEB_REGRESSION_RESULT"
           printf 'Desktop build/launch: %s\n' "$DESKTOP_RESULT"
           failed=0
-          for result in "$UI_RESULT" "$BACKEND_RESULT" "$WEB_HTTP_RESULT" "$DESKTOP_RESULT"; do
+          for result in "$UI_RESULT" "$BACKEND_RESULT" "$WEB_HTTP_RESULT" "$WEB_REGRESSION_RESULT" "$DESKTOP_RESULT"; do
             if [[ "$result" != "success" ]]; then failed=1; fi
           done
           exit "$failed"
