@@ -22,6 +22,7 @@ try {
     // Research initial loading, success, empty and both themes. Adapter controls the delayed loading state.
     await install('runResearch', async function (definition) { await new Promise(resolve => setTimeout(resolve, 220)); return window.__researchEmpty ? [] : window.__researchLong ? Array.from({ length: 160 }, (_, i) => ({ id: `LONG-${i}`, code: `${String(i).padStart(6, '0')}`, name: `合成证券${i}`, sector: 'DEMO', price: `${i + 1}`, percent: '+0.1%' })) : window.__adapterBackup.runResearch(definition); });
     await nav('研究中心').click();
+     await page.getByRole('navigation', { name: '模块内页面导航' }).getByRole('tab', { name: '研究总览' }).click();
     await page.getByText('研究初始加载中', { exact: true }).waitFor();
     await page.getByText('筛选结果（12）', { exact: true }).waitFor();
     await page.getByRole('button', { name: '切换主题' }).click();
@@ -104,7 +105,14 @@ try {
     await page.getByRole('option').getByText('贵州茅台').click();
     await page.getByRole('heading', { level: 2, name: '贵州茅台' }).waitFor();
     await page.getByTestId('quote-header').getByText(/600519/).waitFor();
-    await nav('^▥ 行情$').click();
+    await nav('^行情
+    await page.getByRole('heading', { level: 2, name: '贵州茅台' }).waitFor();
+    await page.getByTestId('quote-header').getByText(/600519/).waitFor();
+    await page.close();
+  }
+  console.log('Research/QC/data status matrix, retries, long-content scroll and page isolation at 1440/1920: PASS');
+} finally { await browser.close(); }
+).click();
     await page.getByRole('heading', { level: 2, name: '贵州茅台' }).waitFor();
     await page.getByTestId('quote-header').getByText(/600519/).waitFor();
     await page.close();
