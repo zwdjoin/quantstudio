@@ -142,7 +142,7 @@ test('Market date-range update sends selected instrument, version and PIT to API
   expect(browserDiagnostics.console.filter(item => item.type === 'error')).toEqual([]);
   // A superseded security-master GET may be canceled while the selected date context is replaced.
   // Keep every other transport failure fatal and require the replacement request to succeed.
-  expect(browserDiagnostics.failedRequests.filter(item => !(item.error === 'net::ERR_ABORTED' && new URL(item.url).pathname === '/api/v1/master')).toEqual([]);
+  expect(browserDiagnostics.failedRequests.filter(item => !(item.error === 'net::ERR_ABORTED' && new URL(item.url).pathname === '/api/v1/master'))).toEqual([]);
   expect(browserDiagnostics.responses.some(item => new URL(item.url).pathname === '/api/v1/master' && item.status === 200)).toBeTruthy();
 });
 
