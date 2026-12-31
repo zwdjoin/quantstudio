@@ -166,6 +166,7 @@ try{
  await page.getByLabel('业务数据模式').selectOption('demo');
  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:/策略实验室/}).click();
  await page.getByRole('heading',{name:'策略实验室'}).waitFor();
+ // Keep a bounded observation window to catch any delayed factor API request after returning to DEMO mode.
  await page.waitForTimeout(500);
  page.off('request',trackDemoRequest);
  assert.deepEqual(demoRequests,[],'demo strategy must not call factor APIs');
