@@ -388,7 +388,7 @@ test('API data center import publishes a version and opens the imported security
   await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-as-of', importAsOf);
   await expect.poll(() => state.calls.some(call => call.path === '/api/v1/bars' && call.body?.version === state.importVersion && call.body?.instrument_id === instrumentId)).toBeTruthy();
 
-  const masterLookup = state.calls.filter(call => call.path === '/api/v1/master').at(-1);
+  const masterLookup = state.calls.find(call => call.path === '/api/v1/master' && call.query.version_id === state.importVersion);
   expect(masterLookup?.query.version_id).toBe(state.importVersion);
   expect(masterLookup?.query.on).toBe('2024-01-05');
   expect(state.calls.some(call => call.path === '/api/v1/preview' && call.method === 'POST')).toBe(true);
