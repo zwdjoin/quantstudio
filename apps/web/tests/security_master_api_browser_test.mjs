@@ -77,6 +77,7 @@ try {
   await search.fill('6'); await search.fill('60'); await search.fill('600519');
   const apiResult=page.locator('.dashboard').locator('article').filter({hasText:'600519'});
   await apiResult.waitFor();
+  // The 220ms window intentionally exceeds the search debounce so superseded queries can be proven not to dispatch.
   await new Promise(resolve => setTimeout(resolve, 220));
   assert.equal(queryCounts.get('600519'), 1, 'debounced API search should make one request for the settled query');
   assert.equal(queryCounts.has('6') || queryCounts.has('60'), false, 'superseded query requests should be cancelled before dispatch');
