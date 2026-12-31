@@ -348,7 +348,9 @@ test('Dashboard → Market → Research → Strategy → QC keeps the selected P
   await expect(page.getByRole('region', { name: '日历质量报告' })).toContainText(version);
   expect(state.reports[0].request_context.instrument_id).toBe(instrumentId);
   expect(state.reports[0].request_context.version).toBe(version);
-  expect(state.reports[0].request_context.as_of).toBe(await page.getByTestId('workspace-shell').getAttribute('data-as-of'));
+  expect(state.reports[0].request_context.as_of).toBe(researchPit);
+  expect(state.backtests[0].definition.instrument_id).toBe(instrumentId);
+  expect(state.backtests[0].definition.as_of).toBe(researchPit);
   expect(state.runs[0].definition.instrument_ids).toEqual([instrumentId]);
   expect(state.runs[0].definition.as_of).toBe(researchPit);
   expect(state.runs[0].definition.version).toBe(state.backtests[0].definition.version);
