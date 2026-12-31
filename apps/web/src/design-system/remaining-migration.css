@@ -38,7 +38,11 @@ html[data-theme] .prototype-qc {
   background: var(--qs-bg-app);
 }
 .prototype-data > .workspace-page-header-shell,
-.prototype-qc > .workspace-page-header-shell { margin-bottom: 0; }
+.prototype-qc > .workspace-page-header-shell {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 0;
+}
 html[data-theme] .data-workarea > aside,
 html[data-theme] .data-workarea > main,
 html[data-theme] .qc-layout > aside,

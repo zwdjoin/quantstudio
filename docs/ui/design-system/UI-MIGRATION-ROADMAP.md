@@ -1,8 +1,8 @@
 # QuantStudio Design System 迁移路线图
 
-> 状态：DS-00 至 DS-06 已合并 main；DS-07A 代码已提交 PR #138；DS-07B 正在独立分支并行推进（不等待 CI 才启动后续研发）
+> 状态：DS-00 至 DS-07B 已合并 main；DS-08 跨模块业务交接验收实施中
 > 起点：Foundation Planning 文档完成后
-> 代码基线：main `0ae95499e6d7cb125602d0129ac8b6c0794ccb67`（PR #136 / DS-05 合并）
+> 代码基线：main `9a3590aea68026b132a82d0db5a33f14bd2c721f`（PR #139 / DS-07B 合并）
 > 目标：渐进式建立设计系统，保留已验证业务能力，避免一次性重写全站。
 
 ## 1. 执行原则
@@ -26,8 +26,9 @@
 | DS-04 | Chart Foundation & Domain Components | ChartContainer、ChartToolbar、ChartLegend、QuoteHeader、FactorTable、BacktestSummary | 图表生命周期/主题基础设施、量化领域展示组件、独立 Gallery、Playwright | 已合并 PR #135，main `51e9ed6`；合并后 Run 475：UI Smoke 49/49、Business E2E 9/9、CI 40/40 通过 |
 | DS-05 | Global Shell & Layout Templates | 一级/二级导航、模块工作标签、Overview/Data/Research/Strategy 模板 | PR #136 已合并：统一导航注册表、模块级标签状态、页面布局模板、Playwright | 已合并 main `0ae9549`；合并前 CI 40/40 通过，合并后 CI 独立运行中 |
 | DS-06 | Pilot Migration | 工作台、行情、策略实验室 | 三个核心页面迁移 | 已合入 main（PR #137），作为后续迁移基线 |
-| DS-07A | Research Center Migration | DEMO 条件选股、API 版本化筛选、因子与策略研究 | PR #138：统一研究页面头部、数据上下文、Token 样式和 E2E 断言 | 代码已提交；PR/CI 在 GitHub 后台运行，不阻塞 DS-07B |
-| DS-07B | Remaining Migration | QC、数据中心、运行状态及独立筛选/指标页面 | 分支 `feature/design-system-ds07b-migration`：共享工作区页头、Token 样式和上下文 E2E | 页面模式/来源/PIT/版本上下文准确，业务服务与契约不变 |
+| DS-07A | Research Center Migration | DEMO 条件选股、API 版本化筛选、因子与策略研究 | 统一研究页头、数据上下文、Token 样式和 E2E 断言 | 已合并 PR #138，merge commit `9f1a393c` |
+| DS-07B | Remaining Migration | QC、数据中心、运行状态及独立筛选/指标页面 | 共享工作区页头、Token 样式和上下文 E2E | 已合并 PR #139，merge commit `9a3590ae`；主干 CI 6/6 通过 |
+| DS-08 | Cross-workspace Business Integration | 工作台、行情、研究、策略、QC 的真实页面交接 | 使用业务操作按钮完成研究→策略→QC；校验证券、数据版本、PIT 和证券有效日期上下文贯通 | E2E 必须走真实用户交互路径，目标上下文和 QC 请求一致；不修改金融计算、Provider 或 API 契约 |
 
 ## 3. DS-01：Token Foundation
 
@@ -322,3 +323,27 @@ PR 需要运行与改动相关的组件 Harness、浏览器和业务回归。Smo
 - [ ] 核对三张正式参考图可访问。
 - [x] DS-01 仅新增 Token 层、兼容映射和专项测试，不夹带页面重构。
 - [ ] 深浅主题截图评审通过后冻结初始色值。
+
+
+## 13. DS-08：跨模块业务集成
+
+### 目标
+
+在 DS-07 页面迁移完成后，验证模块之间通过产品已有业务操作完成上下文交接，而不只验证导航可以打开目标页面。
+
+### 本阶段切片
+
+- 工作台选中 API 证券后，进入行情并确认证券、数据版本和 PIT。
+- 数据中心执行文件预览、显式确认发布；导入回执生成的新版本必须重新验证证券主数据，并自动进入行情工作区，行情请求使用新版本、导入证券和导入 PIT。
+- 预览阶段与发布阶段在界面文案中明确区分，避免将预览误认为已经写入数据中心。
+- 研究中心执行版本化筛选并创建研究运行快照。
+- 使用“用当前证券打开策略工作台”操作进入策略实验室；不得在测试中手工重新填写证券和版本来掩盖上下文交接缺失。
+- 执行回测后，使用“在 QC 查看此证券版本”操作进入 QC；检查页头、表单和质量报告请求仍绑定同一证券、版本及 PIT；证券主数据恢复必须使用研究选择的有效日期。
+- 保留明确的合成数据标记；本阶段不将合成质量报告解释为真实数据准入。
+
+### 验收约束
+
+- Playwright Business E2E 使用现有本地合成 API fixture，优先走用户可见按钮和表单。
+- 断言 WorkspaceShell、页面页头、目标表单及实际请求中的 instrument ID、version、as_of 一致。
+- 既有 HTTP 集成测试继续负责后端持久化、快照复现和重启恢复；不复制第二套后端测试环境。
+- 不修改研究算法、回测计算、数据来源授权、PIT 规则、Provider 或 API 契约。
