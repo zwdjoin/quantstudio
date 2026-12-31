@@ -43,7 +43,7 @@ async function installBusinessApi(page: import('@playwright/test').Page): Promis
     const json = (value: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(value) });
     if (url.pathname === '/api/v1/preferences' && method === 'GET') return json(state.preferences);
     if (url.pathname === '/api/v1/preferences' && method === 'PUT') { state.preferences = { revision: state.preferences.revision + 1, workspace: body.workspace }; return json(state.preferences); }
-    if (url.pathname.startsWith('/api/v1/bootstrap')) return json({ version, source: 'synthetic-m11', instruments: [record], history_rows: bars.length });
+    if (url.pathname.startsWith('/api/v1/bootstrap')) return json({ version, source: 'synthetic-m11', instruments: [{ ...record, close: '10.5', volume: '100', turnover: '1000', history_count: bars.length }], history_rows: bars.length });
     if (url.pathname === '/api/v1/versions') return json({ versions: [{ version, source: 'synthetic-m11', license: 'project-test-only', quality_status: 'VALIDATED_SYNTHETIC', synthetic: true }], returned_count: 1 });
     if (url.pathname === '/api/v1/master') return json({ version: url.searchParams.get('version_id') || version, rows: [record], offset: 0, limit: 50, total_count: 1, returned_count: 1, has_more: false, completeness: 'COMPLETE' });
     if (url.pathname === '/api/v1/bars' && method === 'POST') {
@@ -375,6 +375,8 @@ test('API data center import publishes a version and opens the imported security
   });
   await page.getByLabel('预览时点').fill(importAsOf);
   await expect(page.getByText(/预览阶段不会写入数据中心/)).toBeVisible();
+  await expect(page.getByRole('button', { name: '校验并预览' })).toBeEnabled();
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-data-mode', 'api');
   await page.getByRole('button', { name: '校验并预览' }).click();
   await expect(page.locator('.preview-table')).toContainText(instrumentId);
   await expect(page.getByRole('button', { name: '确认并发布导入' })).toBeEnabled();
