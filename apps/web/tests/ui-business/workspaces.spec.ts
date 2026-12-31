@@ -315,15 +315,27 @@ test('Dashboard → Market → Research → Strategy → QC keeps the selected P
   await page.getByRole('button', { name: '创建研究运行快照' }).click();
   await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-research-run-id', 'research-fixture-1');
 
-  await page.getByTestId('nav-strategy').click();
-  await page.getByLabel('数据版本').first().fill(version);
-  await page.getByLabel('回测标的').first().fill(instrumentId);
+  const openStrategy = page.getByRole('button', { name: '用当前证券打开策略工作台' });
+  await expect(openStrategy).toBeEnabled();
+  await openStrategy.click();
+  await expect(page.getByLabel('数据版本').first()).toHaveValue(version);
+  await expect(page.getByLabel('回测标的').first()).toHaveValue(instrumentId);
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-as-of', asOf);
   await page.getByRole('button', { name: '运行日线回测' }).first().click();
   await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-backtest-run-id', 'backtest-fixture-1');
   await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-instrument-id', instrumentId);
   await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-data-version', version);
 
-  await page.getByTestId('nav-qc').click();
+  const openQc = page.getByRole('button', { name: '在 QC 查看此证券版本' });
+  await expect(openQc).toBeEnabled();
+  await openQc.click();
+  const qcHeader = page.getByTestId('workspace-page-header');
+  await expect(qcHeader).toHaveAttribute('data-workspace-mode', 'api');
+  await expect(qcHeader).toHaveAttribute('data-version', version);
+  await expect(qcHeader).toHaveAttribute('data-as-of', asOf);
+  await expect(qcHeader).toHaveAttribute('data-instrument-id', instrumentId);
+  await expect(page.getByLabel('质量检查证券标识')).toHaveValue(instrumentId);
+  await expect(page.getByLabel('查询时点')).toHaveValue(asOf);
   await page.getByRole('button', { name: '生成质量报告' }).click();
   await expect(page.getByRole('region', { name: '日历质量报告' })).toContainText(version);
   expect(state.reports[0].request_context.instrument_id).toBe(instrumentId);
