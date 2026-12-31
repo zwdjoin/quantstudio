@@ -125,7 +125,7 @@
 .workspace-tabbar>select[aria-label="API 集成工作区"]{height:24px;max-width:126px;padding:2px 5px;font-size:10px;white-space:nowrap}.workspace-tabbar>select[aria-label="API 集成工作区"] option{background:#101b29;color:#d7e2ec}[data-theme=light] .workspace-tabbar>select[aria-label="API 集成工作区"] option{background:#f4f7fa;color:#2d455c}
 
 /* Shared desktop geometry measured against the 1672×941 formal references. */
-:root{--qs-shell-header:60px;--qs-shell-nav:clamp(166px,11.6vw,220px);--qs-shell-tabs:34px;--qs-shell-status:38px;--qs-shell-property:210px;--qs-shell-dock:34px}
+:root{--qs-shell-header:var(--qs-size-toolbar-height,50px);--qs-shell-nav:var(--qs-size-primary-nav-expanded,184px);--qs-shell-tabs:var(--qs-size-workspace-tabs-height,36px);--qs-shell-status:var(--qs-size-statusbar-height,38px);--qs-shell-property:210px;--qs-shell-dock:34px}
 .app>header{height:var(--qs-shell-header);min-height:var(--qs-shell-header)}
 .primary-nav{width:var(--qs-shell-nav);padding-bottom:calc(12px + var(--qs-shell-status))}
 .app-main{position:relative;box-sizing:border-box;padding-bottom:var(--qs-shell-status)}
