@@ -306,15 +306,19 @@
   overflow: auto;
 }
 
-/* API strategy pages stack the service workbench, daily backtest and factor view.
+/* API strategy pages stack the strategy workbench, daily backtest and factor view.
    Keep every panel at its natural height and scroll the page instead of clipping
    the backtest controls below the viewport. */
-.workspace-page-template--strategy:has(.research-api-workbench) {
+.workspace-view:has(.prototype-strategy) {
+  overflow: auto;
+}
+
+.workspace-page-template--strategy:has(.prototype-strategy) {
   overflow-x: hidden;
   overflow-y: auto;
 }
 
-.workspace-page-template--strategy:has(.research-api-workbench) > * {
+.workspace-page-template--strategy:has(.prototype-strategy) > * {
   flex: none;
 }
 
