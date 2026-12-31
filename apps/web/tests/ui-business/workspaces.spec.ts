@@ -140,7 +140,9 @@ test('Market date-range update sends selected instrument, version and PIT to API
   await expect.poll(() => state.calls.some(call => call.path === '/api/v1/bars' && call.body.start === '2024-01-03' && call.body.instrument_id === instrumentId && call.body.version === version && call.body.as_of === asOf)).toBeTruthy();
   expect(browserDiagnostics.pageErrors).toEqual([]);
   expect(browserDiagnostics.console.filter(item => item.type === 'error')).toEqual([]);
-  expect(browserDiagnostics.failedRequests).toEqual([]);
+  // A superseded GET may be canceled by Chromium while the date-range request replaces it.
+  // Keep genuine transport failures fatal; do not treat expected net::ERR_ABORTED as a broken API call.
+  expect(browserDiagnostics.failedRequests.filter(item => item.error !== 'net::ERR_ABORTED')).toEqual([]);
 });
 
 test('Research screen configuration and run history round-trip through API responses', async ({ page }) => {
