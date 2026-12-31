@@ -255,7 +255,7 @@ test('API QC and data center headers expose the selected version and PIT context
   const qcHeader = page.getByTestId('workspace-page-header');
   await expect(qcHeader).toHaveAttribute('data-workspace-mode', 'api');
   await expect(qcHeader).toHaveAttribute('data-version', version);
-  await expect(qcHeader).toHaveAttribute('data-as-of', researchPit);
+  await expect(qcHeader).toHaveAttribute('data-as-of', asOf);
   await expect(qcHeader).toHaveAttribute('data-instrument-id', instrumentId);
 
   await page.getByTestId('nav-data').click();
@@ -340,7 +340,7 @@ test('Dashboard → Market → Research → Strategy → QC keeps the selected P
   const qcHeader = page.getByTestId('workspace-page-header');
   await expect(qcHeader).toHaveAttribute('data-workspace-mode', 'api');
   await expect(qcHeader).toHaveAttribute('data-version', version);
-  await expect(qcHeader).toHaveAttribute('data-as-of', asOf);
+  await expect(qcHeader).toHaveAttribute('data-as-of', researchPit);
   await expect(qcHeader).toHaveAttribute('data-instrument-id', instrumentId);
   await expect(page.getByLabel('质量检查证券标识')).toHaveValue(instrumentId);
   await expect(page.getByLabel('查询时点')).toHaveValue(researchPit);
