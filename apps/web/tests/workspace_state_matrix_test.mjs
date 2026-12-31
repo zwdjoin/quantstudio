@@ -105,14 +105,8 @@ try {
     await page.getByRole('option').getByText('贵州茅台').click();
     await page.getByRole('heading', { level: 2, name: '贵州茅台' }).waitFor();
     await page.getByTestId('quote-header').getByText(/600519/).waitFor();
-    await nav('^行情
-    await page.getByRole('heading', { level: 2, name: '贵州茅台' }).waitFor();
-    await page.getByTestId('quote-header').getByText(/600519/).waitFor();
-    await page.close();
-  }
-  console.log('Research/QC/data status matrix, retries, long-content scroll and page isolation at 1440/1920: PASS');
-} finally { await browser.close(); }
-).click();
+    await nav('行情').click();
+    await page.getByTestId('subnav-market-analysis').click();
     await page.getByRole('heading', { level: 2, name: '贵州茅台' }).waitFor();
     await page.getByTestId('quote-header').getByText(/600519/).waitFor();
     await page.close();
