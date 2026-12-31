@@ -7,6 +7,8 @@ import time
 import uuid
 from datetime import datetime, timezone
 import sys
+import os
+import traceback
 try:
     import resource
 except ImportError:
@@ -185,6 +187,8 @@ class Worker:
                 elif self._stop.is_set(): self.queue.abandon(ident,attempt)
                 else: self.queue.finish(ident,error_code="TASK_CANCELLED",attempt=attempt)
             except Exception as exc:
+                if os.environ.get("PFRT_TEST_DEBUG_WORKER_ERRORS") == "1":
+                    traceback.print_exc(file=sys.stderr)
                 code = getattr(exc, "error_code", None)
                 if not isinstance(code, str) or not _CODES.fullmatch(code):
                     code = "WORKER_ERROR"

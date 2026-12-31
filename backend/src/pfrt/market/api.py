@@ -998,7 +998,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   import datetime
   original=await work(lambda:research_runs.get(run_id));definition=ScreenRequest.model_validate(original['definition']);started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z');result=await screen(definition)
   name=original['name'][:70]+'（复现）';replay=await work(lambda:research_runs.create(name,original['definition'],result,run_id,started_at))
-  return {'original_run_id':run_id,'replay':replay,'matches_original':result==original['result']}
+  return {'original_run_id':run_id,'replay':replay,'matches_original':replay['result']==original['result']}
  async def execute_backtest(body:BacktestDefinition):
   day(body.start);day(body.end);as_of=utc(body.as_of)
   if body.start>body.end:raise ValueError('BACKTEST_DATE_RANGE')
@@ -1046,7 +1046,7 @@ def create_market_app(root,version,preferences,native_token,web_code,port=8785,r
   import datetime
   original=await work(lambda:backtest_runs.get(run_id));definition=BacktestDefinition.model_validate(original['definition']);started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z');result=await execute_backtest(definition)
   name=original['name'][:70]+'（复现）';replay=await work(lambda:backtest_runs.create(name,original['definition'],result,run_id,started_at))
-  return {'original_run_id':run_id,'replay':replay,'matches_original':result==original['result']}
+  return {'original_run_id':run_id,'replay':replay,'matches_original':replay['result']==original['result']}
  @app.get('/api/v1/calendar',response_model=CalendarResponse)
  async def calendar(on:str):
   current,manifest,master=snapshot()

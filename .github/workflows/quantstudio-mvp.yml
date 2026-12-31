@@ -13,25 +13,21 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: quantstudio-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  synthetic-mvp:
-    name: Synthetic data import and research checks
+  ui-quality:
+    name: UI smoke and business E2E
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - name: Check out source
+        id: source
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-          cache: pip
-
-      - name: Install candidate backend
-        run: python -m pip install -e .
 
       - name: Set up Node
         uses: actions/setup-node@v6
@@ -40,27 +36,24 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
 
-      - name: Set up Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache Rust build artifacts
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: apps/desktop
-
       - name: Install Web dependencies
+        id: web-deps
         run: npm ci --prefix apps/web
 
       - name: Install Chromium for browser checks
+        id: browser
+        if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
         run: apps/web/node_modules/.bin/playwright-core install --with-deps chromium
 
       - name: Run deterministic UI smoke suite
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: npm run test:ui-smoke --prefix apps/web
         env:
           CI: 'true'
 
       - name: Select affected Business E2E
         id: business-scope
+        if: ${{ !cancelled() && steps.source.outcome == 'success' }}
         shell: bash
         run: |
           if [[ "$GITHUB_EVENT_NAME" != "pull_request" ]]; then
@@ -76,14 +69,14 @@ jobs:
           fi
 
       - name: Run affected UI Business E2E
-        if: steps.business-scope.outputs.run == 'true'
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' && steps.business-scope.outputs.run == 'true' }}
         run: npm run test:ui-business --prefix apps/web
         env:
           CI: 'true'
 
       - name: Upload UI business diagnostics
         if: always() && steps.business-scope.outputs.run == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ui-business-report-${{ github.run_id }}
           path: |
@@ -95,7 +88,7 @@ jobs:
 
       - name: Upload UI smoke diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ui-smoke-report-${{ github.run_id }}
           path: |
@@ -105,43 +98,328 @@ jobs:
           if-no-files-found: warn
           retention-days: 21
 
+  backend-quality:
+    name: Backend, financial and data regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install candidate backend and test runner
+        id: python-deps
+        run: python -m pip install -e . pytest==9.2.0 pytz==2026.6
+
       - name: Run M1.2 market suite and required test bindings
+        if: ${{ !cancelled() && steps.python-deps.outcome == 'success' }}
         run: python scripts/m12_tests.py "$RUNNER_TEMP/market-tests.json"
 
       - name: Run synthetic research API tests
+        if: ${{ !cancelled() && steps.python-deps.outcome == 'success' }}
         run: python -m unittest discover -s backend/tests/research -p 'test*.py'
 
       - name: Run bounded daily backtest tests
+        if: ${{ !cancelled() && steps.python-deps.outcome == 'success' }}
         run: python -m unittest discover -s backend/tests/backtest -p 'test*.py'
 
       - name: Run financial and data regression suite
+        if: ${{ !cancelled() && steps.python-deps.outcome == 'success' }}
         run: python scripts/financial_test_driver.py "$RUNNER_TEMP/financial-tests.json"
 
       - name: Run cloud validation Level 2 contract tests
+        if: ${{ !cancelled() && steps.python-deps.outcome == 'success' }}
         run: python -m unittest discover -s backend/tests/level2 -p 'test*.py'
 
-      - name: Install Level 2B test runner
-        run: python -m pip install pytest==9.2.0 pytz==2026.6
+      - name: Run root cloud validation and foundation tests
+        if: ${{ !cancelled() && steps.python-deps.outcome == 'success' }}
+        run: python -m pytest -q backend/tests/test_cloud_validation.py backend/tests/test_foundation.py
 
       - name: Run cloud validation Level 2B partition tests
+        if: ${{ !cancelled() && steps.python-deps.outcome == 'success' }}
         run: PYTHONPATH=backend/src python -m pytest -q backend/tests/level2b backend/tests/test_cloud_validation_partitions.py
 
       - name: Run local experimental dataset and API tests
+        if: ${{ !cancelled() && steps.python-deps.outcome == 'success' }}
         run: python -m pytest -q backend/tests/center/test_experimental_real.py backend/tests/center/test_experimental_api.py backend/tests/center/test_experimental_integration.py backend/tests/evidence
 
       - name: Run independent acceptance checks
+        if: ${{ !cancelled() && steps.python-deps.outcome == 'success' }}
         run: python -m pytest -q backend/tests/acceptance backend/tests/center/test_provider_management.py backend/tests/center/test_provider_management_api.py
 
-      - name: Build Web review bundle
+      - name: Upload backend test evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: backend-test-evidence-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/market-tests.json
+            ${{ runner.temp }}/financial-tests.json
+          if-no-files-found: warn
+          retention-days: 21
+
+  web-http:
+    name: Web build and HTTP integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install candidate backend
+        id: backend-deps
+        run: python -m pip install -e .
+
+      - name: Install Web dependencies
+        id: web-deps
+        run: npm ci --prefix apps/web
+
+      - name: Check Node test syntax
+        if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
+        run: npm run test:syntax --prefix apps/web
+
+      - name: Install Chromium for browser integration checks
+        id: browser
+        if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
+        run: apps/web/node_modules/.bin/playwright-core install --with-deps chromium
+
+      - name: Build Web review bundle and type-check
+        if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
         run: npm run build --prefix apps/web -- --mode review
 
+      - name: Run mock API browser preview check
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: npm run test:preview:browser --prefix apps/web
+
+      - name: Run API QC workspace report lifecycle check
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: npm run test:qc:workspace --prefix apps/web
+
+      - name: Run API Dashboard market snapshot check
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: npm run test:dashboard:api --prefix apps/web
+
+      - name: Run API security master and market context check
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: npm run test:security-master:api --prefix apps/web
+
+      - name: Run real HTTP import and restart check
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' && steps.backend-deps.outcome == 'success' }}
+        run: npm run test:import:http --prefix apps/web
+
+      - name: Run synthetic Worker and Data Center HTTP check
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' && steps.backend-deps.outcome == 'success' }}
+        run: npm run test:import:http --prefix apps/web
+        env:
+          PFRT_TEST_LOCAL_WORKER: '1'
+
+      - name: Run experimental HTTP browser check
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' && steps.backend-deps.outcome == 'success' }}
+        run: npm run test:experimental:http --prefix apps/web
+
+      - name: Run real HTTP research workbench check
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' && steps.backend-deps.outcome == 'success' }}
+        run: npm run test:research:http --prefix apps/web
+
+  web-regression:
+    name: Web service contracts and browser regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install Web dependencies
+        id: web-deps
+        run: npm ci --prefix apps/web
+
+      - name: Check Node test syntax
+        if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
+        run: npm run test:syntax --prefix apps/web
+
+      - name: Install Chromium for browser regressions
+        id: browser
+        if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
+        run: apps/web/node_modules/.bin/playwright-core install --with-deps chromium
+
+      - name: Run Data Management and QC service contract
+        if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
+        run: node apps/web/tests/data_qc_contract_test.mjs
+
+      - name: Run Strategy service contract
+        if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
+        run: node apps/web/tests/strategy_service_contract_test.mjs
+
+      - name: Run Market Service contract and browser regression
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: npm run test:market:service --prefix apps/web
+
+      - name: Run Research Service browser workflow
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: node apps/web/tests/research_service_browser_test.mjs
+
+      - name: Run Research Service contract
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: node apps/web/tests/research_service_contract_test.mjs
+
+      - name: Run Watchlist and Fundamentals contract
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: node apps/web/tests/watchlist_fundamentals_contract_test.mjs
+
+      - name: Start Vite for shared browser regressions
+        id: vite-server
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        working-directory: apps/web
+        shell: bash
+        run: |
+          node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort > "$RUNNER_TEMP/web-regression-vite.log" 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/web-regression-vite.pid"
+          ready=false
+          for attempt in $(seq 1 80); do
+            if curl --fail --silent http://127.0.0.1:5173/ >/dev/null; then ready=true; break; fi
+            if ! kill -0 "$(cat "$RUNNER_TEMP/web-regression-vite.pid")" 2>/dev/null; then break; fi
+            sleep 0.25
+          done
+          if [[ "$ready" != true ]]; then cat "$RUNNER_TEMP/web-regression-vite.log"; exit 1; fi
+
+      - name: Run prototype DataStatus browser regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/data_status_browser_test.mjs
+
+      - name: Run DataStatus component browser regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/data_status_component_browser_test.mjs
+
+      - name: Run initial loading retry and dedup regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/initial_retry_test.mjs
+
+      - name: Run market chart interaction regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/market_chart_interaction_test.mjs
+
+      - name: Run market indicator data regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/market_indicator_data_test.mjs
+
+      - name: Run prototype error-state regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/prototype_error_state_test.mjs
+
+      - name: Run workspace geometry regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/shell_geometry_test.mjs
+
+      - name: Run workspace shell navigation regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/workspace_shell_test.mjs
+
+      - name: Run workspace state matrix regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/workspace_state_matrix_test.mjs
+
+      - name: Run 1440px visual target assertions
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/visual_target_test.mjs
+
+      - name: Run multi-page prototype screenshot regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/prototype_screenshots.mjs
+
+      - name: Stop shared Vite server
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/web-regression-vite.pid" ]]; then
+            kill "$(cat "$RUNNER_TEMP/web-regression-vite.pid")" 2>/dev/null || true
+          fi
+
+      - name: Upload visual target screenshot
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: web-visual-target-${{ github.run_id }}
+          path: docs/ui/reviews/2026-12-21/dashboard-last-row-1440.png
+          if-no-files-found: warn
+          retention-days: 21
+
+      - name: Upload multi-page prototype screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: web-prototype-visuals-${{ github.run_id }}
+          path: docs/ui/reviews/2026-12-21/prototype-v1-*.png
+          if-no-files-found: warn
+          retention-days: 21
+
+  desktop-shell:
+    name: Desktop native shell build and launch
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install Web dependencies
+        id: web-deps
+        run: npm ci --prefix apps/web
+
+      - name: Build frontend assets required by Tauri
+        id: frontend-build
+        if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
+        run: npm run build --prefix apps/web -- --mode review
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop
+
       - name: Install Linux Tauri runtime dependencies
+        id: linux-deps
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libwebkit2gtk-4.1-dev libxdo-dev build-essential curl wget file libssl-dev librsvg2-dev xvfb xdotool dbus-x11 openbox x11-utils
 
       - name: Build Tauri native shell
+        id: tauri-build
+        if: ${{ !cancelled() && steps.linux-deps.outcome == 'success' && steps.frontend-build.outcome == 'success' }}
         run: cargo build --locked --manifest-path apps/desktop/Cargo.toml
 
       - name: Launch Tauri shell under Xvfb
+        if: ${{ !cancelled() && steps.tauri-build.outcome == 'success' }}
         shell: bash
         run: |
           xvfb-run --auto-servernum dbus-run-session -- bash -euo pipefail -c '
@@ -193,28 +471,33 @@ jobs:
             exit 1
           '
 
-      - name: Run mock API browser preview check
-        run: npm run test:preview:browser --prefix apps/web
-
-      - name: Run real HTTP import and restart check
-        run: npm run test:import:http --prefix apps/web
-
-      - name: Run API QC workspace report lifecycle check
-        run: npm run test:qc:workspace --prefix apps/web
-
-      - name: Run API Dashboard market snapshot check
-        run: npm run test:dashboard:api --prefix apps/web
-
-      - name: Run API security master and market context check
-        run: npm run test:security-master:api --prefix apps/web
-
-      - name: Run synthetic Worker and Data Center HTTP check
-        run: npm run test:import:http --prefix apps/web
+  synthetic-mvp:
+    name: Synthetic data import and research checks
+    if: ${{ always() }}
+    needs:
+      - ui-quality
+      - backend-quality
+      - web-http
+      - web-regression
+      - desktop-shell
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce all quality suites
         env:
-          PFRT_TEST_LOCAL_WORKER: '1'
-
-      - name: Run experimental HTTP browser check
-        run: npm run test:experimental:http --prefix apps/web
-
-      - name: Run real HTTP research workbench check
-        run: npm run test:research:http --prefix apps/web
+          UI_RESULT: ${{ needs.ui-quality.result }}
+          BACKEND_RESULT: ${{ needs.backend-quality.result }}
+          WEB_HTTP_RESULT: ${{ needs.web-http.result }}
+          WEB_REGRESSION_RESULT: ${{ needs.web-regression.result }}
+          DESKTOP_RESULT: ${{ needs.desktop-shell.result }}
+        shell: bash
+        run: |
+          printf 'UI smoke/business: %s\n' "$UI_RESULT"
+          printf 'Backend/data/financial: %s\n' "$BACKEND_RESULT"
+          printf 'Web build/HTTP: %s\n' "$WEB_HTTP_RESULT"
+          printf 'Web service/browser regression: %s\n' "$WEB_REGRESSION_RESULT"
+          printf 'Desktop build/launch: %s\n' "$DESKTOP_RESULT"
+          failed=0
+          for result in "$UI_RESULT" "$BACKEND_RESULT" "$WEB_HTTP_RESULT" "$WEB_REGRESSION_RESULT" "$DESKTOP_RESULT"; do
+            if [[ "$result" != "success" ]]; then failed=1; fi
+          done
+          exit "$failed"

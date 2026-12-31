@@ -140,7 +140,10 @@ test('Market date-range update sends selected instrument, version and PIT to API
   await expect.poll(() => state.calls.some(call => call.path === '/api/v1/bars' && call.body.start === '2024-01-03' && call.body.instrument_id === instrumentId && call.body.version === version && call.body.as_of === asOf)).toBeTruthy();
   expect(browserDiagnostics.pageErrors).toEqual([]);
   expect(browserDiagnostics.console.filter(item => item.type === 'error')).toEqual([]);
-  expect(browserDiagnostics.failedRequests).toEqual([]);
+  // A superseded security-master GET may be canceled while the selected date context is replaced.
+  // Keep every other transport failure fatal and require the replacement request to succeed.
+  expect(browserDiagnostics.failedRequests.filter(item => !(item.error === 'net::ERR_ABORTED' && new URL(item.url).pathname === '/api/v1/master'))).toEqual([]);
+  expect(browserDiagnostics.responses.some(item => new URL(item.url).pathname === '/api/v1/master' && item.status === 200)).toBeTruthy();
 });
 
 test('Research screen configuration and run history round-trip through API responses', async ({ page }) => {
@@ -226,6 +229,63 @@ test('Data Center loads version and calendar directory through its API service',
   await expect(page.getByRole('button', { name: new RegExp(`${version} VALIDATED_SYNTHETIC`) })).toBeVisible();
   expect(state.calls.some(call => call.path === '/api/v1/versions')).toBeTruthy();
   expect(state.calls.some(call => call.path === '/api/v1/data-center/calendars')).toBeTruthy();
+});
+
+test('DEMO QC and data center pages use shared workspace headers', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('nav-qc').click();
+  const qcHeader = page.getByTestId('workspace-page-header');
+  await expect(qcHeader).toHaveAttribute('data-workspace-mode', 'demo');
+  await expect(qcHeader).toHaveAttribute('data-source', '模拟 QC 适配器');
+  await expect(qcHeader).toContainText('QC 验证中心');
+
+  await page.getByTestId('nav-data').click();
+  const dataHeader = page.getByTestId('workspace-page-header');
+  await expect(dataHeader).toHaveAttribute('data-workspace-mode', 'demo');
+  await expect(dataHeader).toHaveAttribute('data-source', '本机文件预览');
+  await expect(dataHeader).toContainText('数据中心 · 数据导入与版本');
+});
+
+test('API QC and data center headers expose the selected version and PIT context', async ({ page }) => {
+  await installBusinessApi(page);
+  await useApiMode(page);
+  await selectFixtureSecurity(page);
+
+  await page.getByTestId('nav-qc').click();
+  const qcHeader = page.getByTestId('workspace-page-header');
+  await expect(qcHeader).toHaveAttribute('data-workspace-mode', 'api');
+  await expect(qcHeader).toHaveAttribute('data-version', version);
+  await expect(qcHeader).toHaveAttribute('data-as-of', asOf);
+  await expect(qcHeader).toHaveAttribute('data-instrument-id', instrumentId);
+
+  await page.getByTestId('nav-data').click();
+  const dataHeader = page.getByTestId('workspace-page-header');
+  await expect(dataHeader).toHaveAttribute('data-workspace-mode', 'api');
+  await expect(dataHeader).toHaveAttribute('data-version', version);
+  await expect(dataHeader).toHaveAttribute('data-as-of', asOf);
+  await expect(dataHeader).toHaveAttribute('data-instrument-id', instrumentId);
+});
+
+test('independent screening and indicator pages use shared research context headers', async ({ page }) => {
+  await installBusinessApi(page);
+  await useApiMode(page);
+  await selectFixtureSecurity(page);
+  await page.getByTestId('nav-research').click();
+
+  await page.getByTestId('subnav-security-screening').click();
+  const screeningHeader = page.getByTestId('workspace-page-header');
+  await expect(screeningHeader).toHaveAttribute('data-workspace-mode', 'api');
+  await expect(screeningHeader).toHaveAttribute('data-version', version);
+  await expect(screeningHeader).toHaveAttribute('data-as-of', asOf);
+  await expect(screeningHeader).toContainText('版本化标的池与条件筛选');
+
+  await page.getByTestId('subnav-indicator-research').click();
+  const indicatorHeader = page.getByTestId('workspace-page-header');
+  await expect(indicatorHeader).toHaveAttribute('data-workspace-mode', 'api');
+  await expect(indicatorHeader).toHaveAttribute('data-version', version);
+  await expect(indicatorHeader).toHaveAttribute('data-as-of', asOf);
+  await expect(indicatorHeader).toHaveAttribute('data-instrument-id', instrumentId);
+  await expect(indicatorHeader).toContainText('技术指标与公式资产');
 });
 
 test('Dashboard operational summary exposes Worker and task state from API', async ({ page }) => {

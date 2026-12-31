@@ -6,8 +6,10 @@ lifecycle isolation, not a sandbox for arbitrary code.
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import multiprocessing
-from multiprocessing.connection import wait
 import os
+import sys
+import traceback
+from multiprocessing.connection import wait
 import re
 import threading
 import time
@@ -58,6 +60,8 @@ def _run_handler(handler, payload, queue_options, task_id, attempt, worker_id, s
     except TaskCancelled:
         sender.send(ExecutionResult("cancelled", code="TASK_CANCELLED"))
     except Exception as exc:
+        if os.environ.get("PFRT_TEST_DEBUG_WORKER_ERRORS") == "1":
+            traceback.print_exc(file=sys.stderr)
         code = getattr(exc, "error_code", None)
         if not isinstance(code, str) or not _CODE.fullmatch(code):
             code = "WORKER_ERROR"

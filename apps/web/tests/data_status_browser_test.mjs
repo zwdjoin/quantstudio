@@ -30,7 +30,8 @@ try {
   await page.getByText('没有匹配证券 · DEMO 目录').waitFor();
   await page.getByRole('textbox', { name: 'Dashboard 证券搜索' }).fill('比亚迪');
   await page.getByRole('option').filter({ hasText: '比亚迪' }).getByRole('button').first().click();
-  await page.getByRole('heading', { level: 2, name: /002594.*比亚迪/ }).waitFor();
+  await page.getByRole('heading', { level: 2, name: '比亚迪' }).waitFor();
+  await page.getByTestId('quote-header').getByText(/002594/).waitFor();
   await page.locator('.prototype-market[data-watchlist-ready="true"]').waitFor();
   await page.getByText('经营现金流').waitFor();
   await page.getByText('合成财务示例，不代表公司披露').waitFor();
@@ -40,7 +41,8 @@ try {
   await page.getByRole('button', { name: '加入研究池 · DEMO' }).click();
   await page.getByRole('row').filter({ hasText: '002594' }).waitFor();
   await page.locator('.prototype-market-list').getByRole('button').filter({ hasText: '300750' }).click();
-  await page.getByRole('heading', { level: 2, name: /300750.*宁德时代/ }).waitFor();
+  await page.getByRole('heading', { level: 2, name: '宁德时代' }).waitFor();
+  await page.getByTestId('quote-header').getByText(/300750/).waitFor();
   await page.getByRole('button', { name: '周K' }).click();
   await page.locator('.price-subchart').getByText(/周K K 线/).waitFor();
   await page.getByText('MA5　MA10　MA20　MA60').waitFor();
@@ -55,6 +57,7 @@ try {
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
   await page.reload(); assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
   await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: /研究中心/ }).click();
+  await page.getByRole('navigation', { name: '模块内页面导航' }).getByRole('tab', { name: '研究总览' }).click();
   await page.getByRole('heading', { name: '研究中心 · 条件选股' }).waitFor();
   await page.getByLabel('行业').selectOption('电池');
   await page.getByRole('button', { name: '运行筛选' }).click();
@@ -66,9 +69,11 @@ try {
   await page.getByRole('button', { name: 'API 集成页面' }).click();
   await page.getByRole('heading', { name: '版本化标的池与条件筛选' }).waitFor();
   await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: /研究中心/ }).click();
+  await page.getByRole('navigation', { name: '模块内页面导航' }).getByRole('tab', { name: '研究总览' }).click();
   await page.getByRole('heading', { name: '研究中心 · 条件选股' }).waitFor();
   await page.locator('tr').filter({ hasText: '300750' }).getByRole('button', { name: '查看行情' }).click();
-  await page.getByRole('heading', { level: 2, name: /300750.*宁德时代/ }).waitFor();
+  await page.getByRole('heading', { level: 2, name: '宁德时代' }).waitFor();
+  await page.getByTestId('quote-header').getByText(/300750/).waitFor();
   await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: /策略实验室/ }).click();
   await page.getByRole('heading', { name: '策略实验室' }).waitFor();
   await page.getByText('S-001　双均线趋势策略').waitFor();
@@ -87,6 +92,7 @@ try {
   await page.getByRole('button', { name: 'API 回测页面' }).click();
   await page.getByRole('heading', { name: '单标的日线策略研究' }).waitFor();
   await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: /策略实验室/ }).click();
+  await page.getByTestId('subnav-strategy-development').click();
   await page.getByRole('button', { name: /DEMO-RUN-.*已完成/ }).waitFor();
   await page.getByRole('button', { name: 'API 回测页面' }).click();
   await page.getByRole('heading', { name: '单标的日线策略研究' }).waitFor();

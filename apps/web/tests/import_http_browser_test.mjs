@@ -184,7 +184,7 @@ try {
   assert.deepEqual(savedPreferences.workspace.groups['我的自选'], ['INS_SYN_00000']);
   assert.equal(savedPreferences.workspace.price_view, 'adjusted');
   await page.getByLabel('API 集成工作区').selectOption('指标');
-  await page.getByRole('heading', { name: '技术指标与公式资产 · m04.2' }).waitFor();
+  await page.getByTestId('workspace-page-header').getByRole('heading', { name: '技术指标与公式资产' }).waitFor();
   await page.getByRole('button', { name: '计算指标' }).click();
   await page.getByText('数据版本 ' + initialVersion, { exact: false }).waitFor();
   await page.getByText('基准 2024-01-04 复权研究口径', { exact: false }).waitFor();

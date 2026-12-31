@@ -53,7 +53,7 @@ try {
   await page.getByText('INS_SYN_00000',{exact:false}).first().waitFor();
   await page.getByLabel('标的池日期').fill('2024-01-08');
   await page.getByLabel('筛选名称').fill('HTTP 合成筛选'); await page.getByRole('button',{name:'运行筛选'}).click();
-  await page.waitForTimeout(1500);
+  await page.waitForFunction(()=>document.querySelector('.indicator-panel')?.innerText.includes('2 项'));
   const screenText=await page.locator('.indicator-panel').innerText();
   assert.match(screenText,/2 项/,screenText);
   await page.getByRole('button',{name:'加入自选'}).first().click();
@@ -82,7 +82,7 @@ try {
   await page.getByLabel('指标图例').getByText('MA(C,3)',{exact:false}).waitFor();
   await page.getByLabel('API 集成工作区').selectOption('量化研究');
   await page.getByRole('button',{name:'运行日线回测'}).click();
-  await page.getByRole('status').getByText(/BACKTEST_CORPORATE_ACTION_UNSUPPORTED/).waitFor();
+  await page.getByRole('alert').getByText(/BACKTEST_CORPORATE_ACTION_UNSUPPORTED/).waitFor();
   assert.equal(await page.locator('.workspace-shell').getAttribute('data-instrument-id'),'INS_SYN_00000','backtest must keep the selected Research security and surface engine limitations');
   await page.getByLabel('回测标的').fill('INS_SYN_00001');
   await page.getByRole('button',{name:'运行日线回测'}).click();
@@ -206,10 +206,52 @@ try {
   await page.getByTestId('subnav-strategy-development').click();
   await page.getByText('● 已连接',{exact:false}).waitFor();
   await page.getByLabel('数据版本').fill(currentVersion);
-  const dailyBacktest=page.locator('section.indicator-panel').filter({has:page.getByRole('heading',{name:'单标的日线策略研究'})});
+  const dailyBacktest=page.getByTestId('daily-backtest-panel');
   await dailyBacktest.getByLabel('回测标的').fill('INS_SYN_00001');
-  await dailyBacktest.getByRole('button',{name:'运行日线回测'}).click();
-  try { await page.getByText(/期末权益 .* CNY/).waitFor({ timeout: 10000 }); }
+  const previousBacktestId=await dailyBacktest.getByLabel('已保存日线回测').inputValue();
+  const runButton=dailyBacktest.getByRole('button',{name:'运行日线回测'});
+  const strategyPage=page.locator('.workspace-page-template--strategy');
+  assert.equal(await strategyPage.evaluate(el=>getComputedStyle(el).overflowY),'auto','API strategy workspace must scroll instead of clipping lower business panels');
+  await runButton.scrollIntoViewIfNeeded();
+  assert.equal(await runButton.isEnabled(),true,`daily backtest run must be enabled; panel: ${await dailyBacktest.innerText()}`);
+  const backtestRequests=[];
+  const pageErrors=[];
+  page.on('pageerror',error=>pageErrors.push(error.message));
+  page.on('request',request=>{if(request.url().includes('/api/v1/backtest-runs'))backtestRequests.push({method:request.method(),url:request.url()})});
+  await page.evaluate(()=>{window.__qsClickTrace=[];document.addEventListener('click',event=>{const target=event.target instanceof Element?event.target:null;window.__qsClickTrace.push({phase:'capture',tag:target?.tagName,text:target?.textContent?.trim().slice(0,80),testId:target?.closest('[data-testid]')?.getAttribute('data-testid')})},true);document.addEventListener('click',event=>{const target=event.target instanceof Element?event.target:null;window.__qsClickTrace.push({phase:'bubble',tag:target?.tagName,text:target?.textContent?.trim().slice(0,80),testId:target?.closest('[data-testid]')?.getAttribute('data-testid')})})});
+  const runButtonDetails=await runButton.evaluate(el=>{const rect=el.getBoundingClientRect();const top=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);return {html:el.outerHTML,rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},top:top?.outerHTML?.slice(0,300),connected:el.isConnected}});
+  const createRequestPromise=page.waitForRequest(request=>{const url=new URL(request.url());return url.pathname==='/api/v1/backtest-runs'&&request.method()==='POST';},{timeout:10000});
+  await runButton.click();
+  let createRequest;
+  try { createRequest=await createRequestPromise; }
+  catch(error) {
+    console.error('Daily backtest create panel:',await dailyBacktest.innerText());
+    console.error('Daily backtest create state:',await dailyBacktest.evaluate(el=>({ready:el.getAttribute('data-ready'),activeVersion:el.getAttribute('data-active-version'),runId:el.getAttribute('data-run-id')})));
+    console.error('Daily backtest run button enabled:',await runButton.isEnabled());
+    console.error('Daily backtest alerts:',await dailyBacktest.getByRole('alert').allInnerTexts());
+    console.error('Observed backtest requests:',JSON.stringify(backtestRequests));
+    console.error('Run button DOM:',JSON.stringify(runButtonDetails));
+    console.error('Document click trace:',JSON.stringify(await page.evaluate(()=>window.__qsClickTrace)));
+    console.error('Page errors:',JSON.stringify(pageErrors));
+    throw error;
+  }
+  const createResponse=await createRequest.response();
+  assert.ok(createResponse,`daily backtest create request failed: ${createRequest.failure()?.errorText||'no response'}`);
+  const createdBacktest=await createResponse.json();
+  assert.equal(createResponse.status(),200,`daily backtest create response: ${JSON.stringify(createdBacktest)}`);
+  assert.ok(createdBacktest.id,'daily backtest creation must return a persisted run id');
+  assert.notEqual(createdBacktest.id,previousBacktestId,'the test must verify a newly created run, not reuse a stale workspace run');
+  try {
+    await page.waitForFunction(id=>document.querySelector('[data-testid="workspace-shell"]')?.getAttribute('data-backtest-run-id')===id,createdBacktest.id);
+    await page.waitForFunction(id=>document.querySelector('select[aria-label="已保存日线回测"]')?.value===id,createdBacktest.id);
+    await page.getByText(/期末权益 .* CNY/).waitFor({timeout:10000});
+    const activeBacktestId=await page.getByTestId('workspace-shell').getAttribute('data-backtest-run-id');
+    assert.equal(activeBacktestId,createdBacktest.id,'the newly created run must become the active workspace run');
+    assert.equal(await dailyBacktest.getByLabel('已保存日线回测').inputValue(),createdBacktest.id,'the rendered backtest detail must match the new run');
+    assert.equal(await dailyBacktest.getAttribute('data-run-id'),createdBacktest.id,'the daily backtest panel must render the new run');
+    assert.equal(await dailyBacktest.getAttribute('data-ready'),'true','the replay panel must be connected before replay');
+    assert.ok(await dailyBacktest.getAttribute('data-active-version'),'the replay panel must have an active data version');
+  }
   catch (error) {
     console.error('Daily backtest panel after HTTP run:', await dailyBacktest.innerText());
     console.error('Workspace context:', await page.getByTestId('workspace-shell').evaluate(el => ({
@@ -220,10 +262,42 @@ try {
     console.error('Backtest runs API:', await fetch('http://127.0.0.1:8785/api/v1/backtest-runs', { headers }).then(response => response.text()));
     throw error;
   }
-  await dailyBacktest.getByRole('button',{name:'复现回测'}).click();
-  await page.getByText('复现完成，账本结果一致').waitFor();
+  const replaySourceId=await dailyBacktest.getByLabel('已保存日线回测').inputValue();
+  assert.equal(replaySourceId,createdBacktest.id,'replay source must be the newly created daily run');
+  assert.equal(await dailyBacktest.getAttribute('data-run-id'),replaySourceId,'replay source and panel run state must agree');
+  const replayButton=dailyBacktest.getByRole('button',{name:'复现回测'});
+  assert.equal(await replayButton.isEnabled(),true,`daily replay must be enabled before request; panel: ${await dailyBacktest.innerText()}`);
+  const replayRequestPromise=page.waitForRequest(request=>{const url=new URL(request.url());return url.pathname.startsWith('/api/v1/backtest-runs/')&&url.pathname.endsWith('/replay')&&request.method()==='POST';},{timeout:10000});
+  await replayButton.click();
+  let replayRequest;
+  try { replayRequest=await replayRequestPromise; }
+  catch(error) {
+    console.error('Daily backtest replay panel:',await dailyBacktest.innerText());
+    console.error('Daily backtest replay button enabled:',await replayButton.isEnabled());
+    console.error('Daily backtest selected run:',replaySourceId);
+    console.error('Workspace context:',await page.getByTestId('workspace-shell').evaluate(el=>({instrument:el.getAttribute('data-instrument-id'),version:el.getAttribute('data-data-version'),asOf:el.getAttribute('data-as-of'),runId:el.getAttribute('data-backtest-run-id')})));
+    throw error;
+  }
+  const replayRequestUrl=new URL(replayRequest.url());
+  assert.equal(replayRequestUrl.pathname,`/api/v1/backtest-runs/${replaySourceId}/replay`,`replay request must target the selected source run, got ${replayRequestUrl.pathname}`);
+  const replayResponse=await replayRequest.response();
+  assert.ok(replayResponse,`daily replay request failed before receiving a response: ${replayRequest.failure()?.errorText||'unknown network failure'}`);
+  const replayPayload=await replayResponse.json();
+  assert.equal(replayResponse.status(),200,`daily replay endpoint response: ${JSON.stringify(replayPayload)}`);
+  assert.equal(replayPayload.replay?.replay_of,replaySourceId,`daily replay must retain its source reference: ${JSON.stringify(replayPayload)}`);
+  try { await dailyBacktest.getByRole('status').filter({hasText:'复现完成，账本结果一致'}).waitFor({timeout:10000}); }
+  catch(error) {
+    console.error('Daily backtest replay status:',await dailyBacktest.innerText());
+    console.error('Persisted backtest runs:',await fetch('http://127.0.0.1:8785/api/v1/backtest-runs',{headers}).then(r=>r.text()));
+    throw error;
+  }
   const strategyRuns=await fetch('http://127.0.0.1:8785/api/v1/backtest-runs',{headers}).then(r=>r.json());
   assert.ok(strategyRuns.runs.length>=4);
+  const dailyReplay=strategyRuns.runs.find(item=>item.replay_of===replaySourceId);
+  assert.ok(dailyReplay,`daily backtest replay must be listed with its original run reference: ${JSON.stringify({replaySourceId,runs:strategyRuns.runs})}`);
+  assert.equal(await dailyBacktest.getByLabel('已保存日线回测').inputValue(),dailyReplay.id,'the replay must remain selected after its outcome is rendered');
+  const [backtestOriginalDetail,backtestReplayDetail]=await Promise.all([replaySourceId,dailyReplay.id].map(id=>fetch('http://127.0.0.1:8785/api/v1/backtest-runs/'+id,{headers}).then(r=>r.json())));
+  assert.deepEqual(backtestReplayDetail.result,backtestOriginalDetail.result,'persisted replay result must exactly match the original result');
   await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'数据中心'}).click();
   await page.getByText('质量 VALIDATED_SYNTHETIC · SYNTHETIC').waitFor();
   await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'验证中心'}).click();

@@ -1,6 +1,6 @@
 # QuantStudio Design System 迁移路线图
 
-> 状态：DS-00 至 DS-05 已合并 main；DS-06 Pilot Migration 实施中（PR #137）
+> 状态：DS-00 至 DS-06 已合并 main；DS-07A 代码已提交 PR #138；DS-07B 正在独立分支并行推进（不等待 CI 才启动后续研发）
 > 起点：Foundation Planning 文档完成后
 > 代码基线：main `0ae95499e6d7cb125602d0129ac8b6c0794ccb67`（PR #136 / DS-05 合并）
 > 目标：渐进式建立设计系统，保留已验证业务能力，避免一次性重写全站。
@@ -26,8 +26,8 @@
 | DS-04 | Chart Foundation & Domain Components | ChartContainer、ChartToolbar、ChartLegend、QuoteHeader、FactorTable、BacktestSummary | 图表生命周期/主题基础设施、量化领域展示组件、独立 Gallery、Playwright | 已合并 PR #135，main `51e9ed6`；合并后 Run 475：UI Smoke 49/49、Business E2E 9/9、CI 40/40 通过 |
 | DS-05 | Global Shell & Layout Templates | 一级/二级导航、模块工作标签、Overview/Data/Research/Strategy 模板 | PR #136 已合并：统一导航注册表、模块级标签状态、页面布局模板、Playwright | 已合并 main `0ae9549`；合并前 CI 40/40 通过，合并后 CI 独立运行中 |
 | DS-06 | Pilot Migration | 工作台、行情、策略实验室 | 三个核心页面迁移 | 已合入 main（PR #137），作为后续迁移基线 |
-| DS-07A | Research Center Migration | DEMO 条件选股、API 版本化筛选、因子与策略研究 | 统一研究页面头部、数据上下文、Token 样式和 E2E 验收 | 保留 Service/PIT/快照/复现/因子版本能力，DEMO/API 上下文准确 |
-| DS-07B | Remaining Migration | QC、数据中心、运行状态及独立筛选/指标页面 | 按页面逐步迁移 | 全站一致性和回归通过 |
+| DS-07A | Research Center Migration | DEMO 条件选股、API 版本化筛选、因子与策略研究 | PR #138：统一研究页面头部、数据上下文、Token 样式和 E2E 断言 | 代码已提交；PR/CI 在 GitHub 后台运行，不阻塞 DS-07B |
+| DS-07B | Remaining Migration | QC、数据中心、运行状态及独立筛选/指标页面 | 分支 `feature/design-system-ds07b-migration`：共享工作区页头、Token 样式和上下文 E2E | 页面模式/来源/PIT/版本上下文准确，业务服务与契约不变 |
 
 ## 3. DS-01：Token Foundation
 
