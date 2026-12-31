@@ -94,7 +94,8 @@ def test_cli_and_queue_control(config):
                         "worker","--once"],capture_output=True,text=True,check=True,env=env)
     assert json.loads(out.stdout)["task_id"]==task
     completed=Operations(c).queue.get(task)
-    assert completed["state"]=="succeeded", {"task":completed,"stdout":out.stdout,"stderr":out.stderr}
+    if completed["state"]!="succeeded":
+        pytest.fail(f"isolated CLI worker failed: task={completed!r}\\nstdout={out.stdout}\\nstderr={out.stderr}")
 
 
 def test_quality_and_source_fence(config):
