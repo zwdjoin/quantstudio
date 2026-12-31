@@ -82,7 +82,7 @@ try {
   await page.getByLabel('指标图例').getByText('MA(C,3)',{exact:false}).waitFor();
   await page.getByLabel('API 集成工作区').selectOption('量化研究');
   await page.getByRole('button',{name:'运行日线回测'}).click();
-  await page.getByRole('status').getByText(/BACKTEST_CORPORATE_ACTION_UNSUPPORTED/).waitFor();
+  await page.getByRole('alert').getByText(/BACKTEST_CORPORATE_ACTION_UNSUPPORTED/).waitFor();
   assert.equal(await page.locator('.workspace-shell').getAttribute('data-instrument-id'),'INS_SYN_00000','backtest must keep the selected Research security and surface engine limitations');
   await page.getByLabel('回测标的').fill('INS_SYN_00001');
   await page.getByRole('button',{name:'运行日线回测'}).click();
