@@ -232,8 +232,8 @@ try {
   assert.ok(strategyRuns.runs.length>=4);
   const dailyReplay=strategyRuns.runs.find(item=>item.replay_of===replaySourceId);
   assert.ok(dailyReplay,'daily backtest replay must be persisted with its original run reference');
-  const [originalDetail,replayDetail]=await Promise.all([replaySourceId,dailyReplay.id].map(id=>fetch('http://127.0.0.1:8785/api/v1/backtest-runs/'+id,{headers}).then(r=>r.json())));
-  assert.deepEqual(replayDetail.result,originalDetail.result,'persisted replay result must exactly match the original result');
+  const [backtestOriginalDetail,backtestReplayDetail]=await Promise.all([replaySourceId,dailyReplay.id].map(id=>fetch('http://127.0.0.1:8785/api/v1/backtest-runs/'+id,{headers}).then(r=>r.json())));
+  assert.deepEqual(backtestReplayDetail.result,backtestOriginalDetail.result,'persisted replay result must exactly match the original result');
   await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'数据中心'}).click();
   await page.getByText('质量 VALIDATED_SYNTHETIC · SYNTHETIC').waitFor();
   await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'验证中心'}).click();
