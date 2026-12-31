@@ -420,4 +420,5 @@ test('Local mode exposes the TDX Data Center and Raw quality without switching t
   expect(state.calls.some(call => call.path === '/api/v1/local-day')).toBe(true);
   expect(state.calls.some(call => call.path === '/api/v1/local-day/quality' && call.query.version === 'd'.repeat(64))).toBe(true);
   await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-data-mode', 'local');
+  await expect(page.locator('footer')).toContainText('LOCAL RAW · NON-PIT · TDX_LOCAL');
 });
