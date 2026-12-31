@@ -1,6 +1,7 @@
 """Generated DAY fixtures and test-only operator grants. No real data writes."""
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -88,11 +89,12 @@ def test_cli_and_queue_control(config):
     out=subprocess.run([sys.executable,"-m","pfrt.data_operations","--config",str(path),
                         "sync","--key","cli-request"],capture_output=True,text=True,check=True)
     task=json.loads(out.stdout)["task"]["task_id"]
+    env=os.environ.copy();env["PFRT_TEST_DEBUG_WORKER_ERRORS"]="1"
     out=subprocess.run([sys.executable,"-m","pfrt.data_operations","--config",str(path),
-                        "worker","--once"],capture_output=True,text=True,check=True)
+                        "worker","--once"],capture_output=True,text=True,check=True,env=env)
     assert json.loads(out.stdout)["task_id"]==task
     completed=Operations(c).queue.get(task)
-    assert completed["state"]=="succeeded", {k:completed[k] for k in ("state","error_code","attempts")}
+    assert completed["state"]=="succeeded", {"task":completed,"stdout":out.stdout,"stderr":out.stderr}
 
 
 def test_quality_and_source_fence(config):
