@@ -221,7 +221,12 @@ try {
     throw error;
   }
   const replaySourceId=await dailyBacktest.getByLabel('已保存日线回测').inputValue();
+  const replayResponsePromise=page.waitForResponse(response=>{const url=new URL(response.url());return url.pathname===`/api/v1/backtest-runs/${replaySourceId}/replay`&&response.request().method()==='POST';});
   await dailyBacktest.getByRole('button',{name:'复现回测'}).click();
+  const replayResponse=await replayResponsePromise;
+  const replayPayload=await replayResponse.json();
+  assert.equal(replayResponse.status(),200,`daily replay endpoint response: ${JSON.stringify(replayPayload)}`);
+  assert.equal(replayPayload.replay?.replay_of,replaySourceId,`daily replay must retain its source reference: ${JSON.stringify(replayPayload)}`);
   try { await dailyBacktest.getByRole('status').filter({hasText:'复现完成，账本结果一致'}).waitFor({timeout:10000}); }
   catch(error) {
     console.error('Daily backtest replay status:',await dailyBacktest.innerText());
@@ -231,7 +236,7 @@ try {
   const strategyRuns=await fetch('http://127.0.0.1:8785/api/v1/backtest-runs',{headers}).then(r=>r.json());
   assert.ok(strategyRuns.runs.length>=4);
   const dailyReplay=strategyRuns.runs.find(item=>item.replay_of===replaySourceId);
-  assert.ok(dailyReplay,'daily backtest replay must be persisted with its original run reference');
+  assert.ok(dailyReplay,`daily backtest replay must be listed with its original run reference: ${JSON.stringify({replaySourceId,runs:strategyRuns.runs})}`);
   assert.equal(await dailyBacktest.getByLabel('已保存日线回测').inputValue(),dailyReplay.id,'the replay must remain selected after its outcome is rendered');
   const [backtestOriginalDetail,backtestReplayDetail]=await Promise.all([replaySourceId,dailyReplay.id].map(id=>fetch('http://127.0.0.1:8785/api/v1/backtest-runs/'+id,{headers}).then(r=>r.json())));
   assert.deepEqual(backtestReplayDetail.result,backtestOriginalDetail.result,'persisted replay result must exactly match the original result');
