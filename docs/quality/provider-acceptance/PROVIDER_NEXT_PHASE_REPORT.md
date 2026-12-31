@@ -74,4 +74,4 @@
 - Market Regression：`env TMPDIR=/dev/shm PYTHONPATH=backend/tests/market:backend/tests/center:backend/src /tmp/quantstudio-provider-dev-venv/bin/python -m pytest backend/tests/market backend/tests/research/test_research_api.py -q`，49 passed；152 条 FastAPI lifecycle deprecation warnings。
 - `git diff --check`：通过（提交前复核）。
 - 本轮没有进行新的网络行情调用，没有 TDX 用户文件，因此 SDK 与候选 parser 的真实数据覆盖/独立性仍未验证。
-- 提交和 CI run：待提交及推送后补记。
+- 本轮提交：`9170e56a148b76f618b4042567c1cfae1d2e6e95`；GitHub Actions PR Run [597](https://github.com/zwdjoin/quantstudio/actions/runs/52989537845) 6 个 job 全部 success，覆盖 backend/financial/data regression、UI smoke/E2E、Web HTTP/build、Web contracts/browser、desktop build/launch、synthetic data checks。PR #129 仍打开，未合并。
