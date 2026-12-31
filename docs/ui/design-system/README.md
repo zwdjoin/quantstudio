@@ -1,7 +1,7 @@
 # QuantStudio Design System 建设方案
 
-> 状态：DS-00 至 DS-06 已合并 main；DS-07A 研究中心迁移实施中
-> 基线：`main` / `0ae95499e6d7cb125602d0129ac8b6c0794ccb67`
+> 状态：DS-00 至 DS-08 已合并 main；后续按产品需求推进 Local TDX 数据中心和本地 Raw 工作流
+> 基线：`main` / `bde949b7f5d452bd7d1572c182b0c7c1218d370d`
 > 前置交付：PR #127、PR #130 已合入 main
 > 当前迁移原则：按 DS-01 至 DS-07 分阶段交付；保留现有前端框架和业务契约，不一次性重写业务页面。
 
