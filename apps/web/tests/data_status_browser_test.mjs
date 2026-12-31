@@ -92,6 +92,7 @@ try {
   await page.getByRole('button', { name: 'API 回测页面' }).click();
   await page.getByRole('heading', { name: '单标的日线策略研究' }).waitFor();
   await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: /策略实验室/ }).click();
+  await page.getByTestId('subnav-strategy-development').click();
   await page.getByRole('button', { name: /DEMO-RUN-.*已完成/ }).waitFor();
   await page.getByRole('button', { name: 'API 回测页面' }).click();
   await page.getByRole('heading', { name: '单标的日线策略研究' }).waitFor();
