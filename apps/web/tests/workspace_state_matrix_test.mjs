@@ -102,9 +102,11 @@ try {
     assert.equal(await page.getByText('模拟导入失败', { exact: true }).count(), 0);
     await page.getByRole('textbox', { name: 'Dashboard 证券搜索' }).fill('600519');
     await page.getByRole('option').getByText('贵州茅台').click();
-    await page.getByRole('heading', { level: 2, name: /600519.*贵州茅台/ }).waitFor();
+    await page.getByRole('heading', { level: 2, name: '贵州茅台' }).waitFor();
+    await page.getByTestId('quote-header').getByText(/600519/).waitFor();
     await nav('^▥ 行情$').click();
-    await page.getByRole('heading', { level: 2, name: /600519.*贵州茅台/ }).waitFor();
+    await page.getByRole('heading', { level: 2, name: '贵州茅台' }).waitFor();
+    await page.getByTestId('quote-header').getByText(/600519/).waitFor();
     await page.close();
   }
   console.log('Research/QC/data status matrix, retries, long-content scroll and page isolation at 1440/1920: PASS');
