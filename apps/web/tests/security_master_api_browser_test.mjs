@@ -104,8 +104,8 @@ try {
   assert.ok(await page.locator('.prototype-market-chart .market-subchart').count()===4,'derived weekly bars should continue rendering through the API chart');
   await page.getByRole('button',{name:'日K',exact:true}).click();
   await page.getByText(/根 API 日K K 线/).waitFor();
-  await page.getByLabel('行情起始日期').fill('2023-01-10'); const rangeResponse=page.waitForResponse(response=>response.url()==='http://127.0.0.1:8785/api/v1/bars'&&response.request().method()==='POST'); await page.getByLabel('行情结束日期').fill('2023-02-10'); await rangeResponse;
-  const rangedBars=barRequests.at(-1); assert.equal(rangedBars.start,'2023-01-10'); assert.equal(rangedBars.end,'2023-02-10'); assert.equal(rangedBars.version,version); assert.ok(rangedBars.as_of,'selected PIT timestamp must remain on range queries');await page.waitForFunction(()=>document.querySelector('.workspace-shell')?.getAttribute('data-date-start')==='2023-01-10'&&document.querySelector('.workspace-shell')?.getAttribute('data-date-end')==='2023-02-10');
+  await page.getByLabel('行情起始日期').fill('2023-01-10'); const rangeResponse=page.waitForResponse(response=>{if(response.url()!=='http://127.0.0.1:8785/api/v1/bars'||response.request().method()!=='POST')return false;const body=response.request().postDataJSON();return body?.start==='2023-01-10'&&body?.end==='2023-02-10';}); await page.getByLabel('行情结束日期').fill('2023-02-10'); await rangeResponse;
+  const rangedBars=barRequests.find(request=>request.start==='2023-01-10'&&request.end==='2023-02-10'); assert.ok(rangedBars,'the requested date range must produce a matching bars request'); assert.equal(rangedBars.version,version); assert.ok(rangedBars.as_of,'selected PIT timestamp must remain on range queries');await page.waitForFunction(()=>document.querySelector('.workspace-shell')?.getAttribute('data-date-start')==='2023-01-10'&&document.querySelector('.workspace-shell')?.getAttribute('data-date-end')==='2023-02-10');
   await page.getByRole('button',{name:'在研究中心使用此证券'}).click();
   await page.getByLabel('研究证券范围').waitFor();
   await page.getByRole('region',{name:'因子研究'}).waitFor();
