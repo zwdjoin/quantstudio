@@ -239,6 +239,22 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v6
 
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install Web dependencies
+        id: web-deps
+        run: npm ci --prefix apps/web
+
+      - name: Build frontend assets required by Tauri
+        id: frontend-build
+        if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
+        run: npm run build --prefix apps/web -- --mode review
+
       - name: Set up Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
@@ -253,7 +269,7 @@ jobs:
 
       - name: Build Tauri native shell
         id: tauri-build
-        if: ${{ !cancelled() && steps.linux-deps.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.linux-deps.outcome == 'success' && steps.frontend-build.outcome == 'success' }}
         run: cargo build --locked --manifest-path apps/desktop/Cargo.toml
 
       - name: Launch Tauri shell under Xvfb
