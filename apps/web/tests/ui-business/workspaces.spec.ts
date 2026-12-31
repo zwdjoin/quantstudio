@@ -7,7 +7,7 @@ const asOf = '2025-01-01T07:00:00Z';
 const record = { instrument_id: instrumentId, issuer_id: 'ISS_SYN_00001', exchange: 'XSHG', market: 'CN', asset_type: 'equity', timezone: 'Asia/Shanghai', listed_on: '2016-01-01', delisted_on: null, status: 'LISTED', aliases: [{ code: '600519', name: '合成证券一号', valid_from: '2016-01-01', valid_to: null }] };
 const bars = ['2024-01-02', '2024-01-03', '2024-01-04'].map((trade_date, index) => ({ instrument_id: instrumentId, period: '1d', trade_date, open: `${10 + index}`, high: `${11 + index}`, low: `${9 + index}`, close: `${10.5 + index}`, volume: '100', turnover: '1000', status: 'TRADING', source: 'synthetic-m11', currency: 'CNY', quality: 'VALID', event_time: `${trade_date}T07:00:00Z`, available_at: asOf, revision: 1 }));
 
-type State = { calls: Array<{ method: string; path: string; body: any }>; preferences: any; screens: any[]; runs: any[]; factors: any[]; backtests: any[]; reports: any[]; failNextBars: boolean };
+type State = { calls: Array<{ method: string; path: string; body: any; query: Record<string, string> }>; preferences: any; screens: any[]; runs: any[]; factors: any[]; backtests: any[]; reports: any[]; failNextBars: boolean };
 type BrowserDiagnostics = { console: Array<{ type: string; text: string }>; pageErrors: string[]; failedRequests: Array<{ url: string; error: string | undefined }>; requests: Array<{ method: string; url: string; body: string | null }>; responses: Array<{ status: number; url: string; body: string }>; pendingBodies: Promise<void>[] };
 const test = base.extend<{ browserDiagnostics: BrowserDiagnostics }>({
   browserDiagnostics: [async ({ page }, use, testInfo) => {
@@ -38,7 +38,7 @@ async function installBusinessApi(page: import('@playwright/test').Page): Promis
   await page.route('http://127.0.0.1:8785/**', async route => {
     const request = route.request(); const url = new URL(request.url()); const method = request.method();
     let body: any = undefined; try { body = request.postDataJSON(); } catch { /* requests without JSON have no body */ }
-    state.calls.push({ method, path: url.pathname, body });
+    state.calls.push({ method, path: url.pathname, body, query: Object.fromEntries(url.searchParams.entries()) });
     const json = (value: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(value) });
     if (url.pathname === '/api/v1/preferences' && method === 'GET') return json(state.preferences);
     if (url.pathname === '/api/v1/preferences' && method === 'PUT') { state.preferences = { revision: state.preferences.revision + 1, workspace: body.workspace }; return json(state.preferences); }
@@ -255,7 +255,7 @@ test('API QC and data center headers expose the selected version and PIT context
   const qcHeader = page.getByTestId('workspace-page-header');
   await expect(qcHeader).toHaveAttribute('data-workspace-mode', 'api');
   await expect(qcHeader).toHaveAttribute('data-version', version);
-  await expect(qcHeader).toHaveAttribute('data-as-of', asOf);
+  await expect(qcHeader).toHaveAttribute('data-as-of', researchPit);
   await expect(qcHeader).toHaveAttribute('data-instrument-id', instrumentId);
 
   await page.getByTestId('nav-data').click();
@@ -308,7 +308,11 @@ test('Dashboard → Market → Research → Strategy → QC keeps the selected P
   await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-market', 'XSHG');
   await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-as-of', asOf);
   await page.getByTestId('nav-research').click();
+  const researchPit = '2025-01-02T07:00:00Z';
+  const researchEffectiveOn = '2024-01-03';
   await page.getByLabel('研究证券范围').fill(instrumentId);
+  await page.getByLabel('研究 PIT').fill(researchPit);
+  await page.getByLabel('研究有效日期').fill(researchEffectiveOn);
   await page.getByLabel('配置/快照名称').fill('Cross-workspace synthetic run');
   await page.getByRole('button', { name: '执行筛选' }).first().click();
   await expect(page.getByRole('heading', { name: /筛选结果\s*（1）/ })).toBeVisible();
@@ -320,7 +324,11 @@ test('Dashboard → Market → Research → Strategy → QC keeps the selected P
   await openStrategy.click();
   await expect(page.getByLabel('数据版本').first()).toHaveValue(version);
   await expect(page.getByLabel('回测标的').first()).toHaveValue(instrumentId);
-  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-as-of', asOf);
+  await expect(page.getByLabel('PIT 时点')).toHaveValue(researchPit);
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-as-of', researchPit);
+  const strategyMasterLookup = state.calls.filter(call => call.path === '/api/v1/master').at(-1);
+  expect(strategyMasterLookup?.query.on).toBe(researchEffectiveOn);
+  expect(strategyMasterLookup?.query.version_id).toBe(version);
   await page.getByRole('button', { name: '运行日线回测' }).first().click();
   await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-backtest-run-id', 'backtest-fixture-1');
   await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-instrument-id', instrumentId);
@@ -335,12 +343,13 @@ test('Dashboard → Market → Research → Strategy → QC keeps the selected P
   await expect(qcHeader).toHaveAttribute('data-as-of', asOf);
   await expect(qcHeader).toHaveAttribute('data-instrument-id', instrumentId);
   await expect(page.getByLabel('质量检查证券标识')).toHaveValue(instrumentId);
-  await expect(page.getByLabel('查询时点')).toHaveValue(asOf);
+  await expect(page.getByLabel('查询时点')).toHaveValue(researchPit);
   await page.getByRole('button', { name: '生成质量报告' }).click();
   await expect(page.getByRole('region', { name: '日历质量报告' })).toContainText(version);
   expect(state.reports[0].request_context.instrument_id).toBe(instrumentId);
   expect(state.reports[0].request_context.version).toBe(version);
   expect(state.reports[0].request_context.as_of).toBe(await page.getByTestId('workspace-shell').getAttribute('data-as-of'));
   expect(state.runs[0].definition.instrument_ids).toEqual([instrumentId]);
+  expect(state.runs[0].definition.as_of).toBe(researchPit);
   expect(state.runs[0].definition.version).toBe(state.backtests[0].definition.version);
 });
