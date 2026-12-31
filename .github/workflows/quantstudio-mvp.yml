@@ -192,6 +192,10 @@ jobs:
         id: web-deps
         run: npm ci --prefix apps/web
 
+      - name: Check Node test syntax
+        if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
+        run: npm run test:syntax --prefix apps/web
+
       - name: Install Chromium for browser integration checks
         id: browser
         if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
@@ -253,6 +257,10 @@ jobs:
       - name: Install Web dependencies
         id: web-deps
         run: npm ci --prefix apps/web
+
+      - name: Check Node test syntax
+        if: ${{ !cancelled() && steps.web-deps.outcome == 'success' }}
+        run: npm run test:syntax --prefix apps/web
 
       - name: Install Chromium for browser regressions
         id: browser
