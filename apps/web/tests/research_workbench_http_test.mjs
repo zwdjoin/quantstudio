@@ -206,7 +206,7 @@ try {
   await page.getByTestId('subnav-strategy-development').click();
   await page.getByText('● 已连接',{exact:false}).waitFor();
   await page.getByLabel('数据版本').fill(currentVersion);
-  const dailyBacktest=page.locator('section.indicator-panel').filter({has:page.getByRole('heading',{name:'单标的日线策略研究'})});
+  const dailyBacktest=page.getByTestId('daily-backtest-panel');
   await dailyBacktest.getByLabel('回测标的').fill('INS_SYN_00001');
   const previousBacktestId=await dailyBacktest.getByLabel('已保存日线回测').inputValue();
   const createRequestPromise=page.waitForRequest(request=>{const url=new URL(request.url());return url.pathname==='/api/v1/backtest-runs'&&request.method()==='POST';},{timeout:10000});
