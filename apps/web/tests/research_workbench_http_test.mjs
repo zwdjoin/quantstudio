@@ -232,6 +232,7 @@ try {
   assert.ok(strategyRuns.runs.length>=4);
   const dailyReplay=strategyRuns.runs.find(item=>item.replay_of===replaySourceId);
   assert.ok(dailyReplay,'daily backtest replay must be persisted with its original run reference');
+  assert.equal(await dailyBacktest.getByLabel('已保存日线回测').inputValue(),dailyReplay.id,'the replay must remain selected after its outcome is rendered');
   const [backtestOriginalDetail,backtestReplayDetail]=await Promise.all([replaySourceId,dailyReplay.id].map(id=>fetch('http://127.0.0.1:8785/api/v1/backtest-runs/'+id,{headers}).then(r=>r.json())));
   assert.deepEqual(backtestReplayDetail.result,backtestOriginalDetail.result,'persisted replay result must exactly match the original result');
   await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'数据中心'}).click();
