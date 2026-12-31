@@ -210,6 +210,9 @@ try {
   await dailyBacktest.getByLabel('回测标的').fill('INS_SYN_00001');
   const previousBacktestId=await dailyBacktest.getByLabel('已保存日线回测').inputValue();
   const runButton=dailyBacktest.getByRole('button',{name:'运行日线回测'});
+  const strategyPage=page.locator('.workspace-page-template--strategy');
+  assert.equal(await strategyPage.evaluate(el=>getComputedStyle(el).overflowY),'auto','API strategy workspace must scroll instead of clipping lower business panels');
+  await runButton.scrollIntoViewIfNeeded();
   assert.equal(await runButton.isEnabled(),true,`daily backtest run must be enabled; panel: ${await dailyBacktest.innerText()}`);
   const backtestRequests=[];
   const pageErrors=[];
