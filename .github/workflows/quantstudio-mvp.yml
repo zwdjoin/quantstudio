@@ -76,7 +76,7 @@ jobs:
 
       - name: Upload UI business diagnostics
         if: always() && steps.business-scope.outputs.run == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ui-business-report-${{ github.run_id }}
           path: |
@@ -88,7 +88,7 @@ jobs:
 
       - name: Upload UI smoke diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ui-smoke-report-${{ github.run_id }}
           path: |
@@ -154,7 +154,7 @@ jobs:
 
       - name: Upload backend test evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: backend-test-evidence-${{ github.run_id }}
           path: |
@@ -339,6 +339,10 @@ jobs:
         if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
         run: node apps/web/tests/visual_target_test.mjs
 
+      - name: Run multi-page prototype screenshot regression
+        if: ${{ !cancelled() && steps.vite-server.outcome == 'success' }}
+        run: node apps/web/tests/prototype_screenshots.mjs
+
       - name: Stop shared Vite server
         if: always()
         shell: bash
@@ -349,10 +353,19 @@ jobs:
 
       - name: Upload visual target screenshot
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: web-visual-target-${{ github.run_id }}
           path: docs/ui/reviews/2026-12-21/dashboard-last-row-1440.png
+          if-no-files-found: warn
+          retention-days: 21
+
+      - name: Upload multi-page prototype screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: web-prototype-visuals-${{ github.run_id }}
+          path: docs/ui/reviews/2026-12-21/prototype-v1-*.png
           if-no-files-found: warn
           retention-days: 21
 
