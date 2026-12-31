@@ -24,7 +24,8 @@ try {
   await page.setViewportSize({ width: 1920, height: 1080 }); await page.waitForTimeout(200); await noOverflow();
   await page.getByRole('textbox', { name: 'Dashboard 证券搜索' }).fill('600519');
   await page.getByRole('option').getByText('贵州茅台').click();
-  await page.getByRole('heading', { level: 2, name: /600519.*贵州茅台/ }).waitFor();
+  await page.getByRole('heading', { level: 2, name: '贵州茅台' }).waitFor();
+  await page.getByTestId('quote-header').getByText(/600519/).waitFor();
   await page.locator('.price-subchart').waitFor({ state: 'visible' });
   await page.locator('.price-subchart .subchart-host canvas').first().waitFor({ state: 'visible' });
   if (await page.locator('.prototype-market-layout').count()) {
@@ -40,6 +41,7 @@ try {
   await page.screenshot({ path: `${out}prototype-v1-market-demo-dark-1440x900.png` });
   await page.setViewportSize({ width: 1920, height: 1080 }); await page.waitForTimeout(200);
   await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: /研究中心/ }).click();
+  await page.getByRole('navigation', { name: '模块内页面导航' }).getByRole('tab', { name: '研究总览' }).click();
   await page.getByRole('heading', { name: '研究中心 · 条件选股' }).waitFor();
   await page.getByText('筛选结果（12）', { exact: true }).waitFor();
   await noOverflow();
