@@ -57,6 +57,7 @@ try {
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
   await page.reload(); assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
   await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: /研究中心/ }).click();
+  await page.getByRole('navigation', { name: '模块内页面导航' }).getByRole('tab', { name: '研究总览' }).click();
   await page.getByRole('heading', { name: '研究中心 · 条件选股' }).waitFor();
   await page.getByLabel('行业').selectOption('电池');
   await page.getByRole('button', { name: '运行筛选' }).click();
@@ -68,6 +69,7 @@ try {
   await page.getByRole('button', { name: 'API 集成页面' }).click();
   await page.getByRole('heading', { name: '版本化标的池与条件筛选' }).waitFor();
   await page.getByRole('navigation', { name: '业务导航' }).getByRole('button', { name: /研究中心/ }).click();
+  await page.getByRole('navigation', { name: '模块内页面导航' }).getByRole('tab', { name: '研究总览' }).click();
   await page.getByRole('heading', { name: '研究中心 · 条件选股' }).waitFor();
   await page.locator('tr').filter({ hasText: '300750' }).getByRole('button', { name: '查看行情' }).click();
   await page.getByRole('heading', { level: 2, name: '宁德时代' }).waitFor();
