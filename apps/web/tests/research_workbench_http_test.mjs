@@ -212,7 +212,11 @@ try {
   const runButton=dailyBacktest.getByRole('button',{name:'运行日线回测'});
   assert.equal(await runButton.isEnabled(),true,`daily backtest run must be enabled; panel: ${await dailyBacktest.innerText()}`);
   const backtestRequests=[];
+  const pageErrors=[];
+  page.on('pageerror',error=>pageErrors.push(error.message));
   page.on('request',request=>{if(request.url().includes('/api/v1/backtest-runs'))backtestRequests.push({method:request.method(),url:request.url()})});
+  await page.evaluate(()=>{window.__qsClickTrace=[];document.addEventListener('click',event=>{const target=event.target instanceof Element?event.target:null;window.__qsClickTrace.push({phase:'capture',tag:target?.tagName,text:target?.textContent?.trim().slice(0,80),testId:target?.closest('[data-testid]')?.getAttribute('data-testid')})},true);document.addEventListener('click',event=>{const target=event.target instanceof Element?event.target:null;window.__qsClickTrace.push({phase:'bubble',tag:target?.tagName,text:target?.textContent?.trim().slice(0,80),testId:target?.closest('[data-testid]')?.getAttribute('data-testid')})})});
+  const runButtonDetails=await runButton.evaluate(el=>{const rect=el.getBoundingClientRect();const top=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);return {html:el.outerHTML,rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},top:top?.outerHTML?.slice(0,300),connected:el.isConnected}});
   const createRequestPromise=page.waitForRequest(request=>{const url=new URL(request.url());return url.pathname==='/api/v1/backtest-runs'&&request.method()==='POST';},{timeout:10000});
   await runButton.click();
   let createRequest;
@@ -223,6 +227,9 @@ try {
     console.error('Daily backtest run button enabled:',await runButton.isEnabled());
     console.error('Daily backtest alerts:',await dailyBacktest.getByRole('alert').allInnerTexts());
     console.error('Observed backtest requests:',JSON.stringify(backtestRequests));
+    console.error('Run button DOM:',JSON.stringify(runButtonDetails));
+    console.error('Document click trace:',JSON.stringify(await page.evaluate(()=>window.__qsClickTrace)));
+    console.error('Page errors:',JSON.stringify(pageErrors));
     throw error;
   }
   const createResponse=await createRequest.response();
