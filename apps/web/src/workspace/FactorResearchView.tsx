@@ -1,12 +1,13 @@
 import React, {useEffect, useState} from 'react';
 import {useWorkspaceContext} from './WorkspaceShell';
+import { ResearchPageHeader } from './ResearchPageHeader';
 
 type Request=(path:string,body?:unknown,method?:string)=>Promise<any>;
 const base='/api/v1/factor-research';
 const sample={operation:'define',arguments:{name:'均线偏离',expression:'close / MA(close,3)'}};
 const strategy={operation:'strategy',arguments:{name:'均线策略',formula:'MA(C,N)',parameters:{N:5},status:'DRAFT'}};
 
-export function FactorResearchView({request}:{request:Request}) {
+export function FactorResearchView({request, headerVariant = 'page'}:{request:Request; headerVariant?: 'page' | 'section'}) {
   const workspace=useWorkspaceContext();
   const [input,I]=useState(JSON.stringify(sample,null,2)),[result,R]=useState<any>(null);
   const [heads,H]=useState<any[]>([]),[factors,F]=useState<any[]>([]),[error,E]=useState(''),[busy,B]=useState(false);
@@ -61,8 +62,8 @@ export function FactorResearchView({request}:{request:Request}) {
     I(JSON.stringify(payload,null,2));B(true);E('');
     try{R(await request(base+'/evaluate',payload,'POST'))}catch(e){E(String(e))}finally{B(false)}
   }
-  return <section aria-label="因子研究" className="experimental-market">
-    <h2>因子与策略研究</h2><p>实验性 API 计算 · 合成分析输入会明确标记 SYNTHETIC；结果不授予研究准入或交易执行权限。因子定义和策略声明通过后端保存为内容校验的不可变版本。</p>
+  return <section aria-label="因子研究" className="experimental-market factor-research-workbench">
+    {headerVariant === 'page' ? <ResearchPageHeader title="因子与策略研究" description="实验性 API 计算 · 合成分析输入会明确标记 SYNTHETIC；结果不授予研究准入或交易执行权限。因子定义和策略声明通过后端保存为内容校验的不可变版本。" mode="API" version={workspace.value.data_version || undefined} asOf={workspace.value.as_of || undefined} instrumentId={workspace.value.instrument_id || undefined} source="因子研究 API" /> : <div className="factor-research-section-header"><h2>因子与策略研究</h2><p>实验性 API 计算 · 合成分析输入会明确标记 SYNTHETIC；结果不授予研究准入或交易执行权限。</p></div>}
     <button onClick={()=>{I(JSON.stringify(sample,null,2));R(null)}}>因子定义示例</button>
     <button onClick={()=>{I(JSON.stringify(strategy,null,2));R(null)}}>策略定义示例</button>
     <label>研究请求 JSON<textarea rows={12} value={input} onChange={e=>I(e.target.value)}/></label>

@@ -25,8 +25,9 @@
 | DS-03 | Data & Feedback | DataStatus、RuntimeStatus、Metric、FinancialValue、DataTable、Empty/Error/Loading | 数据展示组件、RuntimeStatus 展示层、Gallery、Playwright | 已合并 PR #134，main `10bed21`；合并前完整 CI 通过，合并后独立后端验收有 1 项 M21 Worker 偶发失败（与 UI 无关） |
 | DS-04 | Chart Foundation & Domain Components | ChartContainer、ChartToolbar、ChartLegend、QuoteHeader、FactorTable、BacktestSummary | 图表生命周期/主题基础设施、量化领域展示组件、独立 Gallery、Playwright | 已合并 PR #135，main `51e9ed6`；合并后 Run 475：UI Smoke 49/49、Business E2E 9/9、CI 40/40 通过 |
 | DS-05 | Global Shell & Layout Templates | 一级/二级导航、模块工作标签、Overview/Data/Research/Strategy 模板 | PR #136 已合并：统一导航注册表、模块级标签状态、页面布局模板、Playwright | 已合并 main `0ae9549`；合并前 CI 40/40 通过，合并后 CI 独立运行中 |
-| DS-06 | Pilot Migration | 工作台、行情、策略实验室 | 三个核心页面迁移 | 原型对照、真实/合成模式状态、E2E 和视觉验收通过 |
-| DS-07 | Remaining Migration | 研究、QC、数据中心、运行状态等 | 其他页面逐步迁移 | 全站一致性和回归通过 |
+| DS-06 | Pilot Migration | 工作台、行情、策略实验室 | 三个核心页面迁移 | 已合入 main（PR #137），作为后续迁移基线 |
+| DS-07A | Research Center Migration | DEMO 条件选股、API 版本化筛选、因子与策略研究 | 统一研究页面头部、数据上下文、Token 样式和 E2E 验收 | 保留 Service/PIT/快照/复现/因子版本能力，DEMO/API 上下文准确 |
+| DS-07B | Remaining Migration | QC、数据中心、运行状态及独立筛选/指标页面 | 按页面逐步迁移 | 全站一致性和回归通过 |
 
 ## 3. DS-01：Token Foundation
 

@@ -1,6 +1,6 @@
 # DS-06：核心页面试点迁移
 
-> 状态：实施中（Draft PR #137）
+> 状态：已合入 main（PR #137）
 > 基线：DS-05 已合入 main（`0ae95499e6d7cb125602d0129ac8b6c0794ccb67`）
 > 分支：`feature/design-system-pilot-migration`
 > 目标：将既有页面逐步迁移到 DS-01 至 DS-05 的 Token、基础组件、数据展示组件、图表组件和页面模板；不重写业务逻辑。
