@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import re
 import math
+import os
+import stat
 import threading
 import time
 
@@ -81,26 +83,46 @@ class ProviderAccess:
         raise RuntimeError('PROVIDER_PAGE_LIMIT')
 
 
-def load_local_providers(path):
-    """Load trusted operator configuration; never accept this document over HTTP."""
+def _read_private_provider_config(path):
+    """Read a private operator config without following links or accepting group access."""
     import json
-    from pathlib import Path
+    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    try:
+        info=os.fstat(fd)
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid!=os.getuid()
+                or stat.S_IMODE(info.st_mode)&0o177 or info.st_size>1024*1024):
+            raise PermissionError('PRIVATE_PROVIDER_CONFIG_REQUIRED')
+        with os.fdopen(fd,'r',encoding='utf-8') as stream:
+            fd=None
+            return json.load(stream)
+    finally:
+        if fd is not None:os.close(fd)
+
+
+def load_local_providers(path, *, credentials=None):
+    """Load trusted operator config; secrets are resolved separately by alias at runtime."""
     from .local_tabular import CsvProvider, SqliteProvider
     from .official_calendar_provider import OfficialCalendarPlanProvider
     from .provider import Authorization
+    from .provider_management import CredentialReferences
     from .registry import ProviderRegistry
-    config=json.loads(Path(path).read_text(encoding='utf-8'))
+    config=_read_private_provider_config(path)
     if not isinstance(config,dict) or set(config)!={'providers','usage_evidence'}:
+        raise ValueError('PROVIDER_CONFIG')
+    if not isinstance(config['providers'],list) or not isinstance(config['usage_evidence'],list):
         raise ValueError('PROVIDER_CONFIG')
     policy=UsagePolicy(UsageEvidence(**entry) for entry in config['usage_evidence'])
     registry=ProviderRegistry(synthetic=False)
     entries={}
+    credentials=credentials or CredentialReferences()
     for entry in config['providers']:
-        if not isinstance(entry,dict) or entry.get('type') not in ('CSV','SQLITE','EXCHANGE_CALENDAR_PLAN','TUSHARE_DAILY'):
+        if not isinstance(entry,dict) or entry.get('type') not in ('CSV','SQLITE','EXCHANGE_CALENDAR_PLAN','TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY'):
             raise ValueError('PROVIDER_CONFIG')
         expected={'type','authorization','capabilities'}
         if entry['type'] in ('CSV','SQLITE'):expected.add('path')
         if entry['type']=='TUSHARE_DAILY':expected.update(('credential_ref','instruments','requests_per_minute'))
+        if entry['type'] in ('AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY'):expected.update(('instruments','requests_per_minute'))
+        if entry['type']=='XUEQIU_DAILY':expected.update(('credential_ref','instruments','requests_per_minute'))
         if set(entry)!=expected:raise ValueError('PROVIDER_CONFIG')
         auth=dict(entry['authorization'])
         if not isinstance(auth.get('datasets'),list) or auth.get('synthetic',False) is not False:
@@ -114,7 +136,19 @@ def load_local_providers(path):
             from .tushare_daily import TushareDailyProvider
             if (dataset,frequency)!=('daily','1d'):raise ValueError('PROVIDER_SOURCE_SCOPE')
             provider=TushareDailyProvider(authorization,entry['credential_ref'],entry['instruments'],
-                requests_per_minute=entry['requests_per_minute'])
+                credentials=credentials,requests_per_minute=entry['requests_per_minute'])
+        elif entry['type'] in ('AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY'):
+            from .multi_source_providers import (AKShareDailyProvider, BaoStockDailyProvider,
+                SinaDailyProvider, EastmoneyDailyProvider, XueqiuDailyProvider)
+            if (dataset,frequency)!=('daily','1d'):raise ValueError('PROVIDER_SOURCE_SCOPE')
+            adapter_types={'AKSHARE_DAILY':AKShareDailyProvider,'BAOSTOCK_DAILY':BaoStockDailyProvider,
+                'SINA_DAILY':SinaDailyProvider,'EASTMONEY_DAILY':EastmoneyDailyProvider}
+            if entry['type']=='XUEQIU_DAILY':
+                provider=XueqiuDailyProvider(authorization,entry['instruments'],entry['credential_ref'],
+                    credentials=credentials,requests_per_minute=entry['requests_per_minute'])
+            else:
+                provider=adapter_types[entry['type']](authorization,entry['instruments'],
+                    requests_per_minute=entry['requests_per_minute'])
         elif entry['type']=='EXCHANGE_CALENDAR_PLAN':
             if (dataset,frequency)!=('calendar_plan','1d'):raise ValueError('PROVIDER_SOURCE_SCOPE')
             provider=OfficialCalendarPlanProvider(authorization)
@@ -168,9 +202,8 @@ def check_provider(catalog,source,enabled=lambda source:True):
             if any(Path(str(provider.path)+suffix).exists() for suffix in ('-wal','-journal')):raise ValueError('SOURCE_ACTIVE_JOURNAL')
             with closing(sqlite3.connect(provider.path.as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
                 validate_table(db)
-        elif entries[source][0]!='EXCHANGE_CALENDAR_PLAN':
+        elif entries[source][0] not in ('EXCHANGE_CALENDAR_PLAN','TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY'):
             import csv
-            import os
             with os.fdopen(os.open(provider.path,os.O_RDONLY|os.O_NOFOLLOW),encoding='utf-8-sig',newline='') as f:
                 fields=next(csv.reader(f),[])
             if not {'trade_date','instrument_id'}<=set(fields):raise ValueError('SOURCE_SCHEMA')
@@ -181,7 +214,7 @@ def check_provider(catalog,source,enabled=lambda source:True):
     for dataset,frequency in capabilities:
         registry.require(source,dataset,frequency,'read')
         policy.require(source,dataset,'read_local')
-    return {'id':source,'status':'CONFIGURED' if entries[source][0]=='TUSHARE_DAILY' else 'AVAILABLE'}
+    return {'id':source,'status':'CONFIGURED' if entries[source][0] in ('TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY') else 'AVAILABLE'}
 
 
 def preview_page(catalog,source,request,*,enabled=lambda source:True):

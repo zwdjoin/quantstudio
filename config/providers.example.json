@@ -1,0 +1,151 @@
+{
+  "providers": [
+    {
+      "type": "TUSHARE_DAILY",
+      "authorization": {
+        "provider_id": "tushare-a-share",
+        "license_id": "UNVERIFIED",
+        "datasets": [
+          "daily"
+        ],
+        "verified": false,
+        "synthetic": false,
+        "raw_retention_allowed": false
+      },
+      "capabilities": [
+        [
+          "daily",
+          "1d"
+        ]
+      ],
+      "credential_ref": "TUSHARE",
+      "instruments": {
+        "XSHG:600000": "600000.SH",
+        "XSHE:000001": "000001.SZ"
+      },
+      "requests_per_minute": 20
+    },
+    {
+      "type": "AKSHARE_DAILY",
+      "authorization": {
+        "provider_id": "akshare-a-share",
+        "license_id": "UNVERIFIED",
+        "datasets": [
+          "daily"
+        ],
+        "verified": false,
+        "synthetic": false,
+        "raw_retention_allowed": false
+      },
+      "capabilities": [
+        [
+          "daily",
+          "1d"
+        ]
+      ],
+      "instruments": {
+        "XSHG:600000": "600000",
+        "XSHE:000001": "000001"
+      },
+      "requests_per_minute": 10
+    },
+    {
+      "type": "BAOSTOCK_DAILY",
+      "authorization": {
+        "provider_id": "baostock-a-share",
+        "license_id": "UNVERIFIED",
+        "datasets": [
+          "daily"
+        ],
+        "verified": false,
+        "synthetic": false,
+        "raw_retention_allowed": false
+      },
+      "capabilities": [
+        [
+          "daily",
+          "1d"
+        ]
+      ],
+      "instruments": {
+        "XSHG:600000": "600000",
+        "XSHE:000001": "000001"
+      },
+      "requests_per_minute": 10
+    },
+    {
+      "type": "SINA_DAILY",
+      "authorization": {
+        "provider_id": "sina-a-share",
+        "license_id": "UNVERIFIED",
+        "datasets": [
+          "daily"
+        ],
+        "verified": false,
+        "synthetic": false,
+        "raw_retention_allowed": false
+      },
+      "capabilities": [
+        [
+          "daily",
+          "1d"
+        ]
+      ],
+      "instruments": {
+        "XSHG:600000": "600000",
+        "XSHE:000001": "000001"
+      },
+      "requests_per_minute": 20
+    },
+    {
+      "type": "EASTMONEY_DAILY",
+      "authorization": {
+        "provider_id": "eastmoney-a-share",
+        "license_id": "UNVERIFIED",
+        "datasets": [
+          "daily"
+        ],
+        "verified": false,
+        "synthetic": false,
+        "raw_retention_allowed": false
+      },
+      "capabilities": [
+        [
+          "daily",
+          "1d"
+        ]
+      ],
+      "instruments": {
+        "XSHG:600000": "600000",
+        "XSHE:000001": "000001"
+      },
+      "requests_per_minute": 20
+    },
+    {
+      "type": "XUEQIU_DAILY",
+      "authorization": {
+        "provider_id": "xueqiu-a-share",
+        "license_id": "UNVERIFIED",
+        "datasets": [
+          "daily"
+        ],
+        "verified": false,
+        "synthetic": false,
+        "raw_retention_allowed": false
+      },
+      "capabilities": [
+        [
+          "daily",
+          "1d"
+        ]
+      ],
+      "credential_ref": "XUEQIU",
+      "instruments": {
+        "XSHG:600000": "600000",
+        "XSHE:000001": "000001"
+      },
+      "requests_per_minute": 10
+    }
+  ],
+  "usage_evidence": []
+}

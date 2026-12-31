@@ -17,7 +17,7 @@ from .provider_ingestion import canonical, hashed
 from .registry import DataRequest
 from pfrt.market.execution import ExecutionResult, TaskCancelled
 
-VERSION='remote-capture-v1'
+VERSION='remote-capture-v3'
 
 
 def _private_dir(path):
@@ -47,12 +47,12 @@ def validate_capture(payload,catalog,manager):
     if not isinstance(payload['operation_id'],str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}',payload['operation_id']):
         raise ValueError('CAPTURE_OPERATION')
     source=payload['provider']
-    if source not in catalog[2] or catalog[2][source][0]!='TUSHARE_DAILY':
+    if source not in catalog[2] or catalog[2][source][0] not in ('TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY'):
         raise ValueError('CAPTURE_PROVIDER')
     detail=manager.detail(source)
     adapter=catalog[0]._entries[source].provider
     if (not detail['registered'] or not manager.allowed(source) or
-            detail['configuration']['credential_ref']!=adapter.credential_ref):
+            detail['configuration']['credential_ref']!=getattr(adapter,'credential_ref',None)):
         raise PermissionError('CAPTURE_PROVIDER_DISABLED')
     if payload['instrument'] not in adapter.instruments:
         raise ValueError('CAPTURE_IDENTITY_UNKNOWN')
@@ -83,7 +83,7 @@ def capture(payload,catalog,manager,workspace,context):
     auth=catalog[0]._entries[source].authorization
     binding=capture_binding(payload,catalog,manager)
     root=_private_dir(workspace)
-    name=hashed([source,payload['operation_id']])
+    name=hashed([VERSION,source,payload['operation_id']])
     stage=root/(name+'.partial.sqlite')
     final=root/(name+'.sqlite')
     def check():
@@ -125,7 +125,9 @@ def capture(payload,catalog,manager,workspace,context):
               CREATE TABLE IF NOT EXISTS capture_meta(binding TEXT NOT NULL, cursor TEXT, done INTEGER NOT NULL, summary TEXT);
               CREATE TABLE IF NOT EXISTS bars(id INTEGER PRIMARY KEY, instrument_id TEXT NOT NULL,
                 trade_date TEXT NOT NULL, open TEXT, high TEXT, low TEXT, close TEXT, volume TEXT,
-                turnover TEXT, response_sha256 TEXT NOT NULL, UNIQUE(instrument_id,trade_date));
+                turnover TEXT, response_sha256 TEXT NOT NULL, response_hash_kind TEXT, source_volume_unit TEXT,
+                source_turnover_unit TEXT, source_price_unit TEXT, price_basis TEXT,
+                upstream_source TEXT, source_independence TEXT, UNIQUE(instrument_id,trade_date));
               CREATE TABLE IF NOT EXISTS capture_scope(payload TEXT NOT NULL);
               CREATE TABLE IF NOT EXISTS capture_pages(sequence INTEGER PRIMARY KEY, response_hashes TEXT NOT NULL,
                 content_hash TEXT NOT NULL, rows_count INTEGER NOT NULL, captured_at TEXT NOT NULL);
@@ -147,8 +149,8 @@ def capture(payload,catalog,manager,workspace,context):
                 if next_cursor is not None and next_cursor==cursor:raise ValueError('CAPTURE_CURSOR')
                 with context.before_checkpoint():
                     for r in rows:
-                        db.execute('INSERT INTO bars(instrument_id,trade_date,open,high,low,close,volume,turnover,response_sha256) VALUES(?,?,?,?,?,?,?,?,?)',
-                            tuple(r[k] for k in ('instrument_id','trade_date','open','high','low','close','volume','turnover','response_sha256')))
+                        db.execute('INSERT INTO bars(instrument_id,trade_date,open,high,low,close,volume,turnover,response_sha256,response_hash_kind,source_volume_unit,source_turnover_unit,source_price_unit,price_basis,upstream_source,source_independence) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                            tuple(r.get(k) for k in ('instrument_id','trade_date','open','high','low','close','volume','turnover','response_sha256','response_hash_kind','source_volume_unit','source_turnover_unit','source_price_unit','price_basis','upstream_source','source_independence')))
                     seq=db.execute('SELECT count(*) FROM capture_pages').fetchone()[0]+1
                     db.execute('INSERT INTO capture_pages VALUES(?,?,?,?,?)',(seq,canonical(sorted({r['response_sha256'] for r in rows})),
                                hashed(rows),len(rows),datetime.now(timezone.utc).isoformat()))
@@ -162,7 +164,8 @@ def capture(payload,catalog,manager,workspace,context):
             if count>100000:raise ValueError('CAPTURE_RECORD_LIMIT')
             summary=dict(operation_id=payload['operation_id'],provider=source,records=count,
                          pages=db.execute('SELECT count(*) FROM capture_pages').fetchone()[0],
-                         source_version='LOCAL_CAPTURE',independence='NOT_VERIFIED',standard_published=False)
+                         source_version='LOCAL_CAPTURE',independence='NOT_VERIFIED',source_completeness='NOT_VERIFIED',
+                         field_semantics='SOURCE_NATIVE_UNVERIFIED',standard_published=False)
             with context.before_commit():
                 db.execute('UPDATE capture_meta SET summary=?',(canonical(summary),))
                 db.commit()
@@ -218,7 +221,7 @@ def export_reference(catalog,manager,workspace,provider,operation_id,symbol,sour
     catalog[0].require(provider,'daily','1d','read')
     if not manager.allowed(provider):raise PermissionError('CAPTURE_PROVIDER_DISABLED')
     root=_private_dir(Path(workspace)/'captures')
-    path=root/(hashed([provider,operation_id])+'.sqlite')
+    path=root/(hashed([VERSION,provider,operation_id])+'.sqlite')
     info=path.lstat()
     if not stat.S_ISREG(info.st_mode) or info.st_uid!=os.getuid() or stat.S_IMODE(info.st_mode)&0o377:
         raise PermissionError('CAPTURE_FILE_PRIVATE')
@@ -230,8 +233,8 @@ def export_reference(catalog,manager,workspace,provider,operation_id,symbol,sour
         binding,done,summary=db.execute('SELECT binding,done,summary FROM capture_meta').fetchone()
         if binding!=capture_binding(scope,catalog,manager):raise ValueError('CAPTURE_BINDING_CHANGED')
         if not done or not summary:raise ValueError('CAPTURE_INCOMPLETE')
-        rows=[dict(date=d,open=o,high=h,low=l,close=c,volume=v,turnover=t)
-              for d,o,h,l,c,v,t in db.execute('SELECT trade_date,open,high,low,close,volume,turnover FROM bars ORDER BY trade_date')]
+        rows=[dict(date=d,open=o,high=h,low=l,close=c,volume=v,turnover=t,response_sha256=rh,response_hash_kind=rhk,source_volume_unit=vu,source_turnover_unit=tu,source_price_unit=pu,source_price_basis=pb,upstream_source=upstream,source_independence=independence)
+              for d,o,h,l,c,v,t,rh,rhk,vu,tu,pu,pb,upstream,independence in db.execute('SELECT trade_date,open,high,low,close,volume,turnover,response_sha256,response_hash_kind,source_volume_unit,source_turnover_unit,source_price_unit,price_basis,upstream_source,source_independence FROM bars ORDER BY trade_date')]
     # A symbol label is a candidate until separately verified by signed identity evidence.
     payload=canonical(dict(symbol=symbol,source_id=source_id,price_basis='RAW',rows=rows)).encode()
     if len(payload)>16*1024*1024:raise ValueError('CAPTURE_EXPORT_LIMIT')
@@ -365,17 +368,17 @@ class ReferenceHealthHandler:
             if not isinstance(request,dict) or set(request)!={'provider','instrument','date'}:
                 raise ValueError('HEALTH_SCOPE')
             source=request['provider']
-            if source not in self.catalog[2] or self.catalog[2][source][0]!='TUSHARE_DAILY':
+            if source not in self.catalog[2] or self.catalog[2][source][0] not in ('TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY'):
                 raise ValueError('HEALTH_SCOPE')
             detail=self.manager.detail(source)
             adapter=self.catalog[0]._entries[source].provider
             if (not detail['registered'] or not self.manager.allowed(source)
-                    or detail['configuration']['credential_ref']!=adapter.credential_ref):
+                    or detail['configuration']['credential_ref']!=getattr(adapter,'credential_ref',None)):
                 raise PermissionError('HEALTH_DISABLED')
             self.catalog[1].require(source,'daily','read_local')
             context.cancellation_token.raise_if_cancelled()
             context.check_lease()
-            req=DataRequest('daily',(request['instrument'],),request['date'],request['date'],batch_size=1)
+            req=DataRequest('daily',(request['instrument'],),request['date'],request['date'],batch_size=2)
             page=next(ProviderAccess(self.catalog[0],self.catalog[1],enabled=self.manager.allowed,
                 max_pages=1).batches(source,req,cancelled=context.cancellation_token.cancelled),None)
             context.cancellation_token.raise_if_cancelled()

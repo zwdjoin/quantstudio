@@ -43,7 +43,7 @@ class CredentialReferences:
                 with os.fdopen(fd, 'rb') as stream:
                     info = os.fstat(stream.fileno())
                     if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
-                            or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) & 0o077
+                            or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) & 0o177
                             or info.st_size > 8192):
                         raise PermissionError('CREDENTIAL_STORE_UNSAFE')
                     value = stream.read(8193).decode('utf-8').rstrip('\r\n')
@@ -127,8 +127,12 @@ class ProviderManagement:
                 location = str(getattr(adapter, 'path', ''))
                 if kind == 'TUSHARE_DAILY':
                     location = fingerprint([adapter.credential_ref, adapter.instruments, adapter.interval])
+                elif kind in ('AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY'):
+                    location = fingerprint([getattr(adapter,'credential_ref',None),
+                        adapter.instruments, adapter.interval])
                 self._bindings[source] = dict(kind=kind, scopes=sorted(capabilities),
-                    binding=fingerprint([kind, location, sorted(capabilities)]), adapter=True)
+                    binding=fingerprint([kind, location, sorted(capabilities)]), adapter=True,
+                    credential_ref=getattr(adapter,'credential_ref',None))
         if tdx_source is not None:
             if 'tdx-local' in self._bindings:
                 raise ValueError('PROVIDER_ID_DUPLICATE')
@@ -215,7 +219,8 @@ class ProviderManagement:
 
     def register(self, source, settings=None):
         binding = self._binding(source)
-        config = validate_settings(DEFAULTS if settings is None else settings, kind=binding['kind'])
+        defaults = dict(DEFAULTS, credential_ref=binding.get('credential_ref'))
+        config = validate_settings(defaults if settings is None else settings, kind=binding['kind'])
         with self._write() as db:
             if self._latest(db, source):
                 raise FileExistsError('PROVIDER_ALREADY_REGISTERED')
@@ -229,6 +234,8 @@ class ProviderManagement:
     def update(self, source, settings, expected_revision):
         binding = self._binding(source)
         config = validate_settings(settings, kind=binding['kind'])
+        if binding['adapter'] and config['credential_ref'] != binding.get('credential_ref'):
+            raise ValueError('CREDENTIAL_REFERENCE_BOUND_TO_ADAPTER')
         if type(expected_revision) is not int or expected_revision < 1:
             raise ValueError('PROVIDER_REVISION_INVALID')
         with self._write() as db:
@@ -293,12 +300,19 @@ class ProviderManagement:
         tdx = kind == 'LOCAL_TDX_DAY'
         fields = (['trade_date','open_raw','high_raw','low_raw','close_raw','amount_raw','volume_raw','tail_raw']
                   if tdx else (['ts_code','trade_date','open','high','low','close','vol','amount']
-                  if kind=='TUSHARE_DAILY' else (['instrument_id','trade_date'] if kind in ('CSV','SQLITE') else None)))
+                  if kind=='TUSHARE_DAILY' else (['trade_date','open','high','low','close','volume','turnover']
+                  if kind in ('AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY')
+                  else (['instrument_id','trade_date'] if kind in ('CSV','SQLITE') else None))))
+        native_units = None
+        if kind in ('TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY'):
+            from .provider_quality import provider_unit_metadata
+            native_units = provider_unit_metadata(kind)
         return dict(id=source, datasets=[dict(dataset=d, frequency=f) for d,f in binding['scopes']],
                     markets=None, coverage='UNKNOWN', acquisition='LOCAL_DIRECTORY' if tdx else
-                    ('REMOTE_API' if kind in ('REMOTE_API','TUSHARE_DAILY') else 'LOCAL_CONFIGURED'),
+                    ('REMOTE_API' if kind in ('REMOTE_API','TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY') else 'LOCAL_CONFIGURED'),
                     incremental=tdx or bool(adapter and callable(getattr(adapter,'verify_complete',None))),
-                    revision_detection=tdx,
+                    revision_detection=tdx, native_units=native_units,
+                    source_completeness='NOT_VERIFIED' if kind in ('TUSHARE_DAILY','AKSHARE_DAILY','BAOSTOCK_DAILY','SINA_DAILY','EASTMONEY_DAILY','XUEQIU_DAILY') else None,
                     fields=fields, financial_semantics='NOT VERIFIED', adapter_available=binding['adapter'],
                     resumable=bool(getattr(adapter,'stable_cursor',False)) if not tdx else False,
                     task_recovery=tdx)
