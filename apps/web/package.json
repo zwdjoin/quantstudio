@@ -17,7 +17,8 @@
     "test:dashboard:api": "node tests/api_dashboard_browser_test.mjs",
     "test:experimental:http": "node tests/experimental_http_test.mjs",
     "test:ui-smoke": "npm run build && playwright test --config playwright.config.ts",
-    "test:ui-business": "npm run build && playwright test --config playwright.business.config.ts"
+    "test:ui-business": "npm run build && playwright test --config playwright.business.config.ts",
+    "test:syntax": "node tests/check-syntax.mjs"
   },
   "dependencies": {
     "@tanstack/react-table": "^8.21.3",
