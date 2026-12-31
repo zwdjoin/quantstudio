@@ -19,6 +19,8 @@ try {
   await page.getByRole('heading', { name: '数据中心 · 数据导入与版本' }).waitFor();
   await nav.getByRole('button', { name: /工作台/ }).click();
   assert.ok(await page.getByRole('tab', { name: /工作台/ }).count());
+  await nav.getByRole('button', { name: /策略实验室/ }).click();
+  await page.getByRole('heading', { name: '策略实验室' }).waitFor();
   await page.getByRole('button', { name: '固定策略实验室' }).click();
   await page.getByRole('button', { name: '切换属性栏' }).click();
   assert.equal(await page.locator('.workspace-properties').count(), 1);
