@@ -208,8 +208,27 @@ try {
   await page.getByLabel('数据版本').fill(currentVersion);
   const dailyBacktest=page.locator('section.indicator-panel').filter({has:page.getByRole('heading',{name:'单标的日线策略研究'})});
   await dailyBacktest.getByLabel('回测标的').fill('INS_SYN_00001');
+  const previousBacktestId=await dailyBacktest.getByLabel('已保存日线回测').inputValue();
+  const createRequestPromise=page.waitForRequest(request=>{const url=new URL(request.url());return url.pathname==='/api/v1/backtest-runs'&&request.method()==='POST';},{timeout:10000});
   await dailyBacktest.getByRole('button',{name:'运行日线回测'}).click();
-  try { await page.getByText(/期末权益 .* CNY/).waitFor({ timeout: 10000 }); await page.waitForFunction(() => { const id=document.querySelector('[data-testid="workspace-shell"]')?.getAttribute('data-backtest-run-id'); const selected=document.querySelector('select[aria-label="已保存日线回测"]')?.value; return Boolean(id && selected===id); }); const activeBacktestId=await page.getByTestId('workspace-shell').getAttribute('data-backtest-run-id'); assert.ok(activeBacktestId,'created backtest must be retained in workspace context'); assert.equal(await dailyBacktest.getByLabel('已保存日线回测').inputValue(),activeBacktestId,'the rendered backtest detail must match the active workspace run'); }
+  const createRequest=await createRequestPromise;
+  const createResponse=await createRequest.response();
+  assert.ok(createResponse,`daily backtest create request failed: ${createRequest.failure()?.errorText||'no response'}`);
+  const createdBacktest=await createResponse.json();
+  assert.equal(createResponse.status(),200,`daily backtest create response: ${JSON.stringify(createdBacktest)}`);
+  assert.ok(createdBacktest.id,'daily backtest creation must return a persisted run id');
+  assert.notEqual(createdBacktest.id,previousBacktestId,'the test must verify a newly created run, not reuse a stale workspace run');
+  try {
+    await page.waitForFunction(id=>document.querySelector('[data-testid="workspace-shell"]')?.getAttribute('data-backtest-run-id')===id,createdBacktest.id);
+    await page.waitForFunction(id=>document.querySelector('select[aria-label="已保存日线回测"]')?.value===id,createdBacktest.id);
+    await page.getByText(/期末权益 .* CNY/).waitFor({timeout:10000});
+    const activeBacktestId=await page.getByTestId('workspace-shell').getAttribute('data-backtest-run-id');
+    assert.equal(activeBacktestId,createdBacktest.id,'the newly created run must become the active workspace run');
+    assert.equal(await dailyBacktest.getByLabel('已保存日线回测').inputValue(),createdBacktest.id,'the rendered backtest detail must match the new run');
+    assert.equal(await dailyBacktest.getAttribute('data-run-id'),createdBacktest.id,'the daily backtest panel must render the new run');
+    assert.equal(await dailyBacktest.getAttribute('data-ready'),'true','the replay panel must be connected before replay');
+    assert.ok(await dailyBacktest.getAttribute('data-active-version'),'the replay panel must have an active data version');
+  }
   catch (error) {
     console.error('Daily backtest panel after HTTP run:', await dailyBacktest.innerText());
     console.error('Workspace context:', await page.getByTestId('workspace-shell').evaluate(el => ({
@@ -221,6 +240,8 @@ try {
     throw error;
   }
   const replaySourceId=await dailyBacktest.getByLabel('已保存日线回测').inputValue();
+  assert.equal(replaySourceId,createdBacktest.id,'replay source must be the newly created daily run');
+  assert.equal(await dailyBacktest.getAttribute('data-run-id'),replaySourceId,'replay source and panel run state must agree');
   const replayButton=dailyBacktest.getByRole('button',{name:'复现回测'});
   assert.equal(await replayButton.isEnabled(),true,`daily replay must be enabled before request; panel: ${await dailyBacktest.innerText()}`);
   const replayRequestPromise=page.waitForRequest(request=>{const url=new URL(request.url());return url.pathname.startsWith('/api/v1/backtest-runs/')&&url.pathname.endsWith('/replay')&&request.method()==='POST';},{timeout:10000});
