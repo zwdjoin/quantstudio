@@ -1,4 +1,5 @@
 """Offline tests for unit normalization, quality checks and source lineage."""
+from dataclasses import replace
 from decimal import Decimal
 import unittest
 
@@ -129,7 +130,42 @@ class ProviderQualityTests(unittest.TestCase):
         adjusted = normalize_record("SINA_DAILY", row(turnover=None, amount=None, price_basis="QFQ"))
         report = compare_sources((raw,), (adjusted,))
         self.assertEqual(report["metrics"]["close"]["compared_dates"], 0)
+        self.assertEqual(report["metrics"]["volume"]["compared_dates"], 0)
+        self.assertEqual(report["metrics"]["amount"]["compared_dates"], 0)
         self.assertIn("PRICE_BASIS_MISMATCH", report["skipped_reasons"])
+
+    def test_different_instruments_are_never_compared_on_matching_dates(self):
+        left = normalize_record("SINA_DAILY", row(instrument_id="XSHG:600000", turnover=None, amount=None))
+        right = normalize_record("SINA_DAILY", row(instrument_id="XSHE:000001", turnover=None, amount=None))
+        report = compare_sources((left,), (right,))
+        self.assertEqual(report["overlap_dates"], 1)
+        self.assertTrue(all(metric["compared_dates"] == 0 for metric in report["metrics"].values()))
+        self.assertIn("INSTRUMENT_MISMATCH", report["skipped_reasons"])
+
+    def test_adjustment_mismatch_blocks_verified_quantity_comparisons(self):
+        raw = normalize_record("SINA_DAILY", row(turnover=None, amount=None, price_basis="UNADJUSTED"))
+        adjusted = normalize_record("SINA_DAILY", row(turnover=None, amount=None, price_basis="QFQ"))
+        raw = replace(raw, volume=Decimal("100"), volume_unit="shares",
+                      amount=Decimal("1000"), amount_unit="CNY")
+        adjusted = replace(adjusted, volume=Decimal("100"), volume_unit="shares",
+                           amount=Decimal("1000"), amount_unit="CNY")
+        report = compare_sources((raw,), (adjusted,))
+        self.assertTrue(all(metric["compared_dates"] == 0 for metric in report["metrics"].values()))
+        self.assertIn("PRICE_BASIS_MISMATCH", report["skipped_reasons"])
+
+    def test_matching_instrument_date_basis_and_canonical_units_are_compared(self):
+        left = normalize_record("SINA_DAILY", row(source="left", turnover=None, amount=None))
+        right = normalize_record("SINA_DAILY", row(source="right", turnover=None, amount=None))
+        left = replace(left, volume=Decimal("100"), volume_unit="shares",
+                       amount=Decimal("1000"), amount_unit="CNY")
+        right = replace(right, volume=Decimal("105"), volume_unit="shares",
+                        amount=Decimal("1100"), amount_unit="CNY")
+        report = compare_sources((left,), (right,))
+        self.assertEqual(report["metrics"]["volume"]["compared_dates"], 1)
+        self.assertEqual(report["metrics"]["volume"]["max_abs_difference"], "5")
+        self.assertEqual(report["metrics"]["amount"]["compared_dates"], 1)
+        self.assertEqual(report["metrics"]["amount"]["max_abs_difference"], "100")
+        self.assertEqual(report["metrics"]["amount"]["max_abs_percent_difference"], "9.0909")
 
     def test_unknown_volume_and_amount_units_are_not_compared(self):
         left = normalize_record("AKSHARE_DAILY", row(source="ak"))

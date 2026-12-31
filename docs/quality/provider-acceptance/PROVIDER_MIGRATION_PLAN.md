@@ -1,40 +1,47 @@
-# Provider 迁移计划与分阶段决策
+# Provider 技术选型与分 PR 计划
 
-## 当前决策（每项一个）
+## 当前选型决策
 
-| 范围 | 唯一决策 | 当前理由 | 迁移触发条件 |
+每个 provider/connector 使用一个主决策；“独立性”是 upstream lineage 属性，不是包装库属性。
+
+| Provider/connector | 当前决策 | 依据 | 成本/风险 | 转换或迁移触发条件 |
+|---|---|---|---|---|
+| Tushare Pro | **保留自研** | 直连 HTTP 与官方 SDK 指向同一 Pro service；现有实现控制 token reference、页窗、频率、错误边界；没有授权 sample 比较 | 维护 HTTP envelope 与 SDK 两种理解；SDK 当前 PyPI wheel 未静态/运行对照 | 同 service 对照证实 SDK 明显减少维护/错误且不改变安全、分页和权限边界；需要 scoped permission 和获准 sample |
+| AKShare | **保留双实现** | 当前 wrapper 是 `stock_zh_a_hist_sina`，已有独立 direct Sina baseline；source lineage 已标同源；最新 reviewed docs 的单位信息尚未 bound 到 QS dependency version | wrapper API surface 较大；version range 未 pin；来源包装不可充当独立票 | 锁定 reviewed interface version、offline contract test、source-unit evidence linkage 和维护收益确认后再决定是否缩减/替换 |
+| BaoStock | **保留自研** | 当前 BaoStock SDK 仍承担公开 login/query/logout；QS adapter controls process lifecycle, serialization, timeout and sanitized error | SDK global socket lifecycle, macOS spawn/socket runtime 未验证；一次 Broken pipe 不是平台结论 | 在普通受支持 macOS 环境做 bounded SDK lifecycle/compatibility test；不替换或绕过登录协议 |
+| Sina direct | **保留自研** | 轻量 direct HTTP path had one bounded success; used as baseline for AKShare-Sina same upstream | Direct endpoint lacks reviewed volume-unit spec and amount is absent; long-term stability unknown | Only replace if same endpoint/source contract improves, not for an alternative source claim |
+| Eastmoney direct | **保留自研** | One 503 recorded accurately; offline 200/503/invalid shape tests pass; AKShare and efinance target same endpoint family | Unit contract and actual successful response not verified; no repeated diagnostic | Only change after endpoint spec or parser evidence shows a concrete QS defect; do not evade 503 or inherit `verify=False` |
+| Tencent daily | **新增接口（候选）** | AKShare source and docs identify Tencent endpoint, distinct from Sina/Eastmoney; Ashare also includes a Tencent retrieval path | No QS adapter, no runtime sample, no independently verified upstream/terms; Ashare license unclear | New provider ID/upstream, offline parser and authorization tests, review source terms; public request only after use scope is explicitly authorized |
+| Xueqiu | **暂缓** | No credential in environment; no live sample; unit, adjustment, source terms and independence unknown | Secure cookie management and stable endpoint behavior unresolved | Usage-specific authorization and private credential reference plus source contract |
+| Local TDX `.day` | **保留自研** | Local parser/Raw/Research bridge fit separate local source; code labels candidate-only and preserves file lineage; matches TDX-primary strategy | Real official binary spec, units, adjustment, identity/PIT evidence absent; no real-file differential in cloud | Only exact-scope authorized local file evidence and private same-file parser comparison; no switch to network protocol library |
+
+No adapter decision changes `verified`, `license_id`, `raw_retention_allowed`, or formal source admission. A public endpoint or software license does not authorize data capture/retention.
+
+## 已完成阶段
+
+| 阶段 | 交付 | 当前证据 |
+|---|---|---|
+| 0. Provider implementation inventory | open-source/repo review and selection baseline | `OPEN_SOURCE_PROVIDER_RESEARCH.md`, `PROVIDER_IMPLEMENTATION_COMPARISON.md` |
+| 1. Native/canonical unit evidence | separate native unit from conversion evidence; remove unsupported Tushare ×100/×1000; offline regression | committed `49632be`; provider quality tests and previous PR CI recorded in `PROVIDER_NEXT_PHASE_REPORT.md` |
+| 2. Field specification and implementation comparison | seven-source + Tencent candidate specification table; unit state distinctions; lineage and selection decisions; same-instrument and same-adjustment comparison gates | This phase's implementation/docs/CI are being delivered on current feature branch; final SHA/commands/CI are recorded in report after verification |
+
+## 下一阶段 PR 拆分计划
+
+Do each PR from the reviewed feature branch head; no broad main merge and no UI/strategy/backtest changes. The remote `main` is substantially ahead in unrelated UI/test commits, so update/rebase should be its own integration decision rather than folded into provider work.
+
+| Proposed PR | Scope | Tests/acceptance | Dependencies and gates |
 |---|---|---|---|
-| Tushare Pro | **KEEP_SELF_IMPLEMENTATION** | 直接 HTTP Adapter 与 SDK 面向同一服务；现有实现便于控制分页、脱敏和失败策略。无 Token，无 live 数据比较依据。 | 用户提供 scoped Token，并批准对应 dataset/use；之后做离线 SDK/HTTP 对照和小样本授权测试。 |
-| AKShare | **KEEP_BOTH** | 保留 AKShare-Sina 既有路径与直连 Sina 基准路径，明确同源、不得双计；两者当前职责/依赖边界不同。 | 未来新增 Tencent/Eastmoney 功能时另立明确 Provider/Upstream 标识，不将现有 wrapper 悄然改源。 |
-| BaoStock | **KEEP_SELF_IMPLEMENTATION** | 自研生命周期适配器围绕 SDK 全局 socket 状态提供超时、隔离、注销和错误保留；真实登录只失败一次，不能据此换掉 SDK。 | 获得支持环境的公开网络诊断证据，或 SDK 新版本经 Mock/依赖审计确认修复。 |
-| 新浪 | **KEEP_SELF_IMPLEMENTATION** | 直接轻量路径已观察成功；AKShare-Sina 为同一发布方包装，easyquotation 实时快照不等价于历史日线。 | 必须有契约/维护成本的明确收益并保留相同血缘、字段及失败语义。 |
-| 东方财富 | **KEEP_SELF_IMPLEMENTATION** | 直接 Adapter 已对 503 失败关闭；efinance/AKShare 使用同类 `push2his` 上游，不构成修复。 | 仅在参数或字段规格证据证明当前实现错误时修改；不得以轮换身份或代理规避限制。 |
-| 雪球 | **DEFER** | 无 Cookie、无 live 结果、授权与上游独立性未确认。 | 用户授权后提供受限凭据引用与可验证数据使用证据；不把凭据直接写进仓库。 |
-| TDX 本地 `.day` research | **KEEP_SELF_IMPLEMENTATION** | 本地文件 parser 与联网 Provider 不同；目前真实文件布局/单位仍有未验证项。 | 另行确认官方/授权文件规格并设计独立迁移；不以新 TDX 网络协议库替换本地研究源。 |
+| PR-A: Evidence-bind documented units | Pin/record AKShare interface version and connect the `stock_zh_a_hist_sina`/future `stock_zh_a_hist_tx` documented unit contract to provider spec; decide whether identity mapping can emit canonical in QA. Keep direct Sina/Eastmoney separate. | Offline exact-field mapping, units, invalid values, adjustment and version mismatch tests; no network | Do not promote current unknown QS contract until supported package/version is bound; no formal persistence |
+| PR-B: Tencent provider offline connector | New provider/upstream identifier and adapter using existing ProviderRegistry, authorization, rate control and capture path. Implement parser/mock first; no live request in this PR. | Tencent endpoint request shape/parser mocks, page bounds, failure and access-denied tests, lineage test proving not Sina/Eastmoney | Code/license and data-use review required before live use; Ashare is reference-only unless license confirmed |
+| PR-C: BaoStock platform diagnostic | SDK version inventory, supported Python/macOS info, spawn/global socket lifecycle diagnostic using public SDK; no custom protocol | Mock login/query/logout and a macOS offline lifecycle test; bounded public connection only if use is authorized | Must run on an actual supported macOS environment; do not infer compatibility from Linux CI |
+| PR-D: TDX same-file differential | Compare QS parser with one candidate mootdx local `.day` reader on the exact same user-authorized file, keeping all outputs private; pytdx network client remains out of scope | Private diff of row count/date/OHLC/volume/amount/raw float precision; generated deterministic parser fixtures may be committed, real rows may not | Requires local authorized real file and user-approved local process; never upload real file/derived rows |
+| PR-E: Credentialed-provider quality sample (optional) | Tushare or Xueqiu only, one scoped provider and dataset per PR | Offline tests plus bounded permitted request and unit/basis check; no raw-response persistence absent retention authorization | User-supplied secure credential reference and explicit use authorization; no secrets in Git/log |
+| PR-F: Provider quality scoring | Independent upstream count, completeness, anomaly rate, freshness and stability as separate typed dimensions | Synthetic tests for group dedup, missing units, update timestamps, anomalies; no majority vote | Requires lineage/source evidence review; do not infer from names or identical output alone |
 
-没有候选库在当前证据下达到“值得直接迁移”的条件。上表的技术选择不改变 `verified`、`license_id`、`raw_retention_allowed`，也不启用正式采集。
+## 回滚和兼容边界
 
-## 迁移 PR 拆分建议
-
-每项依赖前一阶段审核；下列为未来工作包，不在本轮执行。
-
-| 阶段 | 交付 | 成本 | 风险与验收门槛 |
-|---|---|---|---|
-| 0. 研究与计划（已完成） | 本目录新增研究、对照、评分卡、架构和计划文档 | 低 | 文档结论按原始 evidence 标注；不等于接口验收 |
-| 1. 契约与单位证据（本次已实现） | 区分 native unit evidence 与 canonical conversion evidence；Tushare 无换算证据时保留 native 值并 fail-closed；补齐离线测试与文档 | 中 | 离线契约测试通过；未改外部 API schema；没有 live 请求 |
-| 2. 来源血缘与评分（待后续） | 为 upstream、provider、wrapper 分层；有效独立计数；完整性、异常率、新鲜度、稳定性各自报告 | 中 | AKShare-Sina/Sina 不双计；Eastmoney 各包装同组；无来源证据仍为 UNVERIFIED |
-| 3. BaoStock 受控诊断 | 在普通受支持网络环境下最多一次登录及有界读取；离线 Mock 保持主路径 | 低至中 | 若遇登录拒绝/访问限制即停止；不得切代理、轮换身份或无限重试；失败准确归档 |
-| 4. 独立 Tencent Connector 可行性 | 先定来源 ID、调用频率、参数映射、单位/复权规格与授权证据；再做无网 Mock，然后明确审批后的单标的低频样例 | 中 | 没有数据留存授权不保存原始响应；不能因不同 URL 自称独立，需有发布方 lineage 证据 |
-| 5. Eastmoney 异常维护 | 只按当前公开端点规格做参数/结构 Mock 回归；如上游正常且允许再做单次诊断 | 低 | 不更换身份/IP/代理，不复用第三方默认多重重试；503 保持真实失败 |
-| 6. credentialed Provider | Tushare/Xueqiu 仅在 token/cookie 以安全引用注入且用途授权通过后做小范围验证 | 中 | 凭据不进 Git/日志；不改授权字段；读/存/派生/展示用途分开确认 |
-| 7. TDX 单独提案 | `.day` 解析或网络协议选择与六源 Provider 解耦 | 高 | 首先获得真实文件/协议规格和数据授权；不能依赖合成 fixture 证明真实兼容 |
-| 8. CI/交付 | 每个小 PR 运行单元、契约、Market Regression 和安全检查；推送功能分支 | 低 | 必需 Actions 检查实际成功；不自动合并，等待用户验收 |
-
-## 回滚与兼容性
-
-- 新 Connector 以新的 Provider ID/adapter type 接入，不静默重定向现有 Provider 的 upstream。
-- 统一数据模型保持兼容；新增血缘或质量证据字段需可选/版本化。未知单位、未知复权状态不能被强制转换成默认值。
-- 关闭新 Provider 的访问配置即可回滚，不删除旧 Provider/历史 lineage 记录。
-- 所有 live 请求均受 ProviderAccess/限速/权限门禁控制；失败诊断只保留脱敏状态元数据，不留未经许可的完整行情响应。
-
-阶段 1 的离线契约修正已按当前研发指令实施；后续阶段仍待单独范围确认和相应授权。阶段 1 的测试结果及提交状态以本次交付记录为准。
+- Keep schema/model changes additive or versioned; do not reconstruct M2 data model.
+- Unknown units, adjustment basis, upstream and permission remain explicit unknowns; no imputation or auto-correction.
+- Never turn wrapper changes into silent upstream changes. New publisher gets a new provider/upstream mapping.
+- Any new adapter is disabled by authorization/config unless independently admitted; turning a configuration on is not an authorization mechanism.
+- Keep user-approved local TDX source policy and existing implementation; do not replace it with mootdx/pytdx network access.

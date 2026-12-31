@@ -29,3 +29,12 @@
 - [AKShare](https://github.com/akfamily/akshare), [Ashare](https://github.com/mpquant/Ashare), [OpenStockData](https://github.com/Litton-Lei/OpenStockData), [efinance](https://github.com/Micro-sheep/efinance), [easyquotation](https://github.com/shidenggui/easyquotation)
 - [Tushare Python SDK](https://github.com/waditu/tushare), [BaoStock PyPI](https://pypi.org/project/baostock/), [mootdx](https://github.com/mootdx/mootdx), [pytdx](https://github.com/rainx/pytdx), [a-share-tdxdata](https://github.com/ShanNing-YU/a-share-tdxdata)
 - 仓库中针对单位/授权的来源证据：[`A_SHARE_DAILY_FIELD_DICTIONARY.md`](../../architecture/data-sources/M2.2/A_SHARE_DAILY_FIELD_DICTIONARY.md)、[`SOURCE_AND_AUTHORIZATION_RESEARCH.md`](../../architecture/data-sources/M2.2/SOURCE_AND_AUTHORIZATION_RESEARCH.md)、[`M24.md`](../../research/m24/M24.md)。
+
+## 2026-12-31 源码/接口文档复核增补
+
+本次只读取公开 GitHub 源码/文档，没有安装或运行候选库、调用行情端点或记录行情响应。
+
+- AKShare reviewed commit `ed6760b452e983f331167291379233f3954a6714` 的股票行情文档明确列出 `stock_zh_a_hist_em`（Eastmoney：量手、额元）、`stock_zh_a_hist_sina`（Sina：量股、额元）和 `stock_zh_a_hist_tx`（Tencent：量股、额元）。接口文档还写了 raw/qfq/hfq 参数；这些是 AKShare 返回接口契约证据，并不替代 QS 对依赖版本的绑定或上游数据授权。
+- 同一 AKShare snapshot 的 source registry 把 Eastmoney、Sina、Tencent 列为不同来源函数。该声明支持建立不同 upstream 候选键，但不能证明实际数据独立性、稳定性或可存储权利。
+- efinance `c8fd370a3109b2d14a121e3a32a86e9c8354b01b` 的股票 history getter 请求与 QS 相同的 Eastmoney `push2his.../kline/get`；该处使用 `verify=False`。它没有提供另一上游，也未证明能修复 QS 记录的一次 503。
+- AKShare 当前 dependency constraint 仍为开放版本下限；QS 不以此最新文档自动改写 native-unit contract。更具体的字段状态、版本绑定缺口和公开链接见 [`PROVIDER_FIELD_SPECIFICATION.md`](PROVIDER_FIELD_SPECIFICATION.md)。

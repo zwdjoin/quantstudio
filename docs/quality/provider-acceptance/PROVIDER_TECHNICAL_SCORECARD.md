@@ -1,35 +1,29 @@
-# Provider 技术选型评分卡
+# Provider 技术选型评分卡（阶段 2）
 
-## 评分口径
+## 评分解释
 
-本评分卡按任务权重组织证据，不为缺失数据编造数值或综合分。标记：**O** = QuantStudio 既有真实请求观测（仅当次）；**M** = 离线 Mock/代码路径覆盖；**S** = 静态源码/元数据核查；**N/E** = 没有可评分证据。权重为同一 Provider 内的技术评估框架：数据质量 30%、稳定性与错误行为 20%、完整性/字段能力 15%、集成维护成本 15%、安全/访问边界 10%、上游独立性可证明性 10%。未观察的 O 项不得被 M/S 提升为“真实通过”。
+本卡按质量、稳定性、字段/历史完整性、集成维护、安全边界和上游独立性组织现有证据；**不计算缺样本的数值总分**。`O`=已有真实请求当次观测，`M`=离线 Mock，`S`=静态代码/文档，`N/E`=无证据。SDK/API 一次失败既不证明永久不可用，也不能由 Mock 成功替代真实可用性。数据使用授权是独立硬门槛，不是评分项。
 
-授权不是加权项，而是**强制门槛**：当前所有 Provider 都没有足够正式授权证据，不进入正式采集或持久化。下表的“技术建议”仅决定研发优先级，不是使用许可。
+| Provider/候选 | 数据质量 | 稳定性/异常 | 字段和历史范围 | 集成/维护成本 | 数据独立性 | 选型决策 |
+|---|---|---|---|---|---|---|
+| Tushare Pro HTTP | N/E：无凭据/live 样本；单位仅部分有 source label | M/S：自研 HTTP 失败/限速边界；live N/E | S：`daily` field docs 与窗口约束可查；完整历史和 revision 未证 | 低依赖；凭据、错误和分页边界由 QS 控制 | N/E：不能仅凭 SDK/HTTP 两实现计两源 | **保留自研**；等待 SDK/HTTP 同请求离线或获准小样本对照 |
+| Tushare Python SDK | N/E | S：reviewed GitHub checkout 较旧；PyPI wheel 未在本轮运行 | S：`pro_bar` 提供复权辅助，但不是独立数据产品 | 增 SDK 依赖，方便函数封装；与直连仍需同源 contract | 与 Tushare HTTP 同源 | 不替换；仅作备选实现参考 |
+| AKShare `stock_zh_a_hist_sina` + Sina direct | O：上一轮两个标的各 10 行，初步 OHLC/日期检查；未认证量单位/长期质量 | O：当次成功；文档提示 Sina 大量抓取会封 IP；长期稳定性 N/E | S/O：AKShare wrapper field docs 给量股/额元及 raw/qfq/hfq；QS direct Sina 不给 amount | AKShare 依赖范围较广；direct Sina 依赖轻 | 已确定同 Sina upstream，不是两票 | **保留双实现**；AKShare 当前版本未 evidence-bind，不把文档 unit 提升成 QS canonical |
+| Tencent candidate (AKShare/Ashare) | N/E：无 QS 样本 | S：AKShare 源码有按年窗口和单次 count；Ashare failure fallback 与维护/授权未知 | S：AKShare 文档列 qfq/hfq、volume 股、amount 元；真实完整性未验证 | 新 adapter/Provider/lineage 和 mock mapping 成本中等 | Tencent 被包装源码标为另一 source；真正独立性尚未由数据验证 | **新增接口（候选）**；暂不联网，先离线契约、版本绑定、许可和独立 lineage 决策 |
+| BaoStock SDK + QS adapter | N/E：无真实 bars | O：一次 `10002007/BROKEN_PIPE`; M：login/query/logout and timeout paths | S：daily query exists；volume/amount units & history range unknown | SDK 生命周期较复杂；QS isolates spawn process and serializes global socket state | N/E | **保留自研 adapter**，继续用当前 SDK；macOS compatibility 尚无测试证据 |
+| Sina direct HTTP | O：上一轮公开请求成功、短窗 OHLC初检；volume unit 未证，amount absent | O：当次成功；long-term rate/stability N/E | S/O：日期范围有限、接口返回短窗口；完整历史不承诺 | 低依赖、错误路径较轻 | Baseline for same Sina group only | **保留自研**；保持 baseline role，不和 AKShare-Sina 双计 |
+| Eastmoney direct HTTP | N/E：无 HTTP 200 sample | O：one 503 and stopped; M: 200/503/shape branches | S：field indexes/request params statically visible; unit mapping not endpoint-verified | Direct path low dependency; third-party wrappers add behavior | AKShare EM/efinance share endpoint group | **保留自研**；不以换 wrapper 处理 503、不带入 `verify=False`/automatic retries |
+| OpenStockData | N/E | N/E: live tests not run | S: reviewed source snapshot did not expose equivalent Eastmoney daily K-line route | New dependency/alpha-stage maintenance | No comparable upstream established | **暂缓** as Eastmoney replacement; current scope lacks matching path |
+| efinance | N/E | S: reviewed source uses same Eastmoney `push2his` endpoint and `verify=False`; no QS candidate tests run | S: Eastmoney daily K-line wrapper available; no independent field/quality evidence | More dependencies and retry/concurrency surface | Same Eastmoney upstream | **暂缓替换**; same source and weaker TLS behavior do not improve this adapter |
+| Xueqiu | N/E | N/E: no credentialed connection | S: adapter expects K-line column names; unit, `type=normal` basis and coverage unknown | Cookie and authorization lifecycle to maintain | N/E | **暂缓**; do not connect before usage-specific authorization/evidence |
+| Local TDX `.day` / mootdx / pytdx | M/S: synthetic candidate parser only; no same-file comparison against real authorized bytes | mootdx/pytdx runtime not tested here; pytdx repo archived | QS parser structure candidate; real units/basis/identity unknown; pytdx network client is not local parser equivalent | Keep one local parser; candidate library integration raises mixed local/network scope | TDX local file lineage separate from public APIs | **保留自研** local parser and TDX-primary policy; no replacement or network path |
 
-| Provider | 数据质量 30% | 稳定性 20% | 完整性 15% | 集成成本 15% | 边界 10% | 独立性 10% | 本轮结论 |
-|---|---|---|---|---|---|---|---|
-| Tushare Pro | N/E：无凭据、无样本；仅原生字段标签有 provider-specific 证据，canonical 转换未验证 | M/S：直连错误处理/分页实现可审；live N/E | S：Pro 日线字段与最大单次行数见 M24 | S：现有直连边界较少依赖；SDK 版本源代码对照不完整 | S：token 安全引用，无凭据拒绝 | N/E：未证明独立上游 | 保留自研 HTTP；量额仅保留 native 值，等待具体换算规格证据 |
-| AKShare-Sina | O：上一轮两代码各 10 行，OHLC/日期初检通过；单位未知 | O：当次成功，长期稳定性 N/E；S：wrapper 提示访问限制 | S/O：日线有；结果窗口有限 | S：库依赖面大，现有 adapter 已封装 | S：正式采集仍需授权 | S：与 Sina 同 upstream，非独立 | 保留现实现；不得与 Sina 双计 |
-| BaoStock | N/E：未获得行情 | O：一次登录 10002007 / BROKEN_PIPE；M：生命周期失败分支有覆盖 | S：SDK 接口可返回日线字段，但样本不存在 | S：SDK 生命周期需隔离；当前自研边界能限制其全局状态 | S：按公开登录，不绕过认证 | N/E：无行情样本/独立性证据 | 保留适配器，限制后续为受控单次诊断 |
-| 新浪 | O：上一轮两代码各 10 行，初检通过；金额字段缺失，量单位未知 | O：当次成功；总体稳定性 N/E | S/O：日线历史可读，响应长度/覆盖限制 | S：直接 HTTP 依赖轻，数据映射需保守 | S：授权未验证 | S：与 AKShare-Sina 同 upstream | 保留作基准，但不是 AKShare 之外的独立票 |
-| 东方财富 | N/E：无 200 行情样本 | O：一次 503；M：状态码/异常响应通过 | S：端点字段参数可查，真实结构未验证 | S：现自研 adapter 轻；efinance 等同端点 | S：不重试且不绕过 | N/E：未证明与其他来源独立 | 保留直接实现；不以换包装处理 503 |
-| 雪球 | N/E：无样本 | N/E：未连接 | S：源码请求字段可读，完整性未验证 | S：cookie/登录边界需维护 | S：缺 Cookie 失败关闭 | N/E：上游未验证 | 暂缓，直到授权与凭据正式可用 |
+## 阶段性决策
 
-## 权重解释与技术排序
+1. **不设统一“开源优先”或“自研优先”规则。** 当前 adapter review shows source-boundary controls are valuable; adoption decisions are interface-specific.
+2. **只有匹配接口和上游才可比较。** `stock_zh_a_hist_em` wrapper and direct Eastmoney are one upstream; Tushare SDK and Tushare HTTP are one service; AKShare-Sina and Sina direct are one upstream.
+3. **Tencent 是唯一值得进入独立 Connector 设计的候选**，因为 reviewed AKShare source labels it as Tencent and uses a distinct endpoint; it remains an unverified candidate, not an accepted independent source.
+4. **TDX selection is separate from public-provider choices.** `.day` local read remains the user-confirmed TDX research-primary route. A network protocol package cannot stand in for local file semantics.
+5. **No commercial/persistence approval follows from source code or a unit document.** All authorization and retention settings remain as-is.
 
-1. 质量权重最高，但只有 Sina/AKShare-Sina 有上一轮短窗口样本；样本量太小，不足以评估长期修订、完整性、停牌/涨跌停边界或异常率。
-2. BaoStock 和 Eastmoney 的失败是当次失败证据，不是永久不可用结论。应保持准确错误状态，不通过无限重试、换身份或代理池改变观测条件。
-3. AKShare、efinance、easyquotation 等是包装实现；上游关系必须在源级别判断。AKShare-Sina/Sina 是一个上游组；AKShare-Eastmoney/efinance/Eastmoney 同理（代码函数名有拼写差异时以源码 URL 为准）。
-4. 技术成熟度不覆盖使用权。代码 MIT/BSD/Apache、公开页面可读、一次 HTTP 200 均不代表可以商业使用、持久化或派生。
-
-## 阶段性技术优先级
-
-| 顺序 | 选择 | 依据 | 尚未满足的门槛 |
-|---:|---|---|---|
-| 1 | 继续维护当前 Adapter + lineage/contract 层 | 有现成测试、权限拒绝和失败处理；避免只换包装 | 明确 Provider 级 usage approval 和各 native unit 规格 |
-| 2 | 有条件研究独立 Tencent 日线 Connector | AKShare/Ashare 代码给出不同发布方路径，可增加上游多样性 | 授权/服务条款、低频策略、数据留存/派生许可、单位规格、Mock 与单标的受控请求审批 |
-| 3 | BaoStock 故障排查优先于替换 SDK | 已知单次 Broken pipe，当前生命周期代码已有限制 | 受控网络路径证据；不得通过代理轮换绕过限制 |
-| 4 | Eastmoney 保持 503 原样报告 | 替代包装仍命中相同 endpoint | 服务端正常可用的许可环境/公开规格证据；不得持续探测 |
-| 5 | TDX 协议与本地文件分案 | 数据契约、协议和授权边界都不同 | 真实文件规范、网络访问许可及独立样本 |
-
-正式使用状态仍由现有授权配置和证据流程决定，不由此评分卡覆盖。
+Detailed source facts and limits: [`PROVIDER_FIELD_SPECIFICATION.md`](PROVIDER_FIELD_SPECIFICATION.md), [`PROVIDER_IMPLEMENTATION_COMPARISON.md`](PROVIDER_IMPLEMENTATION_COMPARISON.md), and [`OPEN_SOURCE_PROVIDER_RESEARCH.md`](OPEN_SOURCE_PROVIDER_RESEARCH.md).

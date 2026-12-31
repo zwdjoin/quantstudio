@@ -248,16 +248,22 @@ def compare_sources(left_records, right_records):
     dates = sorted(set(left_map) & set(right_map))
     left_only = sorted(set(left_map) - set(right_map))
     right_only = sorted(set(right_map) - set(left_map))
-    compared = {field: [] for field in ("open", "high", "low", "close", "volume", "amount")}
+    fields = ("open", "high", "low", "close", "volume", "amount")
+    compared = {field: [] for field in fields}
+    percents = {field: [] for field in fields}
     skipped = set()
     for day in dates:
         left, right = left_map[day], right_map[day]
         if day == "UNKNOWN" or "TRADE_DATE_INVALID" in left.issues + right.issues:
             skipped.add("TRADE_DATE_INVALID")
             continue
+        if left.instrument_id != right.instrument_id:
+            skipped.add("INSTRUMENT_MISMATCH")
+            continue
         if left.adjustment_type != right.adjustment_type or left.adjustment_type == "UNKNOWN":
             skipped.add("PRICE_BASIS_MISMATCH")
-        elif left.currency != right.currency or left.price_unit != right.price_unit:
+            continue
+        if left.currency != right.currency or left.price_unit != right.price_unit:
             skipped.add("PRICE_UNIT_MISMATCH")
         elif any(issue in left.issues + right.issues for issue in
                  ("OHLC_RELATION_INVALID", "OPEN_MISSING_OR_INVALID", "HIGH_MISSING_OR_INVALID",
@@ -266,7 +272,12 @@ def compare_sources(left_records, right_records):
         else:
             for field in ("open", "high", "low", "close"):
                 if getattr(left, field) is not None and getattr(right, field) is not None:
-                    compared[field].append(abs(getattr(left, field) - getattr(right, field)))
+                    a, b = getattr(left, field), getattr(right, field)
+                    difference = abs(a - b)
+                    compared[field].append(difference)
+                    denominator = max(abs(a), abs(b))
+                    if denominator:
+                        percents[field].append(difference / denominator * Decimal(100))
         for field, unit_name in (("volume", "volume_unit"), ("amount", "amount_unit")):
             if getattr(left, unit_name) != getattr(right, unit_name) or getattr(left, unit_name) is None:
                 skipped.add(field.upper() + "_UNIT_NOT_COMPARABLE")
@@ -274,26 +285,18 @@ def compare_sources(left_records, right_records):
                      (field.upper() + "_INVALID", field.upper() + "_NEGATIVE")):
                 skipped.add(field.upper() + "_QUALITY_INVALID")
             elif getattr(left, field) is not None and getattr(right, field) is not None:
-                compared[field].append(abs(getattr(left, field) - getattr(right, field)))
+                a, b = getattr(left, field), getattr(right, field)
+                difference = abs(a - b)
+                compared[field].append(difference)
+                denominator = max(abs(a), abs(b))
+                if denominator:
+                    percents[field].append(difference / denominator * Decimal(100))
     metrics = {}
     for field, values in compared.items():
-        percents = []
-        for day in dates:
-            left, right = left_map[day], right_map[day]
-            a, b = getattr(left, field), getattr(right, field)
-            if a is None or b is None:
-                continue
-            if field in ("volume", "amount") and (getattr(left, field + "_unit") is None
-                                                       or getattr(left, field + "_unit") != getattr(right, field + "_unit")):
-                continue
-            if field in ("open", "high", "low", "close") and left.adjustment_type != right.adjustment_type:
-                continue
-            denominator = max(abs(a), abs(b))
-            if denominator:
-                percents.append(abs(a - b) / denominator * Decimal(100))
         metrics[field] = {"compared_dates": len(values),
             "max_abs_difference": str(max(values)) if values else None,
-            "max_abs_percent_difference": str(max(percents).quantize(Decimal("0.0001"))) if percents else None}
+            "max_abs_percent_difference": str(max(percents[field]).quantize(Decimal("0.0001")))
+                if percents[field] else None}
     return {"overlap_dates": len(dates), "left_only_dates": left_only,
             "right_only_dates": right_only, "metrics": metrics,
             "skipped_reasons": tuple(sorted(skipped))}
