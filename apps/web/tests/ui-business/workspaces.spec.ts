@@ -1,5 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 
 const version = 'a'.repeat(32);
 const instrumentId = 'INS_SYN_00001';
@@ -7,7 +8,7 @@ const asOf = '2025-01-01T07:00:00Z';
 const record = { instrument_id: instrumentId, issuer_id: 'ISS_SYN_00001', exchange: 'XSHG', market: 'CN', asset_type: 'equity', timezone: 'Asia/Shanghai', listed_on: '2016-01-01', delisted_on: null, status: 'LISTED', aliases: [{ code: '600519', name: '合成证券一号', valid_from: '2016-01-01', valid_to: null }] };
 const bars = ['2024-01-02', '2024-01-03', '2024-01-04'].map((trade_date, index) => ({ instrument_id: instrumentId, period: '1d', trade_date, open: `${10 + index}`, high: `${11 + index}`, low: `${9 + index}`, close: `${10.5 + index}`, volume: '100', turnover: '1000', status: 'TRADING', source: 'synthetic-m11', currency: 'CNY', quality: 'VALID', event_time: `${trade_date}T07:00:00Z`, available_at: asOf, revision: 1 }));
 
-type State = { calls: Array<{ method: string; path: string; body: any; query: Record<string, string> }>; preferences: any; screens: any[]; runs: any[]; factors: any[]; backtests: any[]; reports: any[]; failNextBars: boolean };
+type State = { calls: Array<{ method: string; path: string; body: any; query: Record<string, string> }>; preferences: any; screens: any[]; runs: any[]; factors: any[]; backtests: any[]; reports: any[]; failNextBars: boolean; importVersion: string | null; importRows: any[] };
 type BrowserDiagnostics = { console: Array<{ type: string; text: string }>; pageErrors: string[]; failedRequests: Array<{ url: string; error: string | undefined }>; requests: Array<{ method: string; url: string; body: string | null }>; responses: Array<{ status: number; url: string; body: string }>; pendingBodies: Promise<void>[] };
 const test = base.extend<{ browserDiagnostics: BrowserDiagnostics }>({
   browserDiagnostics: [async ({ page }, use, testInfo) => {
@@ -34,7 +35,7 @@ const test = base.extend<{ browserDiagnostics: BrowserDiagnostics }>({
 });
 
 async function installBusinessApi(page: import('@playwright/test').Page): Promise<State> {
-  const state: State = { calls: [], preferences: { revision: 0, workspace: null }, screens: [], runs: [], factors: [], backtests: [], reports: [], failNextBars: false };
+  const state: State = { calls: [], preferences: { revision: 0, workspace: null }, screens: [], runs: [], factors: [], backtests: [], reports: [], failNextBars: false, importVersion: null, importRows: [] };
   await page.route('http://127.0.0.1:8785/**', async route => {
     const request = route.request(); const url = new URL(request.url()); const method = request.method();
     let body: any = undefined; try { body = request.postDataJSON(); } catch { /* requests without JSON have no body */ }
@@ -44,12 +45,12 @@ async function installBusinessApi(page: import('@playwright/test').Page): Promis
     if (url.pathname === '/api/v1/preferences' && method === 'PUT') { state.preferences = { revision: state.preferences.revision + 1, workspace: body.workspace }; return json(state.preferences); }
     if (url.pathname.startsWith('/api/v1/bootstrap')) return json({ version, source: 'synthetic-m11', instruments: [record], history_rows: bars.length });
     if (url.pathname === '/api/v1/versions') return json({ versions: [{ version, source: 'synthetic-m11', license: 'project-test-only', quality_status: 'VALIDATED_SYNTHETIC', synthetic: true }], returned_count: 1 });
-    if (url.pathname === '/api/v1/master') return json({ version, rows: [record], offset: 0, limit: 50, total_count: 1, returned_count: 1, has_more: false, completeness: 'COMPLETE' });
+    if (url.pathname === '/api/v1/master') return json({ version: url.searchParams.get('version_id') || version, rows: [record], offset: 0, limit: 50, total_count: 1, returned_count: 1, has_more: false, completeness: 'COMPLETE' });
     if (url.pathname === '/api/v1/bars' && method === 'POST') {
       if (state.failNextBars) { state.failNextBars = false; return json({ detail: 'synthetic bars outage' }, 503); }
-      return json({ version: body.version, source: 'synthetic-m11', quality: 'VALIDATED_SYNTHETIC', synthetic: true, as_of: body.as_of, price_view: body.price_view, rows: bars.filter(row => row.trade_date >= body.start && row.trade_date <= body.end), returned_count: bars.filter(row => row.trade_date >= body.start && row.trade_date <= body.end).length, completeness: 'COMPLETE' });
+      const datasetRows = body.version === state.importVersion ? state.importRows : bars; const selectedRows = datasetRows.filter(row => row.trade_date >= body.start && row.trade_date <= body.end); return json({ version: body.version, source: 'synthetic-m11', quality: 'VALIDATED_SYNTHETIC', synthetic: true, as_of: body.as_of, price_view: body.price_view, rows: selectedRows, returned_count: selectedRows.length, completeness: 'COMPLETE' });
     }
-    if (url.pathname === '/api/v1/calendar') return json({ version, sessions: Object.fromEntries(bars.map(row => [row.trade_date, [['09:30', '15:00']]])), previous: null, next: null });
+    if (url.pathname === '/api/v1/preview' && method === 'POST') { const input = request.postDataBuffer() || Buffer.alloc(0); const input_sha256 = createHash('sha256').update(input).digest('hex'); state.importRows = [{ instrument_id: instrumentId, period: '1d', trade_date: '2024-01-05', open: '13', high: '14', low: '12', close: '13.5', volume: '200', turnover: '2700', status: 'TRADING', source: 'synthetic-m11', currency: 'CNY', quality: 'VALID', event_time: '2024-01-05T07:00:00Z', available_at: '2025-01-02T07:00:00Z', revision: 1 }]; return json({ input_sha256, source: 'synthetic-m11', license: 'project-test-only', price_mode: 'raw', rows: state.importRows, quarantined: [], synthetic: true }); }\n    if (url.pathname === '/api/v1/imports' && method === 'POST') { const input = request.postDataBuffer() || Buffer.alloc(0); const input_sha256 = createHash('sha256').update(input).digest('hex'); state.importVersion = 'c'.repeat(32); return json({ input_sha256, version: state.importVersion, active_version: state.importVersion, source: 'synthetic-m11', license: 'project-test-only', quality_status: 'VALIDATED_SYNTHETIC', imported_rows: state.importRows.length, idempotent_replay: false, synthetic: true }); }\n    if (url.pathname === '/api/v1/calendar') return json({ version, sessions: Object.fromEntries(bars.map(row => [row.trade_date, [['09:30', '15:00']]])), previous: null, next: null });
     if (url.pathname === '/api/v1/indicators/evaluate') return json({ version: body.version, instrument_id: body.instrument_id, as_of: body.as_of, formula: body.formula, dates: bars.map(row => row.trade_date), values: [null, 11, 12], returned_count: 3 });
     if (url.pathname === '/api/v1/query' && method === 'POST') return json({ version: body.version, rows: [], returned_count: 0, completeness: 'COMPLETE' });
     if (url.pathname === '/api/v1/data-operations') return json({ enabled: true, scheduling: { workers: [{ recent: true }], schedules: [] }, tasks: [{ task_id: 'task-fixture-1', kind: 'LOCAL_QUALITY', state: 'completed', attempts: 1 }], assets: { datasets: [{ version, quality: { status: 'VALIDATED_SYNTHETIC' } }], version_page: { items: [], active_version: null } }, source: { display_name: 'Playwright synthetic source', accept_new_tasks: false }, backups: { items: [] }, evidence_gaps: [], notifications: [] });
@@ -354,4 +355,37 @@ test('Dashboard → Market → Research → Strategy → QC keeps the selected P
   expect(state.runs[0].definition.instrument_ids).toEqual([instrumentId]);
   expect(state.runs[0].definition.as_of).toBe(researchPit);
   expect(state.runs[0].definition.version).toBe(state.backtests[0].definition.version);
+});
+
+test('API data center import publishes a version and opens the imported security in Market', async ({ page }) => {
+  const state = await installBusinessApi(page);
+  await useApiMode(page);
+  await selectFixtureSecurity(page);
+  await page.getByTestId('nav-data').click();
+  await page.getByRole('button', { name: '导入预览' }).click();
+
+  const importAsOf = '2025-01-02T07:00:00Z';
+  const fixtureBytes = Buffer.from(JSON.stringify({ synthetic: true, rows: [{ instrument_id: instrumentId, trade_date: '2024-01-05', close: '13.5' }] }));
+  await page.getByLabel('选择 JSON 文件、CSV 或合成 .day 文件').setInputFiles({
+    name: 'cross-workspace-import.json',
+    mimeType: 'application/json',
+    buffer: fixtureBytes,
+  });
+  await page.getByLabel('预览时点').fill(importAsOf);
+  await page.getByRole('button', { name: '校验并预览' }).click();
+  await expect(page.locator('.preview-table')).toContainText(instrumentId);
+  await expect(page.getByRole('button', { name: '确认并发布导入' })).toBeEnabled();
+  await page.getByRole('button', { name: '确认并发布导入' }).click();
+
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-instrument-id', instrumentId);
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-data-version', 'c'.repeat(32));
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-as-of', importAsOf);
+  await expect.poll(() => state.calls.some(call => call.path === '/api/v1/bars' && call.body?.version === state.importVersion && call.body?.instrument_id === instrumentId)).toBeTruthy();
+
+  const masterLookup = state.calls.filter(call => call.path === '/api/v1/master').at(-1);
+  expect(masterLookup?.query.version_id).toBe(state.importVersion);
+  expect(masterLookup?.query.on).toBe('2024-01-05');
+  expect(state.calls.some(call => call.path === '/api/v1/preview' && call.method === 'POST')).toBe(true);
+  expect(state.calls.some(call => call.path === '/api/v1/imports' && call.method === 'POST')).toBe(true);
+  expect(state.calls.find(call => call.path === '/api/v1/bars' && call.body?.version === state.importVersion)?.body.as_of).toBe(importAsOf);
 });
