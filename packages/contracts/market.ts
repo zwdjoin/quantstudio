@@ -6,6 +6,7 @@ export interface Bars {
   as_of: string;
   price_view?: string;
   anchor?: string;
+  version?: string;
 }
 export interface BarsResponse {
   version: string;

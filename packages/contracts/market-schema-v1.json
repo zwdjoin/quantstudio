@@ -45,11 +45,18 @@
       "price_view": {
         "default": "raw",
         "title": "Price View",
-        "type": "string"
+        "type": "string",
+        "maxLength": 16
       },
       "anchor": {
         "default": "",
         "title": "Anchor",
+        "type": "string"
+      },
+      "version": {
+        "default": "",
+        "maxLength": 32,
+        "title": "Version",
         "type": "string"
       }
     },

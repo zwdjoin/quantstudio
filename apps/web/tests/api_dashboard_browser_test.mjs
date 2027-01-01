@@ -34,6 +34,12 @@ try{
  await page.getByRole('button',{name:'加入自选'}).click();
  await page.getByRole('textbox',{name:'Dashboard 证券搜索'}).fill(''); await page.getByRole('region',{name:'API 市场总览'}).getByRole('heading',{name:/我的关注/}).waitFor();
  await page.getByRole('button',{name:'600000 · 合成甲股'}).waitFor();
+ const shell=page.getByTestId('workspace-shell');
+ const dashboardPit=await shell.getAttribute('data-as-of');
+ assert.match(dashboardPit,/T\d{2}:\d{2}:\d{2}/);
+ await page.getByRole('region',{name:'API 市场总览'}).getByRole('button',{name:'600000 · 合成甲股'}).click();
+ await page.waitForFunction(expected=>document.querySelector('[data-testid="workspace-shell"]')?.getAttribute('data-as-of')===expected,dashboardPit);
+ assert.equal(await shell.getAttribute('data-instrument-id'),ids[0]);
  assert.deepEqual(errors,[]);
  console.log('API Dashboard: versioned security search, bounded market sample, saved watchlist and Demo-card isolation: PASS (synthetic fixtures)');
 }finally{await browser.close();server.kill('SIGTERM')}

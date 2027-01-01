@@ -304,5 +304,31 @@ try {
   await page.getByRole('button',{name:'读取版本质量元数据'}).click();
   await page.getByText('版本元数据证据').waitFor();
   assert.match(await page.locator('.qc-detail pre').innerText(),/synthetic-m11/);
+  // Exercise the actual Dashboard -> Market action against the same real backend.
+  await page.getByRole('navigation',{name:'业务导航'}).getByRole('button',{name:'工作台'}).click();
+  await page.getByRole('region',{name:'API 市场总览'}).waitFor();
+  const dashboardSearch=page.getByRole('textbox',{name:'Dashboard 证券搜索'});
+  await dashboardSearch.fill('SYN00000');
+  const dashboardOption=page.getByRole('listbox',{name:'证券搜索结果'}).getByRole('option').filter({hasText:'INS_SYN_00000'});
+  await dashboardOption.waitFor();
+  const shell=page.getByTestId('workspace-shell');
+  const dashboardPit=await shell.getAttribute('data-as-of');
+  assert.match(dashboardPit,/T\d{2}:\d{2}:\d{2}/);
+  const handoffResponse=page.waitForResponse(r=>{
+    const req=r.request();
+    if(new URL(r.url()).pathname!=='/api/v1/bars'||req.method()!=='POST')return false;
+    const q=req.postDataJSON();
+    return q.instrument_id==='INS_SYN_00000'&&q.version===currentVersion;
+  });
+  await dashboardOption.getByRole('button',{name:'查看行情'}).click();
+  const handoff=await handoffResponse;
+  assert.equal(handoff.status(),200);
+  const handoffQuery=handoff.request().postDataJSON(),handoffBody=await handoff.json();
+  assert.equal(handoffQuery.as_of,dashboardPit);
+  assert.equal(handoffBody.as_of,dashboardPit);
+  assert.equal(handoffBody.version,currentVersion);
+  assert.equal(await shell.getAttribute('data-instrument-id'),'INS_SYN_00000');
+  assert.equal(await shell.getAttribute('data-as-of'),dashboardPit);
+  console.log('PASS: Dashboard search to Market with real HTTP and unchanged PIT timestamp');
   console.log('PASS: synthetic-backend real HTTP pool/screen/formula/run/replay, API ResearchService browser save/snapshot against the live test server, and persistence across API restart');
 } finally { if(browser) await browser.close(); await stop(web); await stop(api); await rm(root,{recursive:true,force:true}); }

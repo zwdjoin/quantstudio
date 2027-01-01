@@ -116,6 +116,10 @@ jobs:
         id: python-deps
         run: python -m pip install -e . pytest==9.2.0 pytz==2026.6
 
+      - name: Export registered market API contract
+        if: ${{ !cancelled() && steps.python-deps.outcome == 'success' }}
+        run: python scripts/export_market_openapi.py --output "$RUNNER_TEMP/market-openapi.json"
+
       - name: Run M1.2 market suite and required test bindings
         if: ${{ !cancelled() && steps.python-deps.outcome == 'success' }}
         run: python scripts/m12_tests.py "$RUNNER_TEMP/market-tests.json"
@@ -159,6 +163,7 @@ jobs:
           name: backend-test-evidence-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/market-tests.json
+            ${{ runner.temp }}/market-openapi.json
             ${{ runner.temp }}/financial-tests.json
           if-no-files-found: warn
           retention-days: 21
