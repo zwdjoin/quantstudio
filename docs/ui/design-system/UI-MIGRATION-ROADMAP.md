@@ -1,8 +1,8 @@
 # QuantStudio Design System 迁移路线图
 
-> 状态：DS-00 至 DS-07B 已合并 main；DS-08 跨模块业务交接验收实施中
+> 状态：DS-00 至 DS-08 已合并 main；下一阶段聚焦 Local TDX 数据中心入口与本地 Raw 工作流
 > 起点：Foundation Planning 文档完成后
-> 代码基线：main `9a3590aea68026b132a82d0db5a33f14bd2c721f`（PR #139 / DS-07B 合并）
+> 代码基线：main `bde949b7f5d452bd7d1572c182b0c7c1218d370d`（PR #140 / DS-08 合并）
 > 目标：渐进式建立设计系统，保留已验证业务能力，避免一次性重写全站。
 
 ## 1. 执行原则
@@ -28,7 +28,7 @@
 | DS-06 | Pilot Migration | 工作台、行情、策略实验室 | 三个核心页面迁移 | 已合入 main（PR #137），作为后续迁移基线 |
 | DS-07A | Research Center Migration | DEMO 条件选股、API 版本化筛选、因子与策略研究 | 统一研究页头、数据上下文、Token 样式和 E2E 断言 | 已合并 PR #138，merge commit `9f1a393c` |
 | DS-07B | Remaining Migration | QC、数据中心、运行状态及独立筛选/指标页面 | 共享工作区页头、Token 样式和上下文 E2E | 已合并 PR #139，merge commit `9a3590ae`；主干 CI 6/6 通过 |
-| DS-08 | Cross-workspace Business Integration | 工作台、行情、研究、策略、QC 的真实页面交接 | 使用业务操作按钮完成研究→策略→QC；校验证券、数据版本、PIT 和证券有效日期上下文贯通 | E2E 必须走真实用户交互路径，目标上下文和 QC 请求一致；不修改金融计算、Provider 或 API 契约 |
+| DS-08 | Cross-workspace Business Integration | 工作台、行情、研究、策略、QC、数据中心 | 完成研究→策略→QC 和数据中心导入→行情交接；校验证券、数据版本、PIT 和证券有效日期上下文贯通 | 已合并 PR #140，merge commit `bde949b7`；CI 6/6、UI Business E2E 14/14 通过 |
 
 ## 3. DS-01：Token Foundation
 
@@ -347,3 +347,11 @@ PR 需要运行与改动相关的组件 Harness、浏览器和业务回归。Smo
 - 断言 WorkspaceShell、页面页头、目标表单及实际请求中的 instrument ID、version、as_of 一致。
 - 既有 HTTP 集成测试继续负责后端持久化、快照复现和重启恢复；不复制第二套后端测试环境。
 - 不修改研究算法、回测计算、数据来源授权、PIT 规则、Provider 或 API 契约。
+
+
+### DS-08 实施结果
+
+- [x] 工作台→行情→研究→策略→QC 业务交接保持证券、版本和 PIT 上下文。
+- [x] 数据中心导入预览与显式发布分离；发布后按新版本恢复证券主数据并进入行情。
+- [x] UI Business E2E 14/14；CI 6/6；合并后 main CI 6/6。
+- [x] PR #140 已合入 main，merge commit `bde949b7`。

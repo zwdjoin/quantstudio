@@ -56,12 +56,15 @@ async function installBusinessApi(page: import('@playwright/test').Page): Promis
     if (url.pathname === '/api/v1/indicators/evaluate') return json({ version: body.version, instrument_id: body.instrument_id, as_of: body.as_of, formula: body.formula, dates: bars.map(row => row.trade_date), values: [null, 11, 12], returned_count: 3 });
     if (url.pathname === '/api/v1/query' && method === 'POST') return json({ version: body.version, rows: [], returned_count: 0, completeness: 'COMPLETE' });
     if (url.pathname === '/api/v1/data-operations') return json({ enabled: true, scheduling: { workers: [{ recent: true }], schedules: [] }, tasks: [{ task_id: 'task-fixture-1', kind: 'LOCAL_QUALITY', state: 'completed', attempts: 1 }], assets: { datasets: [{ version, quality: { status: 'VALIDATED_SYNTHETIC' } }], version_page: { items: [], active_version: null } }, source: { display_name: 'Playwright synthetic source', accept_new_tasks: false }, backups: { items: [] }, evidence_gaps: [], notifications: [] });
-    if (url.pathname === '/api/v1/data-center/overview') return json({ source_count: 0, dataset_count: 1, raw_dataset_count: 0, version_count: 1, recent_failed_runs: 0, latest: { version } });
+    if (url.pathname === '/api/v1/data-center/overview') return json({ enabled: true, source_count: 1, dataset_count: 1, raw_dataset_count: 1, version_count: 1, recent_failed_runs: 0, latest: { version } });
     if (url.pathname === '/api/v1/data-center/sources' || url.pathname === '/api/v1/data-center/providers' || url.pathname === '/api/v1/data-center/provider-versions') return json({ items: [] });
     if (url.pathname === '/api/v1/data-center/backups') return json({ items: [], backup_enabled: false, restore_enabled: false, worker_enabled: false });
     if (url.pathname === '/api/v1/data-center/worker') return json({ enabled: false, running: false, configured: false, queue: { total: 0, states: {}, expired_leases: 0 } });
     if (url.pathname === '/api/v1/data-center/versions') return json({ items: [], total: 0, active_version: null });
     if (url.pathname === '/api/v1/data-center/calendars') return json({ items: [{ calendar_id: 'calendar-fixture', version: 'calendar-v1', market: 'XSHG', asset_type: 'equity', start: '2024-01-02', end: '2024-01-04', evidence_status: 'SYNTHETIC' }] });
+    if (url.pathname === '/api/v1/local-day' && method === 'GET') return json({ version: 'd'.repeat(64), records: 4, quarantined: 1, files: 1, partitions: 1 });
+    if (url.pathname === '/api/v1/local-day/quality' && method === 'GET') return json({ version: 'd'.repeat(64), unit_status: 'UNKNOWN', pit_eligible: false, quality: { input_records: 5, candidate_records: 4, rejected_records: 1, reasons: { UNKNOWN_UNIT: 1 } } });
+    if (url.pathname === '/api/v1/local-day/tasks' && method === 'GET') return json({ tasks: [], total: 0 });
     if (url.pathname === '/api/v1/data-center/quality/reports' && method === 'GET') return json({ items: state.reports.map(report => ({ id: report.id, checked_at: report.checked_at })) });
     if (url.pathname === '/api/v1/data-center/quality/reports' && method === 'POST') { const report = { dataset_version: body.version, source: 'synthetic-m11', calendar_version: body.calendar_version, calendar_status: 'SYNTHETIC', coverage: 1, expected: 3, present: 3, undetermined_days: 0, suspended_days: 0, not_updated_days: 0, issue_counts: {}, checked_at: '2026-12-28T00:00:00Z', rule_version: 'fixture-rule-v1', classification: 'SYNTHETIC_CENTER', request_context: body }; const result = { id: 'qc-fixture-1', ...report }; state.reports.unshift(result); return json({ id: result.id, report }); }
     if (url.pathname.startsWith('/api/v1/data-center/quality/reports/')) return json(state.reports.find(item => item.id === decodeURIComponent(url.pathname.split('/').at(-1) || '')) || {}, state.reports.length ? 200 : 404);
@@ -394,4 +397,28 @@ test('API data center import publishes a version and opens the imported security
   expect(state.calls.some(call => call.path === '/api/v1/preview' && call.method === 'POST')).toBe(true);
   expect(state.calls.some(call => call.path === '/api/v1/imports' && call.method === 'POST')).toBe(true);
   expect(state.calls.find(call => call.path === '/api/v1/bars' && call.body?.version === state.importVersion)?.body.as_of).toBe(importAsOf);
+});
+
+
+test('Local mode exposes the TDX Data Center and Raw quality without switching to API', async ({ page }) => {
+  const state = await installBusinessApi(page);
+  await page.goto('/');
+  await page.getByTestId('data-mode-select').selectOption('local');
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-data-mode', 'local');
+  await page.getByTestId('nav-data').click();
+
+  await expect(page.getByRole('heading', { name: '数据中心', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '通达信原始日线' })).toBeVisible();
+  await page.getByRole('button', { name: '读取原始目录' }).click();
+  await expect(page.locator('.raw-catalog')).toContainText('d'.repeat(64));
+  await expect(page.locator('.raw-catalog')).toContainText('记录');
+  await page.getByRole('button', { name: '质量报告', exact: true }).click();
+  await expect(page.locator('.raw-catalog')).toContainText('PIT 禁止');
+
+  expect(state.calls.some(call => call.path === '/api/v1/data-center/overview')).toBe(true);
+  expect(state.calls.some(call => call.path === '/api/v1/data-center/sources')).toBe(true);
+  expect(state.calls.some(call => call.path === '/api/v1/local-day')).toBe(true);
+  expect(state.calls.some(call => call.path === '/api/v1/local-day/quality' && call.query.version === 'd'.repeat(64))).toBe(true);
+  await expect(page.getByTestId('workspace-shell')).toHaveAttribute('data-data-mode', 'local');
+  await expect(page.locator('footer')).toContainText('LOCAL RAW · NON-PIT · TDX_LOCAL');
 });
