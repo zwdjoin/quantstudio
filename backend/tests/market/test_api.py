@@ -44,6 +44,22 @@ class MarketAPI(unittest.IsolatedAsyncioTestCase):
   self.assertEqual((await self.request('/api/v1/preferences'))[0],200)
  async def test_one_use_cookie_pairing_and_no_credential_echo(self):
   status,body,h=await self.request('/session',{'enrollment_code':CODE},origin=WEB,auth='');self.assertEqual(status,200);cookie=h[b'set-cookie'].decode();self.assertIn('HttpOnly',cookie);self.assertIn('SameSite=strict',cookie);self.assertNotIn(CODE,json.dumps(body));self.assertEqual((await self.request('/api/v1/preferences',origin=WEB,auth='',cookie=cookie.split(';')[0]))[0],200);self.assertEqual((await self.request('/session',{'enrollment_code':CODE},origin=WEB,auth=''))[0],401)
+ async def test_published_bars_contract_matches_runtime(self):
+  from pfrt.market.api import Bars
+  schema=json.loads((R/'packages/contracts/market-schema-v1.json').read_text())['Bars']
+  published=json.loads((R/'packages/contracts/market-openapi-v1.json').read_text())
+  runtime=self.app.openapi()
+  self.assertEqual(schema,Bars.model_json_schema())
+  self.assertEqual(published['components']['schemas']['Bars'],runtime['components']['schemas']['Bars'])
+  self.assertIsNone(self.app.openapi_url)
+  self.assertIsNone(self.app.docs_url)
+  self.assertIsNone(self.app.redoc_url)
+  q=dict(instrument_id='INS_SYN_00000',start='2024-01-02',end='2024-01-08',as_of='2025-01-01T03:15:00Z',version=self.version)
+  status,body,_=await self.request('/api/v1/bars',q)
+  self.assertEqual(status,200)
+  self.assertEqual(body['version'],q['version'])
+  self.assertEqual(body['as_of'],q['as_of'])
+  self.assertTrue(body['rows'])
  async def test_schema_limits_and_explicit_historical_time(self):
   self.assertEqual((await self.request('/api/v1/bootstrap'))[0],422)
   self.assertEqual((await self.request('/api/v1/bars',{}))[0],422)
