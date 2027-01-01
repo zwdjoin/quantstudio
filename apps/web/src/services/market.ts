@@ -1,3 +1,4 @@
+import type { Bars } from '../../../../packages/contracts/market';
 import { mockPrototypeAdapter, type DemoCandle } from './prototype';
 
 export type MarketPeriod = '1d' | '1w' | '1M' | 'intraday';
@@ -109,7 +110,7 @@ export function createApiMarketService(options: { baseUrl?: string; fetchImpl?: 
     async getBars(query, signal) {
       if (query.period === 'intraday') throw new MarketDataError('后端当前没有分钟线 API；未切换到其他数据源', 501, 'PERIOD_UNSUPPORTED');
       if (!/^[a-f0-9]{32}$/.test(query.version)) throw new MarketDataError('行情查询缺少有效数据版本', 422, 'VERSION_ID');
-      const body = { instrument_id: query.instrumentId, start: query.start, end: query.end, as_of: query.asOf, price_view: query.priceView, anchor: query.anchor, version: query.version };
+      const body: Bars = { instrument_id: query.instrumentId, start: query.start, end: query.end, as_of: query.asOf, price_view: query.priceView, anchor: query.anchor, version: query.version };
       const barsResponse = await responseBody<BarsEnvelope>(await request('/api/v1/bars', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, signal));
       if (barsResponse.version !== query.version || barsResponse.as_of !== query.asOf || barsResponse.price_view !== query.priceView || barsResponse.synthetic !== true || barsResponse.completeness !== 'COMPLETE' || barsResponse.returned_count !== barsResponse.rows.length) throw new MarketDataError('行情响应版本、时点、口径或完整性与请求不一致');
       const checked = mapAndValidate(barsResponse.rows, {...query,period:'1d'});
