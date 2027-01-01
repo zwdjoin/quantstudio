@@ -318,12 +318,19 @@
           "price_view": {
             "type": "string",
             "title": "Price View",
-            "default": "raw"
+            "default": "raw",
+            "maxLength": 16
           },
           "anchor": {
             "type": "string",
             "title": "Anchor",
             "default": ""
+          },
+          "version": {
+            "default": "",
+            "maxLength": 32,
+            "title": "Version",
+            "type": "string"
           }
         },
         "additionalProperties": false,
@@ -675,8 +682,8 @@
           },
           "limit": {
             "type": "integer",
-            "maximum": 10000.0,
-            "minimum": 1.0,
+            "maximum": 10000,
+            "minimum": 1,
             "title": "Limit",
             "default": 10000
           }
@@ -809,7 +816,7 @@
         "properties": {
           "expected_revision": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Expected Revision"
           },
           "workspace": {
